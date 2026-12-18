@@ -12,6 +12,7 @@ and the SDK.
 |---|---|
 | `android/app` | the app: kid screens (`KidShell.kt`, `KidHome.kt`, `TabScreens.kt`), chat (`Ui.kt`, `ChatViewModel.kt`), copy check (`CopyCheck.kt`, `PhotoMarks.kt`), voice (`Speaker.kt`, `LiveVoice`), JVM tests in `src/test` |
 | `android/anulm-sdk` | the SDK the app calls: model runtime (ExecuTorch), tool-call grammar, pack store (SQLite + sqlite-vec, C sources in `src/main/cpp`) |
+| `android/anulm-study` | on-device event log (class chosen, chapter opened, timings; never questions or answers) and its Settings screen; see its README |
 | `android/model_pack` | install-time asset pack that carries `anulm.pte` in a store bundle (the file itself is not in git) |
 | `android/app/src/main/assets/packs` | subject packs (Class 6 subjects, Class 10 maths in Hindi): the team's own writing, no NCERT or Board text |
 | `docs/` | `PRODUCTION.md` (privacy, permissions), `CROSS_PLATFORM.md` (iOS plan), `UI_116_TRIAGE.md` (UI work list) |
@@ -22,7 +23,8 @@ and the SDK.
    **NDK 27.1.12297006**, **CMake 3.22.1**. Android Studio's bundled JDK 17 is fine (or `brew install openjdk@17`).
 2. Clone this repo and open the `android` folder in Android Studio. Gradle 8.11.1 comes with the wrapper.
 3. Copy in the two files that are not in git (ask for them; they are on the GPU PC):
-   - `android/app/libs/sherpa-onnx-static-link-onnxruntime-2.0.4.aar` (Hindi speech, 42 MB, Apache-2.0)
+   - `android/app/libs/sherpa-onnx-static-link-onnxruntime-2.0.4.aar` (Hindi speech, 42 MB, Apache-2.0). The app
+     builds without it (`src/nosherpa`); Hindi voice then uses the model's own ear, which is less accurate.
    - the model, either on the phone (below) or for a store bundle in `android/model_pack/src/main/assets/model/anulm.pte`
 4. Build and test from a terminal in `android/`:
    ```
