@@ -83,9 +83,13 @@ class StreakTest {
 
     @Test fun daysInARow() {
         assertEquals(0, Streak.days(emptySet(), today))
-        assertEquals(3, Streak.days(setOf(d(0), d(1), d(2), d(4)), today))
+        assertEquals(4, Streak.days(setOf(d(0), d(1), d(2), d(4)), today))    // day 3 is a rest day: kept, not counted
         assertEquals(2, Streak.days(setOf(d(1), d(2)), today))                // today not done yet: still alive
-        assertEquals(0, Streak.days(setOf(d(2), d(3)), today))                // missed yesterday
+        assertEquals(2, Streak.days(setOf(d(2), d(3)), today))                // yesterday was a rest day
+        assertEquals(0, Streak.days(setOf(d(3), d(4)), today))                // two days missed: over
+        assertEquals(2, Streak.days(setOf(d(0), d(2), d(4), d(5)), today))    // second rest day within a week ends it
+        val week = setOf(d(0), d(2), d(3), d(4), d(5), d(6), d(7), d(8), d(10))
+        assertEquals(9, Streak.days(week, today))                              // rest days 8 days apart: both kept
     }
 
     @Test fun calendarIsTheLastFourteenDaysOldestFirst() {

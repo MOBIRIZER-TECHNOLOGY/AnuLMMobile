@@ -152,13 +152,25 @@ class ProfileStore(val kv: KeyValue) {
 
 /** Streak maths: pure, so it is tested on the PC. */
 object Streak {
-    /** Days in a row up to [today]; a streak survives until the end of today even when today is not done yet. */
+    /**
+     * Study days in a row up to [today]. A streak survives until the end of today even when today is not done yet,
+     * and one missed day a week is a rest day (UI point 56): it keeps the streak but does not add to it. Two missed
+     * days in a row, or a second rest day within [REST_EVERY] days, end it.
+     */
     fun days(studied: Set<LocalDate>, today: LocalDate = LocalDate.now()): Int {
         var d = if (today in studied) today else today.minusDays(1)
         var n = 0
-        while (d in studied) { n++; d = d.minusDays(1) }
-        return n
+        var rest: LocalDate? = null
+        while (true) {
+            if (d in studied) { n++; d = d.minusDays(1); continue }
+            val restOk = d.minusDays(1) in studied && (rest == null || !d.isAfter(rest.minusDays(REST_EVERY.toLong())))
+            if (!restOk) return n
+            rest = d; d = d.minusDays(1)
+        }
     }
+
+    /** At most one rest day in this many days. */
+    const val REST_EVERY = 7
 
     /** The last [n] days, oldest first, each with whether it was a study day (the calendar strip). */
     fun lastDays(studied: Set<LocalDate>, today: LocalDate = LocalDate.now(), n: Int = 14): List<Pair<LocalDate, Boolean>> =

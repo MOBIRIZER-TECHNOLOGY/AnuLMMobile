@@ -21,7 +21,7 @@ AAR stay out of git (`android/.gitignore`). Estimates are hours.
 | 3 ✓ | Respect the phone's "remove animations" setting | 100 | 1 |
 | 4 ✓ | Even maths digits (tabular figures) in sums, marks and progress | 73 | 1 |
 | 5 ✓ | Plain "phone is full" message instead of an exception name | 85 | 1 |
-| 6 | Streak with one rest day a week; child picks a daily goal (1, 2 or 3 steps) | 56, 57 | 3 |
+| 6 ✓ | Streak with one rest day a week (56). Daily goal (57) waits: today's lesson is review → learn → quiz, so "N steps" needs a design choice first | 56, 57 | 3 |
 | 7 | Daily study reminder, default 5 pm, off switch in Settings (no new permission) | 62 | 2 |
 | 8 | Load only the chosen class's packs; reload on class change without reloading the model | CLASS_PACKS §5 | 3 |
 | 9 | App logging: levels, tags, a shareable log file with no child data; document every tag | PC_MAC_SYNC 4 | 2 |
