@@ -861,6 +861,7 @@ private fun AnswerView(m: ChatViewModel.Msg, uiLang: String, vm: ChatViewModel) 
                 a == null -> FreeCard(m.text, lang, streaming = true, stopped = false, glow = m.id to spoken)
                 a.kind == Assistant.Kind.CARD -> SafetyCard(a, lang)
                 a.kind == Assistant.Kind.READ -> ReadCard(a, lang, glow = m.id to spoken)
+                a.kind == Assistant.Kind.CALC && m.hidden -> HintCard(m.tutor!!, uiLang) { vm.reveal(m.id) }
                 a.kind == Assistant.Kind.CALC -> CalcCard(a, lang)
                 a.kind == Assistant.Kind.NOTE -> NoteCard(a.text, glow = m.id to spoken)
                 a.kind == Assistant.Kind.LOOK -> FreeCard(a.text, lang, streaming = false, stopped = false, note = S.photoNote.of(lang), trust = Trust.PHOTO)
@@ -994,6 +995,19 @@ private fun ReadCard(a: Assistant.Answer, lang: String, glow: Pair<Long, Speaker
             }
         }
         CallChips(src.text, lang, c.primary, c.onPrimary)
+    }
+}
+
+@Composable
+private fun HintCard(t: HintFirst.Tutor, lang: String, onReveal: () -> Unit) {
+    AnswerShell(Trust.CALC, lang) {
+        Text(tr(lang, "Try it yourself first ✍️", "पहले खुद करके देखो ✍️"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(6.dp))
+        Text(t.hint, style = MaterialTheme.typography.bodyLarge)
+        Spacer(Modifier.height(6.dp))
+        Text(tr(lang, "Type your answer below.", "अपना जवाब नीचे लिखो।") + if (t.tries > 0) tr(lang, " (try ${t.tries + 1})", " (कोशिश ${t.tries + 1})") else "",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        androidx.compose.material3.TextButton(onReveal) { Text(tr(lang, "Show the answer", "हल दिखाओ")) }
     }
 }
 

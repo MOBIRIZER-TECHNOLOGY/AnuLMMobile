@@ -59,6 +59,16 @@ money and pushes to `main` still wait for his yes; pushing `mac/full-app-study` 
 - [ ] Next: UI 116 batch items in order (type roles and tokens, contrast), a moving mascot on empty and done screens,
       gentle sounds for right/wrong (no new permission).
 
+## Research order to 1 Jan (research doc "AnuLM स्टडी ऐप को वर्ल्ड-क्लास बनाने की रिसर्च")
+
+- [x] 1 Hint first, answer later: sums in the chat (HintFirst.kt). Next: the copy check shows the wrong line first.
+- [x] 5 Guardrails, first layer (KidSafety.kt). Next: a second check on answers, a growing test set of risky questions.
+- [ ] 3 Skill mastery (three right in a row = पक्का), feeding the context graph.
+- [ ] 2 Teach at the child's level: a short spoken check per subject.
+- [ ] 9 Parents' section with PIN and consent, data on the phone only; the context graph to see and change.
+- [ ] 10 World-class graphics: our own mascot, Rive vs Lottie measured on the OPPO, a lite mode under 3 GB RAM.
+- [ ] 7 Reading-speed meter (NIPUN Bharat words per minute).
+
 ## Waits for the OPPO phone
 
 The emulator on this Mac (Apple M5) cannot run the model: ExecuTorch takes its SME path (`rdsvl`) because the

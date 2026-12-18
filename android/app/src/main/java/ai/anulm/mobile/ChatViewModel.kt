@@ -41,7 +41,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val ms: Long = 0,
         val actions: List<Action> = emptyList(),   // the agent's steps, when the message was a command
         val anim: String? = null,           // a live animation scene for the answer (Anim, assets/anim/engine.html)
-    )
+        val tutor: HintFirst.Tutor? = null, // a sum the child tries first; the answer shows once revealed (HintFirst)
+    ) {
+        /** What is read aloud and shown: the hint while the child is still trying, else the answer. */
+        val hidden: Boolean get() = tutor != null && !tutor.revealed
+    }
 
     /** One agent step in a message: planned (a plan shown first, waiting for "do all"), ready
      *  (waits for a tap), done, failed, skipped, dropped (the person left it out), cancelled,
@@ -72,6 +76,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     fun speak(m: Msg) {
         val a = m.answer ?: return
         if (speaker.speaking == m.id) speaker.stop()
+        else if (m.hidden) { if (!speaker.speak(m.id, m.tutor!!.hint, a.lang)) note(noVoice(a.lang), "tts") }
         else if (!speaker.speak(m.id, a.text.ifBlank { if (a.kind == Assistant.Kind.READ) a.source?.text.orEmpty() else "" }, a.lang))
             note(noVoice(a.lang), "tts")
     }
@@ -82,7 +87,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         if (!spoken && !readAloud) return
         // Short sentences when listening: a free, read or photo answer is cut to its first two
         // sentences; a checked safety card and phone actions are read whole.
-        messages.firstOrNull { it.id == id }?.let { m -> m.answer?.let {
+        messages.firstOrNull { it.id == id }?.let { m -> if (m.hidden) { speaker.speak(id, m.tutor!!.hint, m.answer?.lang ?: lang); return }; m.answer?.let {
             // A read answer with no short answer (the book's lines shown as the source): its first sentences are read.
             val text = if (it.kind == Assistant.Kind.READ && it.text.isBlank()) it.source?.text.orEmpty() else it.text
             val say = if (it.kind == Assistant.Kind.CARD || it.kind == Assistant.Kind.ACT) text else Speaker.brief(text)
@@ -137,6 +142,30 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     @Volatile private var packClass: Int? = ProfileStore(PrefsKeyValue.of(app)).load().classNo
     @Volatile private var packsOf: Int? = -1
     @Volatile private var loadedPacks: List<StudyPack> = emptyList()
+    /** The sum the child is trying (its message id), until it is revealed or a new question is asked. */
+    private var openTry: Long? = null
+
+    /** The child's try [q] at the hidden sum [open]: praise and the answer, a second hint, or the answer after two tries. */
+    private fun answerTry(open: Msg, q: String, v: HintFirst.Verdict, byVoice: Boolean) {
+        val t = open.tutor!!
+        val hi = lang == "hi" || open.answer?.lang == "hi"      // a sum has no words: the screen's language
+        val reply = when (v) {
+            HintFirst.Verdict.RIGHT -> if (hi) "शाबाश! ⭐ बिल्कुल सही। पूरा हल ऊपर है।" else "Well done! ⭐ That's right. The full working is above."
+            HintFirst.Verdict.WRONG -> if (hi) "करीब हो! एक बार और कोशिश करो। ${t.hint}" else "Close! Try once more. ${t.hint}"
+            HintFirst.Verdict.REVEAL -> if (hi) "कोई बात नहीं। ऊपर पूरा हल देखो, फिर अगला सवाल खुद करके देखना।" else "That's okay. See the full working above, then try the next one yourself."
+        }
+        update(open.id) { it.copy(tutor = t.copy(tries = t.tries + if (v == HintFirst.Verdict.RIGHT) 0 else 1, revealed = v != HintFirst.Verdict.WRONG)) }
+        messages.add(Msg(nextId++, user = true, text = q))
+        val rid = nextId++
+        messages.add(Msg(rid, user = false, text = reply, answer = Assistant.Answer(Assistant.Kind.NOTE, if (hi) "hi" else "en", reply)))
+        busy = false
+        events.log(EventType.ANSWER_SHOWN, EventKey.SOURCE to "TRY_${v.name}", EventKey.DURATION_MS to 0)
+        speakIfVoice(rid, byVoice)
+    }
+
+    /** "हल दिखाओ": shows the hidden sum's answer. */
+    fun reveal(id: Long) { update(id) { m -> m.tutor?.let { m.copy(tutor = it.copy(revealed = true)) } ?: m }; if (openTry == id) openTry = null }
+
     /** The child's learning style (LearnStyle), set by KidShell from the profile. */
     @Volatile var learnStyle: String = LearnStyle.FULL
     fun setPackClass(classNo: Int?) {
@@ -466,6 +495,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             speakIfVoice(sid, byVoice)
             return
         }
+        // Hint first: a number typed after a sum's hint is the child's try at that sum, not a new question.
+        val open = openTry?.let { tid -> messages.firstOrNull { it.id == tid } }?.takeIf { it.hidden }
+        val verdict = open?.let { HintFirst.check(it.tutor!!, q) }
+        if (open != null && verdict != null) { answerTry(open, q, verdict, byVoice); return }
+        openTry = null                       // a new question leaves the sum behind
         messages.add(Msg(nextId++, user = true, text = q))
         val id = nextId++
         messages.add(Msg(id, user = false, text = "", pending = true))
@@ -527,7 +561,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val anim = runCatching { Anim.forQuestion(q, res.lang) }.getOrNull()
             // the child's learning style (Settings): short or step by step, for written answers
             val styled = if (res.kind == Assistant.Kind.FREE || res.kind == Assistant.Kind.READ) res.copy(text = LearnStyle.apply(res.text, learnStyle)) else res
-            update(id) { it.copy(text = styled.text, answer = styled, pending = false, streaming = false, ms = ms, anim = anim) }
+            // a sum in the kid app: a hint first, the child tries (HintFirst)
+            val tutor = if (studyMode && res.kind == Assistant.Kind.CALC) HintFirst.forCalc(res.text, hi = lang == "hi" || res.lang == "hi") else null
+            update(id) { it.copy(text = styled.text, answer = styled, pending = false, streaming = false, ms = ms, anim = anim, tutor = tutor) }
+            if (tutor != null) openTry = id
             events.log(EventType.ANSWER_SHOWN, EventKey.SOURCE to res.kind.name, EventKey.DURATION_MS to ms)
             busy = false
             persist()
