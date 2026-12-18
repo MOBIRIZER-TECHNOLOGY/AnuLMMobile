@@ -122,6 +122,10 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
                 bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface,
                 sub = tr(lang, "What the app did: class, chapters, timings. Not your questions.", "ऐप ने क्या किया: कक्षा, अध्याय, समय। तुम्हारे सवाल नहीं।"))
             Spacer(Modifier.height(10.dp))
+            BigButton("🧭", tr(lang, "Tour of the app", "ऐप का टूर"), { save(kid.profile.copy(name = name)); kid.go(Route.Home); kid.showTour = true },
+                bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface,
+                sub = tr(lang, "What each tab at the bottom is for.", "नीचे के हर टैब में क्या है।"))
+            Spacer(Modifier.height(10.dp))
             BigButton("👋", tr(lang, "Show the welcome again", "स्वागत फिर से दिखाओ"), { save(kid.profile.copy(name = name)); kid.redoOnboarding() },
                 bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface,
                 sub = tr(lang, "Nothing is deleted: stars and progress stay.", "कुछ नहीं मिटता: सितारे और प्रगति बने रहते हैं।"))

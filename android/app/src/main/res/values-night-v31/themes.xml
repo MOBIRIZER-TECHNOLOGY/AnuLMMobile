@@ -4,7 +4,8 @@
     <style name="Theme.AnuLM" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/anulm_background</item>
         <item name="android:colorPrimary">@color/anulm_primary</item>
-        <item name="android:windowSplashScreenBackground">@color/anulm_background</item>
+        <!-- the in-app opening (Welcome.kt AppSplash) starts on this indigo, so the hand-over does not flash -->
+        <item name="android:windowSplashScreenBackground">@color/anulm_splash</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
     </style>
 </resources>

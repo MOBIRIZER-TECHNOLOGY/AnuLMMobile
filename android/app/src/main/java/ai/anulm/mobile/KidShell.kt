@@ -116,6 +116,9 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
         // the four bottom tabs (UI point 8), on the four tab screens only: deeper screens keep the whole height
         if (nav.top in NavState.TABS && !kid.devChat) KidTabBar(nav.top, lang) { r -> vm.speaker.stop(); kid.tab(r) }
       }
+      // first-run tour over the home screen, then the opening over everything on a cold start (Welcome.kt)
+      if (kid.showTour && nav.top == Route.Home) KidTour(lang) { kid.tourDone() }
+      if (!kid.splashDone && !kid.devChat) AppSplash(kid.loaded) { kid.splashDone = true }
     }
     }
 }

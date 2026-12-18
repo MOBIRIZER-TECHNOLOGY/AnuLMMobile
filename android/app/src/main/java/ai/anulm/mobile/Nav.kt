@@ -203,7 +203,15 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
     }
     /** Confetti on the home screen right after onboarding. */
     var welcome by mutableStateOf(false)
-    fun finishOnboarding(p: Profile) { save(p.copy(onboarded = true)); welcome = true; nav = NavState(listOf(Route.Home), forward = true) }
+    fun finishOnboarding(p: Profile) {
+        save(p.copy(onboarded = true)); welcome = true; nav = NavState(listOf(Route.Home), forward = true)
+        if (!store.kv.getBool(TOUR_SEEN, false)) showTour = true
+    }
+    /** The opening has played (once per process; a turned phone does not play it again). */
+    var splashDone by mutableStateOf(false)
+    /** The first-run tour of the four tabs (Welcome.kt): after onboarding once, and from Settings. */
+    var showTour by mutableStateOf(false)
+    fun tourDone() { showTour = false; store.kv.putBool(TOUR_SEEN, true) }
     /** Debug and Settings: show onboarding again (nothing is deleted). */
     fun redoOnboarding() { store.reset(); profile = store.load(); nav = NavState(listOf(Route.Onboarding), forward = true) }
 
@@ -233,6 +241,6 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
 
     val classSubjects: List<KidSubject> get() = KidCatalog.forClass(subjects, profile.classNo)
 
-    private companion object { const val NAV_KEY = "kid_nav" }
+    private companion object { const val NAV_KEY = "kid_nav"; const val TOUR_SEEN = "tour_seen" }
     fun subject(packId: String) = subjects.firstOrNull { it.packId == packId }
 }

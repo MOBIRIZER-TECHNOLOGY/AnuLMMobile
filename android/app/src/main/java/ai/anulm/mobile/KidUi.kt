@@ -92,13 +92,13 @@ fun Modifier.pressScale(source: MutableInteractionSource): Modifier = composed {
     graphicsLayer { scaleX = s; scaleY = s }
 }
 
-/** A card that can be tapped: rounded, press-scale, one label for TalkBack. */
+/** A card that can be tapped: rounded, tilts toward the finger when pressed (Depth.kt), one label for TalkBack. */
 @Composable
 fun TapCard(onClick: () -> Unit, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.surfaceContainerLow,
             brush: Brush? = null, shape: RoundedCornerShape = RoundedCornerShape(24.dp), label: String? = null,
             content: @Composable () -> Unit) {
     val src = remember { MutableInteractionSource() }
-    Box(modifier.pressScale(src).clip(shape)
+    Box(modifier.pressTilt(src).clip(shape)
         .then(if (brush != null) Modifier.background(brush) else Modifier.background(color))
         .clickable(src, androidx.compose.material3.ripple(), role = Role.Button, onClick = onClick)
         .then(if (label != null) Modifier.semantics(mergeDescendants = true) { contentDescription = label } else Modifier)) { content() }

@@ -198,12 +198,16 @@ private fun ToolTile(t: Tool, modifier: Modifier) {
 @Composable
 fun SubjectCard(s: KidSubject, lang: String, fraction: Float, stars: Int, modifier: Modifier, onClick: () -> Unit) {
     val st = s.style
-    TapCard(onClick, modifier.heightIn(min = 150.dp), brush = subjectBrush(st), shape = RoundedCornerShape(26.dp), label = s.title(lang)) {
+    val shape = RoundedCornerShape(26.dp)
+    // 2.5D: lifted on a shadow of its own colour; the big picture behind and the badge in front float at different
+    // speeds, so the card reads as layers
+    TapCard(onClick, modifier.depth(shape, Color(st.color)).heightIn(min = 150.dp), brush = subjectBrush(st), shape = shape, label = s.title(lang)) {
         Box(Modifier.fillMaxWidth()) {
             // The subject's picture again, big and faint, running off the corner.
-            SubjectIcon(st.key, Modifier.align(Alignment.BottomEnd).offset(x = 22.dp, y = 22.dp).size(100.dp), Color.White.copy(alpha = 0.13f))
+            SubjectIcon(st.key, Modifier.align(Alignment.BottomEnd).offset(x = 22.dp, y = 22.dp).floating(3400, 6.dp, 4f, phase = st.key.hashCode()).size(100.dp),
+                Color.White.copy(alpha = 0.13f))
             Column(Modifier.padding(16.dp)) {
-                Box(Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.25f)), contentAlignment = Alignment.Center) {
+                Box(Modifier.floating(2600, 3.dp, 0f, phase = st.key.hashCode() / 3).size(48.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.25f)), contentAlignment = Alignment.Center) {
                     SubjectIcon(st.key, Modifier.size(30.dp))
                 }
                 Spacer(Modifier.height(10.dp))
@@ -226,7 +230,7 @@ private fun TodayCard(plan: TodayPlan.Plan, kid: KidViewModel, lang: String, mod
     val s = kid.subject((next ?: plan.steps.last()).packId) ?: return
     val st = s.style
     val white = Color.White
-    Box(modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(subjectBrush(st))) {
+    Box(modifier.fillMaxWidth().depth(RoundedCornerShape(28.dp), Color(st.color), 12.dp).clip(RoundedCornerShape(28.dp)).background(subjectBrush(st))) {
         // the subject's icon, large and faint, in the corner (as on the subject cards)
         SubjectIcon(st.key, Modifier.size(150.dp).align(Alignment.TopEnd).offset(x = 36.dp, y = (-24).dp).alpha(0.16f))
         Column(Modifier.fillMaxWidth().padding(18.dp)) {

@@ -46,6 +46,19 @@ money and pushes to `main` still wait for his yes; pushing `mac/full-app-study` 
 | 11, 12 | Type roles and tokens; contrast audit (above) | 4 |
 | - | Every 2-3 tasks: all unit tests, build, emulator check, commit, push the branch, progress note | - |
 
+## UI first (Pawan, 18 Dec 20:35): effects for children, splash, tour
+
+- [x] Bottom tab bar checked on the phone: four tabs, पढ़ो · जाँचो · भाषा · मेरा; kept as it is ("ऐसे ही रहने दो").
+- [x] 2.5D (`Depth.kt`): every card tilts toward the finger and springs back; subject, hero and today cards lifted on a
+      shadow of their own colour; pictures on cards float in layers. Off with "Remove animations".
+- [x] Opening (`Welcome.kt` AppSplash): the अ tile drops in and swings round in depth, circles drift behind; 1.1-2.2 s,
+      once per cold start; the system splash is the same indigo, so there is no flash.
+- [x] First-run tour (`Welcome.kt` KidTour): one page per tab, tiles that turn in depth as the page is swiped; once after
+      onboarding, again from Settings › ऐप का टूर.
+- [x] Checked on the OPPO (4 GB, debug build): home scroll 2.8 % janky frames, median 9 ms.
+- [ ] Next: UI 116 batch items in order (type roles and tokens, contrast), a moving mascot on empty and done screens,
+      gentle sounds for right/wrong (no new permission).
+
 ## Waits for the OPPO phone
 
 The emulator on this Mac (Apple M5) cannot run the model: ExecuTorch takes its SME path (`rdsvl`) because the
