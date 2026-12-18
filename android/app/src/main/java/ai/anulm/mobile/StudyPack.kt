@@ -168,7 +168,11 @@ class StudyPack private constructor(
          *  words, so "त्रिभुज आसान भाषा में समझाइए" is one word long, not four. */
         private val ASK = setOf("समझाइए", "समझाइये", "समझाओ", "समझा", "बताइए", "बताइये", "बताओ", "आसान", "भाषा", "सरल", "कैसे",
             "निकालें", "निकालते", "निकाले", "निकालो", "करें", "करते", "कीजिए", "ज्ञात", "मतलब", "explain", "simple", "simply",
-            "tell", "please", "about", "find", "kya", "hai", "kaise", "batao", "samjhao")
+            "tell", "please", "about", "find", "kya", "hai", "kaise", "batao", "samjhao",
+            // question words that say nothing about the topic: "How many legs does an insect have?" matched a grammar
+            // passage on "many" and "have" alone (OPPO, v17, 18 Dec)
+            "many", "much", "have", "has", "does", "did", "can", "could", "will", "would", "should", "there",
+            "कितने", "कितनी", "कितना", "होते", "होता", "होती")
             .flatMap { PageText.words(it) }.toSet()
 
         fun query(q: String): Set<String> = tokens(q).filter { it !in ASK }.toSet()
