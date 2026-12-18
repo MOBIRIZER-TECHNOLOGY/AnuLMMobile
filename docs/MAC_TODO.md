@@ -70,6 +70,20 @@ money and pushes to `main` still wait for his yes; pushing `mac/full-app-study` 
 - [x] 10 Our own mascot अनु (Anu.kt, drawn in code: hello, think, oops, cheer) in onboarding, the chat, the hint card and the level result; the lite look (Lite.kt: no motion or shadows, auto under 2.5 GB, Settings › चमक-दमक). OPPO: 0 janky frames full, 0 frames drawn idle in lite (docs/MASCOT.md). Missing: Rive vs Lottie, which needs a designer's animation files.
 - [x] 7 Reading-speed meter (ReadingMeter.kt, ReadingScreen.kt; भाषा tab › पढ़ने की रफ़्तार): our own Hindi stories for Classes 1-4+, up to a minute read aloud, the Hindi ear (no model needed), words right per minute against NIPUN Bharat (45 in Class 2, 60 in Class 3), words heard differently underlined, last results as bars and in the parents' section. OPPO with recorded Hindi readings: 55 and 151 a minute. Missing: a child reading into the phone's mic (needs a person), English passages, comprehension questions after the story.
 
+## Review of 19 Dec (docs/review/APP_REVIEW_2026-12-19.md)
+
+- [x] Every screen screenshotted on the OPPO and checked; top 5 fixes done and checked on the phone (182d4a5).
+- [ ] Chapter numbers skip in the Class 6 demo packs (science 1 and 6, maths 3 missing): content, for the PC's packs.
+- [ ] Plan as a card (today highlighted, tap a line to open it) instead of chat text.
+
+## Needs Pawan (left undone on purpose)
+
+- Copy check with a real child's handwriting and the camera; reading meter with a child at the phone's mic.
+- NIPUN Bharat targets (45 / 60 words a minute) to be checked against the official document.
+- Daily goal: which default (minutes or lessons) and whether the child picks it.
+- Any new Gradle dependency (screenshot tests, Rive/Lottie) or permission; Rive vs Lottie needs designer files.
+- Merging `mac/full-app-study` to `main`, any upload, release or deploy.
+
 ## Waits for the OPPO phone
 
 The emulator on this Mac (Apple M5) cannot run the model: ExecuTorch takes its SME path (`rdsvl`) because the
@@ -79,4 +93,4 @@ guest CPU reports SME, and the emulator faults on it (SIGILL in `AnuLMEngine.<in
 - [x] Change class with the model loaded: logcat `study packs for class N` shows only that class's packs, answers come from them.
 - [x] Hindi ear (sherpa) works, 0.25 s a clip (docs/PHONE_CHECK_2026-12-18.md). Still to do with a person: hands-free voice; copy check with the camera; read-aloud karaoke; voice speed.
 - [ ] Start-up time and memory of a release build; compare with the PC's phone checks in docs/MODEL_VERSIONS.md.
-- [ ] Two unit tests fail on `main` too (`ChatDiaryTest.byDayAndByTopic`, `StudyMemoryTest.diaryByDay`): not phone-bound, to fix with the owner of StudyMemory.
+- [x] Two unit tests failed on `main` too (`ChatDiaryTest.byDayAndByTopic`, `StudyMemoryTest.diaryByDay`): the JVM's `\b` and Devanagari; fixed 19 Dec (c559e6c).
