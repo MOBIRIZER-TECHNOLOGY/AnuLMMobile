@@ -234,7 +234,8 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun reduceMotion(): Boolean {
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    return remember(ctx) {
+    val lite = LocalLite.current
+    return lite || remember(ctx) {
         android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
     }
 }

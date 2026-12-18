@@ -67,7 +67,7 @@ money and pushes to `main` still wait for his yes; pushing `mac/full-app-study` 
 - [x] Plan by talking first (StudyPlan.kt): "मेरा प्लान बनाओ" in the chat asks hard subject, minutes, exam; makes a 7-day plan from progress and the skill map; saved with the facts.
 - [x] 2 Teach at the child's level, first form (LevelCheck.kt): a maths check Classes 2-6 (15 own questions, read aloud, tap to answer), staircase from two below the class, level and first missed skill saved; the plan puts that skill first each day. Missing: practice content for the basics (Class 2-5), Hindi and other subjects, answers by voice.
 - [x] 9 Parents' section (ParentsScreen.kt): behind a times-table check, the context map (child, subjects with skill levels, maths level, plan, notes, words), then each part to see, add, change or remove, sizes of what is on the phone, and clear all; data on the phone only. Missing: removing downloads from here, the model reading parents' notes (needs the PC's prompt), a parent's own PIN.
-- [ ] 10 World-class graphics: our own mascot, Rive vs Lottie measured on the OPPO, a lite mode under 3 GB RAM.
+- [x] 10 Our own mascot अनु (Anu.kt, drawn in code: hello, think, oops, cheer) in onboarding, the chat, the hint card and the level result; the lite look (Lite.kt: no motion or shadows, auto under 2.5 GB, Settings › चमक-दमक). OPPO: 0 janky frames full, 0 frames drawn idle in lite (docs/MASCOT.md). Missing: Rive vs Lottie, which needs a designer's animation files.
 - [ ] 7 Reading-speed meter (NIPUN Bharat words per minute).
 
 ## Waits for the OPPO phone

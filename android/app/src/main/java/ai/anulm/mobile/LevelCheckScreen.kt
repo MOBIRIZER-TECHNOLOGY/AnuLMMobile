@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -32,7 +33,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
 private const val LEVEL_TONE = 0xFF00897B
@@ -91,7 +91,7 @@ fun LevelCheckScreen(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
 private fun LevelResult(r: LevelCheck.Result, classNo: Int, lang: String, onPlan: () -> Unit, onHome: () -> Unit) {
     val (skillHi, skillEn) = r.missedSkill?.split("|")?.let { parts -> parts[0] to parts.getOrElse(1) { parts[0] } } ?: (null to null)
     Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Text("🎯", fontSize = 64.sp, modifier = Modifier.floating(2600, 5.dp, 4f))
+        Anu(if (r.level >= classNo) AnuMood.CHEER else AnuMood.HELLO, Modifier.size(140.dp), lang)
         Spacer(Modifier.height(12.dp))
         val head = when {
             r.level >= classNo -> tr(lang, "You're right at your class level. Well done!", "तुम अपनी कक्षा के स्तर पर हो। शाबाश!")

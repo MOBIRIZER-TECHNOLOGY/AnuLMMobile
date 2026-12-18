@@ -889,8 +889,8 @@ private fun Thinking(lang: String) {
     val t = rememberInfiniteTransition(label = "dots")
     Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            AnuBadge(small = true)
-            Spacer(Modifier.width(10.dp))
+            Anu(AnuMood.THINK, Modifier.size(44.dp), lang)
+            Spacer(Modifier.width(8.dp))
             for (i in 0 until 3) {
                 val alpha by t.animateFloat(0.25f, 1f, infiniteRepeatable(tween(500, delayMillis = i * 160), RepeatMode.Reverse), label = "d$i")
                 Box(Modifier.padding(end = 5.dp).size(8.dp).alpha(alpha).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
@@ -1009,7 +1009,12 @@ private fun ReadCard(a: Assistant.Answer, lang: String, glow: Pair<Long, Speaker
 @Composable
 private fun HintCard(t: HintFirst.Tutor, lang: String, onReveal: () -> Unit) {
     AnswerShell(Trust.CALC, lang) {
-        Text(tr(lang, "Try it yourself first ✍️", "पहले खुद करके देखो ✍️"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            // अनु thinks along at first, and says "again" after a miss
+            Anu(if (t.tries > 0) AnuMood.OOPS else AnuMood.THINK, Modifier.size(56.dp), lang)
+            Spacer(Modifier.width(8.dp))
+            Text(tr(lang, "Try it yourself first ✍️", "पहले खुद करके देखो ✍️"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        }
         Spacer(Modifier.height(6.dp))
         Text(t.hint, style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.height(6.dp))

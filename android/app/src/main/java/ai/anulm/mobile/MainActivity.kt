@@ -80,10 +80,13 @@ class MainActivity : ComponentActivity() {
         // Debug only: --ef fontscale 2.0 draws the app at 200% text, for the accessibility check
         // (some phones do not let adb change the system font size).
         val fontScale = if (dev) intent.getFloatExtra("fontscale", 0f) else 0f
+        val small = Lite.deviceIsSmall(this)
         setContent { AnuTheme(vm.lang, if (kid.devChat) Profile.LOOK_PHONE else kid.profile.look) {
+          androidx.compose.runtime.CompositionLocalProvider(LocalLite provides Lite.on(kid.profile.effects, small)) {
             if (fontScale > 0f) androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides
                 androidx.compose.ui.unit.Density(androidx.compose.ui.platform.LocalDensity.current.density, fontScale)) { KidApp(vm, kid) }
             else KidApp(vm, kid)
+          }
         } }
     }
 

@@ -71,8 +71,11 @@ fun tiltFor(at: Offset, size: IntSize, maxDeg: Float): Pair<Float, Float> {
 }
 
 /** A soft shadow in the card's own colour, so it looks lifted off the page. */
-fun Modifier.depth(shape: Shape, tint: Color, elevation: Dp = 10.dp): Modifier =
-    shadow(elevation, shape, clip = false, ambientColor = tint.copy(alpha = 0.35f), spotColor = tint.copy(alpha = 0.55f))
+fun Modifier.depth(shape: Shape, tint: Color, elevation: Dp = 10.dp): Modifier = composed {
+    // the lite look draws no soft shadows (a slow GPU drops frames on them)
+    if (LocalLite.current) this
+    else shadow(elevation, shape, clip = false, ambientColor = tint.copy(alpha = 0.35f), spotColor = tint.copy(alpha = 0.55f))
+}
 
 /** Slowly floats up and down by [dy] and rocks by [deg]: for pictures on cards (a layer above the card). */
 fun Modifier.floating(periodMs: Int = 2600, dy: Dp = 5.dp, deg: Float = 3f, phase: Int = 0): Modifier = composed {

@@ -27,6 +27,8 @@ data class Profile(
     val studyReminder: Boolean = false,
     /** How answers are shown (LearnStyle.kt): "" whole, "short", "steps". */
     val learnStyle: String = "",
+    /** The lite look (Lite.kt): "" decided by the phone's memory, "lite" always, "full" never. */
+    val effects: String = Lite.AUTO,
 ) {
     /** The chosen speed, or the class's default when none was chosen. */
     fun speed(): String = voiceSpeed.takeIf { it in SPEEDS } ?: if (classNo <= 7) SPEED_SLOW else SPEED_NORMAL
@@ -106,6 +108,7 @@ class ProfileStore(val kv: KeyValue) {
         voiceSpeed = kv.getString(VOICE_SPEED)?.takeIf { it in Profile.SPEEDS }.orEmpty(),
         studyReminder = kv.getBool(STUDY_REMINDER, false),
         learnStyle = kv.getString(LEARN_STYLE)?.takeIf { it in LearnStyle.ALL }.orEmpty(),
+        effects = kv.getString(EFFECTS)?.takeIf { it in Lite.ALL } ?: Lite.AUTO,
     )
 
     fun save(p: Profile) {
@@ -119,6 +122,7 @@ class ProfileStore(val kv: KeyValue) {
         kv.putString(VOICE_SPEED, p.voiceSpeed.takeIf { it in Profile.SPEEDS }.orEmpty())
         kv.putBool(STUDY_REMINDER, p.studyReminder)
         kv.putString(LEARN_STYLE, p.learnStyle.takeIf { it in LearnStyle.ALL }.orEmpty())
+        kv.putString(EFFECTS, p.effects.takeIf { it in Lite.ALL } ?: Lite.AUTO)
     }
 
     /** Shows onboarding again on the next start; keeps the answers (they are the defaults), the days and stars. */
@@ -155,6 +159,7 @@ class ProfileStore(val kv: KeyValue) {
         private const val LAST = "last"; private const val READ_ALOUD = "read_aloud"; private const val LOOK = "look"
         private const val VOICE_SPEED = "voice_speed"; private const val STUDY_REMINDER = "study_reminder"
         private const val LEARN_STYLE = "learn_style"
+        private const val EFFECTS = "effects"
         const val KEEP_DAYS = 60
     }
 }

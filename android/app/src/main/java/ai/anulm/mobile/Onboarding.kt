@@ -2,10 +2,6 @@ package ai.anulm.mobile
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -124,16 +120,12 @@ private fun StepDots(at: Int, n: Int, modifier: Modifier, lang: String) {
     }
 }
 
-/** The waving mascot: the app's अ in a bubble that bobs. */
+/** अनु waving (Anu.kt), with the step's emoji beside it. */
 @Composable
-private fun Mascot(emoji: String = "👋") {
-    val t = rememberInfiniteTransition(label = "bob")
-    val bob by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "y")
-    val y = if (reduceMotion()) 0.5f else bob
-    Box(Modifier.padding(top = 8.dp, bottom = 12.dp).graphicsLayer { translationY = -10f * y; rotationZ = -4f + 8f * y }) {
-        Box(Modifier.size(104.dp).clip(RoundedCornerShape(34.dp)).background(Brush.linearGradient(listOf(Brand.Indigo, Brand.Saffron))),
-            contentAlignment = Alignment.Center) { Text("अ", color = Color.White, fontSize = 52.sp, fontWeight = FontWeight.Bold) }
-        Text(emoji, fontSize = 40.sp, modifier = Modifier.align(Alignment.TopEnd).graphicsLayer { translationX = 30f; translationY = -20f })
+private fun Mascot(emoji: String? = null) {
+    Box(Modifier.padding(top = 4.dp, bottom = 8.dp)) {
+        Anu(AnuMood.HELLO, Modifier.size(132.dp))
+        if (emoji != null) Text(emoji, fontSize = 34.sp, modifier = Modifier.align(Alignment.TopEnd).graphicsLayer { translationX = 24f; translationY = -6f })
     }
 }
 

@@ -80,6 +80,13 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
             Choice(listOf(Profile.LOOK_BRIGHT to tr(lang, "☀️ Bright", "☀️ उजला"), Profile.LOOK_DARK to tr(lang, "🌙 Dark", "🌙 गहरा"),
                 Profile.LOOK_PHONE to tr(lang, "📱 Phone", "📱 फ़ोन जैसा")), p.look) { save(kid.profile.copy(look = it, name = name)) }
 
+            SectionTitle(tr(lang, "Effects", "चमक-दमक"))
+            Choice(listOf(Lite.AUTO to tr(lang, "📱 Auto", "📱 अपने-आप"), Lite.OFF to tr(lang, "✨ Full", "✨ पूरी"),
+                Lite.ON to tr(lang, "🍃 Lite", "🍃 हल्की")), p.effects) { save(kid.profile.copy(effects = it, name = name)) }
+            val en = tr(lang, "Lite: no moving pictures or shadows, for slow phones. Auto picks it on phones under 3 GB.",
+                "हल्की: चलती तस्वीरें और परछाईं बंद, धीमे फ़ोन के लिए। अपने-आप 3 GB से कम वाले फ़ोन पर इसे चुनता है।")
+            Text(en, style = MaterialTheme.typography.bodySmall.fit(en), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+
             SectionTitle(tr(lang, "Read answers aloud", "जवाब बोलकर सुनाओ"))
             Choice(listOf("on" to tr(lang, "🔊 Always", "🔊 हमेशा"), "off" to tr(lang, "Only when I speak", "जब मैं बोलूँ")),
                 if (p.readAloud) "on" else "off") { save(kid.profile.copy(readAloud = it == "on", name = name)) }
