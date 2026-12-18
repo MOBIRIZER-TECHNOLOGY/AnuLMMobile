@@ -38,9 +38,10 @@ import kotlinx.coroutines.withContext
 import java.text.DateFormat
 import java.util.Date
 
-/** The events stored on this phone, newest first and grouped by day, in words a parent reads, with "Delete all". */
+/** The events stored on this phone, newest first and grouped by day, in words a parent reads, with "Delete all" and,
+ *  when the app gives [onShare], "Share" (for example to send the log to the team after a problem). */
 @Composable
-fun EventsView(file: FileEventSink, lang: String, onClose: () -> Unit, modifier: Modifier = Modifier) {
+fun EventsView(file: FileEventSink, lang: String, onClose: () -> Unit, modifier: Modifier = Modifier, onShare: (() -> Unit)? = null) {
     val scope = rememberCoroutineScope()
     var events by remember { mutableStateOf<List<Event>>(emptyList()) }
     val day = remember { DateFormat.getDateInstance(DateFormat.MEDIUM) }
@@ -56,8 +57,11 @@ fun EventsView(file: FileEventSink, lang: String, onClose: () -> Unit, modifier:
                 Text(t("Stays on the phone. Questions and answers are not recorded.", "फ़ोन में ही रहती है। सवाल और जवाब दर्ज नहीं होते।"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
                 if (events.isEmpty()) Text(t("Nothing recorded yet.", "अभी कुछ दर्ज नहीं है।"), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                else OutlinedButton({ scope.launch { withContext(Dispatchers.IO) { file.clear() }; events = emptyList() } }) {
-                    Text(t("Delete all", "सब मिटाएँ"))
+                else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (onShare != null) OutlinedButton(onShare) { Text(t("Share", "भेजें")) }
+                    OutlinedButton({ scope.launch { withContext(Dispatchers.IO) { file.clear() }; events = emptyList() } }) {
+                        Text(t("Delete all", "सब मिटाएँ"))
+                    }
                 }
             }
             events.groupBy { day.format(Date(it.timeMs)) }.forEach { (d, list) ->

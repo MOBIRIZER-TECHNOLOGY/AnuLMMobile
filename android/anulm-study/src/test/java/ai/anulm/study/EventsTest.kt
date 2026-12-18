@@ -24,6 +24,8 @@ class EventsTest {
         assertTrue(dir.listFiles()!!.sumOf { it.length() } < 600)
         File(dir, "events.jsonl").appendText("{\"t\":1,\"ty")
         assertEquals(19L, f.recent().first().timeMs)
+        val lines = f.export().lines().filter { it.isNotBlank() }
+        assertEquals(19L, Event.fromJson(lines[lines.size - 2])!!.timeMs)   // oldest first; the cut line stays last
         f.clear()
         assertTrue(f.recent().isEmpty())
     }

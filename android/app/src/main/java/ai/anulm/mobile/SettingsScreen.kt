@@ -54,7 +54,7 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
     var activity by remember { mutableStateOf(false) }
     if (activity) {
         val ctx = androidx.compose.ui.platform.LocalContext.current
-        EventsView(DeviceEvents.get(ctx).file, lang, onClose = { activity = false })
+        EventsView(DeviceEvents.get(ctx).file, lang, onClose = { activity = false }, onShare = { shareActivity(ctx, lang) })
         return
     }
 
@@ -151,4 +151,17 @@ private fun Choice(options: List<Pair<String, String>>, chosen: String, onPick: 
             }
         }
     }
+}
+
+/** Sends the event log (ids, timings, error class names; never what the child typed or said) through the share sheet,
+ *  which the person picks the app for. Written to cache/share, served by the app's FileProvider. */
+private fun shareActivity(ctx: android.content.Context, lang: String) {
+    val dir = java.io.File(ctx.cacheDir, "share").apply { mkdirs() }
+    val f = java.io.File(dir, "anulm-activity.jsonl")
+    f.writeText("# AnuLM ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}), Android ${android.os.Build.VERSION.RELEASE}\n" +
+        DeviceEvents.get(ctx).file.export())
+    val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", f)
+    val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
+        .putExtra(android.content.Intent.EXTRA_STREAM, uri).addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    ctx.startActivity(android.content.Intent.createChooser(send, tr(lang, "Share activity", "गतिविधि भेजें")))
 }

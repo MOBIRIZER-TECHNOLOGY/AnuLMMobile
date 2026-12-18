@@ -54,6 +54,9 @@ class FileEventSink(private val dir: File, private val maxBytes: Long = 512L * 1
             .mapNotNull(Event::fromJson).asReversed()
 
     @Synchronized fun clear() { current.delete(); older.delete() }
+
+    /** Both files, oldest first, as one JSON-lines text: what "Share" sends. */
+    @Synchronized fun export(): String = listOf(older, current).filter { it.isFile }.joinToString("") { it.readText() }
 }
 
 /**
