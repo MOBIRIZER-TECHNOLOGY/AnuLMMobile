@@ -131,22 +131,25 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     @Volatile private var onlyWanted: StudyPack? = null
     private fun setOnly(p: StudyPack?) { onlyWanted = p; assistant?.only = p }
     @Volatile private var allowWanted: Set<String>? = null
-    /** The class whose packs the assistant reads (null: every pack, for adb test runs). Set by KidShell; the model
-     *  stays loaded when it changes, only the packs are read again (docs/CLASS_PACKS.md §5). */
+    /** The class whose packs are read (null: every pack, for adb test runs). Set by KidShell; when it changes only the
+     *  packs are read again, the model stays loaded (docs/CLASS_PACKS.md §5). The packs do not wait for the model:
+     *  Learn and Practice work from them alone. */
     @Volatile private var packClass: Int? = ProfileStore(PrefsKeyValue.of(app)).load().classNo
     @Volatile private var packsOf: Int? = -1
+    @Volatile private var loadedPacks: List<StudyPack> = emptyList()
     fun setPackClass(classNo: Int?) {
         packClass = classNo
-        val a = assistant ?: return
         if (packsOf == classNo) return
-        viewModelScope.launch(worker) { usePacks(a, classNo) }
+        viewModelScope.launch(worker) { if (packsOf != classNo) usePacks(assistant, classNo) }
     }
 
-    /** Reads [classNo]'s packs into [a] and the screens' lists; on the model's worker, so no answer reads half-swapped packs. */
-    private suspend fun usePacks(a: Assistant, classNo: Int?) {
+    /** Reads [classNo]'s packs into the screens' lists and [a] (when the model is loaded); on the model's worker, so no
+     *  answer reads half-swapped packs. */
+    private suspend fun usePacks(a: Assistant?, classNo: Int?) {
         val t0 = System.currentTimeMillis()
         val packs = runCatching { StudyPack.loadAll(getApplication(), classNo) }.onFailure { events.error("packs", it) }.getOrDefault(emptyList())
-        a.packs = packs
+        loadedPacks = packs
+        a?.packs = packs
         packsOf = classNo
         val study = packs.filter { it.demo == null }
         val info = study.map { p -> p.title to p.chunks.map { it.chapter }.filter { it.isNotBlank() }.distinct() }
@@ -406,7 +409,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val a = Assistant(AnuLMEngine(f.absolutePath, tok, adapter = adapter), kb, templates, toolCalls, multiStep)
             // tools switched off in the agent settings are left out of the tool-call grammar (Assistant.offTools)
             a.offTools = { AgentPrefs.TOOLS.filter { agentPrefs.mode(it) == AgentPrefs.Mode.OFF }.toSet() }
-            usePacks(a, packClass)
+            if (packsOf == packClass) a.packs = loadedPacks else usePacks(a, packClass)
             a.embedder = if (NativeGuard.translated) null else runCatching { Embedder.open(getApplication()) }.getOrNull()
             a.memory = memory
             memory.store.embedder = a.embedder?.let { GemmaQueryEmbedder(it) }
