@@ -42,6 +42,14 @@ downloads (model, Hindi ear, packs). Edges: `studied` (with steps, stars, last d
 (practice 80 %+), `told` (facts). Built on the phone from the stores whenever it is shown or a plan is made;
 nothing new is written except parent notes, which are FACT items tagged `by=parent`.
 
+### Skill map (built, 18 Dec)
+
+`Mastery.kt`: a skill is a topic of a chapter (a Learn step's chunk) or a word topic. Each first try updates a
+Bayesian Knowledge Tracing estimate (start 0.2, learn 0.15, slip 0.1, guess 0.3); a skill is पक्का after three right
+answers in a row with the estimate at 0.85 or more, फिर देखो after two misses, else सीख रहे. Stored in the kid
+preferences (`skill:<id>`); the chapter screen lists its topics with their level. `struggles_with` and `strong_in` in
+the graph come from here.
+
 ## 3. Parent section (बड़ों के लिए), behind a small maths gate
 
 Settings › बड़ों के लिए → a sum to solve (UI point 104) → the graph as lists by kind: what the child studied,

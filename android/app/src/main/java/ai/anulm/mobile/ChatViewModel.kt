@@ -142,6 +142,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     @Volatile private var packClass: Int? = ProfileStore(PrefsKeyValue.of(app)).load().classNo
     @Volatile private var packsOf: Int? = -1
     @Volatile private var loadedPacks: List<StudyPack> = emptyList()
+    /** Mastery per skill (topic), on the phone: the skill map the context graph and the plan read. */
+    val skills = Mastery.Store(PrefsKeyValue.of(app))
+
     /** The sum the child is trying (its message id), until it is revealed or a new question is asked. */
     private var openTry: Long? = null
 
@@ -1536,6 +1539,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val n = l.answer(text)
         lesson = n
         val f = n.feedback ?: return
+        // the skill map (Mastery): only the first try at a step counts, right or not
+        val s = l.step
+        if (s != null && l.tries == 0 && f.kind != Lesson.Kind.PICK)
+            skills.answered(Mastery.ofStep(l.packId, s.chunk, s.chapterNo), f.kind == Lesson.Kind.RIGHT)
         if (n.step != null && (f.kind == Lesson.Kind.RIGHT || f.kind == Lesson.Kind.REVEAL)) {
             // every finished step is saved at once (best kept), not only when the session ends
             val finished = n.results.size
