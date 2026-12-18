@@ -93,6 +93,20 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
                 vm.speaker.speak(SCREEN_SPEECH, tr(lang, "I will read like this.", "मैं ऐसे पढ़कर सुनाऊँगा।"), lang)
             }
 
+            SectionTitle(tr(lang, "Study reminder", "पढ़ाई की याद"))
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            fun remind(on: Boolean) { save(kid.profile.copy(studyReminder = on, name = name)); StudyReminder.sync(ctx, on) }
+            val ask = androidx.activity.compose.rememberLauncherForActivityResult(
+                androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted -> remind(granted) }
+            Choice(listOf("on" to tr(lang, "🔔 5 pm daily", "🔔 रोज़ शाम 5 बजे"), "off" to tr(lang, "Off", "बंद")),
+                if (p.studyReminder) "on" else "off") { v ->
+                val needsAsk = v == "on" && android.os.Build.VERSION.SDK_INT >= 33 && androidx.core.content.ContextCompat.checkSelfPermission(ctx,
+                    android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                if (needsAsk) ask.launch(android.Manifest.permission.POST_NOTIFICATIONS) else remind(v == "on")
+            }
+            val rn = tr(lang, "Only on days you have not studied yet.", "सिर्फ़ उन दिनों जब तुमने अभी पढ़ाई नहीं की।")
+            Text(rn, style = MaterialTheme.typography.bodySmall.fit(rn), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+
             SectionTitle(tr(lang, "Board", "बोर्ड"))
             Choice(listOf(Profile.BOARD_CBSE to "CBSE", Profile.BOARD_BIHAR to tr(lang, "Bihar Board", "बिहार बोर्ड")), p.board) { save(kid.profile.copy(board = it, name = name)) }
 

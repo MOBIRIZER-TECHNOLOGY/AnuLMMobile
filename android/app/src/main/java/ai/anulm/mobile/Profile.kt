@@ -23,6 +23,8 @@ data class Profile(
     /** How fast the voice reads (UI point 19): [SPEED_SLOW], [SPEED_NORMAL], [SPEED_FAST], or "" (not chosen: slow
      *  up to class 7, normal from class 8). */
     val voiceSpeed: String = "",
+    /** The 5 pm study reminder (StudyReminder.kt); off until the child turns it on. */
+    val studyReminder: Boolean = false,
 ) {
     /** The chosen speed, or the class's default when none was chosen. */
     fun speed(): String = voiceSpeed.takeIf { it in SPEEDS } ?: if (classNo <= 7) SPEED_SLOW else SPEED_NORMAL
@@ -100,6 +102,7 @@ class ProfileStore(val kv: KeyValue) {
         readAloud = kv.getBool(READ_ALOUD, true),
         look = kv.getString(LOOK)?.takeIf { it in Profile.LOOKS } ?: Profile.LOOK_BRIGHT,
         voiceSpeed = kv.getString(VOICE_SPEED)?.takeIf { it in Profile.SPEEDS }.orEmpty(),
+        studyReminder = kv.getBool(STUDY_REMINDER, false),
     )
 
     fun save(p: Profile) {
@@ -111,6 +114,7 @@ class ProfileStore(val kv: KeyValue) {
         kv.putBool(READ_ALOUD, p.readAloud)
         kv.putString(LOOK, p.look.takeIf { it in Profile.LOOKS } ?: Profile.LOOK_BRIGHT)
         kv.putString(VOICE_SPEED, p.voiceSpeed.takeIf { it in Profile.SPEEDS }.orEmpty())
+        kv.putBool(STUDY_REMINDER, p.studyReminder)
     }
 
     /** Shows onboarding again on the next start; keeps the answers (they are the defaults), the days and stars. */
@@ -145,7 +149,7 @@ class ProfileStore(val kv: KeyValue) {
         private const val BOARD = "board"; private const val CLASS = "class"; private const val NAME = "name"
         private const val AVATAR = "avatar"; private const val DONE = "onboarded"; private const val DAYS = "days"
         private const val LAST = "last"; private const val READ_ALOUD = "read_aloud"; private const val LOOK = "look"
-        private const val VOICE_SPEED = "voice_speed"
+        private const val VOICE_SPEED = "voice_speed"; private const val STUDY_REMINDER = "study_reminder"
         const val KEEP_DAYS = 60
     }
 }

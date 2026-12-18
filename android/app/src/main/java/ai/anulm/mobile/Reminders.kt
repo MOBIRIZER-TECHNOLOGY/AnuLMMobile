@@ -76,7 +76,12 @@ object Reminders {
 
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) { Reminders.rearmAll(ctx); return }
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
+            Reminders.rearmAll(ctx)
+            StudyReminder.sync(ctx, ProfileStore(PrefsKeyValue.of(ctx)).load().studyReminder)
+            return
+        }
+        if (intent.action == StudyReminder.ACTION) { StudyReminder.fire(ctx); return }
         Reminders.channel(ctx)
         val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val n = android.app.Notification.Builder(ctx, Reminders.CHANNEL)
