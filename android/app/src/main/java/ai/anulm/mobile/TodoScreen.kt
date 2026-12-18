@@ -141,7 +141,7 @@ private fun Task(text: String, sub: String, done: Boolean, tone: Long, onToggle:
                 textDecoration = if (done) TextDecoration.LineThrough else null)
             if (sub.isNotEmpty()) Text(sub, style = Caption, color = c.onSurfaceVariant)
         }
-        if (onDelete != null) IconButton(onDelete) { Icon(Icons.Rounded.Close, null, tint = c.onSurfaceVariant) }
+        if (onDelete != null) IconButton(onDelete) { Icon(Icons.Rounded.Close, (if (text.any { it in 'ऀ'..'ॿ' }) "हटाओ: " else "Delete: ") + text, tint = c.onSurfaceVariant) }
     }
 }
 

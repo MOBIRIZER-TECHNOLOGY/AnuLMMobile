@@ -141,7 +141,7 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
 
         // ---------------------------------------------------------------- the child
         SectionTitle(tr(lang, "Child", "बच्चा"))
-        val style = when (p.learnStyle) { LearnStyle.SHORT -> tr(lang, "short", "छोटा"); LearnStyle.STEPS -> tr(lang, "step by step", "कदम-दर-कदम"); else -> tr(lang, "full", "पूरा") }
+        val style = when (p.learnStyle) { LearnStyle.SHORT -> tr(lang, "short", "छोटा"); LearnStyle.STEPS -> tr(lang, "step by step", "कदम-कदम"); else -> tr(lang, "full", "पूरा") }
         val board = if (p.board == Profile.BOARD_BIHAR) tr(lang, "Bihar Board", "बिहार बोर्ड") else "CBSE"
         InfoCard(tr(lang, "Class ${p.classNo} · $board · answers: $style", "कक्षा ${p.classNo} · $board · जवाब: $style"),
             tr(lang, "Change", "बदलो")) { kid.go(Route.Settings) }
@@ -318,7 +318,7 @@ private fun SkillLine(r: ParentView.SkillRow, lang: String, onDelete: () -> Unit
         .heightIn(min = 52.dp).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
             Text(r.name, style = MaterialTheme.typography.bodyMedium.fit(r.name), maxLines = 2)
-            Text(tr(lang, "${r.tries} answers", "${r.tries} जवाब"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr(lang, if (r.tries == 1) "1 answer" else "${r.tries} answers", "${r.tries} जवाब"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(badge, Modifier.clip(RoundedCornerShape(50)).background(soft(tone)).padding(horizontal = 10.dp, vertical = 3.dp),
             style = MaterialTheme.typography.labelMedium.fit(badge), color = onSoft(tone), fontWeight = FontWeight.SemiBold)

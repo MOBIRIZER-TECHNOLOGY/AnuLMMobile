@@ -144,7 +144,7 @@ private fun LangStep(lang: String, onPick: (String) -> Unit) {
     Mascot()
     Question("नमस्ते! Hello!", "अपनी भाषा चुनो · Choose your language")
     for ((code, big, small, emoji, color) in listOf(
-        Five("hi", "हिंदी", "Hindi", "🇮🇳", 0xFFFF7A00), Five("en", "English", "अंग्रेज़ी", "🔤", 0xFF2979FF))) {
+        Five("hi", "हिंदी", "Hindi", "🇮🇳", 0xFFC85A00), Five("en", "English", "अंग्रेज़ी", "🔤", 0xFF1E5FD8))) {
         PickCard(selected = lang == code, color = color, onClick = { onPick(code) }, label = big) {
             Text(emoji, fontSize = 34.sp)
             Spacer(Modifier.width(16.dp))

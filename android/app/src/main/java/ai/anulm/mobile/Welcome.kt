@@ -55,7 +55,7 @@ import kotlin.math.absoluteValue
  * read, whichever is later, and never longer than [MAX_MS]. With "Remove animations" on it is a still frame.
  */
 @Composable
-fun AppSplash(ready: Boolean, onDone: () -> Unit) {
+fun AppSplash(ready: Boolean, lang: String = "hi", onDone: () -> Unit) {
     val still = reduceMotion()
     val drop = remember { Animatable(if (still) 0f else -260f) }
     val turn = remember { Animatable(if (still) 0f else 70f) }
@@ -104,12 +104,14 @@ fun AppSplash(ready: Boolean, onDone: () -> Unit) {
                     Text("LM", color = Brand.Marigold, fontSize = 46.sp, fontWeight = FontWeight.Black)
                 }
                 Spacer(Modifier.height(10.dp))
-                Text("पढ़ो · पूछो · सीखो", color = Color.White, fontSize = 18.sp, fontFamily = Devanagari, fontWeight = FontWeight.SemiBold,
+                Text(tr(lang, "Read · Ask · Learn", "पढ़ो · पूछो · सीखो"), color = Color.White, fontSize = 18.sp, fontFamily = Devanagari, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.16f)).padding(horizontal = 18.dp, vertical = 6.dp))
             }
         }
-        Text("तुम्हारा पढ़ाई का साथी · बिना इंटरनेट", color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp, fontFamily = Devanagari,
-            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 28.dp).graphicsLayer { alpha = words.value })
+        // on a dark pill: the bottom of the gradient is saffron, where white text alone is too faint
+        Text(tr(lang, "Your study buddy · works offline", "तुम्हारा पढ़ाई का साथी · बिना इंटरनेट"), color = Color.White, fontSize = 14.sp, fontFamily = Devanagari,
+            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 28.dp).graphicsLayer { alpha = words.value }
+                .clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.22f)).padding(horizontal = 14.dp, vertical = 5.dp))
     }
 }
 
@@ -121,9 +123,9 @@ private const val MAX_MS = 2200L
 private data class TourPage(val emoji: String, val tone: Long, val en: String, val hi: String, val subEn: String, val subHi: String)
 
 private val TOUR = listOf(
-    TourPage("📚", 0xFFFF7A00, "Study", "पढ़ो", "Your class's subjects, today's lesson and your stars.", "अपनी कक्षा के विषय, आज का पाठ और तुम्हारे सितारे।"),
+    TourPage("📚", 0xFFC85A00, "Study", "पढ़ो", "Your class's subjects, today's lesson and your stars.", "अपनी कक्षा के विषय, आज का पाठ और तुम्हारे सितारे।"),
     TourPage("📷", 0xFF2E7D32, "Check", "जाँचो", "Take a photo of your written answer: every line gets checked.", "लिखे उत्तर की फ़ोटो लो: हर लाइन जँचेगी।"),
-    TourPage("🗣️", 0xFF1E88E5, "Language", "भाषा", "A new word every day, and English by speaking.", "रोज़ एक नया शब्द, और बोलकर English।"),
+    TourPage("🗣️", 0xFF1565C0, "Language", "भाषा", "A new word every day, and English by speaking.", "रोज़ एक नया शब्द, और बोलकर English।"),
     TourPage("😊", 0xFF7C4DFF, "Me", "मेरा", "Your progress and settings. Everything stays on this phone.", "तुम्हारी प्रगति और सेटिंग। सब कुछ इसी फ़ोन पर रहता है।"),
 )
 

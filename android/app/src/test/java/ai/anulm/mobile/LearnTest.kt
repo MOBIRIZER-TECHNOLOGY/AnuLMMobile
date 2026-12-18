@@ -11,6 +11,24 @@ class LearnTest {
     private fun step(type: String, q: String, answer: String, accept: List<List<String>>, options: List<String> = emptyList(), lang: String = "en") =
         Learn.Step("s", 1, "Ch", lang, 1, "c", "A bit.", type, q, options, answer, accept, "hint", "explain")
 
+    // ------------------------------------------------------------------ guess first
+    @Test fun guessTheLastChoiceQuestionFirstThenFindOut() {
+        val short = step("short", "Name it", "x", listOf(listOf("x")))
+        val mcq1 = step("mcq", "First?", "A", listOf(listOf("a")), listOf("A", "B"))
+        val mcq2 = step("mcq", "Which nutrient gives energy?", "Carbohydrates", listOf(listOf("carbohydrate")), listOf("Carbohydrates", "Water"))
+        var l = Lesson("p", "T", "en", 1, "Ch", listOf(mcq1, short, mcq2))
+        assertEquals(mcq2, l.guessStep)
+        assertTrue(l.needsGuess); assertNull(l.guessRight)
+        l = l.copy(guess = "Water")
+        assertFalse(l.needsGuess); assertEquals(false, l.guessRight)
+        assertEquals(true, l.copy(guess = "Carbohydrates").guessRight)
+        // skipped: no card, nothing to reveal
+        assertNull(l.copy(guess = "").guessRight)
+        // a resumed lesson (answers kept) or one without a choice question never asks
+        assertFalse(Lesson("p", "T", "en", 1, "Ch", listOf(mcq1, short), results = listOf(1), i = 1).needsGuess)
+        assertFalse(Lesson("p", "T", "en", 1, "Ch", listOf(short)).needsGuess)
+    }
+
     // ------------------------------------------------------------------ answers
     @Test fun mcqGoesByTheOptionNamed() {
         val s = step("mcq", "Which nutrient gives energy?", "Carbohydrates", listOf(listOf("carbohydrate", "carbs")),

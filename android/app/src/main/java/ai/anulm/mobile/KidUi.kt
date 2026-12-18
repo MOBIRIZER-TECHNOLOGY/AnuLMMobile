@@ -272,7 +272,7 @@ fun isDark() = MaterialTheme.colorScheme.background.let { (it.red + it.green + i
 fun soft(c: Long): Color = if (isDark()) Color(c).copy(alpha = 0.28f) else Color(c).copy(alpha = 0.14f)
 
 @Composable @ReadOnlyComposable
-fun onSoft(c: Long): Color = if (isDark()) lerpWhite(Color(c), 0.55f) else lerpBlack(Color(c), 0.25f)
+fun onSoft(c: Long): Color = if (isDark()) lerpWhite(Color(c), 0.55f) else lerpBlack(Color(c), 0.4f)   // 0.25 left orange and cyan text near 4:1
 
 private fun lerpWhite(c: Color, t: Float) = Color(c.red + (1 - c.red) * t, c.green + (1 - c.green) * t, c.blue + (1 - c.blue) * t)
 private fun lerpBlack(c: Color, t: Float) = Color(c.red * (1 - t), c.green * (1 - t), c.blue * (1 - t))

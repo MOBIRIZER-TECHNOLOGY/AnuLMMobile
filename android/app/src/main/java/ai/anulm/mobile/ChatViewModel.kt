@@ -1678,6 +1678,14 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         return lesson
     }
 
+    /** The child's guess before the lesson ("" = skipped); the answer opens at that step and at the end. */
+    fun learnGuess(option: String) {
+        val l = lesson ?: return
+        if (!l.needsGuess) return
+        lesson = l.copy(guess = option)
+        events.log(EventType.ANSWER_SHOWN, EventKey.SOURCE to if (option.isEmpty()) "GUESS_SKIP" else "GUESS", EventKey.DURATION_MS to 0)
+    }
+
     /** The child's answer to the step on screen (typed, tapped or heard). */
     fun learnAnswer(text: String) {
         val l = lesson ?: return

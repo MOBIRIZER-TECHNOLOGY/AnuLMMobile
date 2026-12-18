@@ -81,7 +81,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(hi, style = MaterialTheme.typography.labelLarge.fit(hi), color = MaterialTheme.colorScheme.onSurfaceVariant)
                             // "फिर सुनाओ" (UI point 17) beside the greeting, so the name and class keep their width
-                            Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
+                            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {   // 48 dp: a child's finger
                                 ReplayButton(tr(lang, "Hello ${p.name}. What shall we do? Check your copy, ask, scan a page, or read aloud.",
                                     "नमस्ते ${p.name}। आज क्या करें? कॉपी जँचवाओ, कुछ पूछो, पेज स्कैन करो, या बोलकर पढ़ो।"), lang)
                             }
@@ -100,7 +100,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                         }
                     }
                     LangToggle(lang) { vm.lang = it }
-                    IconButton(onClick = { kid.go(Route.Settings) }) { Icon(Icons.Rounded.Settings, tr(lang, "Settings", "सेटिंग")) }
+                    IconButton(onClick = { kid.go(Route.Settings) }) { Icon(Icons.Rounded.Settings, tr(lang, "Settings", "सेटिंग्स")) }
                 }
                 Spacer(Modifier.height(14.dp))
                 // wraps instead of scrolling: a chip cut at the edge ("My progres") does not look like it scrolls
@@ -231,7 +231,7 @@ fun SubjectCard(s: KidSubject, lang: String, fraction: Float, stars: Int, modifi
                 Spacer(Modifier.height(10.dp))
                 val name = s.name(lang)
                 Text(name, style = MaterialTheme.typography.titleLarge.fit(name), fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2)
-                val n = tr(lang, "${s.chapters.size} chapters", "${s.chapters.size} अध्याय") + if (stars > 0) "  ⭐ $stars" else ""
+                val n = tr(lang, if (s.chapters.size == 1) "1 chapter" else "${s.chapters.size} chapters", "${s.chapters.size} अध्याय") + if (stars > 0) "  ⭐ $stars" else ""
                 Text(n, style = MaterialTheme.typography.bodySmall.fit(n), color = Color.White.copy(alpha = 0.92f))
                 Spacer(Modifier.height(8.dp))
                 FillBar(fraction, Color.White, track = Color.White.copy(alpha = 0.3f), height = 6.dp)

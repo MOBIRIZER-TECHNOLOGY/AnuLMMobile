@@ -210,7 +210,7 @@ private fun SkillList(levels: List<Pair<String, Mastery.Level>>, lang: String) {
             Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.fit(name), maxLines = 2)
             val (emoji, en, hi, tone) = when (lv) {
                 Mastery.Level.STRONG -> Badge4("✅", "Strong", "पक्का", 0xFF2E7D32)
-                Mastery.Level.LEARNING -> Badge4("🌱", "Learning", "सीख रहे", 0xFF1E88E5)
+                Mastery.Level.LEARNING -> Badge4("🌱", "Learning", "सीख रहा", 0xFF1E88E5)
                 Mastery.Level.WEAK -> Badge4("🔁", "Again", "फिर देखो", 0xFFE65100)
                 Mastery.Level.NEW -> Badge4("✨", "New", "नया", 0xFF757575)
             }

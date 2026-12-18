@@ -61,7 +61,7 @@ fun WordTopicsScreen(vm: ChatViewModel, kid: KidViewModel) {
                 val stars = kid.words.stars(t.id)
                 val title = tr(lang, t.title, t.titleHi)
                 TapCard({ kid.go(Route.Words(t.id)) }, m, color = soft(WORDS_TONE), shape = RoundedCornerShape(22.dp),
-                    label = "$title, ${tr(lang, "$stars stars", "$stars सितारे")}") {
+                    label = "$title, ${tr(lang, if (stars == 1) "1 star" else "$stars stars", if (stars == 1) "1 सितारा" else "$stars सितारे")}") {
                     Column(Modifier.fillMaxWidth().heightIn(min = 112.dp).padding(14.dp)) {
                         Text(t.emoji, fontSize = 30.sp)
                         Spacer(Modifier.height(6.dp))
@@ -117,7 +117,7 @@ fun WordQuizScreen(vm: ChatViewModel, kid: KidViewModel, topicId: String) {
                 val state = when { picked == null -> 0; i == q.answer -> 1; i == picked -> 2; else -> 0 }
                 val border = when (state) { 1 -> Color(0xFF2E7D32); 2 -> Color(0xFFC62828); else -> MaterialTheme.colorScheme.outlineVariant }
                 TapCard({ if (picked == null) { picked = i; if (i == q.answer) right++; kid.skills.answered("words:${topic.id}", i == q.answer); say(q.word.en) } }, Modifier.fillMaxWidth().padding(bottom = 10.dp),
-                    color = if (state == 1) Color(0xFFE8F5E9) else MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(18.dp), label = c) {
+                    color = if (state == 1) soft(0xFF2E7D32) else MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(18.dp), label = c) {
                     Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).border(2.dp, border, RoundedCornerShape(18.dp)).padding(horizontal = 18.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Text(c, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge.fit(c))
@@ -129,8 +129,9 @@ fun WordQuizScreen(vm: ChatViewModel, kid: KidViewModel, topicId: String) {
             if (picked != null) {
                 val ok = picked == q.answer
                 val head = if (ok) tr(lang, "Well done! ⭐", "शाबाश! ⭐") else tr(lang, "It is: ${q.word.en} = ${q.word.hi}", "सही जवाब: ${q.word.en} = ${q.word.hi}")
+                // themed tints: the fixed light ones were unreadable in dark mode
                 Column(Modifier.fillMaxWidth().padding(top = 4.dp).clip(RoundedCornerShape(18.dp))
-                    .background(if (ok) Color(0xFFE8F5E9) else Color(0xFFFFF3E0)).padding(16.dp)) {
+                    .background(if (ok) soft(0xFF2E7D32) else soft(0xFFEF6C00)).padding(16.dp)) {
                     Text(head, style = MaterialTheme.typography.titleMedium.fit(head), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(6.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {

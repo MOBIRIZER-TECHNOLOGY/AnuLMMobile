@@ -96,7 +96,7 @@ fun MeScreen(vm: ChatViewModel, kid: KidViewModel) {
                 HubRow(Icons.Rounded.Psychology, tr(lang, "What I remember", "मुझे क्या याद है"), tr(lang, "See it, delete it", "देखो, मिटाओ"),
                     0xFFEF6C00, Modifier.enter(3)) { kid.go(Route.Memory) }
                 Spacer(Modifier.height(10.dp))
-                HubRow(Icons.Rounded.Settings, tr(lang, "Settings", "सेटिंग"), tr(lang, "Name, class, language, voice", "नाम, कक्षा, भाषा, आवाज़"),
+                HubRow(Icons.Rounded.Settings, tr(lang, "Settings", "सेटिंग्स"), tr(lang, "Name, class, language, voice", "नाम, कक्षा, भाषा, आवाज़"),
                     0xFF546E7A, Modifier.enter(4)) { kid.go(Route.Settings) }
             }
         }

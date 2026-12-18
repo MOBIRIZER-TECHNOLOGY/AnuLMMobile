@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -62,7 +63,7 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
     }
 
     Column(Modifier.fillMaxSize()) {
-        KidTopBar(tr(lang, "Settings", "सेटिंग"), lang, onBack = { save(kid.profile.copy(name = name)); kid.back() }, icon = androidx.compose.material.icons.Icons.Rounded.Settings)
+        KidTopBar(tr(lang, "Settings", "सेटिंग्स"), lang, onBack = { save(kid.profile.copy(name = name)); kid.back() }, icon = androidx.compose.material.icons.Icons.Rounded.Settings)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 AvatarBubble(p.avatar, 72.dp, lang = lang)
@@ -148,8 +149,17 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
                 bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface,
                 sub = tr(lang, "Nothing is deleted: stars and progress stay.", "कुछ नहीं मिटता: सितारे और प्रगति बने रहते हैं।"))
             Spacer(Modifier.height(10.dp))
-            BigButton("🔒", tr(lang, "Everything stays on this phone", "सब कुछ इसी फ़ोन पर रहता है"), {}, bg = soft(0xFF43A047), fg = onSoft(0xFF43A047),
-                sub = tr(lang, "Your name, buddy, questions and progress are never sent anywhere.", "तुम्हारा नाम, साथी, सवाल और प्रगति कहीं नहीं भेजे जाते।"))
+            // information, not a button: a card that looked tappable but did nothing
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(soft(0xFF43A047)).padding(horizontal = 18.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Text("🔒", fontSize = 26.sp); Spacer(Modifier.width(14.dp))
+                Column {
+                    val head = tr(lang, "Everything stays on this phone", "सब कुछ इसी फ़ोन पर रहता है")
+                    Text(head, style = MaterialTheme.typography.titleMedium.fit(head), color = onSoft(0xFF43A047), fontWeight = FontWeight.Bold)
+                    val sub = tr(lang, "Your name, buddy, questions and progress are never sent anywhere.", "तुम्हारा नाम, साथी, सवाल और प्रगति कहीं नहीं भेजे जाते।")
+                    Text(sub, style = MaterialTheme.typography.bodySmall.fit(sub), color = onSoft(0xFF43A047))
+                }
+            }
             Spacer(Modifier.height(24.dp))
             Spacer(Modifier.navigationBarsPadding())
         }

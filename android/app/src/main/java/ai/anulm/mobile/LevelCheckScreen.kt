@@ -75,7 +75,7 @@ fun LevelCheckScreen(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                 val state = when { picked == null -> 0; o == q.answer -> 1; o == picked -> 2; else -> 0 }
                 val border = when (state) { 1 -> Color(0xFF2E7D32); 2 -> Color(0xFFC62828); else -> MaterialTheme.colorScheme.outlineVariant }
                 TapCard({ if (picked == null) picked = o }, Modifier.fillMaxWidth().padding(bottom = 10.dp),
-                    color = if (state == 1) Color(0xFFE8F5E9) else MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(18.dp), label = o) {
+                    color = if (state == 1) soft(0xFF2E7D32) else MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(18.dp), label = o) {
                     Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).border(2.dp, border, RoundedCornerShape(18.dp)).padding(horizontal = 20.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Text(o, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)

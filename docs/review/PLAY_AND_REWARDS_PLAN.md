@@ -33,3 +33,10 @@ interest because of uncertainty, so study should have "what happens next".
 | 12 | Weekly card for parents, daily time cap | In the parents' section: this week's minutes, lessons, words, reading speed; a cap (off, 30, 45, 60 min) after which अनु says "आज बहुत पढ़ लिया, कल मिलते हैं!" | Parents stay in charge | S-M | 12 |
 
 Not done on purpose: random rewards, leaderboards against other children, streak-loss warnings, ads, pushes.
+
+## Built: पहले अंदाज़ा लगाओ (19 Dec)
+
+A fresh lesson opens with one question from its end: "पहले अंदाज़ा लगाओ!" No marks, a skip button.
+When the child reaches that step, a chip says "यही था तुम्हारा अंदाज़े वाला सवाल! तुमने कहा था: …".
+The summary shows what they guessed and the right answer, with अनु cheering if they were right.
+A resumed lesson never asks again. Checked on the OPPO: `screens/guess/1_guess_card.jpg`, `2_step_chip.jpg`, `3_reveal.jpg`.

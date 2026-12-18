@@ -122,7 +122,7 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
       }
       // first-run tour over the home screen, then the opening over everything on a cold start (Welcome.kt)
       if (kid.showTour && nav.top == Route.Home) KidTour(lang) { kid.tourDone() }
-      if (!kid.splashDone && !kid.devChat) AppSplash(kid.loaded) { kid.splashDone = true }
+      if (!kid.splashDone && !kid.devChat) AppSplash(kid.loaded, lang) { kid.splashDone = true }
     }
     }
 }

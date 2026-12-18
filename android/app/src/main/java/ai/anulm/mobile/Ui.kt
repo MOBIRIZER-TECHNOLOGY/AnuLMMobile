@@ -1224,7 +1224,7 @@ internal fun NoteBar(text: String, onClose: (() -> Unit)? = null, action: String
         // UI point 89: one button that does the fix ("take the photo again", "open settings")
         if (action != null && onAction != null) FilledTonalButton(onClick = onAction, Modifier.padding(start = 6.dp).heightIn(min = 44.dp),
             contentPadding = PaddingValues(horizontal = 12.dp)) { Text(action, style = MaterialTheme.typography.labelLarge, maxLines = 2) }
-        if (onClose != null) IconButton(onClick = onClose, Modifier.size(36.dp)) { Icon(Icons.Rounded.Close, null, Modifier.size(18.dp), tint = ex.onCaution) }
+        if (onClose != null) IconButton(onClick = onClose, Modifier.size(48.dp)) { Icon(Icons.Rounded.Close, if (text.any { it in 'ऀ'..'ॿ' }) "बंद करो" else "Close", Modifier.size(18.dp), tint = ex.onCaution) }
     }
 }
 

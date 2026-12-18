@@ -342,6 +342,9 @@ object Learn {
     private val AGAIN_EN = listOf("Not quite. ", "Almost! ", "Good try. ")
     private val AGAIN_HI = listOf("थोड़ा सा चूक गए। ", "लगभग! ", "अच्छी कोशिश। ")
 
+    /** The question to guess before learning: the lesson's last choice question (the newest idea of the chapter). */
+    fun guessFor(steps: List<Step>): Step? = steps.lastOrNull { it.type == "mcq" && it.options.size >= 2 }
+
     fun praise(lang: String, n: Int): String = (if (lang == "hi") PRAISE_HI else PRAISE_EN).let { it[Math.floorMod(n, it.size)] }
     fun again(lang: String, n: Int): String = (if (lang == "hi") AGAIN_HI else AGAIN_EN).let { it[Math.floorMod(n, it.size)] }
 }
@@ -352,11 +355,21 @@ object Learn {
  */
 data class Lesson(val packId: String, val title: String, val lang: String, val chapterNo: Int, val chapter: String,
                   val steps: List<Learn.Step>, val i: Int = 0, val tries: Int = 0, val results: List<Int> = emptyList(),
-                  val feedback: Feedback? = null) {
+                  val feedback: Feedback? = null, val guess: String? = null) {
     enum class Kind { RIGHT, RETRY, REVEAL, PICK }
     data class Feedback(val kind: Kind, val text: String, val given: String)
 
     val done: Boolean get() = i >= steps.size
+
+    // "पहले अंदाज़ा लगाओ" (docs/review/PLAY_AND_REWARDS_PLAN.md #1): before a fresh lesson the child guesses the
+    // answer to its last choice question, unmarked; the answer stays open until that step, and the end says whether
+    // the guess was right. [guess] is null before the child chose, "" when they skipped.
+    /** The step whose answer the child guesses first, if the lesson has a choice question. */
+    val guessStep: Learn.Step? get() = Learn.guessFor(steps)
+    /** Show the guess card now: a fresh lesson (nothing answered yet) with a choice question, not yet guessed. */
+    val needsGuess: Boolean get() = guess == null && results.isEmpty() && i == 0 && guessStep != null
+    /** The guess was right (null when there was no guess). */
+    val guessRight: Boolean? get() = guess?.takeIf { it.isNotEmpty() }?.let { g -> guessStep?.let { Learn.judge(it, g) == Learn.Verdict.RIGHT } }
     val step: Learn.Step? get() = steps.getOrNull(i)
     /** One star for each step answered right (first or second try). */
     val stars: Int get() = results.count { it > 0 }
