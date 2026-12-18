@@ -863,6 +863,14 @@ private fun AnswerView(m: ChatViewModel.Msg, uiLang: String, vm: ChatViewModel) 
                 a.kind == Assistant.Kind.READ -> ReadCard(a, lang, glow = m.id to spoken)
                 a.kind == Assistant.Kind.CALC && m.hidden -> HintCard(m.tutor!!, uiLang) { vm.reveal(m.id) }
                 a.kind == Assistant.Kind.CALC -> CalcCard(a, lang)
+                a.kind == Assistant.Kind.NOTE && m.choices.isNotEmpty() -> Column {
+                    NoteCard(a.text, glow = m.id to spoken)
+                    Spacer(Modifier.height(8.dp))
+                    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for ((key, label) in m.choices) androidx.compose.material3.FilledTonalButton({ vm.choose(m.id, key) }) { Text(label) }
+                    }
+                }
                 a.kind == Assistant.Kind.NOTE -> NoteCard(a.text, glow = m.id to spoken)
                 a.kind == Assistant.Kind.LOOK -> FreeCard(a.text, lang, streaming = false, stopped = false, note = S.photoNote.of(lang), trust = Trust.PHOTO)
                 a.kind == Assistant.Kind.ACT -> ActionCards(m, lang, vm)

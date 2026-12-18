@@ -187,7 +187,7 @@ object KidSuggest {
             }
             return chs.take(4).map { explain(it.title(lang)) }
         }
-        return kid.classSubjects.ifEmpty { kid.subjects }.mapNotNull { s -> s.chapters.firstOrNull()?.let { ch -> ch.topics(lang).firstOrNull()?.let { about(it) } ?: explain(ch.title(lang)) } }.take(4)
+        return listOf(tr(lang, "Make my plan", "मेरा प्लान बनाओ")) + kid.classSubjects.ifEmpty { kid.subjects }.mapNotNull { s -> s.chapters.firstOrNull()?.let { ch -> ch.topics(lang).firstOrNull()?.let { about(it) } ?: explain(ch.title(lang)) } }.take(4)
     }
 }
 

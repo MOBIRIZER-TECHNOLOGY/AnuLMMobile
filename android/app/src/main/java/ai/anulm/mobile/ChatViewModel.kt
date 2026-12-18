@@ -42,6 +42,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val actions: List<Action> = emptyList(),   // the agent's steps, when the message was a command
         val anim: String? = null,           // a live animation scene for the answer (Anim, assets/anim/engine.html)
         val tutor: HintFirst.Tutor? = null, // a sum the child tries first; the answer shows once revealed (HintFirst)
+        val choices: List<Pair<String, String>> = emptyList(),   // tap-to-answer chips (key, label): the plan talk
     ) {
         /** What is read aloud and shown: the hint while the child is still trying, else the answer. */
         val hidden: Boolean get() = tutor != null && !tutor.revealed
@@ -142,6 +143,73 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     @Volatile private var packClass: Int? = ProfileStore(PrefsKeyValue.of(app)).load().classNo
     @Volatile private var packsOf: Int? = -1
     @Volatile private var loadedPacks: List<StudyPack> = emptyList()
+    // ---------------------------------------------------------------- "मेरा प्लान बनाओ" (StudyPlan.kt)
+    private data class PlanTalk(val ask: StudyPlan.Ask, val hard: String? = null, val minutes: Int = 20, val exam: Boolean = false)
+    private var planTalk: PlanTalk? = null
+    private val PLAN_ASK = Regex("""प्लान\s*(बनाओ|बना\s*दो|बनाइए|बनाना)|\bmake\s+(a\s+|my\s+)?(study\s+)?plan\b|\bplan\s+bana""", RegexOption.IGNORE_CASE)
+
+    private fun t(en: String, hi: String) = if (lang == "hi") hi else en
+    /** The class's subject packs (the Class 6 ones are also demo packs, so no demo filter here). */
+    private fun studyPacks() = allPacks
+    private fun shortTitle(p: StudyPack) = p.titleIn(lang).replace(Regex("""^(कक्षा|Class)\s*\d+\s*"""), "")
+
+    private fun say(text: String, choices: List<Pair<String, String>> = emptyList()) {
+        val l = if (text.any { it in 'ऀ'..'ॿ' }) "hi" else "en"
+        messages.add(Msg(nextId++, user = false, text = text, answer = Assistant.Answer(Assistant.Kind.NOTE, l, text), choices = choices))
+    }
+
+    private fun startPlanTalk(q: String) {
+        messages.add(Msg(nextId++, user = true, text = q))
+        val subjects = studyPacks().map { p -> p.id to shortTitle(p) }
+        planTalk = PlanTalk(StudyPlan.Ask.HARD)
+        say(t("Let's make your plan together. Which subject feels hard?", "चलो साथ में तुम्हारा प्लान बनाते हैं। कौन सा विषय मुश्किल लगता है?"),
+            subjects + ("none" to t("All are fine", "सब ठीक है")))
+        busy = false
+    }
+
+    /** A chip tapped in the plan talk. */
+    fun choose(msgId: Long, key: String) {
+        val talk = planTalk ?: return
+        val m = messages.firstOrNull { it.id == msgId } ?: return
+        val label = m.choices.firstOrNull { it.first == key }?.second ?: return
+        update(msgId) { it.copy(choices = emptyList()) }
+        messages.add(Msg(nextId++, user = true, text = label))
+        when (talk.ask) {
+            StudyPlan.Ask.HARD -> {
+                planTalk = talk.copy(ask = StudyPlan.Ask.MINUTES, hard = key.takeIf { it != "none" })
+                say(t("How many minutes a day can you study?", "रोज़ कितने मिनट पढ़ सकते हो?"),
+                    listOf("10" to t("10 minutes", "10 मिनट"), "20" to t("20 minutes", "20 मिनट"), "30" to t("30 minutes", "30 मिनट")))
+            }
+            StudyPlan.Ask.MINUTES -> {
+                planTalk = talk.copy(ask = StudyPlan.Ask.EXAM, minutes = key.toIntOrNull() ?: 20)
+                say(t("Is there an exam or a test soon?", "क्या जल्दी कोई परीक्षा या टेस्ट है?"),
+                    listOf("yes" to t("Yes, soon", "हाँ, जल्दी"), "no" to t("No", "नहीं")))
+            }
+            StudyPlan.Ask.EXAM, StudyPlan.Ask.DONE -> { planTalk = null; makePlan(talk.copy(exam = key == "yes")) }
+        }
+    }
+
+    private fun makePlan(talk: PlanTalk) {
+        val chs = studyPacks().flatMap { p ->
+            p.chunks.groupBy { it.chapterNo }.filterKeys { it > 0 }.toSortedMap().map { (no, cs) ->
+                val pr = progress.chapter(p.id, no)
+                val name = cs.firstOrNull { it.lang == lang }?.chapter ?: cs.first().chapter
+                val weak = cs.any { skills.get("${p.id}:${it.id}").level == Mastery.Level.WEAK }
+                StudyPlan.Ch(p.id, shortTitle(p), no, name, if (pr.stepsTotal > 0) pr.stepsDone / pr.stepsTotal.toFloat() else 0f, weak, pr.bestPracticePct >= 0)
+            }
+        }
+        val wp = Words.Progress(PrefsKeyValue.of(getApplication()))
+        val words = Words.load(getApplication()).sortedBy { wp.stars(it.id) }.map { if (lang == "hi") it.titleHi else it.title }
+        val plan = StudyPlan.make(chs, talk.hard, talk.minutes, talk.exam, words, java.time.LocalDate.now())
+        if (plan.isEmpty()) { say(t("Your class has no chapters on the phone yet, so ask me anything for now!", "तुम्हारी कक्षा के अध्याय अभी फ़ोन पर नहीं हैं, तब तक कुछ भी पूछो!")); return }
+        val body = StudyPlan.text(plan, hi = lang == "hi")
+        say(t("Here is your plan for 7 days:", "ये रहा तुम्हारा 7 दिन का प्लान:") + "\n" + body +
+            "\n" + t("Start with today's line. Say \"make my plan\" again any time to change it.", "आज वाली लाइन से शुरू करो। बदलना हो तो फिर से \"प्लान बनाओ\" बोलो।"))
+        // kept on the phone with the facts (the parents' section shows it), one plan at a time
+        runCatching { memory.store.upsert(ai.anulm.sdk.memory.MemoryStore.Kind.FACT, "plan", "Study plan: " + body.replace("\n", "; "), mapOf("type" to "plan"), embedNow = false) }
+        events.log(EventType.ANSWER_SHOWN, EventKey.SOURCE to "PLAN", EventKey.DURATION_MS to 0)
+    }
+
     /** Mastery per skill (topic), on the phone: the skill map the context graph and the plan read. */
     val skills = Mastery.Store(PrefsKeyValue.of(app))
 
@@ -503,6 +571,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val verdict = open?.let { HintFirst.check(it.tutor!!, q) }
         if (open != null && verdict != null) { answerTry(open, q, verdict, byVoice); return }
         openTry = null                       // a new question leaves the sum behind
+        if (studyMode && PLAN_ASK.containsMatchIn(q)) { startPlanTalk(q); return }
         messages.add(Msg(nextId++, user = true, text = q))
         val id = nextId++
         messages.add(Msg(id, user = false, text = "", pending = true))

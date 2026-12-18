@@ -64,6 +64,7 @@ money and pushes to `main` still wait for his yes; pushing `mac/full-app-study` 
 - [x] 1 Hint first, answer later: sums in the chat (HintFirst.kt). Next: the copy check shows the wrong line first.
 - [x] 5 Guardrails, first layer (KidSafety.kt). Next: a second check on answers, a growing test set of risky questions.
 - [x] 3 Skill mastery (Mastery.kt): one skill per topic and per word topic, BKT estimate, पक्का after three right in a row; shown per chapter. Next: the context graph reads it (with 9).
+- [x] Plan by talking first (StudyPlan.kt): "मेरा प्लान बनाओ" in the chat asks hard subject, minutes, exam; makes a 7-day plan from progress and the skill map; saved with the facts.
 - [ ] 2 Teach at the child's level: a short spoken check per subject.
 - [ ] 9 Parents' section with PIN and consent, data on the phone only; the context graph to see and change.
 - [ ] 10 World-class graphics: our own mascot, Rive vs Lottie measured on the OPPO, a lite mode under 3 GB RAM.
