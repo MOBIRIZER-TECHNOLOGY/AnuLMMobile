@@ -31,6 +31,21 @@ AAR stay out of git (`android/.gitignore`). Estimates are hours.
 | 13 | Hindi speech: check the sherpa ear end to end once a phone is attached (emulator has no SME-safe runtime, see below) | - | 1 |
 | 14 | iOS: Kotlin Multiplatform shared module plan per docs/CROSS_PLATFORM.md (only after Android is done) | - | later |
 
+## Night plan (18-19 Dec), in this order, without stopping between tasks
+
+Pawan, 18 Dec 19:35: add language learning to the app; plan the whole night and keep going. Upload, deploy,
+money and pushes to `main` still wait for his yes; pushing `mac/full-app-study` is allowed.
+
+| # | task | est. |
+|---|---|---|
+| L1 | Word lists of our own (`assets/words_en_v1.json`): 10 topics x 8 words, Hindi ↔ English, an example sentence each | 1.5 |
+| L2 | `Words.kt`: units, a quiz from a unit (Hindi→English and English→Hindi, 3 choices from the same unit), stars kept per unit; unit tests | 1.5 |
+| L3 | "शब्द सीखो" screen: unit grid with stars, a card per word (hear it with the phone's voice), choices, feedback, end of unit | 2 |
+| L4 | The बोलो tab becomes "भाषा सीखो": words, speaking, conversations, word of the day; works without the model | 1.5 |
+| L5 | Events for words (unit opened, unit finished), screenshots in Hindi and English, docs | 1 |
+| 11, 12 | Type roles and tokens; contrast audit (above) | 4 |
+| - | Every 2-3 tasks: all unit tests, build, emulator check, commit, push the branch, progress note | - |
+
 ## Waits for the OPPO phone
 
 The emulator on this Mac (Apple M5) cannot run the model: ExecuTorch takes its SME path (`rdsvl`) because the
