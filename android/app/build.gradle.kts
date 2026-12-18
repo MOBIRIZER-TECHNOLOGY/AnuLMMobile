@@ -69,6 +69,7 @@ dependencies {
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")  // meaning search (EmbeddingGemma)
     if (sherpaAar.exists()) implementation(files(sherpaAar))  // Hindi speech: ONNX Runtime linked inside
     implementation(project(":anulm-sdk"))       // runtime, gated tools, model downloader
+    implementation(project(":anulm-study"))     // on-device event log
     // Page scan and copy check: printed and handwritten text in a photo, on the phone (ML Kit, bundled model, offline).
     implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
     implementation("com.facebook.soloader:soloader:0.10.5")

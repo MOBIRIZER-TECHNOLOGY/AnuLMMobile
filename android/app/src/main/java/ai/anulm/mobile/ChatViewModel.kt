@@ -1,6 +1,9 @@
 package ai.anulm.mobile
 
 import ai.anulm.sdk.Mel
+import ai.anulm.study.DeviceEvents
+import ai.anulm.study.EventKey
+import ai.anulm.study.EventType
 import ai.anulm.sdk.Vision
 import ai.anulm.sdk.AnuLMEngine
 import ai.anulm.sdk.BpeTokenizer
@@ -25,6 +28,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /** Holds the model across screen rotations; one background thread owns the engine. */
 class ChatViewModel(app: Application) : AndroidViewModel(app) {
+    /** On-device event log: ids, sizes and timings only, never the question or the answer (:anulm-study). */
+    private val events = DeviceEvents.get(app).log
     data class Msg(
         val id: Long,
         val user: Boolean,
@@ -389,11 +394,13 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             a.uiLang = lang
             a.only = onlyWanted
             a.allow = allowWanted
+            events.log(EventType.MODEL_LOADED, EventKey.SIZE_MB to f.length() / 1_000_000, EventKey.DURATION_MS to ms)
             set {
                 load = Load.Ready(ms, f.length() / 1_000_000, kb.passages.size)
                 waitingPhoto?.let { (u, q, d) -> waitingPhoto = null; lookUri(u, q, d) }
             }
         } catch (e: Throwable) {
+            events.error("model", e)
             // the error text can carry file paths: shown in full only in debug builds
             set { load = Load.Failed(if (BuildConfig.DEBUG) e.toString() else e.javaClass.simpleName) }
         }
@@ -419,6 +426,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         messages.add(Msg(nextId++, user = true, text = q))
         val id = nextId++
         messages.add(Msg(id, user = false, text = "", pending = true))
+        events.log(EventType.QUESTION_ASKED, EventKey.LENGTH to q.length, EventKey.SOURCE to if (byVoice) "voice" else "typed")
         viewModelScope.launch {
             val t0 = System.currentTimeMillis()
             // A command becomes actions; a question (or a plan that is one answer) goes to answer().
@@ -466,6 +474,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 }
             } catch (e: Throwable) {
                 android.util.Log.e("AnuLM", "answer failed", e)
+                events.error("answer", e)
                 val t = if (lang == "hi") "माफ़ करना, अभी जवाब नहीं बन पाया। फिर से पूछकर देखो।" else "Sorry, I could not make an answer just now. Please ask again."
                 update(id) { it.copy(text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, lang, t), pending = false, streaming = false) }
                 busy = false
@@ -474,6 +483,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val ms = System.currentTimeMillis() - t0
             val anim = runCatching { Anim.forQuestion(q, res.lang) }.getOrNull()
             update(id) { it.copy(text = res.text, answer = res, pending = false, streaming = false, ms = ms, anim = anim) }
+            events.log(EventType.ANSWER_SHOWN, EventKey.SOURCE to res.kind.name, EventKey.DURATION_MS to ms)
             busy = false
             persist()
             if (!res.stopped) speakIfVoice(id, byVoice)
@@ -681,6 +691,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         v.phoneTalking = { speaker.speaking != null }
         try { v.start() } catch (e: Throwable) { android.util.Log.w("AnuLM", "live mic", e); note(if (lang == "hi") "माइक शुरू नहीं हो पाया। कोई दूसरा ऐप माइक चला रहा हो तो उसे बंद करके फिर दबाओ।" else "The microphone did not start. If another app is using it, close that app and tap again.", "mic"); return }
         liveVoice = v; live = true; liveState = "listening"; voiceNote = null
+        events.log(EventType.VOICE_USED, EventKey.WHERE to "live")
     }
 
     fun stopLive() {
@@ -738,6 +749,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             recorder.start(onLevel = { v -> viewModelScope.launch(Dispatchers.Main) { level = v } },
                             onEnd = { viewModelScope.launch(Dispatchers.Main) { stopListening() } })
             listening = true; voiceNote = null
+            events.log(EventType.VOICE_USED, EventKey.WHERE to "mic")
         } catch (e: Throwable) { android.util.Log.w("AnuLM", "mic", e); note(if (lang == "hi") "माइक शुरू नहीं हो पाया। कोई दूसरा ऐप माइक चला रहा हो तो उसे बंद करके फिर दबाओ।" else "The microphone did not start. If another app is using it, close that app and tap again.", "mic") }
     }
 

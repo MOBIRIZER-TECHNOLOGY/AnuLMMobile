@@ -23,6 +23,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Local crash log (CrashLog.kt): stack trace only, in private files; a note on the next start.
         CrashLog.install(applicationContext)
+        // On-device event log (:anulm-study): records a crash too, then hands it to CrashLog's handler.
+        ai.anulm.study.DeviceEvents.get(applicationContext)
         if (savedInstanceState == null && CrashLog.takePending(this)) android.widget.Toast.makeText(this,
             if (resources.configuration.locales[0].language == "hi") "पिछली बार ऐप अचानक बंद हो गया था। माफ़ करना!"
             else "AnuLM closed unexpectedly last time. Sorry!", android.widget.Toast.LENGTH_LONG).show()

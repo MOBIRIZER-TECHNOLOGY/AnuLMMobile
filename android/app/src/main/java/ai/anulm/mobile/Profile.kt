@@ -1,5 +1,6 @@
 package ai.anulm.mobile
 
+import ai.anulm.study.EventType
 import java.time.LocalDate
 
 /**
@@ -36,7 +37,8 @@ data class Profile(
         const val SPEED_SLOW = "slow"; const val SPEED_NORMAL = "normal"; const val SPEED_FAST = "fast"
         val SPEEDS = listOf(SPEED_SLOW, SPEED_NORMAL, SPEED_FAST)
         val BOARDS = listOf(BOARD_CBSE, BOARD_BIHAR)
-        val CLASSES = 6..10
+        /** Every school class. One without packs on the phone shows "coming soon" (free chat still works). */
+        val CLASSES = 1..12
         const val NAME_MAX = 20
 
         /** A name as typed, made safe to show: no control characters or emoji-only junk, one space between words, at
@@ -161,6 +163,16 @@ object Streak {
     /** The last [n] days, oldest first, each with whether it was a study day (the calendar strip). */
     fun lastDays(studied: Set<LocalDate>, today: LocalDate = LocalDate.now(), n: Int = 14): List<Pair<LocalDate, Boolean>> =
         (n - 1 downTo 0).map { today.minusDays(it.toLong()) }.map { it to (it in studied) }
+}
+
+/** The event a saved profile records about the class: the first choice (onboarding finished), a later change, or
+ *  none. Pure, so it is tested on the PC. */
+object ClassEvent {
+    fun of(before: Profile, after: Profile): EventType? = when {
+        after.onboarded && !before.onboarded -> EventType.CLASS_CHOSEN
+        after.onboarded && after.classNo != before.classNo -> EventType.CLASS_CHANGED
+        else -> null
+    }
 }
 
 /** The onboarding steps, in order (language first, so the rest is read in it); [next] and [back] are pure so the flow is tested without a screen. */

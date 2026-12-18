@@ -1,5 +1,8 @@
 package ai.anulm.mobile
 
+import ai.anulm.study.DeviceEvents
+import ai.anulm.study.EventKey
+import ai.anulm.study.EventType
 import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -147,6 +150,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
 class KidViewModel(app: Application, private val saved: androidx.lifecycle.SavedStateHandle) : AndroidViewModel(app) {
     val store = ProfileStore(PrefsKeyValue.of(app))
     var profile by mutableStateOf(store.load()); private set
+    private val events = DeviceEvents.get(app).log
     var subjects by mutableStateOf<List<KidSubject>>(emptyList()); private set
     var loaded by mutableStateOf(false); private set
     private var navState by mutableStateOf(NavState(listOf(Route.Home)))
@@ -161,8 +165,12 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
 
     init {
         viewModelScope.launch {
-            val s = withContext(Dispatchers.IO) { runCatching { KidCatalog.load(getApplication()) }.getOrDefault(emptyList()) }
+            val t0 = System.currentTimeMillis()
+            val s = withContext(Dispatchers.IO) {
+                runCatching { KidCatalog.load(getApplication()) }.onFailure { events.error("catalog", it) }.getOrDefault(emptyList())
+            }
             subjects = s; loaded = true
+            events.log(EventType.PACK_LOADED, EventKey.CLASS_ID to profile.classNo, EventKey.DURATION_MS to System.currentTimeMillis() - t0)
         }
     }
 
@@ -183,7 +191,11 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
     fun back(): Boolean { val b = nav.back() ?: return false; nav = b; return true }
     fun replace(r: Route) { nav = nav.replace(r) }
 
-    fun save(p: Profile) { store.save(p); profile = store.load() }
+    fun save(p: Profile) {
+        val before = profile
+        store.save(p); profile = store.load()
+        ClassEvent.of(before, profile)?.let { events.log(it, EventKey.CLASS_ID to profile.classNo) }
+    }
     /** Confetti on the home screen right after onboarding. */
     var welcome by mutableStateOf(false)
     fun finishOnboarding(p: Profile) { save(p.copy(onboarded = true)); welcome = true; nav = NavState(listOf(Route.Home), forward = true) }
@@ -197,7 +209,10 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
     }
 
     /** The chapter opened last, for the "continue" card (not a study day by itself). */
-    fun markOpened(packId: String, chapterNo: Int) = store.setLast(packId, chapterNo, "chapter")
+    fun markOpened(packId: String, chapterNo: Int) {
+        store.setLast(packId, chapterNo, "chapter")
+        events.log(EventType.LESSON_OPENED, EventKey.CLASS_ID to profile.classNo, EventKey.LESSON_ID to "$packId:$chapterNo")
+    }
 
     /** Debug: open a screen from text ("chapter:class6_maths:7"); see MainActivity. */
     fun debugOpen(spec: String) { NavState.route(spec)?.let { r -> nav = NavState(if (r == Route.Home) listOf(Route.Home) else listOf(Route.Home, r)) } }

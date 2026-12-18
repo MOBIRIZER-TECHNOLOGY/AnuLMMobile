@@ -1,5 +1,7 @@
 package ai.anulm.mobile
 
+import ai.anulm.study.DeviceEvents
+import ai.anulm.study.EventsView
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -49,6 +51,12 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
     var name by remember { mutableStateOf(p.name) }
     val focus = LocalFocusManager.current
     fun save(np: Profile) = kid.save(np)
+    var activity by remember { mutableStateOf(false) }
+    if (activity) {
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        EventsView(DeviceEvents.get(ctx).file, lang, onClose = { activity = false })
+        return
+    }
 
     Column(Modifier.fillMaxSize()) {
         KidTopBar(tr(lang, "Settings", "सेटिंग"), lang, onBack = { save(kid.profile.copy(name = name)); kid.back() }, icon = androidx.compose.material.icons.Icons.Rounded.Settings)
@@ -89,17 +97,16 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
             Choice(listOf(Profile.BOARD_CBSE to "CBSE", Profile.BOARD_BIHAR to tr(lang, "Bihar Board", "बिहार बोर्ड")), p.board) { save(kid.profile.copy(board = it, name = name)) }
 
             SectionTitle(tr(lang, "Class", "कक्षा"))
-            val ready = KidCatalog.classesWithPacks(kid.subjects)
-            Choice(Profile.CLASSES.map { it.toString() to (if (it in ready) "$it" else "$it ⏳") }, p.classNo.toString()) {
-                save(kid.profile.copy(classNo = it.toInt(), name = name))
-            }
-            val soon = tr(lang, "⏳ = chapters coming soon; you can still ask anything.", "⏳ = अध्याय जल्द आएँगे; तब भी कुछ भी पूछ सकते हो।")
-            Text(soon, style = MaterialTheme.typography.bodySmall.fit(soon), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+            ClassGrid(lang, p.classNo, KidCatalog.classesWithPacks(kid.subjects), kid.loaded) { save(kid.profile.copy(classNo = it, name = name)) }
 
             SectionTitle(tr(lang, "More", "और"))
             BigButton("🧠", tr(lang, "What I remember", "मुझे क्या याद है"), { save(kid.profile.copy(name = name)); kid.go(Route.Memory) },
                 bg = soft(0xFF7E57C2), fg = onSoft(0xFF7E57C2),
                 sub = tr(lang, "See and delete what you told me and your study diary.", "तुम्हारी बताई बातें और पढ़ाई की डायरी देखो और मिटाओ।"))
+            Spacer(Modifier.height(10.dp))
+            BigButton("📋", tr(lang, "Activity on this phone", "इस फ़ोन की गतिविधि"), { save(kid.profile.copy(name = name)); activity = true },
+                bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface,
+                sub = tr(lang, "What the app did: class, chapters, timings. Not your questions.", "ऐप ने क्या किया: कक्षा, अध्याय, समय। तुम्हारे सवाल नहीं।"))
             Spacer(Modifier.height(10.dp))
             BigButton("👋", tr(lang, "Show the welcome again", "स्वागत फिर से दिखाओ"), { save(kid.profile.copy(name = name)); kid.redoOnboarding() },
                 bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface,

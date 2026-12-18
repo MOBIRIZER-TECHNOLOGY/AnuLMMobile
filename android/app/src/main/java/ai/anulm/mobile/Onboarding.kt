@@ -183,26 +183,37 @@ private fun BoardStep(lang: String, board: String, onPick: (String) -> Unit) {
 private fun ClassStep(lang: String, cls: Int, ready: Set<Int>, loaded: Boolean, onPick: (Int) -> Unit) {
     Mascot("🎒")
     Question(tr(lang, "Which class are you in?", "तुम किस कक्षा में हो?"))
+    ClassGrid(lang, cls, ready, loaded, onPick)
+}
+
+/**
+ * Classes 1-12 as big coloured tiles, the chosen one ringed. A class with no chapters on the phone says "soon" (once
+ * [loaded], so nothing flickers at start) but can still be picked. Used by onboarding and Settings.
+ */
+@Composable
+fun ClassGrid(lang: String, cls: Int, ready: Set<Int>, loaded: Boolean, onPick: (Int) -> Unit) {
     val colors = listOf(0xFFFF7043, 0xFF7E57C2, 0xFF26A69A, 0xFF42A5F5, 0xFFEC407A)
-    Grid(Profile.CLASSES.toList(), columns = 3) { c, m ->
+    Grid(Profile.CLASSES.toList(), columns = 4, gap = 10.dp) { c, m ->
         val soon = loaded && c !in ready
         val t = tr(lang, "Class $c", "कक्षा $c")
-        TapCard({ onPick(c) }, m.aspectRatio(0.78f), color = Color(colors[(c - 6) % colors.size]), shape = RoundedCornerShape(26.dp),
+        TapCard({ onPick(c) }, m.aspectRatio(0.8f), color = Color(colors[(c - 1) % colors.size]), shape = RoundedCornerShape(22.dp),
             label = t + if (soon) tr(lang, ", coming soon", ", जल्द आ रही है") else "") {
-            Column(Modifier.fillMaxSize().padding(8.dp)
-                .then(if (cls == c) Modifier.border(3.dp, Color.White, RoundedCornerShape(20.dp)) else Modifier),
+            Column(Modifier.fillMaxSize().padding(6.dp)
+                .then(if (cls == c) Modifier.border(3.dp, Color.White, RoundedCornerShape(18.dp)) else Modifier)
+                .semantics { selected = cls == c },
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Text("$c", fontSize = 36.sp, lineHeight = 40.sp, fontWeight = FontWeight.Black, color = Color.White)
-                Text(tr(lang, "Class", "कक्षा"), style = MaterialTheme.typography.labelLarge.fit(t), color = Color.White)
+                Text("$c", fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.Black, color = Color.White)
+                Text(tr(lang, "Class", "कक्षा"), style = MaterialTheme.typography.labelMedium.fit(t), color = Color.White)
                 if (soon) Text(tr(lang, "soon", "जल्द"), style = MaterialTheme.typography.labelSmall.fit(tr(lang, "soon", "जल्द")),
-                    color = Color.White, modifier = Modifier.padding(top = 4.dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.25f)).padding(horizontal = 10.dp, vertical = 1.dp))
+                    color = Color.White, modifier = Modifier.padding(top = 3.dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.25f)).padding(horizontal = 8.dp, vertical = 1.dp))
             }
         }
     }
-    Spacer(Modifier.height(16.dp))
+    Spacer(Modifier.height(12.dp))
     val note = tr(lang, "Classes marked \"soon\" have no chapters yet, but you can ask anything.",
         "\"जल्द\" वाली कक्षाओं के अध्याय अभी नहीं हैं, पर तुम कुछ भी पूछ सकते हो।")
-    Text(note, style = MaterialTheme.typography.bodySmall.fit(note), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+    Text(note, style = MaterialTheme.typography.bodySmall.fit(note), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth())
 }
 
 @Composable
