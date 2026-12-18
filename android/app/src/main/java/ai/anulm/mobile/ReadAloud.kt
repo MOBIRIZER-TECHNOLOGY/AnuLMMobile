@@ -64,6 +64,22 @@ object ReadAloud {
         return Result(out, extra, wpm, pauses)
     }
 
+    /** How many words of [passage] the reading reached: the prefix that [heard] fits best (each word read right free,
+     *  a change, miss or extra word one), the longer on a tie, so a child who stopped early is not marked for the
+     *  words after (an odd last word would otherwise be lined up with the passage's last word). */
+    fun reached(passage: String, heard: String): Int {
+        val p = words(passage); val h = words(heard)
+        var prev = IntArray(h.size + 1) { it }
+        var best = h.size; var at = 0
+        for (i in 1..p.size) {
+            val cur = IntArray(h.size + 1); cur[0] = i
+            for (j in 1..h.size) cur[j] = minOf(prev[j - 1] + if (close(p[i - 1], h[j - 1])) 0 else 1, prev[j] + 1, cur[j - 1] + 1)
+            if (cur[h.size] <= best) { best = cur[h.size]; at = i }
+            prev = cur
+        }
+        return at
+    }
+
     /** Pauses of a second or more inside the reading, from 20 ms loudness frames (SpeechGate.frameDb). */
     fun pauses(audio: FloatArray): Pair<Int, Double> {
         val db = SpeechGate.frameDb(audio)

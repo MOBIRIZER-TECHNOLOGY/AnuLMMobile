@@ -34,6 +34,8 @@ sealed interface Route {
     data object English : Route
     /** "मेरा गणित का स्तर": the short level check (LevelCheckScreen.kt). */
     data object LevelCheck : Route
+    /** "पढ़ने की रफ़्तार": a minute of reading aloud, words right per minute (ReadingScreen.kt). */
+    data object Reading : Route
     /** "शब्द सीखो": the word topics, or one topic's quiz when [topic] is set (WordsScreen.kt). */
     data class Words(val topic: String? = null) : Route
     /** "मेरे काम": to-do lists on the phone (TodoScreen.kt). */
@@ -103,6 +105,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
                 "todo" -> Route.Todo
                 "words" -> Route.Words(p.getOrNull(1))
                 "level" -> Route.LevelCheck
+                "reading" -> Route.Reading
                 "chat" -> Route.Chat
                 "progress" -> Route.Progress(p.getOrNull(1))
                 "subject" -> p.getOrNull(1)?.let { Route.Subject(it) }
@@ -129,6 +132,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
             Route.Todo -> "todo"
             is Route.Words -> if (r.topic == null) "words" else "words:${r.topic}"
             Route.LevelCheck -> "level"
+            Route.Reading -> "reading"
             Route.Chat -> "chat"
             is Route.Progress -> if (r.packId == null) "progress" else "progress:${r.packId}"
             is Route.Subject -> "subject:${r.packId}"
@@ -151,7 +155,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
             is Route.Subject, is Route.Progress, Route.Settings, Route.Chat, Route.English, Route.Todo -> 1
             is Route.Chapter, Route.Memory, Route.Parents -> 2
             is Route.Words -> if (r.topic == null) 2 else 3
-            Route.LevelCheck -> 2
+            Route.LevelCheck, Route.Reading -> 2
             else -> 3
         }
     }
@@ -245,6 +249,16 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
     }
     /** A parent's "remove" in the parents' section: the plan stops adding the basics until the next check. */
     fun clearLevel() { store.kv.putString(LEVEL_KEY, null); level = null }
+    /** Reading-speed results (ReadingMeter.Log); re-read after each so the cards update. */
+    val reading = ReadingMeter.Log(store.kv)
+    var readingVersion by mutableStateOf(0); private set
+    fun readingFinished(level: Int, s: ReadingMeter.Score) {
+        reading.add(ReadingMeter.Entry(java.time.LocalDate.now().toEpochDay(), level, s.wcpm, s.accuracy))
+        readingVersion++
+        studied()
+        events.log(EventType.LESSON_FINISHED, EventKey.LESSON_ID to "reading:$level", EventKey.STARS to s.wcpm)
+    }
+    fun readingCleared() { reading.clear(); readingVersion++ }
     fun wordsOpened(topic: String) = events.log(EventType.LESSON_OPENED, EventKey.LESSON_ID to "words:$topic")
     fun wordsFinished(topic: String, stars: Int) {
         words.finished(topic, stars)

@@ -825,10 +825,12 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** The whole utterance through the Hindi ear (null: not ready or it heard nothing). */
+    /** The whole utterance through the Hindi ear (null: not ready or it heard nothing). The live-mode cap of 20 s
+     *  is lifted to the recording's length: with it, a minute of reading (or a long spoken question) ended inside
+     *  feed() and came back empty (OPPO, 19 Dec). */
     private fun hearHindi(audio: FloatArray): String? {
         val e = hindiEar ?: return null
-        val asr = StreamingAsr(e)
+        val asr = StreamingAsr(e, maxMs = audio.size / 16 + 1_000)
         asr.begin(); asr.feed(audio)
         return asr.end().takeIf { it.isNotBlank() }
     }
@@ -1005,6 +1007,66 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     fun clearPage() { assistant?.page = null; pageLines = 0 }
 
     // ---------------------------------------------------------------- read aloud
+    // ---------------------------------------------------------------- reading-speed meter (ReadingMeter.kt)
+    /** "listening", "hearing" (the Hindi ear at work), or null; [meterScore] / [meterNote] after a reading. */
+    var meterState by mutableStateOf<String?>(null); private set
+    var meterScore by mutableStateOf<ReadingMeter.Score?>(null); private set
+    var meterNote by mutableStateOf<String?>(null); private set
+    var meterStartedAt by mutableStateOf(0L); private set
+    private var meterText: String? = null
+
+    /** Back to a fresh reading (next story, or leaving the screen). */
+    fun meterReset() { meterScore = null; meterNote = null }
+
+    /** Gets the Hindi ear ready (downloading it the first time) before the child starts. */
+    fun meterPrepare() = prepareHindiEar()
+    val meterEarReady: Boolean get() = hindiEar != null
+
+    /** Starts a one-minute reading of [passage]; it ends after 3 s of quiet, at 60 s, or with [meterStop]. */
+    fun meterStart(passage: String, classNo: Int, onScored: (ReadingMeter.Score) -> Unit) {
+        if (meterState != null || listening || live) return
+        meterScore = null; meterNote = null; meterText = passage
+        meterWav?.let { f ->
+            // debug: a recorded reading stands in for the microphone (MainActivity --es readwav)
+            meterState = "listening"; meterStartedAt = System.currentTimeMillis()
+            viewModelScope.launch { kotlinx.coroutines.delay(1500); meterHeard(Mel.readWav(f), classNo, onScored) }
+            return
+        }
+        try {
+            recorder.start(onLevel = { v -> viewModelScope.launch(Dispatchers.Main) { level = v } },
+                onEnd = { viewModelScope.launch(Dispatchers.Main) { meterStop(classNo, onScored) } }, maxSeconds = 60, quietSeconds = 3.0)
+            meterState = "listening"; meterStartedAt = System.currentTimeMillis()
+            events.log(EventType.VOICE_USED, EventKey.WHERE to "reading_meter")
+        } catch (e: Throwable) {
+            android.util.Log.w("AnuLM", "meter mic", e)
+            meterNote = t("The microphone did not start. Close any app using it and tap again.", "माइक शुरू नहीं हो पाया। कोई दूसरा ऐप माइक चला रहा हो तो उसे बंद करके फिर दबाओ।")
+        }
+    }
+
+    fun meterStop(classNo: Int, onScored: (ReadingMeter.Score) -> Unit) {
+        if (meterState != "listening") return
+        val audio = recorder.stop(); level = 0f
+        meterHeard(audio, classNo, onScored)
+    }
+
+    /** Debug: a WAV file in the external files folder read instead of the microphone. */
+    var meterWav: java.io.File? = null
+
+    private fun meterHeard(audio: FloatArray, classNo: Int, onScored: (ReadingMeter.Score) -> Unit) {
+        val passage = meterText ?: return
+        meterState = "hearing"
+        viewModelScope.launch {
+            val heard = try { withContext(Dispatchers.Default) { hearHindi(audio) } } catch (e: Throwable) { android.util.Log.w("AnuLM", "reading meter ear", e); null }
+            val secs = ReadAloud.pauses(audio).second
+            val s = heard?.let { ReadingMeter.score(passage, it, secs, classNo) }
+            android.util.Log.i("AnuLM", "reading meter: ${"%.1f".format(secs)} s, heard=${heard?.take(80)}, wcpm=${s?.wcpm}")
+            meterState = null
+            if (s == null) meterNote = if (hindiEar == null) t("The Hindi ear is not ready yet. Try again in a minute.", "हिंदी कान अभी तैयार नहीं है। एक मिनट बाद फिर कोशिश करो।")
+                                       else t("I couldn't hear enough. Read a little louder, from the start.", "ठीक से सुनाई नहीं दिया। शुरू से थोड़ा ज़ोर से पढ़ो।")
+            else { meterScore = s; onScored(s) }
+        }
+    }
+
     /** Our own short passages to read aloud (assets/read_v1.json; anulm_written). */
     private val passages: List<Pair<String, String>> by lazy {
         val a = org.json.JSONObject(getApplication<Application>().assets.open("read_v1.json").bufferedReader().readText()).getJSONArray("items")

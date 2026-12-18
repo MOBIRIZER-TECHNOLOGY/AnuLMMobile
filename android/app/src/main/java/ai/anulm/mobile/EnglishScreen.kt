@@ -150,5 +150,10 @@ private fun WordsEntry(lang: String, kid: KidViewModel, modifier: Modifier) {
         Mode("🔤", tr(lang, "Learn words", "शब्द सीखो"),
             tr(lang, "${topics.size} topics · ${topics.sumOf { it.words.size }} words · $got stars", "${topics.size} विषय · ${topics.sumOf { it.words.size }} शब्द · $got सितारे"),
             0xFF7C4DFF) { kid.go(Route.Words()) }
+        val last = kid.reading.last()
+        Mode("⏱️", tr(lang, "Reading speed", "पढ़ने की रफ़्तार"),
+            last?.let { tr(lang, "Last time: ${it.wcpm} words a minute", "पिछली बार: ${it.wcpm} शब्द प्रति मिनट") }
+                ?: tr(lang, "Read a Hindi story for a minute", "एक मिनट हिंदी कहानी पढ़ो"),
+            0xFF00897B) { kid.go(Route.Reading) }
     }
 }

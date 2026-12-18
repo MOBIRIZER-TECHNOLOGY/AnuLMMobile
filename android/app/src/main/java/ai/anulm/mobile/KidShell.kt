@@ -102,6 +102,7 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
                 Route.Settings -> SettingsScreen(vm, kid)
                 Route.Memory -> MemoryScreen(vm, kid)
                 Route.Parents -> ParentsScreen(vm, kid)
+                Route.Reading -> ReadingScreen(vm, kid)
                 Route.English -> EnglishScreen(vm, kid)
                 Route.Todo -> TodoScreen(vm, kid)
                 Route.LevelCheck -> LevelCheckScreen(vm, kid, actions)

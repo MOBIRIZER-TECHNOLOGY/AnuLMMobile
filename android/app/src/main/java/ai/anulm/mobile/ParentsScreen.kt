@@ -127,6 +127,7 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
     }
     val wordStars = remember(ver) { topics.map { it to kid.words.stars(it.id) }.filter { it.second > 0 } }
     val level = ParentView.level(kid.level, p.classNo, hi)
+    val readings = remember(ver, kid.readingVersion) { kid.reading.all() }
     var editing by remember { mutableStateOf<MemoryStore.Item?>(null) }
     var adding by remember { mutableStateOf(false) }
     var askAll by remember { mutableStateOf(false) }
@@ -136,7 +137,7 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
             "ऐप ${p.name.ifBlank { "बच्चे" }} के बारे में क्या जानता है। सिर्फ़ इसी फ़ोन पर, कहीं नहीं भेजा जाता।")
         Text(lead, style = MaterialTheme.typography.bodyMedium.fit(lead), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(12.dp))
-        ContextMap(p, lang, mapNodes(skills, ParentView.levelNo(kid.level), plan != null, notes.size + told.size, wordStars.sumOf { it.second }, lang))
+        ContextMap(p, lang, mapNodes(skills, ParentView.levelNo(kid.level), plan != null, notes.size + told.size, wordStars.sumOf { it.second }, readings.lastOrNull()?.wcpm, lang))
 
         // ---------------------------------------------------------------- the child
         SectionTitle(tr(lang, "Child", "बच्चा"))
@@ -180,6 +181,20 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
         InfoCard(tr(lang, "Study diary and past questions: $diaryCount lines.", "पढ़ाई की डायरी और पूछे सवाल: $diaryCount लाइनें।"),
             tr(lang, "See", "देखो")) { kid.go(Route.Memory) }
 
+        // ---------------------------------------------------------------- reading speed
+        SectionTitle(tr(lang, "Reading speed", "पढ़ने की रफ़्तार"))
+        if (readings.isEmpty()) InfoCard(tr(lang, "Not measured yet: a minute of reading a Hindi story.", "अभी नापी नहीं: एक मिनट हिंदी कहानी पढ़नी है।"),
+            tr(lang, "Measure", "नापो")) { kid.go(Route.Reading) }
+        else {
+            val fmt = java.time.format.DateTimeFormatter.ofPattern(if (hi) "d MMMM" else "d MMM", if (hi) java.util.Locale("hi", "IN") else java.util.Locale.ENGLISH)
+            val t = ReadingMeter.target(p.classNo)
+            val lines = readings.takeLast(5).asReversed().joinToString("\n") { e ->
+                java.time.LocalDate.ofEpochDay(e.day).format(fmt) + " · " + tr(lang, "level ${e.level} · ${e.wcpm} a minute · ${e.accuracy}% right",
+                    "स्तर ${e.level} · ${e.wcpm} प्रति मिनट · ${e.accuracy}% ठीक")
+            } + (t?.let { "\n" + tr(lang, "NIPUN Bharat target: $it words right a minute", "निपुण भारत लक्ष्य: $it सही शब्द प्रति मिनट") } ?: "")
+            Line(lines, "⏱️", 0xFF00897B, lang, onEdit = { kid.go(Route.Reading) }, onDelete = { kid.readingCleared() })
+        }
+
         // ---------------------------------------------------------------- words
         if (wordStars.isNotEmpty()) {
             SectionTitle(tr(lang, "English words", "अंग्रेज़ी शब्द"))
@@ -211,11 +226,11 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
     }, onCancel = { adding = false; editing = null })
     if (askAll) AlertDialog(onDismissRequest = { askAll = false },
         title = { Text(tr(lang, "Clear everything the app knows?", "ऐप की सारी जानकारी मिटा दें?")) },
-        text = { Text(tr(lang, "Notes, what the child told, the plan, the maths level, the skill map, word stars and the study diary are deleted from this phone. This can't be undone.",
-            "नोट, बच्चे की बताई बातें, प्लान, गणित का स्तर, कौशल, शब्दों के सितारे और पढ़ाई की डायरी इस फ़ोन से मिट जाएँगे। यह वापस नहीं आएगा।")) },
+        text = { Text(tr(lang, "Notes, what the child told, the plan, the maths level, the skill map, word stars, reading speeds and the study diary are deleted from this phone. This can't be undone.",
+            "नोट, बच्चे की बताई बातें, प्लान, गणित का स्तर, कौशल, शब्दों के सितारे, पढ़ने की रफ़्तार और पढ़ाई की डायरी इस फ़ोन से मिट जाएँगे। यह वापस नहीं आएगा।")) },
         confirmButton = { TextButton(onClick = {
             askAll = false
-            vm.forgetAllMemory(); kid.skills.forget(null); kid.clearLevel(); topics.forEach { kid.words.reset(it.id) }; ver++
+            vm.forgetAllMemory(); kid.skills.forget(null); kid.clearLevel(); topics.forEach { kid.words.reset(it.id) }; kid.readingCleared(); ver++
         }) { Text(tr(lang, "Delete", "मिटाओ"), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) } },
         dismissButton = { TextButton(onClick = { askAll = false }) { Text(tr(lang, "Keep", "रहने दो")) } })
 }
@@ -235,7 +250,7 @@ private fun skillName(id: String, vm: ChatViewModel, kid: KidViewModel, topics: 
 /** The map's outer nodes: each subject with its skills, then level, plan, notes and words. */
 private class MapNode(val emoji: String, val title: String, val sub: String, val color: Long)
 
-private fun mapNodes(skills: List<ParentView.SkillRow>, level: Int?, plan: Boolean, notes: Int, stars: Int, lang: String): List<MapNode> {
+private fun mapNodes(skills: List<ParentView.SkillRow>, level: Int?, plan: Boolean, notes: Int, stars: Int, wcpm: Int?, lang: String): List<MapNode> {
     val out = ArrayList<MapNode>()
     for ((g, rows) in skills.groupBy { it.group }.entries.take(4)) {
         val c = ParentView.counts(rows)
@@ -248,6 +263,7 @@ private fun mapNodes(skills: List<ParentView.SkillRow>, level: Int?, plan: Boole
     out += MapNode("🗓️", tr(lang, "Plan", "प्लान"), if (plan) tr(lang, "7 days", "7 दिन") else tr(lang, "none", "नहीं"), 0xFF1E88E5)
     out += MapNode("📝", tr(lang, "Notes", "बातें"), "$notes", 0xFF00897B)
     if (stars > 0) out += MapNode("⭐", tr(lang, "Words", "शब्द"), "$stars", 0xFFFFA000)
+    if (wcpm != null) out += MapNode("⏱️", tr(lang, "Reading", "पढ़ना"), tr(lang, "$wcpm a min", "$wcpm/मिनट"), 0xFF00897B)
     return out
 }
 
