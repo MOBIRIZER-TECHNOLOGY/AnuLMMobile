@@ -115,14 +115,15 @@ class StudyMemory(val store: MemoryStore, private val now: () -> Long = { System
     fun reply(q: String, hi: Boolean): String? {
         val f = Agent.fold(q)
         if (FORGET_ALL.containsMatchIn(f)) {
-            val n = store.all(MemoryStore.Kind.FACT).size
-            store.clear(MemoryStore.Kind.FACT)
+            val mine = childFacts()
+            mine.forEach { store.forget(it.id) }
+            val n = mine.size
             return if (hi) "ठीक है, मैंने तुम्हारी बताई $n बातें भुला दीं। (पढ़ाई की डायरी बनी रहेगी।)"
             else "Done: I forgot the $n things you told me. (Your study diary stays.)"
         }
         FORGET_ONE.find(f)?.let { m ->
             val what = q.substring(minOf(q.length, m.range.last + 1)).trim(' ', '.', '!', '।')
-            val hit = store.search(what.ifEmpty { q }, k = 1, kinds = setOf(MemoryStore.Kind.FACT)).firstOrNull()
+            val hit = store.search(what.ifEmpty { q }, k = 3, kinds = setOf(MemoryStore.Kind.FACT)).firstOrNull { isChild(it.item) }
                 ?: return if (hi) "मुझे ऐसी कोई बात याद नहीं।" else "I don't have anything like that saved."
             store.forget(hit.item.id)
             return if (hi) "ठीक है, भुला दिया: ${hit.item.text}" else "Done, I forgot: ${hit.item.text}"
@@ -142,8 +143,8 @@ class StudyMemory(val store: MemoryStore, private val now: () -> Long = { System
             pastChats(q, Memory.chatQuery(q), hi)?.let { return it }
             return if (hi) "अभी कोई पुरानी बातचीत सेव नहीं है।" else "No past chats are saved yet."
         }
-        if (PERSONAL.containsMatchIn(f) && store.all(MemoryStore.Kind.FACT).isNotEmpty()) {
-            val hits = store.search(q, k = 2, kinds = setOf(MemoryStore.Kind.FACT))
+        if (PERSONAL.containsMatchIn(f) && childFacts().isNotEmpty()) {
+            val hits = store.search(q, k = 4, kinds = setOf(MemoryStore.Kind.FACT)).filter { isChild(it.item) }.take(2)
             val hit = hits.firstOrNull()?.takeIf { h ->
                 h.words >= 0.5 || (!h.cosine.isNaN() && (h.cosine >= FACT_COSINE ||
                     (h.cosine >= FACT_COSINE_LOW && (hits.getOrNull(1)?.cosine?.takeIf { !it.isNaN() }?.let { h.cosine - it >= FACT_MARGIN } ?: true))))
@@ -167,7 +168,7 @@ class StudyMemory(val store: MemoryStore, private val now: () -> Long = { System
     fun entries(hi: Boolean): Pair<List<Entry>, List<Entry>> {
         // "17 दिसंबर", not the clipped "17 दिस॰"
         val fmt = SimpleDateFormat(if (hi) "d MMMM" else "d MMM", if (hi) Locale("hi", "IN") else Locale.ENGLISH)
-        val facts = store.all(MemoryStore.Kind.FACT).asReversed().map { Entry(it.id, true, it.text, fmt.format(java.util.Date(it.at))) }
+        val facts = childFacts().asReversed().map { Entry(it.id, true, it.text, fmt.format(java.util.Date(it.at))) }
         val items = store.all(MemoryStore.Kind.EPISODE).asReversed()
         // The same question asked again (a new chat each time) is one line, newest date, with every copy's id so a
         // delete removes them all: the OPPO showed "What is a magnet?" twice.
@@ -193,8 +194,22 @@ class StudyMemory(val store: MemoryStore, private val now: () -> Long = { System
         else store.add(item.kind, item.text, item.tags, item.at, embedNow = false)
     }
 
-    /** "Delete everything": the facts and the study diary. Stars and progress (Progress) are kept. */
-    fun forgetAll(): Int = store.size().also { store.clear() }
+    /**
+     * The child's "delete everything": what they told and the study diary. The study plan and the parents' notes
+     * are not theirs to see or wipe here (the OPPO review showed "Gets nervous with fractions" in the child's list);
+     * [everything] (the parents' section) wipes those too. Stars and progress (Progress) are kept either way.
+     */
+    fun forgetAll(everything: Boolean = false): Int {
+        if (everything) return store.size().also { store.clear() }
+        val gone = store.all().filter { it.kind != MemoryStore.Kind.FACT || isChild(it) }
+        gone.forEach { store.forget(it.id) }
+        return gone.size
+    }
+
+    /** Facts the child told ("याद रखना कि …"), without the plan and the parents' notes. */
+    fun childFacts(): List<MemoryStore.Item> = store.all(MemoryStore.Kind.FACT).filter { isChild(it) }
+
+    private fun isChild(it: MemoryStore.Item) = ParentView.kindOf(it.tags) == ParentView.FactKind.CHILD
 
     private fun diary(f: String, hi: Boolean): String {
         val cal = Calendar.getInstance().apply { timeInMillis = now() }

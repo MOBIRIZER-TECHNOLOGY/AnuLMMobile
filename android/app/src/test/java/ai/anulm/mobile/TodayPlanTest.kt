@@ -45,4 +45,33 @@ class TodayPlanTest {
         val tomorrow = TodayPlan.today(kv, ProfileStore.Last("class6_science", 2, "practice"), listOf(sci), day.plusDays(1))
         assertEquals(Step(Kind.LEARN, "class6_science", 3), tomorrow.steps[1]); assertTrue(tomorrow.done.isEmpty())
     }
+
+    @Test fun theChildsPlanLeadsTheCard() {
+        val kv = MapKeyValue()
+        val day = LocalDate.of(2026, 12, 19)
+        val mathsCh = StudyPlan.Ch("class6_maths", "गणित", 2, "Ch 2", 0f)
+        val sciCh = StudyPlan.Ch("class6_science", "विज्ञान", 3, "Ch 3", 1f)
+        val plan = listOf(StudyPlan.Day(day, listOf(StudyPlan.Task(StudyPlan.Kind.LEARN, mathsCh), StudyPlan.Task(StudyPlan.Kind.WORDS, words = "परिवार"))),
+            StudyPlan.Day(day.plusDays(1), listOf(StudyPlan.Task(StudyPlan.Kind.PRACTICE, sciCh))))
+        kv.putString(StudyPlan.KEY, StudyPlan.encode(plan))
+        // today: the planned maths lesson, after a review of the science lesson studied last
+        assertEquals(listOf(Step(Kind.REVIEW, "class6_science", 1), Step(Kind.LEARN, "class6_maths", 2), Step(Kind.QUIZ, "class6_maths", 2)),
+            TodayPlan.today(kv, ProfileStore.Last("class6_science", 1, "practice"), listOf(maths, sci), day).steps)
+        // tomorrow: a practice task is only the quiz (no review of the same lesson)
+        assertEquals(listOf(Step(Kind.QUIZ, "class6_science", 3)),
+            TodayPlan.today(kv, ProfileStore.Last("class6_science", 3, "learn"), listOf(maths, sci), day.plusDays(1)).steps)
+        // past the plan: back to where the child is
+        assertEquals(Step(Kind.LEARN, "class6_science", 3), TodayPlan.today(kv, ProfileStore.Last("class6_science", 3, "learn"), listOf(sci), day.plusDays(2)).steps[1])
+        // a planned chapter this class does not have is skipped
+        assertEquals(null, TodayPlan.fromPlan(listOf(Triple(StudyPlan.Kind.LEARN, "class6_maths", 9)), null, listOf(maths)))
+    }
+
+    @Test fun aNewPlanRedoesTodaysCard() {
+        val kv = MapKeyValue()
+        val day = LocalDate.of(2026, 12, 19)
+        assertEquals("class6_science", TodayPlan.today(kv, ProfileStore.Last("class6_science", 1, "learn"), listOf(maths, sci), day).steps[0].packId)
+        kv.putString(StudyPlan.KEY, StudyPlan.encode(listOf(StudyPlan.Day(day, listOf(StudyPlan.Task(StudyPlan.Kind.LEARN, StudyPlan.Ch("class6_maths", "गणित", 1, "Ch 1", 0f)))))))
+        TodayPlan.replan(kv)
+        assertEquals(Step(Kind.LEARN, "class6_maths", 1), TodayPlan.today(kv, ProfileStore.Last("class6_science", 1, "learn"), listOf(maths, sci), day).steps[1])
+    }
 }

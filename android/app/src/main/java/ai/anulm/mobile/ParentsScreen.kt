@@ -164,7 +164,8 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
         SectionTitle(tr(lang, "Study plan", "पढ़ाई का प्लान"))
         if (plan == null) InfoCard(tr(lang, "No plan yet. In the chat: “make my plan”.", "अभी प्लान नहीं। चैट में: “मेरा प्लान बनाओ”।"), tr(lang, "Make", "बनाओ")) {
             kid.go(Route.Chat); vm.send(tr(lang, "make my plan", "मेरा प्लान बनाओ"))
-        } else Line(plan.text.removePrefix("Study plan: ").replace("; ", "\n"), "🗓️", 0xFF1E88E5, lang, onDelete = { vm.forgetMemory(plan.id) })
+        } else Line(plan.text.removePrefix("Study plan: ").removePrefix("पढ़ाई का प्लान: ").replace("; ", "\n"), "🗓️", 0xFF1E88E5, lang,
+            onDelete = { vm.forgetMemory(plan.id); kid.planCleared() })
 
         // ---------------------------------------------------------------- notes
         // kept with the facts: the chat's "what do you remember" finds them; the model's answers do not read them yet
@@ -230,7 +231,7 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
             "नोट, बच्चे की बताई बातें, प्लान, गणित का स्तर, कौशल, शब्दों के सितारे, पढ़ने की रफ़्तार और पढ़ाई की डायरी इस फ़ोन से मिट जाएँगे। यह वापस नहीं आएगा।")) },
         confirmButton = { TextButton(onClick = {
             askAll = false
-            vm.forgetAllMemory(); kid.skills.forget(null); kid.clearLevel(); topics.forEach { kid.words.reset(it.id) }; kid.readingCleared(); ver++
+            vm.forgetAllMemory(everything = true); kid.planCleared(); kid.skills.forget(null); kid.clearLevel(); topics.forEach { kid.words.reset(it.id) }; kid.readingCleared(); ver++
         }) { Text(tr(lang, "Delete", "मिटाओ"), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) } },
         dismissButton = { TextButton(onClick = { askAll = false }) { Text(tr(lang, "Keep", "रहने दो")) } })
 }
@@ -311,7 +312,7 @@ private fun SkillLine(r: ParentView.SkillRow, lang: String, onDelete: () -> Unit
         Mastery.Level.STRONG -> tr(lang, "✅ Strong", "✅ पक्का") to 0xFF2E7D32
         Mastery.Level.LEARNING -> tr(lang, "🌱 Learning", "🌱 सीख रहा") to 0xFF1E88E5
         Mastery.Level.WEAK -> tr(lang, "🔁 Needs help", "🔁 मदद चाहिए") to 0xFFE65100
-        Mastery.Level.NEW -> tr(lang, "· New", "· नया") to 0xFF757575
+        Mastery.Level.NEW -> tr(lang, "✨ New", "✨ नया") to 0xFF757575
     }
     Row(Modifier.fillMaxWidth().padding(bottom = 6.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)
         .heightIn(min = 52.dp).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {

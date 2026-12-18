@@ -258,6 +258,9 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
         studied()
         events.log(EventType.LESSON_FINISHED, EventKey.LESSON_ID to "reading:$level", EventKey.STARS to s.wcpm)
     }
+    /** The study plan was removed (parents' section): "आज का पाठ" goes back to following where the child is. */
+    fun planCleared() { store.kv.putString(StudyPlan.KEY, null); TodayPlan.replan(store.kv) }
+
     fun readingCleared() { reading.clear(); readingVersion++ }
     fun wordsOpened(topic: String) = events.log(EventType.LESSON_OPENED, EventKey.LESSON_ID to "words:$topic")
     fun wordsFinished(topic: String, stars: Int) {

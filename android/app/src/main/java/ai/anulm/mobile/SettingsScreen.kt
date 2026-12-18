@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -38,6 +40,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -93,7 +96,7 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
 
             SectionTitle(tr(lang, "How I like answers", "जवाब कैसे चाहिए"))
             Choice(listOf(LearnStyle.FULL to tr(lang, "📖 Full", "📖 पूरा"), LearnStyle.SHORT to tr(lang, "⚡ Short", "⚡ छोटा"),
-                LearnStyle.STEPS to tr(lang, "🪜 Steps", "🪜 कदम-दर-कदम")), p.learnStyle) { save(kid.profile.copy(learnStyle = it, name = name)) }
+                LearnStyle.STEPS to tr(lang, "🪜 Steps", "🪜 कदम-कदम")), p.learnStyle) { save(kid.profile.copy(learnStyle = it, name = name)) }
 
             SectionTitle(tr(lang, "Voice speed", "आवाज़ की रफ़्तार"))
             Choice(listOf(Profile.SPEED_SLOW to tr(lang, "🐢 Slow", "🐢 धीमी"), Profile.SPEED_NORMAL to tr(lang, "Normal", "सामान्य"),
@@ -156,16 +159,19 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
 /** A row of big pills, one chosen. */
 @Composable
 private fun Choice(options: List<Pair<String, String>>, chosen: String, onPick: (String) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // a long label ("🪜 कदम-दर-कदम") takes two lines and the row keeps one height: with one line only the OPPO
+    // showed just the icon of the chosen chip
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for ((key, label) in options) {
             val on = key == chosen
-            TapCard({ onPick(key) }, Modifier.weight(1f), color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow,
+            TapCard({ onPick(key) }, Modifier.weight(1f).fillMaxHeight(), color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow,
                 shape = RoundedCornerShape(18.dp), label = label) {
-                Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).semantics { selected = on }
-                    .then(if (!on) Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp)) else Modifier),
+                Box(Modifier.fillMaxSize().heightIn(min = 52.dp).semantics { selected = on }
+                    .then(if (!on) Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp)) else Modifier)
+                    .padding(horizontal = 6.dp),
                     contentAlignment = Alignment.Center) {
                     Text(label, style = MaterialTheme.typography.titleMedium.fit(label), fontWeight = FontWeight.Bold,
-                        color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                        color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, maxLines = 2, textAlign = TextAlign.Center)
                 }
             }
         }

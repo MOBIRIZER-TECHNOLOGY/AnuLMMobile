@@ -189,7 +189,8 @@ fun ClassGrid(lang: String, cls: Int, ready: Set<Int>, loaded: Boolean, onPick: 
     Grid(Profile.CLASSES.toList(), columns = 4, gap = 10.dp) { c, m ->
         val soon = loaded && c !in ready
         val t = tr(lang, "Class $c", "कक्षा $c")
-        TapCard({ onPick(c) }, m.aspectRatio(0.8f), color = Color(colors[(c - 1) % colors.size]), shape = RoundedCornerShape(22.dp),
+        // a fixed height, not a ratio: on the narrower onboarding page the ratio cut the "जल्द" badge in half
+        TapCard({ onPick(c) }, m.height(108.dp), color = Color(colors[(c - 1) % colors.size]), shape = RoundedCornerShape(22.dp),
             label = t + if (soon) tr(lang, ", coming soon", ", जल्द आ रही है") else "") {
             Column(Modifier.fillMaxSize().padding(6.dp)
                 .then(if (cls == c) Modifier.border(3.dp, Color.White, RoundedCornerShape(18.dp)) else Modifier)

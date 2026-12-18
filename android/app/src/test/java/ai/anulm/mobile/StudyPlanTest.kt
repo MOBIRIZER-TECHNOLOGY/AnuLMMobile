@@ -38,7 +38,9 @@ class StudyPlanTest {
     @Test fun textHasOneLinePerDay() {
         val t = StudyPlan.text(StudyPlan.make(chs, "sci", 10, true, listOf("परिवार"), mon), hi = true)
         assertEquals(7, t.lines().size)
-        assertTrue(t.lines()[0], t.lines()[0].startsWith("सोम: सीखो विज्ञान 2"))
+        assertTrue(t.lines()[0], t.lines()[0].startsWith("आज (सोम): सीखो विज्ञान अध्याय 2"))
+        assertTrue(t.lines()[1], t.lines()[1].startsWith("कल (मंगल): "))
+        assertTrue(t.lines()[2], t.lines()[2].startsWith("बुध: "))
     }
 
     @Test fun theHardSubjectLeadsEachDayAndOthersFollow() {
@@ -51,6 +53,15 @@ class StudyPlanTest {
         val p = StudyPlan.make(chs, null, 10, false, listOf("x"), mon, foundation = "भाग")
         assertTrue(p.all { it.tasks[0].kind == Kind.FOUNDATION })
         assertTrue(StudyPlan.text(p, hi = true).lines()[0].contains("बुनियाद: भाग"))
+    }
+
+    @Test fun savedForTheHomeCardDayByDay() {
+        val p = StudyPlan.make(chs, "sci", 20, false, listOf("परिवार"), mon)
+        val saved = StudyPlan.encode(p)
+        // chapter tasks only (words and basics are not lessons)
+        assertEquals(p[1].tasks.filter { it.ch != null }.map { Triple(it.kind, it.ch!!.packId, it.ch.no) }, StudyPlan.tasksOn(saved, mon.plusDays(1)))
+        assertTrue(StudyPlan.tasksOn(saved, mon.plusDays(7)).isEmpty())
+        assertTrue(StudyPlan.tasksOn(null, mon).isEmpty() && StudyPlan.tasksOn("junk", mon).isEmpty())
     }
 
     @Test fun noChaptersNoPlan() = assertTrue(StudyPlan.make(emptyList(), null, 20, false, listOf("x"), mon).isEmpty())

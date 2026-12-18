@@ -42,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -291,5 +292,16 @@ fun <T> Grid(items: List<T>, columns: Int = 2, gap: Dp = 12.dp, cell: @Composabl
 @Composable
 fun StatusScrim() {
     Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars)
-        .background(MaterialTheme.colorScheme.background.copy(alpha = 0.92f)))
+        .background(MaterialTheme.colorScheme.background))
+}
+
+/**
+ * [StatusScrim] for a list whose first item is a coloured banner that reaches under the status bar: none while the
+ * list is at the top, the strip as soon as it moves (the OPPO review showed the chapter title under the clock while
+ * the banner was half scrolled, because the strip waited for the banner to leave).
+ */
+@Composable
+fun StatusScrim(ls: androidx.compose.foundation.lazy.LazyListState) {
+    val moved by remember(ls) { derivedStateOf { ls.firstVisibleItemIndex > 0 || ls.firstVisibleItemScrollOffset > 0 } }
+    if (moved) StatusScrim()
 }

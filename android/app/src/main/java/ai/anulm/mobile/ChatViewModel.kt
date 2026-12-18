@@ -208,9 +208,12 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         if (plan.isEmpty()) { say(t("Your class has no chapters on the phone yet, so ask me anything for now!", "तुम्हारी कक्षा के अध्याय अभी फ़ोन पर नहीं हैं, तब तक कुछ भी पूछो!")); return }
         val body = StudyPlan.text(plan, hi = lang == "hi")
         say(t("Here is your plan for 7 days:", "ये रहा तुम्हारा 7 दिन का प्लान:") + "\n" + body +
-            "\n" + t("Start with today's line. Say \"make my plan\" again any time to change it.", "आज वाली लाइन से शुरू करो। बदलना हो तो फिर से \"प्लान बनाओ\" बोलो।"))
+            "\n\n" + t("Today's part is ready on the home screen under \"Today's lesson\". Say \"make my plan\" again any time to change it.",
+                "आज वाला हिस्सा होम पर \"आज का पाठ\" में तैयार है। बदलना हो तो फिर से \"प्लान बनाओ\" बोलो।"))
         // kept on the phone with the facts (the parents' section shows it), one plan at a time
-        runCatching { memory.store.upsert(ai.anulm.sdk.memory.MemoryStore.Kind.FACT, "plan", "Study plan: " + body.replace("\n", "; "), mapOf("type" to "plan"), embedNow = false) }
+        runCatching { memory.store.upsert(ai.anulm.sdk.memory.MemoryStore.Kind.FACT, "plan", t("Study plan: ", "पढ़ाई का प्लान: ") + body.replace("\n", "; "), mapOf("type" to "plan"), embedNow = false) }
+        // "आज का पाठ" on the home follows it from now (TodayPlan.fromPlan)
+        PrefsKeyValue.of(getApplication()).let { kv -> kv.putString(StudyPlan.KEY, StudyPlan.encode(plan)); TodayPlan.replan(kv) }
         events.log(EventType.ANSWER_SHOWN, EventKey.SOURCE to "PLAN", EventKey.DURATION_MS to 0)
     }
 
@@ -1577,7 +1580,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     fun forgetMemory(id: Long) = forgetMemories(listOf(id))
     fun forgetMemories(ids: List<Long>) = memoryWork({ ids.mapNotNull { memory.forget(it) } }) { gone -> if (!gone.isNullOrEmpty()) memoryUndo = gone }
     fun undoForget() { val back = memoryUndo; if (back.isEmpty()) return; memoryUndo = emptyList(); memoryWork({ back.forEach { memory.restore(it) } }) }
-    fun forgetAllMemory() { memoryUndo = emptyList(); memoryWork({ memory.forgetAll() }) }
+    fun forgetAllMemory(everything: Boolean = false) { memoryUndo = emptyList(); memoryWork({ memory.forgetAll(everything) }) }
     fun dropUndo() { memoryUndo = emptyList() }
     /** The parents' section: a grown-up's note added, or a saved line's words changed (same kind and tags; a new id).
      *  Kept with the facts, so the chat's "what do you remember" finds it too. */

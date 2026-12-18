@@ -46,7 +46,9 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
     val lang = vm.lang
     val blue = 0xFF1E88E5
     fun open(go: () -> Unit) { if (!vm.busy) { vm.closeDemo(); vm.closeScope(); vm.clear() }; kid.go(Route.Chat); go() }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
+    val ls = androidx.compose.foundation.lazy.rememberLazyListState()
+    Box(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), state = ls, contentPadding = PaddingValues(bottom = 28.dp)) {
         item {
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
                 .background(Brush.linearGradient(listOf(Color(0xFF1565C0), Color(0xFF26A69A))))) {
@@ -106,6 +108,9 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
             Text(how, Modifier.padding(horizontal = 22.dp, vertical = 18.dp), style = Caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         item { Spacer(Modifier.navigationBarsPadding()) }
+    }
+    // the blue banner reaches under the status bar; once the list moves, a strip keeps the clock readable
+    StatusScrim(ls)
     }
 }
 

@@ -53,19 +53,37 @@ object StudyPlan {
         }
     }
 
-    /** The plan as chat text, one line per day. */
+    /**
+     * The plan as chat text, one line per day; the first day is "आज (शनि)" so the child sees where to start
+     * (the OPPO review: "शनि: सीखो विज्ञान 2" read like a code).
+     */
     fun text(plan: List<Day>, hi: Boolean): String {
         val wd = if (hi) listOf("सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि", "रवि") else listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-        return plan.joinToString("\n") { d ->
-            val day = wd[d.date.dayOfWeek.value - 1]
+        val ch = if (hi) "अध्याय" else "Ch"
+        return plan.mapIndexed { i, d ->
+            val name = wd[d.date.dayOfWeek.value - 1]
+            val day = when (i) { 0 -> if (hi) "आज ($name)" else "Today ($name)"; 1 -> if (hi) "कल ($name)" else "Tomorrow ($name)"; else -> name }
             "$day: " + d.tasks.joinToString(" · ") { t ->
                 when (t.kind) {
-                    Kind.LEARN -> (if (hi) "सीखो " else "Learn ") + "${t.ch!!.subject} ${t.ch.no}"
-                    Kind.PRACTICE -> (if (hi) "अभ्यास " else "Practise ") + "${t.ch!!.subject} ${t.ch.no}"
+                    Kind.LEARN -> (if (hi) "सीखो " else "Learn ") + "${t.ch!!.subject} $ch ${t.ch.no}"
+                    Kind.PRACTICE -> (if (hi) "अभ्यास " else "Practise ") + "${t.ch!!.subject} $ch ${t.ch.no}"
                     Kind.WORDS -> (if (hi) "शब्द: " else "Words: ") + t.words
                     Kind.FOUNDATION -> (if (hi) "बुनियाद: " else "Basics: ") + t.words
                 }
             }
-        }
+        }.joinToString("\n")
     }
+
+    /** Kept in the kid prefs so "आज का पाठ" (TodayPlan) follows the plan: "epochDay=LEARN:pack:no,PRACTICE:pack:no" per line. */
+    const val KEY = "study_plan"
+
+    fun encode(plan: List<Day>): String = plan.joinToString("\n") { d ->
+        "${d.date.toEpochDay()}=" + d.tasks.filter { it.ch != null }.joinToString(",") { "${it.kind}:${it.ch!!.packId}:${it.ch.no}" }
+    }
+
+    /** The chapter tasks planned for [day] (kind, pack, chapter), or empty when the plan has no such day. */
+    fun tasksOn(saved: String?, day: LocalDate): List<Triple<Kind, String, Int>> = runCatching {
+        val line = saved!!.lines().firstOrNull { it.substringBefore('=').toLong() == day.toEpochDay() } ?: return emptyList()
+        line.substringAfter('=').split(',').filter { it.isNotBlank() }.map { x -> x.split(':').let { Triple(Kind.valueOf(it[0]), it[1], it[2].toInt()) } }
+    }.getOrDefault(emptyList())
 }

@@ -162,7 +162,7 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
                     ProgressRing(f, Color(st.color), 64.dp, 7.dp) { Text("${(f * 100).toInt()}%", fontWeight = FontWeight.Bold, fontSize = 15.sp) }
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
-                        val a = tr(lang, if (p.stars == 1) "⭐ 1 star" else "⭐ ${p.stars} stars", "⭐ ${p.stars} सितारे")
+                        val a = tr(lang, if (p.stars == 1) "⭐ 1 star" else "⭐ ${p.stars} stars", if (p.stars == 1) "⭐ 1 सितारा" else "⭐ ${p.stars} सितारे")
                         Text(a, style = MaterialTheme.typography.titleMedium.fit(a), fontWeight = FontWeight.Bold)
                         val b = if (p.bestPracticePct >= 0) tr(lang, "Best practice: ${p.bestPracticePct}%", "सबसे अच्छा अभ्यास: ${p.bestPracticePct}%")
                                 else tr(lang, "No practice yet", "अभी अभ्यास नहीं किया")
@@ -192,8 +192,8 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
             }
         }
     }
-    // The coloured banner reaches under the status bar; once it has scrolled away, a strip keeps the clock readable.
-    if (ls.firstVisibleItemIndex > 0) StatusScrim()
+    // The coloured banner reaches under the status bar; once it moves, a strip keeps the clock readable.
+    StatusScrim(ls)
     }
 }
 
@@ -212,7 +212,7 @@ private fun SkillList(levels: List<Pair<String, Mastery.Level>>, lang: String) {
                 Mastery.Level.STRONG -> Badge4("✅", "Strong", "पक्का", 0xFF2E7D32)
                 Mastery.Level.LEARNING -> Badge4("🌱", "Learning", "सीख रहे", 0xFF1E88E5)
                 Mastery.Level.WEAK -> Badge4("🔁", "Again", "फिर देखो", 0xFFE65100)
-                Mastery.Level.NEW -> Badge4("·", "New", "नया", 0xFF757575)
+                Mastery.Level.NEW -> Badge4("✨", "New", "नया", 0xFF757575)
             }
             val t = "$emoji " + tr(lang, en, hi)
             Text(t, Modifier.clip(RoundedCornerShape(50)).background(soft(tone)).padding(horizontal = 10.dp, vertical = 3.dp),

@@ -76,8 +76,8 @@ fun SubjectScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, act: Kid
         }
         item { Spacer(Modifier.navigationBarsPadding()) }
     }
-    // The coloured banner reaches under the status bar; once it has scrolled away, a strip keeps the clock readable.
-    if (ls.firstVisibleItemIndex > 0) StatusScrim()
+    // The coloured banner reaches under the status bar; once it moves, a strip keeps the clock readable.
+    StatusScrim(ls)
     }
 }
 
