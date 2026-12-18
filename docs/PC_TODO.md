@@ -25,7 +25,7 @@ the last one ends.
 | 4 | ~01:30 -> 02:00 | v18 data: fixes for what v17 still gets wrong (study questions taken as "unsupported", Hinglish countdown taken as a reminder or alarm); checked against every eval set | no | data + review |
 | 5 | ~02:00 -> 07:00 | v18 adapter training overnight | yes | checkpoint; scored on validation sets in the morning |
 | 6 | morning | v18 vs v17 on validation; if v18 wins: export + parity, HF `v18/`, MODEL_VERSIONS.md | yes | row in MODEL_VERSIONS.md |
-| beside | all night | SDK logging in `anulm-sdk` (levels, tags, a shareable log file, no child data), unit-tested, pushed here | no | tests pass, pushed |
+| beside ✓ | 19:50 | SDK logging `AnuLog` in `anulm-sdk` (levels, tags, a shareable log file, no child data); docs/SDK_LOGGING.md | no | LogTest 8/8, pushed |
 | beside | all night | Class 10/12 search packs from the mapped open passages, with CC BY-SA credits | no | packs + manifests |
 | beside | all night | Per-class held-out eval sets and PC scores for Classes 6, 10, 12 | small | docs/CLASS_SCORES.md |
 
