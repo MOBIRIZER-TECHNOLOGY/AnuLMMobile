@@ -67,6 +67,8 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
     val last = remember(ver, kid.nav, subjects) { kid.store.last()?.takeIf { l -> subjects.any { it.packId == l.packId } } }
     val party = rememberCelebrator()
     LaunchedEffect(kid.welcome) { if (kid.welcome) { party.fire(CelebrateKind.CONFETTI); kid.welcome = false } }
+    var pickClass by remember { mutableStateOf(false) }
+    if (pickClass) ClassSheet(lang, kid) { pickClass = false }
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 28.dp)) {
@@ -88,7 +90,12 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                         Text(hello, style = MaterialTheme.typography.headlineSmall.fit(hello), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         val sub = tr(lang, "Class ${p.classNo} · ${if (p.board == Profile.BOARD_BIHAR) "Bihar Board" else "CBSE"}",
                             "कक्षा ${p.classNo} · ${if (p.board == Profile.BOARD_BIHAR) "बिहार बोर्ड" else "CBSE"}")
-                        Text(sub, style = MaterialTheme.typography.bodyMedium.fit(sub), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        // The class is one tap away, as a course switcher: a pill with ▾ that opens the class grid.
+                        TapCard({ pickClass = true }, Modifier.padding(top = 2.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            shape = RoundedCornerShape(50), label = tr(lang, "$sub, change class", "$sub, कक्षा बदलो")) {
+                            Text("$sub  ▾", style = MaterialTheme.typography.labelLarge.fit(sub), fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                        }
                     }
                     LangToggle(lang) { vm.lang = it }
                     IconButton(onClick = { kid.go(Route.Settings) }) { Icon(Icons.Rounded.Settings, tr(lang, "Settings", "सेटिंग")) }
@@ -154,7 +161,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                 SectionTitle(tr(lang, "Your subjects", "तुम्हारे विषय"), Modifier.enter(3))
                 when {
                     !kid.loaded -> Box(Modifier.fillMaxWidth().height(120.dp))
-                    subjects.isEmpty() -> ComingSoon(p.classNo, lang) { act.askAnything() }
+                    subjects.isEmpty() -> ComingSoon(p.classNo, lang, onAsk = { act.askAnything() }, onChange = { pickClass = true })
                     else -> Grid(subjects) { s, m ->
                         // The bar is the whole subject (every chapter, as on the progress screen), not only the chapters begun:
                         // one finished chapter of eight is an eighth, not a full bar.
@@ -320,7 +327,7 @@ private fun ContinueCard(s: KidSubject, ch: KidChapter, lang: String, modifier: 
 }
 
 @Composable
-private fun ComingSoon(cls: Int, lang: String, onAsk: () -> Unit) {
+private fun ComingSoon(cls: Int, lang: String, onAsk: () -> Unit, onChange: () -> Unit) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
         .background(Brush.linearGradient(listOf(soft(0xFF7C4DFF), soft(0xFFFFB627)))).padding(20.dp)) {
         Text("🚧", fontSize = 40.sp)
@@ -332,5 +339,24 @@ private fun ComingSoon(cls: Int, lang: String, onAsk: () -> Unit) {
         Text(b, style = MaterialTheme.typography.bodyMedium.fit(b))
         Spacer(Modifier.height(12.dp))
         BigButton("💬", tr(lang, "Ask anything", "कुछ भी पूछो"), onAsk)
+        Spacer(Modifier.height(10.dp))
+        BigButton("🎒", tr(lang, "Change class", "कक्षा बदलो"), onChange,
+            bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+/** The class grid in a bottom sheet, from the home screen's class pill. A pick saves at once and closes the sheet. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun ClassSheet(lang: String, kid: KidViewModel, onClose: () -> Unit) {
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onClose,
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).navigationBarsPadding()) {
+            val t = tr(lang, "Which class are you in?", "तुम किस कक्षा में हो?")
+            Text(t, style = MaterialTheme.typography.titleLarge.fit(t), fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 14.dp))
+            ClassGrid(lang, kid.profile.classNo, KidCatalog.classesWithPacks(kid.subjects), kid.loaded) {
+                kid.save(kid.profile.copy(classNo = it)); onClose()
+            }
+        }
     }
 }
