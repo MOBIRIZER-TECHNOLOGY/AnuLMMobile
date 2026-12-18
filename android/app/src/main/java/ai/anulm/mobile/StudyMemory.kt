@@ -272,7 +272,9 @@ class StudyMemory(val store: MemoryStore, private val now: () -> Long = { System
         val PERSONAL = Regex(ME)
         /** "मैंने आज क्या पूछा?", "what did I ask?", "maine kal kya pucha": a question about the child's own past questions. */
         val ASKED = Regex("""(?=.*$ME)(?=.*(\b(asked?|pucha|poocha|puchha|puchhi)\b|पूछा|पूछी|पूछे|पूछ\s+रह))(?=.*(\b(what|which|kya|when|kab)\b|क्या|कौन|कब|किस))""")
-        val YESTERDAY = Regex("""\byesterday\b|कल\b|\bkal\b""")
+        // "कल" not followed by a letter or vowel sign (not "कलम"): a lookahead, because the JVM's \b does not know
+        // Devanagari letters (Android's ICU does), so "कल\b" never matched in the PC tests
+        val YESTERDAY = Regex("""\byesterday\b|(?<![\p{L}\p{M}])कल(?![\p{L}\p{M}])|\bkal\b""")
         val TODAY = Regex("""\btoday\b|आज|\baaj\b""")
         val WEEK = Regex("""\bthis\s+week\b|इस\s+हफ्ते|इस\s+सप्ताह|\bis\s+hafte\b""")
     }

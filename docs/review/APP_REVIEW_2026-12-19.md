@@ -48,7 +48,7 @@ the study plan is not connected to "आज का पाठ", parents' notes lea
 - Parents' notes: stored as memory FACTs, so the child sees them and can wipe them.
 - Copy check with a real photo of a child's handwriting: tested in earlier sessions, not re-run tonight.
 - Reading meter with a real child on the mic: not tested (needs a person).
-- 2 unit tests fail on main as well: `ChatDiaryTest.byDayAndByTopic`, `StudyMemoryTest.diaryByDay`.
+- 2 unit tests failed on main as well: `ChatDiaryTest.byDayAndByTopic`, `StudyMemoryTest.diaryByDay` (fixed the same night, see below).
 - Fixed earlier tonight: books size showed "0 KB" (now 5.0 MB), Hindi recordings over 20 s came back empty.
 
 ## Top fixes, in order
@@ -70,4 +70,4 @@ the study plan is not connected to "आज का पाठ", parents' notes lea
 | 5. "1 सितारा", "✨ नया" instead of "· नया" | KidHome, ChapterScreen, ParentsScreen | Seen |
 
 Not changed: chapter numbering gaps (content of the demo packs), today card header follows the next step's subject (by design).
-Tests: 401 run, the same 2 old failures, 2 skipped.
+Tests: 401 run, 0 failed, 2 skipped. The 2 old failures were the PC's Java not treating Devanagari as letters in `कल\b` (Android's ICU does), fixed with a lookahead; checked by the tests only (adb cannot type Hindi into the chat).
