@@ -84,6 +84,10 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
             Choice(listOf("on" to tr(lang, "🔊 Always", "🔊 हमेशा"), "off" to tr(lang, "Only when I speak", "जब मैं बोलूँ")),
                 if (p.readAloud) "on" else "off") { save(kid.profile.copy(readAloud = it == "on", name = name)) }
 
+            SectionTitle(tr(lang, "How I like answers", "जवाब कैसे चाहिए"))
+            Choice(listOf(LearnStyle.FULL to tr(lang, "📖 Full", "📖 पूरा"), LearnStyle.SHORT to tr(lang, "⚡ Short", "⚡ छोटा"),
+                LearnStyle.STEPS to tr(lang, "🪜 Steps", "🪜 कदम-दर-कदम")), p.learnStyle) { save(kid.profile.copy(learnStyle = it, name = name)) }
+
             SectionTitle(tr(lang, "Voice speed", "आवाज़ की रफ़्तार"))
             Choice(listOf(Profile.SPEED_SLOW to tr(lang, "🐢 Slow", "🐢 धीमी"), Profile.SPEED_NORMAL to tr(lang, "Normal", "सामान्य"),
                 Profile.SPEED_FAST to tr(lang, "🐇 Fast", "🐇 तेज़")), p.speed()) { sp ->

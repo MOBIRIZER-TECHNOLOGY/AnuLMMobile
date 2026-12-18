@@ -73,6 +73,7 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
     }
 
     LaunchedEffect(kid.profile.readAloud, kid.devChat) { vm.readAloud = kid.profile.readAloud && !kid.devChat }
+    LaunchedEffect(kid.profile.learnStyle, kid.devChat) { vm.learnStyle = if (kid.devChat) LearnStyle.FULL else kid.profile.learnStyle }
     LaunchedEffect(kid.profile.voiceSpeed, kid.profile.classNo) { vm.speaker.rate = kid.profile.speechRate() }
 
     val actions = remember(vm, kid) { KidActions(vm, kid) { pending = it } }

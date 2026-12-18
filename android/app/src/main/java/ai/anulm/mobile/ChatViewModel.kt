@@ -137,6 +137,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     @Volatile private var packClass: Int? = ProfileStore(PrefsKeyValue.of(app)).load().classNo
     @Volatile private var packsOf: Int? = -1
     @Volatile private var loadedPacks: List<StudyPack> = emptyList()
+    /** The child's learning style (LearnStyle), set by KidShell from the profile. */
+    @Volatile var learnStyle: String = LearnStyle.FULL
     fun setPackClass(classNo: Int?) {
         packClass = classNo
         if (packsOf == classNo) return
@@ -523,7 +525,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             }
             val ms = System.currentTimeMillis() - t0
             val anim = runCatching { Anim.forQuestion(q, res.lang) }.getOrNull()
-            update(id) { it.copy(text = res.text, answer = res, pending = false, streaming = false, ms = ms, anim = anim) }
+            // the child's learning style (Settings): short or step by step, for written answers
+            val styled = if (res.kind == Assistant.Kind.FREE || res.kind == Assistant.Kind.READ) res.copy(text = LearnStyle.apply(res.text, learnStyle)) else res
+            update(id) { it.copy(text = styled.text, answer = styled, pending = false, streaming = false, ms = ms, anim = anim) }
             events.log(EventType.ANSWER_SHOWN, EventKey.SOURCE to res.kind.name, EventKey.DURATION_MS to ms)
             busy = false
             persist()
