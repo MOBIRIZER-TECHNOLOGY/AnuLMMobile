@@ -25,7 +25,7 @@ AAR stay out of git (`android/.gitignore`). Estimates are hours.
 | 7 ✓ | Daily study reminder, default 5 pm, off switch in Settings (no new permission) | 62 | 2 |
 | 8 ✓ | Load only the chosen class's packs; reload on class change without reloading the model (unit-tested; the reload with the model loaded waits for the phone) | CLASS_PACKS §5 | 3 |
 | 9 ✓ | App logging (docs/LOGGING.md; Share on the activity screen): levels, tags, a shareable log file with no child data; document every tag | PC_MAC_SYNC 4 | 2 |
-| 10 | Class 6 demo pass: every Class 6 screen in Hindi and English, screenshots in `docs/demo_class6/` | demo | 2 |
+| 10 ✓ | Class 6 demo pass (Learn and Practice now work without the model): every Class 6 screen in Hindi and English, screenshots in `docs/demo_class6/` | demo | 2 |
 | 11 | Font sizes down to the 5 type roles; spacing and corner tokens | 67, 68 | 3 |
 | 12 | Contrast audit of white text on subject colours, fixes | 69 | 1 |
 | 13 | Hindi speech: check the sherpa ear end to end once a phone is attached (emulator has no SME-safe runtime, see below) | - | 1 |
