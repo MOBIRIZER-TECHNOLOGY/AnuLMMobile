@@ -451,6 +451,19 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         speaker.stop()
         val byVoice = voiceTurn
         voiceTurn = false
+        // Guardrails first (KidSafety.kt): in the kid app an unsafe question never reaches the planner, packs or model,
+        // and a phone number typed in is hidden in the chat and not kept.
+        val stop = if (studyMode) KidSafety.check(q, hi = q.any { it in 'ऀ'..'ॿ' } || Roman.isHinglish(q)) else null
+        if (stop != null) {
+            messages.add(Msg(nextId++, user = true, text = KidSafety.mask(q)))
+            val sid = nextId++
+            val sl = if (stop.reply.any { it in 'ऀ'..'ॿ' }) "hi" else "en"
+            messages.add(Msg(sid, user = false, text = stop.reply, answer = Assistant.Answer(Assistant.Kind.NOTE, sl, stop.reply)))
+            busy = false
+            events.log(EventType.SAFETY, EventKey.WHERE to stop.kind.name.lowercase())
+            speakIfVoice(sid, byVoice)
+            return
+        }
         messages.add(Msg(nextId++, user = true, text = q))
         val id = nextId++
         messages.add(Msg(id, user = false, text = "", pending = true))

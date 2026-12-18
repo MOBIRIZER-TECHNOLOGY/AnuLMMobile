@@ -23,6 +23,7 @@ Nothing is sent off the phone.
 | `QUESTION_ASKED` | a question is sent | length, source (typed or voice) | `ChatViewModel.ask` |
 | `ANSWER_SHOWN` | an answer is complete | source (answer kind), duration | `ChatViewModel.ask` |
 | `VOICE_USED` | the microphone or hands-free voice starts | where (`mic`, `live`) | `ChatViewModel` |
+| `SAFETY` | a question stopped by the guardrails (KidSafety.kt) | where (the category only, never the question) | `ChatViewModel.ask` |
 | `ERROR` | a handled failure | where (`catalog`, `model`, `answer`), error type | `KidViewModel`, `ChatViewModel` |
 | `CRASH` | an uncaught exception | where, error type | `DeviceEvents` |
 

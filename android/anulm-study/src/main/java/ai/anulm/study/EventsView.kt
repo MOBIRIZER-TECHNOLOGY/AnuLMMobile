@@ -99,6 +99,7 @@ private fun describe(type: EventType, t: (String, String) -> String): Pair<Strin
     EventType.ANSWER_SHOWN -> "💡" to t("Answer shown", "जवाब दिखा")
     EventType.VOICE_USED -> "🎤" to t("Voice used", "आवाज़ से बात")
     EventType.MODEL_LOADED -> "🧠" to t("Tutor ready", "ट्यूटर तैयार")
+    EventType.SAFETY -> "🛡️" to t("Unsafe question stopped", "असुरक्षित सवाल रोका")
     EventType.ERROR -> "⚠️" to t("Something failed", "कुछ नहीं चला")
     EventType.CRASH -> "💥" to t("App closed suddenly", "ऐप अचानक बंद हुआ")
 }

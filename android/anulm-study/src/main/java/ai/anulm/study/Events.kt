@@ -8,7 +8,7 @@ import java.util.concurrent.TimeUnit
 /** Every event the app records. README.md lists when each one is sent and what it carries. */
 enum class EventType {
     CLASS_CHOSEN, CLASS_CHANGED, PACK_LOADED, LESSON_OPENED, LESSON_FINISHED, QUESTION_ASKED, ANSWER_SHOWN, VOICE_USED,
-    MODEL_LOADED, ERROR, CRASH,
+    MODEL_LOADED, SAFETY, ERROR, CRASH,
 }
 
 /**
