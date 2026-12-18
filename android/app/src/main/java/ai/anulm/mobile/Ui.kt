@@ -344,13 +344,10 @@ fun AnuApp(vm: ChatViewModel, kidBar: (@Composable (@Composable RowScope.() -> U
         onTutorial = { showSettings = false; vm.openTutorial() })
 }
 
+/** The app's mark: अनु (the launcher icon's mascot, res drawable ic_anu_mark), not the old "अ" tile (19 Dec). */
 @Composable
 private fun Logo(size: Int = 38) {
-    Box(
-        Modifier.size(size.dp).clip(RoundedCornerShape((size * 0.32).dp))
-            .background(Brush.linearGradient(listOf(Brand.Indigo, Brand.Saffron))),
-        contentAlignment = Alignment.Center,
-    ) { Text("अ", color = Color.White, fontSize = (size * 0.5).sp, fontWeight = FontWeight.Bold) }
+    Image(painterResource(R.drawable.ic_anu_mark), contentDescription = null, modifier = Modifier.size(size.dp))
 }
 
 @Composable
@@ -429,8 +426,8 @@ internal fun LangToggle(lang: String, onLang: (String) -> Unit) {
 private fun LoadingView(lang: String, unpacking: ChatViewModel.Load.Unpacking? = null) {
     Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Logo(72)
-        Spacer(Modifier.height(24.dp))
+        Anu(AnuMood.THINK, Modifier.size(120.dp), lang)
+        Spacer(Modifier.height(16.dp))
         val hi = lang == "hi"
         Text(if (unpacking != null) (if (hi) "पहली बार तैयारी हो रही है" else "Getting ready the first time")
              else (if (hi) "तैयार हो रहा हूँ…" else "Getting ready…"), style = MaterialTheme.typography.titleLarge,

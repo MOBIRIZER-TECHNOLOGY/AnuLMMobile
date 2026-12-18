@@ -133,7 +133,8 @@ fun LearnScreen(vm: ChatViewModel, packId: String, chapterNo: Int, lang: String,
     LangText(lang) {
     Box(Modifier.fillMaxSize().background(c.background)) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
-            Header(l?.let { "${it.title} · ${it.chapter}" } ?: "", lang, leave, stars = l?.stars)
+            // the chapter only: "कक्षा 6 विज्ञान · …" took two lines on a 720 px phone
+            Header(l?.chapter ?: "", lang, leave, stars = l?.stars)
             // our own bar: Material's new one draws a dot at the far end, which read as a bug ("already done?")
             if (l != null) FillBar(l.results.size.toFloat() / l.steps.size.coerceAtLeast(1), Good,
                 Modifier.padding(horizontal = 16.dp), track = c.surfaceVariant, height = 10.dp)
@@ -170,7 +171,7 @@ private fun WaitOrNote(note: String?, lang: String) {
 private fun Header(title: String, lang: String, onClose: () -> Unit, stars: Int? = null) {
     Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, LS.close.of(lang)) }
-        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 2,
+        Text(title, style = MaterialTheme.typography.titleMedium.fit(title), fontWeight = FontWeight.SemiBold, maxLines = 2,
             overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         if (stars != null) Row(Modifier.clip(RoundedCornerShape(50)).background(Star.copy(alpha = 0.18f)).padding(horizontal = 10.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically) {

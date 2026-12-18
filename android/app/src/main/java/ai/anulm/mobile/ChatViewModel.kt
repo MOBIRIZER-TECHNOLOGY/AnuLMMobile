@@ -1822,7 +1822,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val ids = sh.optJSONArray("questions")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
         val qs = ai.anulm.mobile.Practice.fromIds(p, ids)
         if (qs.isEmpty()) return null
-        return PracticeState(p.id, lang, null, (if (lang == "hi") "उत्तर-पत्र जाँच · " else "Answer sheet check · ") + p.titleIn(lang), qs)
+        return PracticeState(p.id, lang, null, (if (lang == "hi") "टेस्ट पेपर · " else "Test paper · ") + p.titleIn(lang), qs)
     }
 
     /** Checks a photographed answer sheet against the practice set on screen (or the demo sheet's set). */

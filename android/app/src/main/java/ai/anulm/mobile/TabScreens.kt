@@ -45,7 +45,7 @@ fun CheckScreen(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
     Column(Modifier.fillMaxSize()) {
         KidTopBar(tr(lang, "Check", "जाँचो"), lang, onBack = null, icon = Icons.Rounded.FactCheck,
             say = tr(lang, "Check. Take a photo of your copy and every line is checked. Or scan a book page, or check an answer sheet.",
-                "जाँचो। अपनी कॉपी की फ़ोटो लो, हर लाइन जँचेगी। या किताब का पेज स्कैन करो, या उत्तर पुस्तिका जँचवाओ।"))
+                "जाँचो। अपनी कॉपी की फ़ोटो लो, हर लाइन जँचेगी। या किताब का पेज स्कैन करो, या टेस्ट पेपर हल करके जँचवाओ।"))
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 24.dp)) {
             item {
                 HeroButton(Icons.Rounded.PhotoCamera, tr(lang, "Check my copy", "कॉपी जाँचो"),
@@ -56,7 +56,7 @@ fun CheckScreen(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     tr(lang, "Read it aloud, ask about it", "सुनो और उस पर सवाल पूछो"), 0xFF00838F, Modifier.enter(1)) { act.chatTool("scan") }
             }
             if (subjects.isNotEmpty()) {
-                item { SectionTitle(tr(lang, "Check an answer sheet", "उत्तर पुस्तिका जँचवाओ")) }
+                item { SectionTitle(tr(lang, "Test papers: solve, then get them checked", "टेस्ट पेपर: हल करो, फिर जँचवाओ")) }
                 items(subjects, key = { it.packId }) { s ->
                     HubRow(Icons.Rounded.Assignment, s.title(lang), tr(lang, "Board-style questions, marks like the exam", "बोर्ड जैसे सवाल, परीक्षा जैसे अंक"),
                         s.style.color, Modifier.padding(bottom = 10.dp)) { act.sheet(s.packId) }

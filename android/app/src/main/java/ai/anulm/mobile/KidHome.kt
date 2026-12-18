@@ -110,7 +110,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     StatChip("🔥", tr(lang, if (streak == 1) "1 day" else "$streak days", "$streak दिन"), soft(0xFFFF6D00), onSoft(0xFFFF6D00),
                         onClick = { kid.go(Route.Progress()) })
                     StatChip("⭐", tr(lang, if (stars == 1) "1 star" else "$stars stars", if (stars == 1) "1 सितारा" else "$stars सितारे"), soft(0xFFFFB627), onSoft(0xFFB37800), onClick = { kid.go(Route.Progress()) })
-                    StatChip("📊", tr(lang, "My progress", "मेरी प्रगति"), soft(0xFF5E35B1), onSoft(0xFF5E35B1), onClick = { kid.go(Route.Progress()) })
+                    // no third "मेरी प्रगति" chip: both chips open it already, and in English it wrapped to a row of its own
                 }
             }
             // The four tools a child uses most, one tap each, on the first screen (they were below every subject card,

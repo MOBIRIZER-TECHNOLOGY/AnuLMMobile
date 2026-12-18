@@ -19,10 +19,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,7 +51,8 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
                 .background(Brush.linearGradient(listOf(Color(0xFF1565C0), Color(0xFF26A69A))))) {
                 Column(Modifier.statusBarsPadding().padding(start = 8.dp, end = 20.dp, bottom = 24.dp)) {
-                    IconButton(onClick = { kid.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr(lang, "Back", "पीछे"), tint = Color.White) }
+                    // a tab's own page: no back arrow (जाँचो and मेरा have none either)
+                    Spacer(Modifier.height(20.dp))
                     Row(Modifier.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("🗣️", fontSize = 44.sp)
                         Spacer(Modifier.width(14.dp))
@@ -66,7 +65,9 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
                     }
                     Spacer(Modifier.height(14.dp))
                     val done = vm.speakDone
-                    val line = tr(lang, "$done sentences said right so far", "अब तक $done वाक्य सही बोले") + if (done > 0) " ⭐" else ""
+                    // nothing yet: an invitation, not "0 sentences"
+                    val line = if (done == 0) tr(lang, "Say your first sentence today! 🎤", "आज पहला वाक्य बोलकर देखो! 🎤")
+                        else tr(lang, "$done sentences said right so far ⭐", "अब तक $done वाक्य सही बोले ⭐")
                     Text(line, Modifier.padding(start = 12.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.2f))
                         .padding(horizontal = 14.dp, vertical = 6.dp), color = Color.White, fontWeight = FontWeight.SemiBold)
                 }
