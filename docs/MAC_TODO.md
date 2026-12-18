@@ -84,6 +84,9 @@ money and pushes to `main` still wait for his yes; pushing `mac/full-app-study` 
 - Any new Gradle dependency (screenshot tests, Rive/Lottie) or permission; Rive vs Lottie needs designer files.
 - Merging `mac/full-app-study` to `main`, any upload, release or deploy.
 
+- Pooled analytics across children (which teaching method works per topic): designed in `docs/review/LEARNING_AGENTS_PLAN.md`, nothing leaves the phone without Pawan's yes and a privacy note.
+- Swipe feed, tutor, subject/test agents, learning profile: on hold until the research report (Pawan, 19 Dec: "सोचो ना, लगो नहीं").
+
 ## Waits for the OPPO phone
 
 The emulator on this Mac (Apple M5) cannot run the model: ExecuTorch takes its SME path (`rdsvl`) because the
