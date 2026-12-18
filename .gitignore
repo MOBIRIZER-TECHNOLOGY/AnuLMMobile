@@ -1,0 +1,31 @@
+# Build output
+build/
+.gradle/
+.cxx/
+.externalNativeBuild/
+*.apk
+*.aab
+captures/
+.idea/
+*.iml
+local.properties
+.DS_Store
+
+# Model and large binaries: copied in by hand (README), never committed
+*.pte
+*.onnx
+*.onnx.data
+*.pt
+*.bin
+*.safetensors
+*.gguf
+android/model_pack/src/main/assets/model/
+android/app/libs/*.aar
+
+# Signing and secrets
+keystore.properties
+*.jks
+*.keystore
+.env
+.env.*
+google-services.json
