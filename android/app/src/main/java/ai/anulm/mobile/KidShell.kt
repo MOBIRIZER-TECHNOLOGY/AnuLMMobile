@@ -69,6 +69,7 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
     // another class's book that happens to share a word.
     LaunchedEffect(kid.profile.classNo, kid.subjects, kid.loaded) {
         if (kid.loaded && !kid.devChat) vm.setClassPacks(kid.classSubjects.map { it.packId }.toSet().ifEmpty { kid.subjects.map { it.packId }.toSet() }.ifEmpty { null })
+        vm.setPackClass(if (kid.devChat) null else kid.profile.classNo)
     }
 
     LaunchedEffect(kid.profile.readAloud, kid.devChat) { vm.readAloud = kid.profile.readAloud && !kid.devChat }

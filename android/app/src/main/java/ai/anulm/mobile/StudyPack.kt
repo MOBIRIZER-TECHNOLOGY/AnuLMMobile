@@ -251,17 +251,37 @@ class StudyPack private constructor(
             return VecMath.readF16(b, n, dims) to emb
         }
 
-        /** Packs on the phone: downloaded ones (files/packs/) and the starter packs in the app; of several with one
-         *  pack_id, the highest version (a downloaded one on a tie), so a v2 pack with vectors replaces v1. */
-        fun loadAll(ctx: android.content.Context): List<StudyPack> {
-            val all = ArrayList<StudyPack>()
-            File(ctx.filesDir, "packs").listFiles { f -> f.name.endsWith(".pack") }?.sortedBy { it.name }?.forEach { f ->
-                runCatching { f.inputStream().use { read(it) } }.getOrNull()?.let { all += it }
+        /**
+         * Packs on the phone: downloaded ones (files/packs/) and the starter packs in the app; of several with one
+         * pack_id, the highest version (a downloaded one on a tie), so a v2 pack with vectors replaces v1.
+         *
+         * With [classNo], only that class's packs are read in full (docs/CLASS_PACKS.md §5): each pack's manifest is
+         * read first, and a pack of another class is not opened further. A class with no packs yet gets every pack,
+         * so free questions still find a book.
+         */
+        fun loadAll(ctx: android.content.Context, classNo: Int? = null): List<StudyPack> {
+            val sources = ArrayList<() -> InputStream>()
+            File(ctx.filesDir, "packs").listFiles { f -> f.name.endsWith(".pack") }?.sortedBy { it.name }?.forEach { f -> sources += { f.inputStream() } }
+            runCatching { ctx.assets.list("packs") }.getOrNull()?.filter { it.endsWith(".pack") }?.sorted()?.forEach { n -> sources += { ctx.assets.open("packs/$n") } }
+            val wanted = if (classNo == null) sources else {
+                val classes = sources.map { open -> runCatching { open().use { manifestOf(it) }?.optInt("class", 0) }.getOrNull() ?: 0 }
+                sources.filterIndexed { i, _ -> keep(classes, classNo)[i] }
             }
-            runCatching { ctx.assets.list("packs") }.getOrNull()?.filter { it.endsWith(".pack") }?.sorted()?.forEach { n ->
-                runCatching { ctx.assets.open("packs/$n").use { read(it) } }.getOrNull()?.let { all += it }
+            return newest(wanted.mapNotNull { open -> runCatching { open().use { read(it) } }.getOrNull() })
+        }
+
+        /** For each pack's class (0: unknown), whether [classNo] reads it: its own packs, or all when it has none. */
+        fun keep(classes: List<Int>, classNo: Int): List<Boolean> =
+            if (classNo in classes) classes.map { it == classNo } else classes.map { true }
+
+        /** The manifest alone, or null: the zip is read only up to manifest.json, which the pack builder writes first. */
+        fun manifestOf(input: InputStream): JSONObject? {
+            ZipInputStream(input.buffered()).use { z ->
+                while (true) {
+                    val e = z.nextEntry ?: return null
+                    if (e.name.substringAfterLast('/') == "manifest.json") return JSONObject(String(z.readBytes(), Charsets.UTF_8))
+                }
             }
-            return newest(all)
         }
 
         /** One pack per pack_id: the highest numeric version, the first listed on a tie; order of first appearance. */

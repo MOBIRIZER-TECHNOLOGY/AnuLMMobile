@@ -23,7 +23,7 @@ AAR stay out of git (`android/.gitignore`). Estimates are hours.
 | 5 ✓ | Plain "phone is full" message instead of an exception name | 85 | 1 |
 | 6 ✓ | Streak with one rest day a week (56). Daily goal (57) waits: today's lesson is review → learn → quiz, so "N steps" needs a design choice first | 56, 57 | 3 |
 | 7 ✓ | Daily study reminder, default 5 pm, off switch in Settings (no new permission) | 62 | 2 |
-| 8 | Load only the chosen class's packs; reload on class change without reloading the model | CLASS_PACKS §5 | 3 |
+| 8 ✓ | Load only the chosen class's packs; reload on class change without reloading the model (unit-tested; the reload with the model loaded waits for the phone) | CLASS_PACKS §5 | 3 |
 | 9 | App logging: levels, tags, a shareable log file with no child data; document every tag | PC_MAC_SYNC 4 | 2 |
 | 10 | Class 6 demo pass: every Class 6 screen in Hindi and English, screenshots in `docs/demo_class6/` | demo | 2 |
 | 11 | Font sizes down to the 5 type roles; spacing and corner tokens | 67, 68 | 3 |
@@ -37,6 +37,7 @@ The emulator on this Mac (Apple M5) cannot run the model: ExecuTorch takes its S
 guest CPU reports SME, and the emulator faults on it (SIGILL in `AnuLMEngine.<init>`). Real phones are not affected.
 
 - [ ] Install the debug APK, push v16 `anulm.pte` + `anulm.json`, check the model loads and answers (Class 6 questions in Hindi and English).
+- [ ] Change class with the model loaded: logcat `study packs for class N` shows only that class's packs, answers come from them.
 - [ ] Hindi hands-free voice with the sherpa ear; copy check with the camera; read-aloud karaoke; voice speed.
 - [ ] Start-up time and memory of a release build; compare with the PC's phone checks in docs/MODEL_VERSIONS.md.
 - [ ] Two unit tests fail on `main` too (`ChatDiaryTest.byDayAndByTopic`, `StudyMemoryTest.diaryByDay`): not phone-bound, to fix with the owner of StudyMemory.

@@ -131,6 +131,35 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     @Volatile private var onlyWanted: StudyPack? = null
     private fun setOnly(p: StudyPack?) { onlyWanted = p; assistant?.only = p }
     @Volatile private var allowWanted: Set<String>? = null
+    /** The class whose packs the assistant reads (null: every pack, for adb test runs). Set by KidShell; the model
+     *  stays loaded when it changes, only the packs are read again (docs/CLASS_PACKS.md §5). */
+    @Volatile private var packClass: Int? = ProfileStore(PrefsKeyValue.of(app)).load().classNo
+    @Volatile private var packsOf: Int? = -1
+    fun setPackClass(classNo: Int?) {
+        packClass = classNo
+        val a = assistant ?: return
+        if (packsOf == classNo) return
+        viewModelScope.launch(worker) { usePacks(a, classNo) }
+    }
+
+    /** Reads [classNo]'s packs into [a] and the screens' lists; on the model's worker, so no answer reads half-swapped packs. */
+    private suspend fun usePacks(a: Assistant, classNo: Int?) {
+        val t0 = System.currentTimeMillis()
+        val packs = runCatching { StudyPack.loadAll(getApplication(), classNo) }.onFailure { events.error("packs", it) }.getOrDefault(emptyList())
+        a.packs = packs
+        packsOf = classNo
+        val study = packs.filter { it.demo == null }
+        val info = study.map { p -> p.title to p.chunks.map { it.chapter }.filter { it.isNotBlank() }.distinct() }
+        val pq = study.flatMap { pk -> pk.questions.filter { it.answers.isNotEmpty() }.map { q ->
+            Practice(q.id, q.lang, q.marks, q.question, q.answers) } }
+        fun order(p: StudyPack) = DEMO_ORDER.indexOf(p.subject).let { if (it < 0) 99 else it }
+        set {
+            allPacks = packs.sortedBy(::order); packInfo = info; packPractice = pq; demos = packs.filter { it.demo != null }.sortedBy(::order)
+            if (onlyWanted != null && packs.none { it.id == onlyWanted?.id }) setOnly(null)
+        }
+        android.util.Log.i("AnuLM", "study packs for class ${classNo ?: "all"} in ${System.currentTimeMillis() - t0} ms: " +
+            packs.joinToString { "${it.id} v${it.version} ${it.chunks.size} chunks ${it.questions.size} questions" })
+    }
     /** The kid app: free questions search the child's class packs ([ids]; every pack when the class has none). */
     fun setClassPacks(ids: Set<String>?) { allowWanted = ids; assistant?.allow = ids }
     var load by mutableStateOf<Load>(Load.Loading); private set
@@ -377,23 +406,19 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val a = Assistant(AnuLMEngine(f.absolutePath, tok, adapter = adapter), kb, templates, toolCalls, multiStep)
             // tools switched off in the agent settings are left out of the tool-call grammar (Assistant.offTools)
             a.offTools = { AgentPrefs.TOOLS.filter { agentPrefs.mode(it) == AgentPrefs.Mode.OFF }.toSet() }
-            a.packs = runCatching { StudyPack.loadAll(getApplication()) }.getOrDefault(emptyList())
-            val study = a.packs.filter { it.demo == null }
-            val info = study.map { p -> p.title to p.chunks.map { it.chapter }.filter { it.isNotBlank() }.distinct() }
-            val pq = study.flatMap { pk -> pk.questions.filter { it.answers.isNotEmpty() }.map { q ->
-                Practice(q.id, q.lang, q.marks, q.question, q.answers) } }
-            set { allPacks = a.packs.sortedBy { p -> DEMO_ORDER.indexOf(p.subject).let { if (it < 0) 99 else it } }; packInfo = info; packPractice = pq; demos = a.packs.filter { it.demo != null }.sortedBy { p -> DEMO_ORDER.indexOf(p.subject).let { if (it < 0) 99 else it } } }
+            usePacks(a, packClass)
             a.embedder = if (NativeGuard.translated) null else runCatching { Embedder.open(getApplication()) }.getOrNull()
             a.memory = memory
             memory.store.embedder = a.embedder?.let { GemmaQueryEmbedder(it) }
             set { betterSearch = if (a.embedder != null) "on" else "off" }
             android.util.Log.i("AnuLM", "meaning search: " + (if (a.embedder != null) "on" else "off (keyword search)"))
-            android.util.Log.i("AnuLM", "study packs: " + a.packs.joinToString { "${it.id} v${it.version} ${it.chunks.size} chunks ${it.questions.size} questions" })
             val ms = System.currentTimeMillis() - t0
             assistant = a
             a.uiLang = lang
             a.only = onlyWanted
             a.allow = allowWanted
+            // the class may have changed while the model loaded
+            if (packClass != packsOf) usePacks(a, packClass)
             events.log(EventType.MODEL_LOADED, EventKey.SIZE_MB to f.length() / 1_000_000, EventKey.DURATION_MS to ms)
             set {
                 load = Load.Ready(ms, f.length() / 1_000_000, kb.passages.size)
