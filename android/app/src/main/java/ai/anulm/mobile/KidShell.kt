@@ -101,6 +101,7 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
                 is Route.Progress -> ProgressScreen(vm, kid, r.packId)
                 Route.Settings -> SettingsScreen(vm, kid)
                 Route.Memory -> MemoryScreen(vm, kid)
+                Route.Parents -> ParentsScreen(vm, kid)
                 Route.English -> EnglishScreen(vm, kid)
                 Route.Todo -> TodoScreen(vm, kid)
                 Route.LevelCheck -> LevelCheckScreen(vm, kid, actions)

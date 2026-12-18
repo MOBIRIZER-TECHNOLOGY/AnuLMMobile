@@ -1517,6 +1517,13 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     fun undoForget() { val back = memoryUndo; if (back.isEmpty()) return; memoryUndo = emptyList(); memoryWork({ back.forEach { memory.restore(it) } }) }
     fun forgetAllMemory() { memoryUndo = emptyList(); memoryWork({ memory.forgetAll() }) }
     fun dropUndo() { memoryUndo = emptyList() }
+    /** The parents' section: a grown-up's note added, or a saved line's words changed (same kind and tags; a new id).
+     *  Kept with the facts, so the chat's "what do you remember" finds it too. */
+    fun saveNote(text: String, replace: Long? = null) = memoryWork({
+        val old = replace?.let { id -> memory.store.all().firstOrNull { it.id == id } }
+        old?.let { memory.store.forget(it.id) }
+        memory.store.add(ai.anulm.sdk.memory.MemoryStore.Kind.FACT, text, old?.tags ?: mapOf("type" to ParentView.PARENT_TAG), embedNow = false)
+    })
 
     /** A Learn step or practice set into the diary; never fails the session. */
     private fun diary(packId: String, chapterNo: Int?, write: (String, String, Int, String, String) -> Unit) {

@@ -118,6 +118,10 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
             ClassGrid(lang, p.classNo, KidCatalog.classesWithPacks(kid.subjects), kid.loaded) { save(kid.profile.copy(classNo = it, name = name)) }
 
             SectionTitle(tr(lang, "More", "और"))
+            BigButton("👪", tr(lang, "For grown-ups", "बड़ों के लिए"), { save(kid.profile.copy(name = name)); kid.go(Route.Parents) },
+                bg = soft(0xFF00897B), fg = onSoft(0xFF00897B),
+                sub = tr(lang, "What the app knows about your child: see, add, change, remove.", "ऐप बच्चे के बारे में क्या जानता है: देखें, जोड़ें, बदलें, हटाएँ।"))
+            Spacer(Modifier.height(10.dp))
             BigButton("🧠", tr(lang, "What I remember", "मुझे क्या याद है"), { save(kid.profile.copy(name = name)); kid.go(Route.Memory) },
                 bg = soft(0xFF7E57C2), fg = onSoft(0xFF7E57C2),
                 sub = tr(lang, "See and delete what you told me and your study diary.", "तुम्हारी बताई बातें और पढ़ाई की डायरी देखो और मिटाओ।"))

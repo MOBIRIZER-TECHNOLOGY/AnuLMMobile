@@ -66,7 +66,7 @@ money and pushes to `main` still wait for his yes; pushing `mac/full-app-study` 
 - [x] 3 Skill mastery (Mastery.kt): one skill per topic and per word topic, BKT estimate, पक्का after three right in a row; shown per chapter. Next: the context graph reads it (with 9).
 - [x] Plan by talking first (StudyPlan.kt): "मेरा प्लान बनाओ" in the chat asks hard subject, minutes, exam; makes a 7-day plan from progress and the skill map; saved with the facts.
 - [x] 2 Teach at the child's level, first form (LevelCheck.kt): a maths check Classes 2-6 (15 own questions, read aloud, tap to answer), staircase from two below the class, level and first missed skill saved; the plan puts that skill first each day. Missing: practice content for the basics (Class 2-5), Hindi and other subjects, answers by voice.
-- [ ] 9 Parents' section with PIN and consent, data on the phone only; the context graph to see and change.
+- [x] 9 Parents' section (ParentsScreen.kt): behind a times-table check, the context map (child, subjects with skill levels, maths level, plan, notes, words), then each part to see, add, change or remove, sizes of what is on the phone, and clear all; data on the phone only. Missing: removing downloads from here, the model reading parents' notes (needs the PC's prompt), a parent's own PIN.
 - [ ] 10 World-class graphics: our own mascot, Rive vs Lottie measured on the OPPO, a lite mode under 3 GB RAM.
 - [ ] 7 Reading-speed meter (NIPUN Bharat words per minute).
 

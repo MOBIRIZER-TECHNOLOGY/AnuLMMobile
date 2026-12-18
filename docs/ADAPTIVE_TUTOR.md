@@ -40,7 +40,7 @@ Nodes: the child (class, board, style), subjects, chapters, topics asked about, 
 downloads (model, Hindi ear, packs). Edges: `studied` (with steps, stars, last day), `practised` (score),
 `asked_about`, `struggles_with` (best practice below 50 % or two Learn steps revisited), `strong_in`
 (practice 80 %+), `told` (facts). Built on the phone from the stores whenever it is shown or a plan is made;
-nothing new is written except parent notes, which are FACT items tagged `by=parent`.
+nothing new is written except parent notes, which are FACT items tagged `type=parent`.
 
 ### Skill map (built, 18 Dec)
 
@@ -56,6 +56,16 @@ Settings › बड़ों के लिए → a sum to solve (UI point 104) 
 where they struggle, what they told the app, notes, downloads with their size. A parent can add a note
 ("exam on 20 March", "weak in fractions"), change a note, remove any fact or diary line, and clear all.
 Downloads can be listed and removed (Hindi ear, packs downloaded later); the model is listed, not removed here.
+
+Built 19 Dec (`ParentView.kt`, `ParentsScreen.kt`): Settings › बड़ों के लिए → a times table 6..9 × 6..9, asked on
+every visit → a map with the child in the middle and a line to each subject (skills पक्का / सीख रहा / मदद चाहिए),
+the maths level, the plan, notes and word stars → lists: the child (class, board, answer style; "बदलो" opens
+Settings), maths level (check again or remove), skills by subject, the ones needing help first (remove one), the plan
+(remove), parents' notes (add, change, remove), what the child told (change, remove), the diary count (opens "मुझे
+क्या याद है"), word stars (reset), and sizes on the phone (model, Hindi ear, books, memory). "ऐप की जानकारी
+मिटाओ" asks first, then clears notes, facts, plan, level, skills, word stars and the diary; name, class and
+downloads stay. Not yet: removing downloads from here (listed only), the model's answers reading the notes (they
+reach the chat's "what do you remember" only), a PIN of the parent's own.
 
 ## 4. Plan by talking first (in the chat, not a new screen)
 

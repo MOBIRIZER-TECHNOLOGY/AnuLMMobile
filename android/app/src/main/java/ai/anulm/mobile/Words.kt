@@ -67,5 +67,7 @@ object Words {
             kv.putInt("words_$unitId", stars); return true
         }
         fun total(units: List<Topic>): Int = units.sumOf { stars(it.id) }
+        /** A parent's "remove": the topic's stars back to none. */
+        fun reset(unitId: String) = kv.putString("words_$unitId", null)
     }
 }

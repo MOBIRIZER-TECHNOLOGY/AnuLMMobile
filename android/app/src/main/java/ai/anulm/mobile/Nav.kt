@@ -28,6 +28,8 @@ sealed interface Route {
     data object Settings : Route
     /** "What I remember": the facts the child told and the study diary, to see and delete (MemoryScreen.kt). */
     data object Memory : Route
+    /** "बड़ों के लिए": behind a grown-up check, what the app knows about the child, to change (ParentsScreen.kt). */
+    data object Parents : Route
     /** "English सीखो": spoken English practice for Hindi speakers (EnglishScreen.kt). */
     data object English : Route
     /** "मेरा गणित का स्तर": the short level check (LevelCheckScreen.kt). */
@@ -96,6 +98,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
                 "onboarding" -> Route.Onboarding
                 "settings" -> Route.Settings
                 "memory" -> Route.Memory
+                "parents" -> Route.Parents
                 "english" -> Route.English
                 "todo" -> Route.Todo
                 "words" -> Route.Words(p.getOrNull(1))
@@ -121,6 +124,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
             Route.Onboarding -> "onboarding"
             Route.Settings -> "settings"
             Route.Memory -> "memory"
+            Route.Parents -> "parents"
             Route.English -> "english"
             Route.Todo -> "todo"
             is Route.Words -> if (r.topic == null) "words" else "words:${r.topic}"
@@ -145,7 +149,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
         fun depth(r: Route): Int = when (r) {
             Route.Onboarding, Route.Home, Route.Check, Route.Me -> 0
             is Route.Subject, is Route.Progress, Route.Settings, Route.Chat, Route.English, Route.Todo -> 1
-            is Route.Chapter, Route.Memory -> 2
+            is Route.Chapter, Route.Memory, Route.Parents -> 2
             is Route.Words -> if (r.topic == null) 2 else 3
             Route.LevelCheck -> 2
             else -> 3
@@ -239,6 +243,8 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
         store.kv.putString(LEVEL_KEY, v); level = v
         events.log(EventType.LESSON_FINISHED, EventKey.LESSON_ID to "level:maths", EventKey.STARS to r.level)
     }
+    /** A parent's "remove" in the parents' section: the plan stops adding the basics until the next check. */
+    fun clearLevel() { store.kv.putString(LEVEL_KEY, null); level = null }
     fun wordsOpened(topic: String) = events.log(EventType.LESSON_OPENED, EventKey.LESSON_ID to "words:$topic")
     fun wordsFinished(topic: String, stars: Int) {
         words.finished(topic, stars)
