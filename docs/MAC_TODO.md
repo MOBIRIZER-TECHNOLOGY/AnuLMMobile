@@ -1,0 +1,42 @@
+# Mac to-do (Android app first, iOS after)
+
+The Mac owns the app; the GPU PC owns the model and the SDK (docs/PC_MAC_SYNC.md). Work happens on branch
+`mac/full-app-study`, checked on the `AnuLM_Demo` emulator with screenshots. Model files and the Hindi speech
+AAR stay out of git (`android/.gitignore`). Estimates are hours.
+
+## Done (18 Dec 2026)
+
+- [x] Full app from `main`; builds without the speech AAR (`src/nosherpa`) and with it (`app/libs`, git-ignored).
+- [x] Class picker 1-12 (`ClassGrid`: onboarding, Settings, home sheet); "soon" for classes without packs.
+- [x] On-device event log `:anulm-study` (no question/answer text) and Settings › Activity on this phone.
+- [x] Home class switcher pill; "coming soon" card offers "change class".
+- [x] v16 model and AAR from HF `toonist/AnuLM-Omni-400M` cb223ac/v16, sha256 checked.
+
+## Next, in order
+
+| # | task | UI point | est. |
+|---|---|---|---|
+| 1 | Lighter home: drop the English and tasks cards that repeat the बोलो / मेरा tabs; continue card first | 16 | 1 |
+| 2 | Top bar: breadcrumb chip (गणित › अध्याय 3) and a one-tap Home on deep screens | 13, 14 | 2 |
+| 3 | Respect the phone's "remove animations" setting | 100 | 1 |
+| 4 | Even maths digits (tabular figures) in sums, marks and progress | 73 | 1 |
+| 5 | Plain "phone is full" message instead of an exception name | 85 | 1 |
+| 6 | Streak with one rest day a week; child picks a daily goal (1, 2 or 3 steps) | 56, 57 | 3 |
+| 7 | Daily study reminder, default 5 pm, off switch in Settings (no new permission) | 62 | 2 |
+| 8 | Load only the chosen class's packs; reload on class change without reloading the model | CLASS_PACKS §5 | 3 |
+| 9 | App logging: levels, tags, a shareable log file with no child data; document every tag | PC_MAC_SYNC 4 | 2 |
+| 10 | Class 6 demo pass: every Class 6 screen in Hindi and English, screenshots in `docs/demo_class6/` | demo | 2 |
+| 11 | Font sizes down to the 5 type roles; spacing and corner tokens | 67, 68 | 3 |
+| 12 | Contrast audit of white text on subject colours, fixes | 69 | 1 |
+| 13 | Hindi speech: check the sherpa ear end to end once a phone is attached (emulator has no SME-safe runtime, see below) | - | 1 |
+| 14 | iOS: Kotlin Multiplatform shared module plan per docs/CROSS_PLATFORM.md (only after Android is done) | - | later |
+
+## Waits for the OPPO phone
+
+The emulator on this Mac (Apple M5) cannot run the model: ExecuTorch takes its SME path (`rdsvl`) because the
+guest CPU reports SME, and the emulator faults on it (SIGILL in `AnuLMEngine.<init>`). Real phones are not affected.
+
+- [ ] Install the debug APK, push v16 `anulm.pte` + `anulm.json`, check the model loads and answers (Class 6 questions in Hindi and English).
+- [ ] Hindi hands-free voice with the sherpa ear; copy check with the camera; read-aloud karaoke; voice speed.
+- [ ] Start-up time and memory of a release build; compare with the PC's phone checks in docs/MODEL_VERSIONS.md.
+- [ ] Two unit tests fail on `main` too (`ChatDiaryTest.byDayAndByTopic`, `StudyMemoryTest.diaryByDay`): not phone-bound, to fix with the owner of StudyMemory.
