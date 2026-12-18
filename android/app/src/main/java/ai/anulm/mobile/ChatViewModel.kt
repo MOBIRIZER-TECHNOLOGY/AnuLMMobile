@@ -43,6 +43,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val anim: String? = null,           // a live animation scene for the answer (Anim, assets/anim/engine.html)
         val tutor: HintFirst.Tutor? = null, // a sum the child tries first; the answer shows once revealed (HintFirst)
         val choices: List<Pair<String, String>> = emptyList(),   // tap-to-answer chips (key, label): the plan talk
+        val plan: List<StudyPlan.Day>? = null,   // a made plan, drawn as PlanCard (its text is what is read aloud)
     ) {
         /** What is read aloud and shown: the hint while the child is still trying, else the answer. */
         val hidden: Boolean get() = tutor != null && !tutor.revealed
@@ -153,9 +154,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     private fun studyPacks() = allPacks
     private fun shortTitle(p: StudyPack) = p.titleIn(lang).replace(Regex("""^(कक्षा|Class)\s*\d+\s*"""), "")
 
-    private fun say(text: String, choices: List<Pair<String, String>> = emptyList()) {
+    private fun say(text: String, choices: List<Pair<String, String>> = emptyList(), plan: List<StudyPlan.Day>? = null) {
         val l = if (text.any { it in 'ऀ'..'ॿ' }) "hi" else "en"
-        messages.add(Msg(nextId++, user = false, text = text, answer = Assistant.Answer(Assistant.Kind.NOTE, l, text), choices = choices))
+        messages.add(Msg(nextId++, user = false, text = text, answer = Assistant.Answer(Assistant.Kind.NOTE, l, text), choices = choices, plan = plan))
     }
 
     private fun startPlanTalk(q: String) {
@@ -209,7 +210,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val body = StudyPlan.text(plan, hi = lang == "hi")
         say(t("Here is your plan for 7 days:", "ये रहा तुम्हारा 7 दिन का प्लान:") + "\n" + body +
             "\n\n" + t("Today's part is ready on the home screen under \"Today's lesson\". Say \"make my plan\" again any time to change it.",
-                "आज वाला हिस्सा होम पर \"आज का पाठ\" में तैयार है। बदलना हो तो फिर से \"प्लान बनाओ\" बोलो।"))
+                "आज वाला हिस्सा होम पर \"आज का पाठ\" में तैयार है। बदलना हो तो फिर से \"प्लान बनाओ\" बोलो।"), plan = plan)
         // kept on the phone with the facts (the parents' section shows it), one plan at a time
         runCatching { memory.store.upsert(ai.anulm.sdk.memory.MemoryStore.Kind.FACT, "plan", t("Study plan: ", "पढ़ाई का प्लान: ") + body.replace("\n", "; "), mapOf("type" to "plan"), embedNow = false) }
         // "आज का पाठ" on the home follows it from now (TodayPlan.fromPlan)

@@ -74,7 +74,7 @@ money and pushes to `main` still wait for his yes; pushing `mac/full-app-study` 
 
 - [x] Every screen screenshotted on the OPPO and checked; top 5 fixes done and checked on the phone (182d4a5).
 - [ ] Chapter numbers skip in the Class 6 demo packs (science 1 and 6, maths 3 missing): content, for the PC's packs.
-- [ ] Plan as a card (today highlighted, tap a line to open it) instead of chat text.
+- [x] Plan as a card in the chat (PlanCard.kt): today coloured, each task with its icon and chapter name. Next: tap a line to open it.
 
 ## Needs Pawan (left undone on purpose)
 
