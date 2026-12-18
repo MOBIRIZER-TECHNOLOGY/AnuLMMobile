@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.foundation.background
@@ -179,7 +180,20 @@ fun KidTopBar(title: String, lang: String, onBack: (() -> Unit)?, emoji: String?
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).semantics { heading() })
             if (say != null) ReplayButton(say, lang, tint = fg)
             actions()
+            HomeButton(lang, tint = fg)
         }
+    }
+}
+
+/** One tap home from a deep screen (UI point 13): KidShell provides it two or more screens below a tab, where the
+ *  tab bar is hidden; elsewhere it is null and [HomeButton] draws nothing. */
+val LocalGoHome = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
+
+@Composable
+fun HomeButton(lang: String, tint: Color = MaterialTheme.colorScheme.onBackground) {
+    val home = LocalGoHome.current ?: return
+    IconButton(onClick = home, Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
+        Icon(Icons.Rounded.Home, tr(lang, "Home", "होम"), tint = tint)
     }
 }
 
@@ -215,7 +229,18 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 }
 
 /** Items slide up and fade in one after another when a screen opens ([index] staggers them). */
+/** True when the phone's "Remove animations" is on (animator duration scale 0, UI point 100): screens then appear
+ *  at once, confetti and bobbing stop. Read once per composition; the setting rarely changes while the app is open. */
+@Composable
+fun reduceMotion(): Boolean {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    return remember(ctx) {
+        android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    }
+}
+
 fun Modifier.enter(index: Int): Modifier = composed {
+    if (reduceMotion()) return@composed this
     val a = remember { Animatable(0f) }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(40L * index.coerceAtMost(10)); a.animateTo(1f, tween(360)) }
     graphicsLayer { alpha = a.value; translationY = (1f - a.value) * 24.dp.toPx() }

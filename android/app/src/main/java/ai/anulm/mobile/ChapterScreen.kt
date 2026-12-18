@@ -79,6 +79,7 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
                         Spacer(Modifier.weight(1f))
                         ReplayButton(tr(lang, "Chapter ${ch.no}. ", "अध्याय ${ch.no}। ") + title + ". " +
                             ch.topics(lang).take(6).joinToString(", "), lang, tint = Color.White)
+                        HomeButton(lang, tint = Color.White)
                     }
                     Column(Modifier.padding(horizontal = 20.dp)) {
                         val sub = "${s.name(lang)} · ${tr(lang, "Chapter ${ch.no}", "अध्याय ${ch.no}")}"

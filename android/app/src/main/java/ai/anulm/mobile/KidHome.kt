@@ -152,11 +152,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     ContinueCard(s, ch, lang, Modifier.enter(2)) { act.chapter(s.packId, ch.no) }
                 }
             }
-            item { SpeakEnglishCard(lang, Modifier.enter(3).padding(top = 16.dp)) { kid.go(Route.English) } }
-            item {
-                WideCard(tr(lang, "My tasks", "मेरे काम"), tr(lang, "Today's lesson and your own to-do list", "आज का पाठ और अपनी टू-डू लिस्ट"),
-                    "✅", 0xFF00A884, Modifier.enter(3).padding(top = 12.dp)) { kid.go(Route.Todo) }
-            }
+            // Spoken English and the to-do list live in the बोलो and मेरा tabs; home keeps to study (UI point 16).
             item {
                 SectionTitle(tr(lang, "Your subjects", "तुम्हारे विषय"), Modifier.enter(3))
                 when {
@@ -176,31 +172,6 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
         }
         StatusScrim()
         CelebrationHost(party)
-    }
-}
-
-/** "बोलकर English": spoken English practice (SpeakEnglish.kt) — a wide card in its own colour, with the day's idea. */
-@Composable
-private fun SpeakEnglishCard(lang: String, modifier: Modifier, onClick: () -> Unit) =
-    WideCard(tr(lang, "Learn English by speaking", "बोलकर English सीखो"),
-        tr(lang, "Listen and say · Hindi to English · talk with the phone", "सुनो और बोलो · हिंदी से English · फ़ोन से बातचीत"),
-        "🗣️", 0xFF1E88E5, modifier, onClick)
-
-/** A wide card in its own colour: emoji tile, title, one line, play arrow. */
-@Composable
-private fun WideCard(t: String, sub: String, emoji: String, tone: Long, modifier: Modifier, onClick: () -> Unit) {
-    TapCard(onClick, modifier.fillMaxWidth(), color = soft(tone), shape = RoundedCornerShape(24.dp), label = t) {
-        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(Color(tone)), contentAlignment = Alignment.Center) {
-                Text(emoji, fontSize = 28.sp)
-            }
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text(t, style = MaterialTheme.typography.titleMedium.fit(t), fontWeight = FontWeight.Bold, color = onSoft(tone))
-                Text(sub, style = MaterialTheme.typography.bodySmall.fit(sub), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Icon(Icons.Rounded.PlayArrow, null, tint = Color(tone), modifier = Modifier.size(30.dp))
-        }
     }
 }
 

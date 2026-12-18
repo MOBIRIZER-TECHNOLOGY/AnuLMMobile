@@ -178,6 +178,7 @@ private fun Header(title: String, lang: String, onClose: () -> Unit, stars: Int?
             Spacer(Modifier.width(4.dp))
             Text("$stars", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
         }
+        HomeButton(lang, tint = MaterialTheme.colorScheme.onSurface)
     }
 }
 

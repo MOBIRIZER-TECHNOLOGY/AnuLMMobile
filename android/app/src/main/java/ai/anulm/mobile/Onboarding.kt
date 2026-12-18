@@ -128,7 +128,8 @@ private fun StepDots(at: Int, n: Int, modifier: Modifier, lang: String) {
 @Composable
 private fun Mascot(emoji: String = "👋") {
     val t = rememberInfiniteTransition(label = "bob")
-    val y by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "y")
+    val bob by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "y")
+    val y = if (reduceMotion()) 0.5f else bob
     Box(Modifier.padding(top = 8.dp, bottom = 12.dp).graphicsLayer { translationY = -10f * y; rotationZ = -4f + 8f * y }) {
         Box(Modifier.size(104.dp).clip(RoundedCornerShape(34.dp)).background(Brush.linearGradient(listOf(Brand.Indigo, Brand.Saffron))),
             contentAlignment = Alignment.Center) { Text("अ", color = Color.White, fontSize = 52.sp, fontWeight = FontWeight.Bold) }

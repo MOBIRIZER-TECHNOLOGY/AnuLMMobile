@@ -76,6 +76,7 @@ class Celebrator {
 @Composable
 fun CelebrationHost(c: Celebrator, modifier: Modifier = Modifier) {
     val s = c.now ?: return
+    if (reduceMotion()) { androidx.compose.runtime.LaunchedEffect(s.id) { c.clear() }; return }
     androidx.compose.runtime.key(s.id) { Celebrate(s.kind, s.message, modifier) { if (c.now?.id == s.id) c.clear() } }
 }
 

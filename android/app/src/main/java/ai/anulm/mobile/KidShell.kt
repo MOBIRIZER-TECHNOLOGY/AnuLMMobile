@@ -78,7 +78,8 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
     // a screen read aloud by "फिर सुनाओ" stops when the child goes to another screen
     LaunchedEffect(nav.top) { if (vm.speaker.speaking == SCREEN_SPEECH) vm.speaker.stop() }
     // A Surface, so every text gets the theme's colour on the dark theme too (not black on dark).
-    androidx.compose.runtime.CompositionLocalProvider(LocalReplay provides vm.speaker) {
+    val goHome: (() -> Unit)? = if (NavState.depth(nav.top) >= 2 && !kid.devChat) { { vm.speaker.stop(); kid.go(Route.Home) } } else null
+    androidx.compose.runtime.CompositionLocalProvider(LocalReplay provides vm.speaker, LocalGoHome provides goHome) {
     androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
       Column(Modifier.fillMaxSize()) {
         AnimatedContent(modifier = Modifier.weight(1f), targetState = nav.top, label = "kid-nav", transitionSpec = {

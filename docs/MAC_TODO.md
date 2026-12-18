@@ -16,9 +16,9 @@ AAR stay out of git (`android/.gitignore`). Estimates are hours.
 
 | # | task | UI point | est. |
 |---|---|---|---|
-| 1 | Lighter home: drop the English and tasks cards that repeat the बोलो / मेरा tabs; continue card first | 16 | 1 |
-| 2 | Top bar: breadcrumb chip (गणित › अध्याय 3) and a one-tap Home on deep screens | 13, 14 | 2 |
-| 3 | Respect the phone's "remove animations" setting | 100 | 1 |
+| 1 ✓ | Lighter home: drop the English and tasks cards that repeat the बोलो / मेरा tabs; continue card first | 16 | 1 |
+| 2 ✓ | One-tap Home on deep screens (chapter, learn, practice); chapter and learn headers already carry the subject › chapter line | 13, 14 | 2 |
+| 3 ✓ | Respect the phone's "remove animations" setting | 100 | 1 |
 | 4 | Even maths digits (tabular figures) in sums, marks and progress | 73 | 1 |
 | 5 | Plain "phone is full" message instead of an exception name | 85 | 1 |
 | 6 | Streak with one rest day a week; child picks a daily goal (1, 2 or 3 steps) | 56, 57 | 3 |
