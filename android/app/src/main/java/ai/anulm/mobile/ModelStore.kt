@@ -69,8 +69,7 @@ object ModelStore {
         val total = packedSize(ctx)
         val need = (if (total > 0) total else 600L shl 20) + MARGIN
         val free = StatFs(dir.path).availableBytes
-        if (free < need) throw IllegalStateException(
-            "Not enough free space to set up the model: needs ${need shr 20} MB, ${free shr 20} MB free")
+        if (free < need) throw NotEnoughSpace(need shr 20, free shr 20)
         for (name in listOf("anulm.json", "anulm.pte")) {
             if (ctx.assets.list(PACK_DIR)?.contains(name) != true) continue
             val tmp = File(dir, "$name.part")
@@ -89,4 +88,22 @@ object ModelStore {
         stamp(ctx).writeText(version(ctx))
         return File(dir, "anulm.pte")
     }
+}
+
+/** The phone has too little free space for the model; sizes in MB. */
+class NotEnoughSpace(val needMb: Long, val freeMb: Long) :
+    IllegalStateException("Not enough free space to set up the model: needs $needMb MB, $freeMb MB free")
+
+/**
+ * What the child sees when the model does not load (UI point 85): a plain sentence for a full phone, the exception's
+ * class name otherwise (its message can carry file paths), and the whole error in debug builds.
+ */
+fun loadErrorText(e: Throwable, hi: Boolean, debug: Boolean): String {
+    val full = e is NotEnoughSpace || generateSequence(e) { it.cause }.any { it.message?.contains("ENOSPC") == true }
+    if (full) {
+        val mb = (e as? NotEnoughSpace)?.let { it.needMb - it.freeMb }?.takeIf { it > 0 }
+        return if (hi) "फ़ोन में जगह कम है।" + (mb?.let { " लगभग $it MB खाली करो" } ?: " कुछ फ़ोटो या वीडियो हटाओ") + ", फिर ऐप दोबारा खोलो।"
+        else "The phone is nearly full." + (mb?.let { " Free about $it MB" } ?: " Remove some photos or videos") + ", then open the app again."
+    }
+    return if (debug) e.toString() else e.javaClass.simpleName
 }

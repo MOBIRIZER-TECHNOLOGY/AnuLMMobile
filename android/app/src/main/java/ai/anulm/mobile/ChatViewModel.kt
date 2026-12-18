@@ -402,7 +402,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         } catch (e: Throwable) {
             events.error("model", e)
             // the error text can carry file paths: shown in full only in debug builds
-            set { load = Load.Failed(if (BuildConfig.DEBUG) e.toString() else e.javaClass.simpleName) }
+            set { load = Load.Failed(loadErrorText(e, hi = lang == "hi", debug = BuildConfig.DEBUG)) }
         }
     }
 
