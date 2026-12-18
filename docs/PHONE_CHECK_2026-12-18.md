@@ -28,3 +28,39 @@ the source passage instead of the model's span, by design.
 - `How many legs does an insect have?` (free): "two legs". Expected six.
 - `What is a pattern in maths?` (free): vague and repeats itself.
 - `What is a noun?` matched the singular/plural passage, not the definition: the Class 6 English pack may want a chunk that defines a noun.
+
+## Voice recognition (same phone, v17, sherpa AAR v2.0.4)
+
+Clips made on the Mac with its own voices (Hindi: Lekha, English: Samantha), 16 kHz, run with `--es asr asr_check.jsonl`.
+A synthetic voice is not a child's; this checks that both ears work and how fast, not their accuracy for children.
+
+| clip | ear | seconds | heard | said |
+|---|---|---|---|---|
+| hi1_hiear | indic-lekhan | 0.25 | प्रकाश सैनश्लेषण क्या होता है | प्रकाश संश्लेषण क्या होता है |
+| hi1_model | model | 2.28 | प्रकाश संवेदी क्या होता है | प्रकाश संश्लेषण क्या होता है |
+| hi2_hiear | indic-lekhan | 0.25 | क्योंकि अपना भोजन कैसे बनाते हैं | पौधे अपना भोजन कैसे बनाते हैं |
+| hi2_model | model | 2.44 | पाथी अपना भोजन कैसे बनाते हैं | पौधे अपना भोजन कैसे बनाते हैं |
+| hi3_hiear | indic-lekhan | 0.31 | मूसला जल और झकर जर में क्या अंतर है | मूसला जड़ और झकड़ा जड़ में क्या अंतर है |
+| hi3_model | model | 2.79 | मूसलजर और झकझोर में क्या अंतर है | मूसला जड़ और झकड़ा जड़ में क्या अंतर है |
+| hi4_hiear | indic-lekhan | 0.25 | भारत की राजधानी क्या है | भारत की राजधानी क्या है |
+| hi4_model | model | 1.89 | भारत की राजधानी क्या है | भारत की राजधानी क्या है |
+| hi5_hiear | indic-lekhan | 0.24 | संज्ञा किसी कहते हैं | संज्ञा किसे कहते हैं |
+| hi5_model | model | 1.63 | संया की किसी भी कहा करती है | संज्ञा किसे कहते हैं |
+| en1 | model | 1.48 | hello how are you | Hello, how are you? |
+| en2 | model | 1.36 | my mother cook's food | My mother cooks food. |
+| en3 | model | 1.56 | what is photoreceptor | What is photosynthesis? |
+
+Hindi ear (indic-lekhan): about 0.25 s a clip, close to what was said (2 of 5 exact); the model's own ear takes 1.6-2.8 s
+and gets more wrong. English through the model's ear: right except "photosynthesis" heard as "photoreceptor".
+
+## Other checks on the phone
+
+| check | result |
+|---|---|
+| install, onboarding (Hindi, CBSE, Class 6) | works |
+| model v17 loads | 3.3 s, 484 MB, `MODEL_LOADED` event |
+| class 6 → 10 with the model loaded | packs read again in 484 ms (Class 10 maths in Hindi), model stays, `CLASS_CHANGED` event |
+| home class pill | wrapped to two lines on this 360 dp screen: now only "कक्षा 6 ▾" (fixed) |
+| भाषा tab, शब्द सीखो quiz | works; the phone says the English word after an answer |
+| speaking practice, hands-free voice, copy check with the camera | need a person to speak or a page to photograph: next time someone is at the phone |
+

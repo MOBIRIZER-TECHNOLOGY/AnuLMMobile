@@ -51,8 +51,8 @@ money and pushes to `main` still wait for his yes; pushing `mac/full-app-study` 
 The emulator on this Mac (Apple M5) cannot run the model: ExecuTorch takes its SME path (`rdsvl`) because the
 guest CPU reports SME, and the emulator faults on it (SIGILL in `AnuLMEngine.<init>`). Real phones are not affected.
 
-- [ ] Install the debug APK, push v16 `anulm.pte` + `anulm.json`, check the model loads and answers (Class 6 questions in Hindi and English).
-- [ ] Change class with the model loaded: logcat `study packs for class N` shows only that class's packs, answers come from them.
-- [ ] Hindi hands-free voice with the sherpa ear; copy check with the camera; read-aloud karaoke; voice speed.
+- [x] Install the debug APK, push v17 (was v16) `anulm.pte` + `anulm.json`, check the model loads and answers (Class 6 questions in Hindi and English).
+- [x] Change class with the model loaded: logcat `study packs for class N` shows only that class's packs, answers come from them.
+- [x] Hindi ear (sherpa) works, 0.25 s a clip (docs/PHONE_CHECK_2026-12-18.md). Still to do with a person: hands-free voice; copy check with the camera; read-aloud karaoke; voice speed.
 - [ ] Start-up time and memory of a release build; compare with the PC's phone checks in docs/MODEL_VERSIONS.md.
 - [ ] Two unit tests fail on `main` too (`ChatDiaryTest.byDayAndByTopic`, `StudyMemoryTest.diaryByDay`): not phone-bound, to fix with the owner of StudyMemory.

@@ -93,7 +93,9 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                         // The class is one tap away, as a course switcher: a pill with ▾ that opens the class grid.
                         TapCard({ pickClass = true }, Modifier.padding(top = 2.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             shape = RoundedCornerShape(50), label = tr(lang, "$sub, change class", "$sub, कक्षा बदलो")) {
-                            Text("$sub  ▾", style = MaterialTheme.typography.labelLarge.fit(sub), fontWeight = FontWeight.SemiBold,
+                            // only the class on the pill, one line on a 360 dp phone too; the board is in the label and in Settings
+                            val pill = tr(lang, "Class ${p.classNo}", "कक्षा ${p.classNo}") + "  ▾"
+                            Text(pill, style = MaterialTheme.typography.labelLarge.fit(pill), fontWeight = FontWeight.SemiBold, maxLines = 1,
                                 color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
                         }
                     }
