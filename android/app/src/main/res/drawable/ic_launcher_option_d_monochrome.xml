@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher icon option D (अनु): one-colour layer for themed icons. Made by docs/branding/make_anu_icon.py: edit that and run it again rather than this file. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M54.0,36.0Q53.0,30.0 55.0,25.0" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.6" android:strokeLineCap="round" android:fillColor="#00000000"/>
+    <path android:pathData="M55.0,25.0C49.0,20.0 42.0,22.0 40.0,27.0C46.0,30.0 52.0,29.0 55.0,25.0Z" android:fillColor="#FFFFFFFF"/>
+    <path android:pathData="M55.0,25.0C59.0,19.0 66.0,19.0 69.0,23.0C64.0,27.0 59.0,27.0 55.0,25.0Z" android:fillColor="#FFFFFFFF"/>
+    <path android:pathData="M47.0,35.0H61.0A16.0,16.0 0 0,1 77.0,51.0V65.0A16.0,16.0 0 0,1 61.0,81.0H47.0A16.0,16.0 0 0,1 31.0,65.0V51.0A16.0,16.0 0 0,1 47.0,35.0Z" android:strokeColor="#FFFFFFFF" android:strokeWidth="3.2" android:strokeLineCap="round" android:fillColor="#00000000"/>
+    <path android:pathData="M44.6,56.0A2.9,3.6 0 1,0 50.4,56.0A2.9,3.6 0 1,0 44.6,56.0Z" android:fillColor="#FFFFFFFF"/>
+    <path android:pathData="M57.6,56.0A2.9,3.6 0 1,0 63.4,56.0A2.9,3.6 0 1,0 57.6,56.0Z" android:fillColor="#FFFFFFFF"/>
+    <path android:pathData="M49.5,62.5Q54.0,67.0 58.5,62.5" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.4" android:strokeLineCap="round" android:fillColor="#00000000"/>
+</vector>

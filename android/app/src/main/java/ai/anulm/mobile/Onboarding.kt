@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -48,6 +49,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -185,21 +187,30 @@ private fun ClassStep(lang: String, cls: Int, ready: Set<Int>, loaded: Boolean, 
  */
 @Composable
 fun ClassGrid(lang: String, cls: Int, ready: Set<Int>, loaded: Boolean, onPick: (Int) -> Unit) {
-    val colors = listOf(0xFFFF7043, 0xFF7E57C2, 0xFF26A69A, 0xFF42A5F5, 0xFFEC407A)
     Grid(Profile.CLASSES.toList(), columns = 4, gap = 10.dp) { c, m ->
         val soon = loaded && c !in ready
+        val look = ClassArt.of(c)
+        val words = tr(lang, look.en, look.hi)
         val t = tr(lang, "Class $c", "कक्षा $c")
-        // a fixed height, not a ratio: on the narrower onboarding page the ratio cut the "जल्द" badge in half
-        TapCard({ onPick(c) }, m.height(108.dp), color = Color(colors[(c - 1) % colors.size]), shape = RoundedCornerShape(22.dp),
-            label = t + if (soon) tr(lang, ", coming soon", ", जल्द आ रही है") else "") {
-            Column(Modifier.fillMaxSize().padding(6.dp)
-                .then(if (cls == c) Modifier.border(3.dp, Color.White, RoundedCornerShape(18.dp)) else Modifier)
-                .semantics { selected = cls == c },
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Text("$c", fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.Black, color = Color.White)
-                Text(tr(lang, "Class", "कक्षा"), style = MaterialTheme.typography.labelMedium.fit(t), color = Color.White)
-                if (soon) Text(tr(lang, "soon", "जल्द"), style = MaterialTheme.typography.labelSmall.fit(tr(lang, "soon", "जल्द")),
-                    color = Color.White, modifier = Modifier.padding(top = 3.dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.25f)).padding(horizontal = 8.dp, vertical = 1.dp))
+        // a fixed height, not a ratio: on the narrower onboarding page a ratio cut the bottom line in half
+        TapCard({ onPick(c) }, m.height(128.dp), color = Color(look.color), shape = RoundedCornerShape(22.dp),
+            label = "$t, $words" + if (soon) tr(lang, ", coming soon", ", जल्द आ रही है") else "") {
+            Box(Modifier.fillMaxSize().background(look.brush)) {
+                // the class's picture, large and faint behind, as on the subject cards
+                Text(look.emoji, fontSize = 54.sp, modifier = Modifier.align(Alignment.BottomEnd).offset(x = 14.dp, y = 12.dp).alpha(0.22f))
+                Column(Modifier.fillMaxSize().padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = if (soon) 22.dp else 6.dp)
+                    .then(if (cls == c) Modifier.border(3.dp, Color.White, RoundedCornerShape(18.dp)) else Modifier)
+                    .semantics { selected = cls == c }.padding(horizontal = 2.dp, vertical = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    Text(look.emoji, fontSize = 22.sp, lineHeight = 26.sp)
+                    Text("$c", fontSize = 28.sp, lineHeight = 30.sp, fontWeight = FontWeight.Black, color = Color.White)
+                    Text(words, style = MaterialTheme.typography.labelSmall.fit(words), color = Color.White, fontWeight = FontWeight.SemiBold,
+                        maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                }
+                // "soon" as a band along the bottom, clear of the picture and the number
+                if (soon) Text(tr(lang, "soon", "जल्द"), style = MaterialTheme.typography.labelSmall.fit(tr(lang, "soon", "जल्द")), fontWeight = FontWeight.Bold,
+                    color = Color.White, textAlign = TextAlign.Center,
+                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color.Black.copy(alpha = 0.22f)))
             }
         }
     }

@@ -85,21 +85,31 @@ fun AppSplash(ready: Boolean, onDone: () -> Unit) {
                 .graphicsLayer { translationY = if (still) 0f else (d - 0.5f) * speed * density }
                 .clip(CircleShape).background(Color.White.copy(alpha = 0.07f + 0.02f * i)))
         }
+        // अनु on a soft light, dropping in and turning in depth; then the name and what the app is for
+        // (Pawan, 19 Dec: the old "अ" tile with the name next to it was not a logo)
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.graphicsLayer {
+            Box(contentAlignment = Alignment.Center) {
+                Box(Modifier.size(250.dp).graphicsLayer { alpha = words.value }
+                    .background(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.32f), Color.Transparent)), CircleShape))
+                Anu(AnuMood.HELLO, Modifier.size(200.dp).graphicsLayer {
                     translationY = drop.value * density; rotationY = turn.value; scaleX = grow.value; scaleY = grow.value
                     cameraDistance = 12f * density
-                }.depth(RoundedCornerShape(40.dp), Color.Black, 18.dp).size(132.dp).clip(RoundedCornerShape(40.dp))
-                .background(Brush.linearGradient(listOf(Brand.Indigo, Brand.Saffron))), contentAlignment = Alignment.Center) {
-                Text("अ", color = Color.White, fontSize = 72.sp, fontWeight = FontWeight.Bold)
+                })
             }
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(8.dp))
             Column(Modifier.graphicsLayer { alpha = words.value; translationY = (1f - words.value) * 16f * density },
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("AnuLM", color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.Black)
-                Text("पढ़ो · पूछो · सीखो", color = Color.White.copy(alpha = 0.92f), fontSize = 18.sp, fontFamily = Devanagari)
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text("Anu", color = Color.White, fontSize = 46.sp, fontWeight = FontWeight.Black)
+                    Text("LM", color = Brand.Marigold, fontSize = 46.sp, fontWeight = FontWeight.Black)
+                }
+                Spacer(Modifier.height(10.dp))
+                Text("पढ़ो · पूछो · सीखो", color = Color.White, fontSize = 18.sp, fontFamily = Devanagari, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.16f)).padding(horizontal = 18.dp, vertical = 6.dp))
             }
         }
+        Text("तुम्हारा पढ़ाई का साथी · बिना इंटरनेट", color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp, fontFamily = Devanagari,
+            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 28.dp).graphicsLayer { alpha = words.value })
     }
 }
 
