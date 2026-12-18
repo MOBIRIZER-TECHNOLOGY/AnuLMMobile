@@ -238,7 +238,7 @@ private fun NameStep(lang: String, p: Profile, onChange: (Profile) -> Unit, onDo
     Spacer(Modifier.height(10.dp))
     AvatarPicker(p.avatar, lang) { onChange(p.copy(avatar = it)) }
     Spacer(Modifier.height(24.dp))
-    BigButton("🚀", tr(lang, "Let's start!", "चलो शुरू करें!"), { focus.clearFocus(); onDone() }, bg = Brand.Leaf, fg = Color.White)
+    BigButton("🚀", tr(lang, "Let's start!", "चलो शुरू करो!"), { focus.clearFocus(); onDone() }, bg = Color(0xFF13804F), fg = Color.White)   // Leaf with white was 3.4:1
     if (p.name.isBlank()) TextButton(onClick = { focus.clearFocus(); onDone() }, Modifier.heightIn(min = 48.dp)) {
         Text(tr(lang, "Skip the name", "नाम छोड़ो"))
     }

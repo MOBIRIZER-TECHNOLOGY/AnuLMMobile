@@ -93,7 +93,7 @@ fun MeScreen(vm: ChatViewModel, kid: KidViewModel) {
                 HubRow(Icons.Rounded.Checklist, tr(lang, "My tasks", "मेरे काम"), tr(lang, "Homework and reminders", "गृहकार्य और याद दिलाना"),
                     0xFF00A884, Modifier.enter(2)) { kid.go(Route.Todo) }
                 Spacer(Modifier.height(10.dp))
-                HubRow(Icons.Rounded.Psychology, tr(lang, "What I remember", "मुझे क्या याद है"), tr(lang, "See it, delete it", "देखो, मिटाओ"),
+                HubRow(Icons.Rounded.Psychology, tr(lang, "What Anu remembers", "अनु को क्या याद है"), tr(lang, "See it, delete it", "देखो, मिटाओ"),
                     0xFFEF6C00, Modifier.enter(3)) { kid.go(Route.Memory) }
                 Spacer(Modifier.height(10.dp))
                 HubRow(Icons.Rounded.Settings, tr(lang, "Settings", "सेटिंग्स"), tr(lang, "Name, class, language, voice", "नाम, कक्षा, भाषा, आवाज़"),

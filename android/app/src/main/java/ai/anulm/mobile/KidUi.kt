@@ -60,6 +60,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -122,13 +125,14 @@ fun AvatarBubble(index: Int, size: Dp = 56.dp, ring: Boolean = false, lang: Stri
 @Composable
 fun StatChip(emoji: String, text: String, bg: Color, fg: Color, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     val src = remember { MutableInteractionSource() }
-    Row(modifier.heightIn(min = 40.dp).then(if (onClick != null) Modifier.pressScale(src) else Modifier).clip(RoundedCornerShape(50)).background(bg)
+    Row(modifier.heightIn(min = if (onClick != null) 48.dp else 40.dp).then(if (onClick != null) Modifier.pressScale(src) else Modifier).clip(RoundedCornerShape(50)).background(bg)
         .then(if (onClick != null) Modifier.clickable(src, androidx.compose.material3.ripple(), role = Role.Button, onClick = onClick) else Modifier)
         .semantics(mergeDescendants = true) {}
         .padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(emoji, fontSize = 18.sp)
+        Text(emoji, fontSize = 18.sp, modifier = Modifier.clearAndSetSemantics {})   // TalkBack reads "3 दिन", not "fire 3 दिन"
         Spacer(Modifier.width(6.dp))
-        Text(text, style = MaterialTheme.typography.labelLarge.fit(text), color = fg, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text(text, style = MaterialTheme.typography.labelLarge.fit(text), color = fg, fontWeight = FontWeight.Bold, maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 
@@ -138,7 +142,7 @@ fun ProgressRing(fraction: Float, color: Color, size: Dp = 52.dp, stroke: Dp = 6
                  content: @Composable () -> Unit = {}) {
     val a = remember { Animatable(0f) }
     LaunchedEffect(fraction) { a.animateTo(fraction.coerceIn(0f, 1f), tween(900)) }
-    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(size).semantics { progressBarRangeInfo = ProgressBarRangeInfo(fraction.coerceIn(0f, 1f), 0f..1f) }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(size)) {
             val w = stroke.toPx(); val d = this.size.minDimension - w
             drawArc(track, 0f, 360f, false, Offset(w / 2, w / 2), Size(d, d), style = Stroke(w))
@@ -153,7 +157,7 @@ fun ProgressRing(fraction: Float, color: Color, size: Dp = 52.dp, stroke: Dp = 6
 fun FillBar(fraction: Float, color: Color, modifier: Modifier = Modifier, track: Color = color.copy(alpha = 0.2f), height: Dp = 8.dp) {
     val a = remember { Animatable(0f) }
     LaunchedEffect(fraction) { a.animateTo(fraction.coerceIn(0f, 1f), tween(800)) }
-    Canvas(modifier.fillMaxWidth().height(height)) {
+    Canvas(modifier.fillMaxWidth().height(height).semantics { progressBarRangeInfo = ProgressBarRangeInfo(fraction.coerceIn(0f, 1f), 0f..1f) }) {
         val h = size.height
         drawRoundRect(track, cornerRadius = androidx.compose.ui.geometry.CornerRadius(h / 2))
         if (a.value > 0f) drawRoundRect(color, size = Size(size.width * a.value, h), cornerRadius = androidx.compose.ui.geometry.CornerRadius(h / 2))

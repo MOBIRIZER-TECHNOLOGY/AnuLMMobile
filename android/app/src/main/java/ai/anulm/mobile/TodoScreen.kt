@@ -1,5 +1,7 @@
 package ai.anulm.mobile
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -129,7 +131,7 @@ private fun Task(text: String, sub: String, done: Boolean, tone: Long, onToggle:
     val c = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (done) c.surfaceContainer else c.surfaceContainerLowest)
         .border(1.dp, c.outlineVariant, RoundedCornerShape(18.dp))
-        .then(if (onToggle != null) Modifier.clickable(onClick = onToggle) else Modifier)
+        .then(if (onToggle != null) Modifier.toggleable(value = done, role = Role.Checkbox) { onToggle() } else Modifier)   // TalkBack: "checkbox, ticked"
         .heightIn(min = 60.dp).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(30.dp).clip(CircleShape).background(if (done) Color(tone) else Color.Transparent)
             .border(2.dp, Color(tone), CircleShape), contentAlignment = Alignment.Center) {

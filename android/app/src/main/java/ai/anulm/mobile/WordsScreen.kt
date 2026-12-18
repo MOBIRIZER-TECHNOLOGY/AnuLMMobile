@@ -69,7 +69,7 @@ fun WordTopicsScreen(vm: ChatViewModel, kid: KidViewModel) {
                         Text(tr(lang, t.titleHi, t.title) + " · " + tr(lang, "${t.words.size} words", "${t.words.size} शब्द"),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(4.dp))
-                        Text("★".repeat(stars) + "☆".repeat(3 - stars), color = Color(0xFFFFA000), fontSize = 18.sp)
+                        Text("★".repeat(stars) + "☆".repeat(3 - stars), color = Color(0xFFB26A00), fontSize = 18.sp)   // dark amber: light amber on soft purple was 2:1
                     }
                 }
             }
@@ -117,7 +117,8 @@ fun WordQuizScreen(vm: ChatViewModel, kid: KidViewModel, topicId: String) {
                 val state = when { picked == null -> 0; i == q.answer -> 1; i == picked -> 2; else -> 0 }
                 val border = when (state) { 1 -> Color(0xFF2E7D32); 2 -> Color(0xFFC62828); else -> MaterialTheme.colorScheme.outlineVariant }
                 TapCard({ if (picked == null) { picked = i; if (i == q.answer) right++; kid.skills.answered("words:${topic.id}", i == q.answer); say(q.word.en) } }, Modifier.fillMaxWidth().padding(bottom = 10.dp),
-                    color = if (state == 1) soft(0xFF2E7D32) else MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(18.dp), label = c) {
+                    color = if (state == 1) soft(0xFF2E7D32) else MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(18.dp),
+                    label = c + when (state) { 1 -> tr(lang, ", right", ", सही"); 2 -> tr(lang, ", not right", ", सही नहीं"); else -> "" }) {
                     Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).border(2.dp, border, RoundedCornerShape(18.dp)).padding(horizontal = 18.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Text(c, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge.fit(c))

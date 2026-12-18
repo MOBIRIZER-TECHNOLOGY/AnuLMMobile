@@ -62,6 +62,6 @@ private fun TaskLine(t: StudyPlan.Task, lang: String, fg: Color) {
     val line = "$verb · $what"
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(icon, Modifier.width(26.dp))
-        Text(line, style = MaterialTheme.typography.bodyMedium.fit(line), color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(line, style = MaterialTheme.typography.bodyMedium.fit(line), color = fg, maxLines = 2, overflow = TextOverflow.Ellipsis)   // long Hindi chapter names were cut
     }
 }

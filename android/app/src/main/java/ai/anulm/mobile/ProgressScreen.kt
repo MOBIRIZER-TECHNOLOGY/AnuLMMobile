@@ -1,5 +1,6 @@
 package ai.anulm.mobile
 
+import androidx.compose.foundation.border
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -67,7 +68,7 @@ fun ProgressScreen(vm: ChatViewModel, kid: KidViewModel, packId: String?) {
                 StreakCalendar(days, lang, Modifier.enter(1))
             }
             // A class with no chapters yet: say so kindly (the stars above are kept from any class).
-            if (subjects.isEmpty()) item(key = "none") {
+            if (kid.loaded && subjects.isEmpty()) item(key = "none") {   // still loading is not "no chapters"
                 Column(Modifier.fillMaxWidth().padding(top = 22.dp).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(18.dp)) {
                     Text("🚧", fontSize = 34.sp)
                     val t = tr(lang, "Class ${kid.profile.classNo} chapters are coming soon. Your stars are safe!",
@@ -135,8 +136,8 @@ private fun StreakCalendar(days: List<Pair<LocalDate, Boolean>>, lang: String, m
                         Text(l, style = MaterialTheme.typography.labelSmall.fit(l), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(CircleShape)
                             .background(if (on) Brush.linearGradient(listOf(Color(0xFFFF9800), Color(0xFFFF5722))) else Brush.linearGradient(listOf(soft(0xFF9E9E9E), soft(0xFF9E9E9E))))
-                            .then(if (today) Modifier.padding(2.dp) else Modifier), contentAlignment = Alignment.Center) {
-                            Text(if (on) "🔥" else "${d.dayOfMonth}", fontSize = if (on) 16.sp else 12.sp,
+                            .then(if (today) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape) else Modifier), contentAlignment = Alignment.Center) {   // today: a ring
+                            Text(if (on) "🔥" else "${d.dayOfMonth}", fontSize = if (on) 16.sp else 13.sp,
                                 fontWeight = if (today) FontWeight.Black else FontWeight.Normal, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }

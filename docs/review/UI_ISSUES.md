@@ -1,8 +1,8 @@
 # UI issues: list and status (19 Dec 2026)
 
-**231 issues found, 52 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
+**231 issues found, 81 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
 
-After screenshots of batch 2: `screens/batch2/` (onboarding colours, settings info card, words quiz tints, home). Batch 1 and the class tiles: `screens/` and `before_after.png`.
+After screenshots: batch 3 `screens/batch3/` (progress ring, Me tab, to-do, level check marks, learn line height); batch 2 `screens/batch2/` (onboarding colours, settings info card, words quiz tints, home). Batch 1 and the class tiles: `screens/` and `before_after.png`.
 
 Found on the OPPO (screenshots in `screens/`, light and dark) and in a read of every Compose screen.
 Severity: high = broken, unreadable or unusable; med = clearly below a world-class app; low = polish.
@@ -53,12 +53,12 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 
 | # | File:line | Issue | Sev | Suggested fix | Fixed |
 |---|---|---|---|---|---|
-| B1 | KidUi.kt:125 | A tappable StatChip has a minimum height of only 40 dp | med | Use `heightIn(min = 48.dp)` when `onClick != null` | no |
+| B1 | KidUi.kt:125 | A tappable StatChip has a minimum height of only 40 dp | med | Use `heightIn(min = 48.dp)` when `onClick != null` | yes: 48 dp when tappable |
 | B2 | KidUi.kt:131 | StatChip label has `maxLines=1` and no ellipsis | low | Add `TextOverflow.Ellipsis` or allow 2 lines | no |
-| B3 | KidUi.kt:129 | The chip's emoji is merged into what TalkBack reads ("fire 3 days") | low | Hide the emoji from semantics; set a clear label | no |
+| B3 | KidUi.kt:129 | The chip's emoji is merged into what TalkBack reads ("fire 3 days") | low | Hide the emoji from semantics; set a clear label | yes: emoji hidden from TalkBack |
 | B4 | KidUi.kt:178 | The emoji in KidTopBar is read before the heading ("check mark My tasks") | low | Hide the emoji from TalkBack | no |
 | B5 | KidUi.kt:275 | `onSoft()` darkens by only 25%; cyan, orange and FF6D00 text gives about 4:1 (fails AA) | med | Darken more, or pick the shade by contrast | yes: onSoft darker (0.4) |
-| B6 | KidUi.kt:137,153 | ProgressRing and FillBar have no progress semantics, so TalkBack cannot read progress | med | Add `semantics { progressBarRangeInfo }` | no |
+| B6 | KidUi.kt:137,153 | ProgressRing and FillBar have no progress semantics, so TalkBack cannot read progress | med | Add `semantics { progressBarRangeInfo }` | yes: progressBarRangeInfo on ring and bar |
 | B7 | KidUi.kt:117 | Avatar emoji size in sp inside a fixed dp circle overflows at large font scale | low | Size it in dp, not scaled sp | no |
 | B8 | KidUi.kt:257 | BigButton's emoji is read aloud ("rocket, Let's start") | low | Hide the emoji from semantics | no |
 | B9 | Theme.kt:140 | English Caption is 12 sp and is used for instructions (rows 64, 74, 109, 197) | low | Use 14 sp or more for instructions to children | no |
@@ -106,12 +106,12 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B51 | LearnUi.kt:74 | "%d / %d के उत्तर दिए" is awkward Hindi | low | "%2$d में से %1$d के उत्तर दिए" | no |
 | B52 | LearnUi.kt:172 | Back arrow says "Close"/"बंद करो", but "Back"/"पीछे" everywhere else | low | Use "पीछे" | yes: पीछे |
 | B53 | LearnUi.kt:170-182 | The Learn/Practice header is not KidTopBar: no "फिर सुनाओ", a different layout | med | Reuse KidTopBar with `say` | no |
-| B54 | LearnUi.kt:175-179 | The stars pill reads only "3" (the icon has no label) | med | Label "3 stars"/"3 सितारे" | no |
-| B55 | LearnUi.kt:212 | 19 sp text with lineHeight 28 sp replaces the Hindi 1.65× line height (31 sp), so matras get clipped | med | Use `.fit()` after `.copy()` | no |
-| B56 | LearnUi.kt:231 | Question text 21 sp with lineHeight 30 sp, below the roughly 35 sp Devanagari needs | med | Use `.fit()` after `.copy()` | no |
-| B57 | LearnUi.kt:237-239 | MCQ option is clickable with no role or selected state | med | `selectable(role = RadioButton)`, as Practice:463 does | no |
+| B54 | LearnUi.kt:175-179 | The stars pill reads only "3" (the icon has no label) | med | Label "3 stars"/"3 सितारे" | yes: "3 सितारे" label |
+| B55 | LearnUi.kt:212 | 19 sp text with lineHeight 28 sp replaces the Hindi 1.65× line height (31 sp), so matras get clipped | med | Use `.fit()` after `.copy()` | yes: fit() after copy |
+| B56 | LearnUi.kt:231 | Question text 21 sp with lineHeight 30 sp, below the roughly 35 sp Devanagari needs | med | Use `.fit()` after `.copy()` | yes: fit() after copy |
+| B57 | LearnUi.kt:237-239 | MCQ option is clickable with no role or selected state | med | `selectable(role = RadioButton)`, as Practice:463 does | yes: selectable, RadioButton role |
 | B58 | LearnUi.kt:242 | `"ABCD"[k]` crashes when a step has more than 4 options (Practice:459 guards this) | high | `getOrElse(k) { "${k+1}" }` | yes: number after the 4th letter |
-| B59 | LearnUi.kt:246-247 | Right/wrong icons have a null contentDescription, so the result is not announced | med | Add "right"/"wrong" stateDescription | no |
+| B59 | LearnUi.kt:246-247 | Right/wrong icons have a null contentDescription, so the result is not announced | med | Add "right"/"wrong" stateDescription | yes: right / not right state |
 | B60 | LearnUi.kt:264 | "Right" feedback text: green #1E9E6A on a 14% green tint, about 2.8:1 | high | Use onSurface text, green only for the icon | yes: text in onSurface |
 | B61 | LearnUi.kt:274 | Instruction "Tap an answer…" is in 12 sp Caption | low | Use bodyMedium | no |
 | B62 | LearnUi.kt:276 | Shows only "…" while it writes down speech, with no progress | low | Small spinner and "लिख रहा हूँ…" | no |
@@ -119,36 +119,36 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B64 | LearnUi.kt:289 | Send FilledIconButton: icon contentDescription is null | high | "Send"/"भेजो" | yes: भेजो |
 | B65 | LearnUi.kt:287 | Mic is disabled silently when there is no multimodal engine | low | Hide it, or explain why | no |
 | B66 | LearnUi.kt:292 | Next button has a fixed `height(56.dp)`; text clips at large font | low | `heightIn(min = 56.dp)` | no |
-| B67 | LearnUi.kt:322 | Right answer in green on white, about 3.4:1 | med | Darker green, e.g. #0E7A50 | no |
+| B67 | LearnUi.kt:322 | Right answer in green on white, about 3.4:1 | med | Darker green, e.g. #0E7A50 | yes: GoodText #0E7A50 |
 | B68 | LearnUi.kt:327-328 | Summary buttons have fixed heights | low | Use `heightIn` | no |
 | B69 | LearnUi.kt:397 | "3 of 8 answered" is in 12 sp Caption | low | Use bodyMedium | no |
-| B70 | LearnUi.kt:427 | The 3 result stars have null descriptions, so the rating is not announced | med | Row label "2 of 3 stars" | no |
+| B70 | LearnUi.kt:427 | The 3 result stars have null descriptions, so the rating is not announced | med | Row label "2 of 3 stars" | yes: "3 में से 2 सितारे" |
 | B71 | LearnUi.kt:445-446 | Partly right marks in amber #FFB627 on white, about 1.8:1 | high | Darker amber text (#8A5A00) | yes: dark amber #9A6400 |
-| B72 | LearnUi.kt:447 | Result icon contentDescription is null | med | "Right"/"needs fixing" | no |
+| B72 | LearnUi.kt:447 | Result icon contentDescription is null | med | "Right"/"needs fixing" | yes: सही / सुधारना है |
 | B73 | LearnUi.kt:454-463 | Radio options are not inside a `selectableGroup()` | low | Wrap them in `selectableGroup` | no |
 | B74 | LearnUi.kt:467 | White letter on the green circle, about 3.4:1 | low | Darker green | no |
 | B75 | LearnUi.kt:474 | Answer field has a placeholder only, no label | low | Add a label or a contentDescription | no |
 | B76 | LearnUi.kt:511-514 | Photo and Gallery buttons: fixed height, `maxLines=1`, no ellipsis, half width each | med | `heightIn`, allow 2 lines | no |
 | B77 | LearnUi.kt:518 | Every voiceNote shows in red errorContainer (NoteBar elsewhere uses a calm caution colour) | low | Use NoteBar | no |
 | B78 | LearnUi.kt:544 | Scanned sheet image has a null contentDescription | low | "Your answer sheet" | no |
-| B79 | LearnUi.kt:561 | A partly right answer shows "✗" (in amber) | med | Use "½" or "~" for partial | no |
+| B79 | LearnUi.kt:561 | A partly right answer shows "✗" (in amber) | med | Use "½" or "~" for partial | yes: ½ for part marks |
 | B80 | LearnUi.kt:564 | Score in amber or green on white is low contrast | med | Darker tones | part: amber part fixed; green still 3.4:1 |
 | B81 | LearnUi.kt:624 | Hindi shows "1 सितारे": the singular branch is English-only | med | Add "1 सितारा" | yes: 1 सितारा |
 | B82 | LearnUi.kt:640 | ChapterPicker subject row: no role or expanded state, null icon, about 40 dp tall | med | Add role and stateDescription, `heightIn(48)` | no |
-| B83 | TabScreens.kt:29 | The tab is "Learn", but the tour (Welcome:124) calls the same tab "Study" | med | Same word in both places | no |
+| B83 | TabScreens.kt:29 | The tab is "Learn", but the tour (Welcome:124) calls the same tab "Study" | med | Same word in both places | yes: Learn in the tour too |
 | B84 | TabScreens.kt:31 | Spoken-English tab is "Language"/"भाषा", easy to confuse with Settings › Language | low | "Speak English"/"बोलो" | no |
 | B85 | TabScreens.kt:46 vs KidHome:76, EnglishScreen:53 | The four tab-root headers differ (custom header, KidTopBar, gradient banner) | med | One header pattern for tab roots | no |
 | B86 | TabScreens.kt:58 | With no subjects, the answer-sheet section vanishes with no message | low | Add an empty-state line | no |
 | B87 | TabScreens.kt:61 | Every subject row has the same subtitle and the same generic Assignment icon | low | Use SubjectIcon and the chapter count | no |
-| B88 | TabScreens.kt:96 | "What I remember" next to "My progress/My tasks" reads as the child's memory | med | "What Anu remembers"/"अनु को क्या याद है" | no |
+| B88 | TabScreens.kt:96 | "What I remember" next to "My progress/My tasks" reads as the child's memory | med | "What Anu remembers"/"अनु को क्या याद है" | yes: अनु को क्या याद है |
 | B89 | TabScreens.kt:109 | HeroButton's TalkBack label is the title only | low | Label = title + sub | no |
 | B90 | TabScreens.kt:97 | HubRow `onSoft(EF6C00)` and `onSoft(00A884)` are about 4.4:1 | low | Darker tone | yes: via onSoft |
 | B91 | ProgressScreen.kt:64 | "1 stars"/"1 सितारे" | low | Singular forms | no |
-| B92 | ProgressScreen.kt:70 | While loading, `subjects` is empty, so it wrongly shows "chapters coming soon" | med | Check `kid.loaded` first | no |
+| B92 | ProgressScreen.kt:70 | While loading, `subjects` is empty, so it wrongly shows "chapters coming soon" | med | Check `kid.loaded` first | yes: waits for loaded |
 | B93 | ProgressScreen.kt:128 | Hindi weekday letters "श" and "शु" look almost the same | low | "शनि"/"शुक्र", or 2-letter forms | no |
 | B94 | ProgressScreen.kt:135 | Weekday letters use labelSmall (11 sp in English) | low | 12–13 sp | no |
-| B95 | ProgressScreen.kt:138 | "Today has a ring" (doc comment) but `padding(2.dp)` after background draws nothing | med | Add `border(2.dp, …)` for today | no |
-| B96 | ProgressScreen.kt:139 | Day numbers are 12 sp | low | 13–14 sp | no |
+| B95 | ProgressScreen.kt:138 | "Today has a ring" (doc comment) but `padding(2.dp)` after background draws nothing | med | Add `border(2.dp, …)` for today | yes: ring on today |
+| B96 | ProgressScreen.kt:139 | Day numbers are 12 sp | low | 13–14 sp | yes: 13 sp |
 | B97 | ProgressScreen.kt:159 | Chapter progress card has no label, so TalkBack reads 5+ lines | low | Give it a short label | no |
 | B98 | EnglishScreen.kt:56 | Back arrow on a tab-root screen | med | Remove it, as Check and Me do | dup of A16 |
 | B99 | EnglishScreen.kt:54,63-64 | White text on the 1565C0→26A69A gradient (end about 3:1) | med | Darker end colour | no |
@@ -162,22 +162,22 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B107 | EnglishScreen.kt:91 | No talk scenes leaves a "Conversations" heading over nothing | low | Hide the heading when empty | no |
 | B108 | WordsScreen.kt:64 | "1 stars"/"1 सितारे" in the label | low | Singular forms | yes: 1 सितारा |
 | B109 | WordsScreen.kt:69 | Hindi alternate title in bodySmall without `.fit()` on the English UI | low | `.fit()` | no |
-| B110 | WordsScreen.kt:72 | Amber ★☆ on soft purple, about 2:1; empty stars barely visible | med | Darker star colour, or an outline icon | no |
+| B110 | WordsScreen.kt:72 | Amber ★☆ on soft purple, about 2:1; empty stars barely visible | med | Darker star colour, or an outline icon | yes: dark amber stars |
 | B111 | WordsScreen.kt:105 | Material LinearProgressIndicator (the end dot LearnUi:137 calls a bug); no "3 of 10" | low | Use FillBar and add a count | no |
 | B112 | WordsScreen.kt:120 | Correct option bg hard-coded #E8F5E9, text uses the theme colour, unreadable in dark mode | high | `soft(green)` + `onSurface` | yes: soft() tint |
 | B113 | WordsScreen.kt:133 | Feedback box hard-coded #E8F5E9/#FFF3E0 with theme text, unreadable in dark mode | high | Themed containers | yes: soft() tints |
-| B114 | WordsScreen.kt:124-125 | Right/wrong is a ✓/✗ glyph only; the TalkBack label (`c`) leaves out the result | med | Add stateDescription | no |
+| B114 | WordsScreen.kt:124-125 | Right/wrong is a ✓/✗ glyph only; the TalkBack label (`c`) leaves out the result | med | Add stateDescription | yes: label says सही / सही नहीं |
 | B115 | ReadingScreen.kt:84,128 | "■" glyph used as the button emoji and in the instruction (TalkBack: "black square") | low | Stop Icon plus words | no |
 | B116 | ReadingScreen.kt:99 | Level chips: `maxLines=1`, no overflow, 4 in a row ("कक्षा 4+") | low | Ellipsis, or FlowRow | no |
-| B117 | ReadingScreen.kt:96-100 | The selected level is shown by colour only; no selected semantics | med | `semantics { selected = on }` | no |
+| B117 | ReadingScreen.kt:96-100 | The selected level is shown by colour only; no selected semantics | med | `semantics { selected = on }` | yes: selected semantics |
 | B118 | ReadingScreen.kt:107,130 | With no passage there is no story, but "Start reading" still shows and does nothing | med | Empty-state message, hide the button | no |
 | B119 | ReadingScreen.kt:121 | Timer can show "0:60 / 1:00" | low | Format as m:ss | no |
-| B120 | ReadingScreen.kt:130 | White on #00897B, 4.3:1 | low | Darker teal | no |
-| B121 | ReadingScreen.kt:131 | "Getting the Hindi ear ready…" shows no progress | med | Add a spinner | no |
+| B120 | ReadingScreen.kt:130 | White on #00897B, 4.3:1 | low | Darker teal | yes: #00796B |
+| B121 | ReadingScreen.kt:131 | "Getting the Hindi ear ready…" shows no progress | med | Add a spinner | yes: spinner |
 | B122 | ReadingScreen.kt:145 | "words right a minute" is awkward English | low | "correct words per minute" | no |
 | B123 | ReadingScreen.kt:187-190 | Fixed 120 dp chart: bars have no dates, only a number | low | Add day labels | no |
 | B124 | LevelCheckScreen.kt:78 | Correct option bg hard-coded #E8F5E9 with theme text, unreadable in dark mode | high | Themed soft colour | yes: soft() tint |
-| B125 | LevelCheckScreen.kt:76-81 | Right/wrong is a border colour only; no icon, nothing for TalkBack | med | ✓/✗ icon plus stateDescription | no |
+| B125 | LevelCheckScreen.kt:76-81 | Right/wrong is a border colour only; no icon, nothing for TalkBack | med | ✓/✗ icon plus stateDescription | yes: ✓/✗ mark and label |
 | B126 | LevelCheckScreen.kt:61 | Moves on 700 ms after a wrong answer, too fast to take in | low | About 1.5 s, or a Next button | no |
 | B127 | LevelCheckScreen.kt:72 | Replay button sits inside the card, not in the top bar as on other screens | low | KidTopBar `say` | no |
 | B128 | LevelCheckScreen.kt:63 | Material progress bar (end dot) instead of FillBar | low | FillBar | no |
@@ -200,11 +200,11 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B145 | MemoryScreen.kt:76 | The Undo banner is inside the list and scrolls away | low | Use a Snackbar | no |
 | B146 | MemoryScreen.kt:58 | A read error quietly shows "Nothing yet" | low | Show an error note | no |
 | B147 | TodoScreen.kt:144 | Delete IconButton: icon contentDescription is null | high | "Delete: task" | yes: हटाओ: <task> |
-| B148 | TodoScreen.kt:132 | Task row toggles with no checkbox role or checked state | med | `toggleable(role = Checkbox)` | no |
+| B148 | TodoScreen.kt:132 | Task row toggles with no checkbox role or checked state | med | `toggleable(role = Checkbox)` | yes: toggleable, Checkbox role |
 | B149 | TodoScreen.kt:100 | Today's lesson rows look like tasks but cannot be tapped to start | med | Open Learn or Practice on tap | no |
 | B150 | TodoScreen.kt:144 | Delete uses a ✕ (Close) icon, a bin elsewhere; no undo | low | DeleteOutline and undo | no |
 | B151 | TodoScreen.kt:77-78 | Team tabs are clickable Text about 40 dp tall, with no Tab role (debug build) | low | 48 dp, `Role.Tab` | no |
-| B152 | PlanCard.kt:65 | Task line `maxLines=1` cuts long Hindi chapter names | med | Allow 2 lines | no |
+| B152 | PlanCard.kt:65 | Task line `maxLines=1` cuts long Hindi chapter names | med | Allow 2 lines | yes: 2 lines |
 | B153 | PlanCard.kt:44 | Tasks cannot be tapped to start | low | Tap opens the chapter | no |
 | B154 | PlanCard.kt:48 | Hindi says "प्लान बनाओ" but the command is "मेरा प्लान बनाओ" | low | Match the command | no |
 | B155 | Onboarding.kt:147,152-153 | Hindi card: white on #FF7A00 fading to 78% (about 2.6:1), on the first screen | high | Darker saffron (#B35A00) | yes: #C85A00 |
@@ -212,7 +212,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B157 | Onboarding.kt:166 | "सीबीएसई (CBSE)" here, "CBSE" everywhere else | low | One form | no |
 | B158 | Onboarding.kt:196 | Class tiles fixed at 128 dp with 22, 28 and 11 sp text; clipped at large font | med | `heightIn(min)`, or scale down | no |
 | B159 | Onboarding.kt:207 | Class tagline at 11 sp, `maxLines=1`, ellipsized in a ~70 dp tile | low | Drop it, or use 2 lines | no |
-| B160 | Onboarding.kt:241 | "Let's start" white on Leaf #1E9E6A, 3.4:1 | med | Darker green | no |
+| B160 | Onboarding.kt:241 | "Let's start" white on Leaf #1E9E6A, 3.4:1 | med | Darker green | yes: #13804F |
 | B161 | Onboarding.kt:256-259 | Avatar: TapCard role Button plus an inner RadioButton role conflict | low | One `selectable(role = RadioButton)` | no |
 | B162 | Onboarding.kt:129 | Mascot Anu gets no `lang`, so its description is Hindi on the English UI | low | Pass `lang` | no |
 | B163 | Welcome.kt:107,111 | Opening-screen text hard-coded Hindi, not `tr()`, shown to English users | med | Pass `lang` and use `tr()` | yes: tr() on the opening |
@@ -223,7 +223,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B168 | Welcome.kt:164-169 | Tour dots have no "page x of 4" for TalkBack (Onboarding StepDots does) | low | Add a contentDescription | no |
 | B169 | Ui.kt:309,549 | Raw error string plus "मॉडल लोड नहीं हुआ" shown to a child | med | A kind message and a retry | no |
 | B170 | Ui.kt:489 | Offline mode: a wall of text, formal "करें/आपके", jargon (MB, मॉडल) | med | Short तुम-voice copy | no |
-| B171 | Ui.kt:140-170 | The string table uses formal Hindi (करें, पूछें, भेजें, आपकी) in the child's chat; kid screens use तुम | med | Switch to करो, पूछो, भेजो | no |
+| B171 | Ui.kt:140-170 | The string table uses formal Hindi (करें, पूछें, भेजें, आपकी) in the child's chat; kid screens use तुम | med | Switch to करो, पूछो, भेजो | yes: chat controls in तुम (करो, भेजो, पूछो) |
 | B172 | Ui.kt:143 | `S.readAloud` "पढ़कर सुनाइए" means "read it to me", the opposite of "Read aloud practice" | med | "बोलकर पढ़ो" | no |
 | B173 | Ui.kt:611-613 | Chat tiles say "पेज स्कैन करो" and "बोलकर पूछो"; Home says "पेज स्कैन" and "बोलकर पढ़ो" | low | Match Home | no |
 | B174 | Ui.kt:598,615 | Suggestion and tool Surfaces are clickable with no role | low | `role = Role.Button` | no |
@@ -236,10 +236,10 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B181 | Ui.kt:1338 | Speaker says "सुनें"/"पढ़ना रोकें"; ReplayButton says "फिर सुनाओ"/"रोको" | low | One wording | no |
 | B182 | Ui.kt:1320 | Shared text ends in English "— AnuLM (offline)" in Hindi too | low | `tr()` | no |
 | B183 | Ui.kt:1527 | Animation WebView fixed at 380 dp, with no loading state or description | low | Spinner and a description | no |
-| B184 | Ui.kt:1563 | Hands-free status changes are not announced (no liveRegion) | med | `liveRegion = Polite` | no |
+| B184 | Ui.kt:1563 | Hands-free status changes are not announced (no liveRegion) | med | `liveRegion = Polite` | yes: liveRegion Polite |
 | B185 | Ui.kt:1590 | "Tap the red button" points by colour only, in 12 sp | low | Name the button; bodyMedium | no |
 | B186 | Ui.kt:1540 | "Thinking" state: white icon on amber #F9A825 (about 1.9:1) | low | Darker amber | no |
-| B187 | Ui.kt:1842 | DemoBar close IconButton is `size(32.dp)` | med | 48 dp | no |
+| B187 | Ui.kt:1842 | DemoBar close IconButton is `size(32.dp)` | med | 48 dp | yes: 48 dp |
 | B188 | Ui.kt:1844 | Chips in a horizontal scroll get cut at the edge (KidHome:106 calls that "looks broken") | low | FlowRow | no |
 | B189 | Ui.kt:830 | User's photo has a null contentDescription | low | "Your photo" | no |
 | B190 | Ui.kt:1437-1438 | "Page set" line and its clear button in 12 sp Caption | low | labelLarge | no |

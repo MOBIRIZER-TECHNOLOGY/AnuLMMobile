@@ -123,7 +123,7 @@ private const val MAX_MS = 2200L
 private data class TourPage(val emoji: String, val tone: Long, val en: String, val hi: String, val subEn: String, val subHi: String)
 
 private val TOUR = listOf(
-    TourPage("📚", 0xFFC85A00, "Study", "पढ़ो", "Your class's subjects, today's lesson and your stars.", "अपनी कक्षा के विषय, आज का पाठ और तुम्हारे सितारे।"),
+    TourPage("📚", 0xFFC85A00, "Learn", "पढ़ो", "Your class's subjects, today's lesson and your stars.", "अपनी कक्षा के विषय, आज का पाठ और तुम्हारे सितारे।"),
     TourPage("📷", 0xFF2E7D32, "Check", "जाँचो", "Take a photo of your written answer: every line gets checked.", "लिखे उत्तर की फ़ोटो लो: हर लाइन जँचेगी।"),
     TourPage("🗣️", 0xFF1565C0, "Language", "भाषा", "A new word every day, and English by speaking.", "रोज़ एक नया शब्द, और बोलकर English।"),
     TourPage("😊", 0xFF7C4DFF, "Me", "मेरा", "Your progress and settings. Everything stays on this phone.", "तुम्हारी प्रगति और सेटिंग। सब कुछ इसी फ़ोन पर रहता है।"),

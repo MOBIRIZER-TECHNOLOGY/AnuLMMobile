@@ -1,5 +1,9 @@
 package ai.anulm.mobile
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.selectable
@@ -112,6 +116,8 @@ private fun fmtL(l: L, lang: String, vararg a: Any) = String.format(java.util.Lo
 private val Good = Color(0xFF1E9E6A)
 private val Bad = Color(0xFFC0392B)
 private val Star = Color(0xFFFFB627)
+/** Green for text on white (about 5:1); [Good] stays for icons, borders and tints. */
+private val GoodText = Color(0xFF0E7A50)
 /** Part marks as text: amber dark enough on white (about 5:1). */
 private val PartText = Color(0xFF9A6400)
 
@@ -177,7 +183,9 @@ private fun Header(title: String, lang: String, onClose: () -> Unit, stars: Int?
         IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, LS.back.of(lang)) }
         Text(title, style = MaterialTheme.typography.titleMedium.fit(title), fontWeight = FontWeight.SemiBold, maxLines = 2,
             overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        if (stars != null) Row(Modifier.clip(RoundedCornerShape(50)).background(Star.copy(alpha = 0.18f)).padding(horizontal = 10.dp, vertical = 4.dp),
+        if (stars != null) Row(Modifier.clip(RoundedCornerShape(50)).background(Star.copy(alpha = 0.18f))
+            .clearAndSetSemantics { contentDescription = tr(lang, if (stars == 1) "1 star" else "$stars stars", if (stars == 1) "1 सितारा" else "$stars सितारे") }
+            .padding(horizontal = 10.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Star, null, tint = Star, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(4.dp))
@@ -214,7 +222,7 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String, onScene: (() -
             // the bit
             Surface(shape = RoundedCornerShape(24.dp), color = c.primaryContainer.copy(alpha = 0.55f), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(18.dp)) {
-                    Text(s.bit, style = MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp, lineHeight = 28.sp))
+                    Text(s.bit, style = MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp, lineHeight = 28.sp).fit(s.bit))   // fit after copy: Hindi matras need 1.65×
                     Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TextButton(onClick = { vm.speakStep() }, contentPadding = PaddingValues(horizontal = 8.dp)) {
@@ -240,7 +248,7 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String, onScene: (() -
                 Spacer(Modifier.height(10.dp))
             }
             // the question
-            Text(s.q, style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp, lineHeight = 30.sp), fontWeight = FontWeight.SemiBold)
+            Text(s.q, style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp, lineHeight = 30.sp).fit(s.q), fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(12.dp))
             if (s.type == "mcq") s.options.forEachIndexed { k, o ->
                 val chosen = f != null && Learn.option(s.options, f.given).let { it is Learn.Pick.One && it.i == k }
@@ -248,7 +256,8 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String, onScene: (() -
                 val col = when { showRight -> Good; chosen && f?.kind != Lesson.Kind.RIGHT -> Bad; else -> c.outlineVariant }
                 Surface(shape = RoundedCornerShape(18.dp), color = if (showRight) Good.copy(alpha = 0.12f) else c.surfaceContainerLowest,
                     modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp).heightIn(min = 56.dp).border(2.dp, col, RoundedCornerShape(18.dp))
-                        .clip(RoundedCornerShape(18.dp)).clickable(enabled = l.waiting) { vm.learnAnswer(o) }) {
+                        .clip(RoundedCornerShape(18.dp)).selectable(selected = chosen, enabled = l.waiting, role = Role.RadioButton) { vm.learnAnswer(o) }
+                        .semantics { if (showRight) stateDescription = tr(lang, "right answer", "सही उत्तर") else if (chosen) stateDescription = tr(lang, "not right", "सही नहीं") }) {
                     Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(30.dp).clip(CircleShape).background(c.secondaryContainer), contentAlignment = Alignment.Center) {
                             // a fifth option gets a number instead of crashing on the 4-letter string
@@ -382,7 +391,7 @@ private fun LearnSummary(vm: ChatViewModel, l: Lesson, lang: String, onClose: ()
                 else {
                     Text(if (hi) "इन्हें फिर से देखो:" else "Look at these again:", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     for (s in again) { Spacer(Modifier.height(8.dp)); Text("• ${s.q}", style = MaterialTheme.typography.bodyLarge)
-                        Text("   " + LS.rightAns.of(lang) + s.answer, style = MaterialTheme.typography.bodyMedium, color = Good) }
+                        Text("   " + LS.rightAns.of(lang) + s.answer, style = MaterialTheme.typography.bodyMedium, color = GoodText) }
                 }
             }
         }
@@ -487,7 +496,8 @@ private fun TotalCard(m: List<Practice.Marked>, lang: String) {
                      else listOfNotNull("$ok right", if (fix > 0) "$fix to fix" else null, if (skip > 0) "$skip not tried yet" else null).joinToString(", "),
                     style = MaterialTheme.typography.bodyLarge)
             }
-            Row { repeat(3) { k -> Icon(Icons.Rounded.Star, null, tint = if (k < st) Star else MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.size(32.dp)) } }
+            Row(Modifier.clearAndSetSemantics { contentDescription = tr(lang, "$st of 3 stars", "3 में से $st सितारे") }) {
+                repeat(3) { k -> Icon(Icons.Rounded.Star, null, tint = if (k < st) Star else MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.size(32.dp)) } }
         }
     }
 }
@@ -507,8 +517,9 @@ private fun QuestionCard(q: Practice.Q, lang: String, m: Practice.Marked?, value
                 Text(when (q.kind) { "mcq" -> LS.mcq; "blank" -> LS.blank; else -> LS.short }.of(lang), style = MaterialTheme.typography.labelLarge,
                     color = c.primary, modifier = Modifier.weight(1f))
                 Text(if (m != null) "${m.score}/${q.marks}" else fmtL(if (q.marks == 1) LS.marks else LS.marksN, lang, q.marks),
-                    style = MaterialTheme.typography.labelLarge, color = if (m == null) c.onSurfaceVariant else border, fontWeight = FontWeight.Bold)
-                if (m != null) { Spacer(Modifier.width(6.dp)); Icon(if (m.ok) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel, null, tint = border) }
+                    style = MaterialTheme.typography.labelLarge, color = if (m == null) c.onSurfaceVariant else if (m.ok) GoodText else border, fontWeight = FontWeight.Bold)
+                if (m != null) { Spacer(Modifier.width(6.dp)); Icon(if (m.ok) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel,
+                    if (m.ok) tr(lang, "right", "सही") else tr(lang, "needs fixing", "सुधारना है"), tint = border) }
             }
             Spacer(Modifier.height(8.dp))
             Text(q.q, style = MaterialTheme.typography.titleMedium)
@@ -618,11 +629,11 @@ private fun SheetCheckBody(vm: ChatViewModel, s: ChatViewModel.PracticeState, la
 @Composable
 private fun SheetRow(m: Practice.Marked, lang: String) {
     val c = MaterialTheme.colorScheme
-    val col = if (m.ok) Good else if (m.score > 0) PartText else Bad
+    val col = if (m.ok) GoodText else if (m.score > 0) PartText else Bad
     Surface(shape = RoundedCornerShape(18.dp), color = c.surfaceContainerLowest, modifier = Modifier.fillMaxWidth().border(2.dp, col, RoundedCornerShape(18.dp))) {
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(if (m.ok) "✓" else "✗", color = col, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Text(if (m.ok) "✓" else if (m.score > 0) "½" else "✗", color = col, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.width(10.dp))
                 Text("${m.q.no}. ${m.q.q}", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f), maxLines = 3, overflow = TextOverflow.Ellipsis)
                 Text("${m.score}/${m.q.marks}", color = col, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)

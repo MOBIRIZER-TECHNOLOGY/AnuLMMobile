@@ -1,5 +1,7 @@
 package ai.anulm.mobile
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -107,9 +109,9 @@ private object S {
     val demosSub = L("One demo per subject: book answers, a page scan, a copy check and the voice tutor, in Hindi and English. Our own short notes, offline.",
         "हर विषय का एक डेमो: किताब से जवाब, पेज स्कैन, कॉपी जाँच और आवाज़ वाला ट्यूटर, हिंदी और अंग्रेज़ी में। हमारे अपने छोटे नोट्स, ऑफ़लाइन।")
     val demo = L("demo", "डेमो")
-    val closeDemo = L("Close the demo", "डेमो बंद करें")
-    val demoVoice = L("Voice tutor", "आवाज़ से पूछें")
-    val close = L("Close", "बंद करें")
+    val closeDemo = L("Close the demo", "डेमो बंद करो")
+    val demoVoice = L("Voice tutor", "आवाज़ से पूछो")
+    val close = L("Close", "बंद करो")
     val studyHint = L("Ask a question…", "सवाल पूछो…")
     val studyHello = L("Let's study", "चलो पढ़ाई करें")
     val studyIntro = L("Ask by voice, in Hindi or English. Answers come from the book pack on this phone; when it is not sure, it says so.",
@@ -135,15 +137,16 @@ private object S {
     val stopped = L("Stopped", "रोका गया")
     val calc = L("Calculated exactly", "सटीक गणना")
     val listening = L("Listening… stops when you pause", "सुन रहा है… रुकते ही बंद हो जाएगा")
-    val hearing = L("Writing down what you said…", "आपकी बात लिख रहा है…")
-    val live = L("Talk hands-free", "बिना बटन बात करें")
-    val scanPage = L("Scan a book page", "किताब का पेज स्कैन करें")
+    // the chat a child sees speaks in तुम, like every kid screen (the formal करें/आपकी read like a bank app)
+    val hearing = L("Writing down what you said…", "तुम्हारी बात लिख रहा हूँ…")
+    val live = L("Talk hands-free", "बिना बटन बात करो")
+    val scanPage = L("Scan a book page", "किताब का पेज स्कैन करो")
     val checkCopy = L("Check my copy", "कॉपी जाँचें")
     val practiceQ = L("Practice question", "अभ्यास प्रश्न")
     val readAloud = L("Read aloud practice", "पढ़कर सुनाइए")
-    val pageSet = L("Questions use your page", "सवाल आपके पेज से")
+    val pageSet = L("Questions use your page", "सवाल तुम्हारे पेज से")
     val clearPage = L("Stop using the page", "पेज हटाएँ")
-    val endLive = L("End hands-free talk", "बात खत्म करें")
+    val endLive = L("End hands-free talk", "बात खत्म करो")
     val liveListening = L("I'm listening — go ahead", "मैं सुन रहा हूँ — बोलो")
     val liveHearing = L("Got it, one moment…", "सुन लिया, एक पल…")
     val liveThinking = L("Thinking…", "सोच रहा हूँ…")
@@ -159,15 +162,15 @@ private object S {
     val deleteAll = L("Delete all chats", "सारी चैट मिटाएँ")
     val deleteAllQ = L("Delete every saved chat from this phone? This cannot be undone.", "इस फ़ोन से सारी सेव की हुई चैट मिटा दें? यह वापस नहीं होगा।")
     val delete = L("Delete", "मिटाएँ")
-    val cancel = L("Cancel", "रद्द करें")
+    val cancel = L("Cancel", "रद्द करो")
     val chooseModel = L("Choose model file", "मॉडल फ़ाइल चुनें")
     val photo = L("Add a photo", "फ़ोटो जोड़ें")
     val speak = L("Speak", "बोलें")
-    val send = L("Send", "भेजें")
+    val send = L("Send", "भेजो")
     val stop = L("Stop", "रोकें")
-    val stopListening = L("Stop listening", "सुनना बंद करें")
-    val copy = L("Copy", "कॉपी करें")
-    val share = L("Share", "शेयर करें")
+    val stopListening = L("Stop listening", "सुनना रोको")
+    val copy = L("Copy", "कॉपी करो")
+    val share = L("Share", "शेयर करो")
     val done = L("Done", "हो गया")
     val failed = L("Failed", "नहीं हुआ")
     val planTitle = L("I will do these %d things:", "मैं ये %d काम करूँगा:")
@@ -198,7 +201,7 @@ private object S {
     val toolOff = L("Turned off in agent settings", "एजेंट सेटिंग्स में बंद है")
     val overLimit = L("More steps than agent settings allow", "एजेंट सेटिंग्स की सीमा से ज़्यादा काम")
     val answerAgain = L("Answer again", "फिर से जवाब दें")
-    val editQ = L("Edit and ask again", "बदलकर फिर पूछें")
+    val editQ = L("Edit and ask again", "बदलकर फिर पूछो")
     val camera = L("Take a photo", "फ़ोटो खींचें")
     val gallery = L("From gallery", "गैलरी से")
     val noCamera = L("No camera app found", "कैमरा ऐप नहीं मिला")
@@ -1560,7 +1563,7 @@ private fun LivePanel(vm: ChatViewModel, lang: String) {
         Spacer(Modifier.height(20.dp))
         val title = label.of(lang)
         Text(title, style = MaterialTheme.typography.headlineSmall.fit(title), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-            modifier = Modifier.semantics { contentDescription = title })
+            modifier = Modifier.semantics { contentDescription = title; liveRegion = LiveRegionMode.Polite })   // "सुन रहा हूँ" → "सोच रहा हूँ" is announced
         if (state == "listening") {
             Spacer(Modifier.height(6.dp))
             Text(if (hi) "हिंदी या English में कुछ भी पूछो" else "Ask anything, in Hindi or English",
@@ -1839,7 +1842,7 @@ private fun DemoBar(vm: ChatViewModel, lang: String, onLearn: (String) -> Unit =
             Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("${SUBJECT_ICON[p.subject] ?: "📘"}  ${p.titleIn(lang)} · ${S.demo.of(lang)}", style = MaterialTheme.typography.labelLarge,
                     color = c.primary, modifier = Modifier.weight(1f))
-                IconButton(onClick = { vm.closeDemo() }, Modifier.size(32.dp)) { Icon(Icons.Rounded.Close, S.closeDemo.of(lang), Modifier.size(18.dp)) }
+                IconButton(onClick = { vm.closeDemo() }, Modifier.size(48.dp)) { Icon(Icons.Rounded.Close, S.closeDemo.of(lang), Modifier.size(18.dp)) }
             }
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AssistChip(onClick = { onLearn(p.id) }, enabled = idle, label = { Text(LS.learn.of(lang)) },

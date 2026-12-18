@@ -1,5 +1,7 @@
 package ai.anulm.mobile
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import android.Manifest
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -93,7 +95,7 @@ fun ReadingScreen(vm: ChatViewModel, kid: KidViewModel) {
                         for (lv in 1..ReadingMeter.LEVELS) {
                             val on = lv == level
                             val t = tr(lang, "Class $lv", "कक्षा $lv") + if (lv == ReadingMeter.LEVELS) "+" else ""
-                            TapCard({ level = lv; passage = ReadingMeter.next(all, lv, null) }, Modifier.weight(1f),
+                            TapCard({ level = lv; passage = ReadingMeter.next(all, lv, null) }, Modifier.weight(1f).semantics { selected = on },
                                 color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(16.dp), label = t) {
                                 Box(Modifier.fillMaxWidth().heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
                                     Text(t, style = MaterialTheme.typography.labelLarge.fit(t), fontWeight = FontWeight.Bold, maxLines = 1,
@@ -127,8 +129,10 @@ fun ReadingScreen(vm: ChatViewModel, kid: KidViewModel) {
                     Spacer(Modifier.height(8.dp))
                     BigButton("■", tr(lang, "Done reading", "बस, पढ़ लिया"), { vm.meterStop(classNo, onScored) }, bg = soft(0xFFE53935), fg = onSoft(0xFFE53935))
                 } else if (vm.meterState == null) {
-                    if (ready) BigButton("🎤", tr(lang, "Start reading", "पढ़ना शुरू करो"), { mic() }, bg = Color(0xFF00897B), fg = Color.White)
-                    else Text(tr(lang, "Getting the Hindi ear ready…", "हिंदी कान तैयार हो रहा है…"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (ready) BigButton("🎤", tr(lang, "Start reading", "पढ़ना शुरू करो"), { mic() }, bg = Color(0xFF00796B), fg = Color.White)
+                    else Row(verticalAlignment = Alignment.CenterVertically) {   // a spinner: 6-10 s of still text looked stuck
+                        androidx.compose.material3.CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp); Spacer(Modifier.width(10.dp))
+                        Text(tr(lang, "Getting the Hindi ear ready…", "हिंदी कान तैयार हो रहा है…"), color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
                 vm.meterNote?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 10.dp)) }
             }
