@@ -20,14 +20,14 @@ the last one ends.
 | # | when | task | GPU | done when |
 |---|---|---|---|---|
 | 1 | now -> ~22:00 | Class 12 maths + Class 10/12 Hindi-medium science and maths questions (local qwen3), already running | yes | set + review + licence check, local commit |
-| 2 | ~22:00 -> 00:30 | **Language learning data** for the app: English and Hindi practice for Classes 6-12 (unseen passages with questions, grammar items, letter and essay prompts with model answers, word meanings), written by us with qwen3; Classes 1-5 short readers | yes | set + review; the Mac gets the format in docs/LANGUAGE_PACKS.md |
-| 3 | ~00:30 -> 01:30 | Pronunciation: the owed numbers on the speechocean762 test (our score against human scores, word level) | yes | numbers in the pronunciation plan |
-| 4 | ~01:30 -> 02:00 | v18 data: fixes for what v17 still gets wrong (study questions taken as "unsupported", Hinglish countdown taken as a reminder or alarm); checked against every eval set | no | data + review |
-| 5 | ~02:00 -> 07:00 | v18 adapter training overnight | yes | checkpoint; scored on validation sets in the morning |
+| 2 ▶ | started 19:56 (beside 1) | **Language learning data** for the app: English and Hindi practice for Classes 6-12 (unseen passages with questions, grammar items, letter and essay prompts with model answers, word meanings), written by us with qwen3; Classes 1-5 short readers | yes | set + review; the Mac gets the format in docs/LANGUAGE_PACKS.md |
+| 3 ✓ | 20:00 | Pronunciation numbers on the speechocean762 test, written up: word AUC 0.86 vs the app's 0.80; half the clearly bad words caught at 10% false alarms | - | in docs/PLAN_AUDIO_PRONUNCIATION.md (PC repo) |
+| 4 ✓ | 20:00 | v18 data (538 new rows, leak-checked against v16/v17 validation and every eval set): fixes for what v17 still gets wrong (study questions taken as "unsupported", Hinglish countdown taken as a reminder or alarm); checked against every eval set | no | data + review |
+| 5 | when the GPU is free (~22:30) -> ~03:30 | v18 adapter training (tool choice only, so its effect is measured alone; study data goes in v19) | yes | checkpoint; scored on validation sets in the morning |
 | 6 | morning | v18 vs v17 on validation; if v18 wins: export + parity, HF `v18/`, MODEL_VERSIONS.md | yes | row in MODEL_VERSIONS.md |
 | beside ✓ | 19:50 | SDK logging `AnuLog` in `anulm-sdk` (levels, tags, a shareable log file, no child data); docs/SDK_LOGGING.md | no | LogTest 8/8, pushed |
-| beside | all night | Class 10/12 search packs from the mapped open passages, with CC BY-SA credits | no | packs + manifests |
-| beside | all night | Per-class held-out eval sets and PC scores for Classes 6, 10, 12 | small | docs/CLASS_SCORES.md |
+| beside ✓ | 20:00 | Class 10/12 packs from the mapped open passages (10 packs, 0.01-0.71 MB, credits per document; 35 of 40 hand-checked links right) | no | data/packs/classes on the PC; format of docs/CLASS_PACKS.md |
+| beside ▶ | | Per-class held-out eval sets: Class 12 written (60, by hand, private); PC scores for Classes 6, 10, 12 when the GPU is free | small | docs/CLASS_SCORES.md |
 
 Pronunciation step 2 (the phoneme adapter) runs the next night, if CMUdict is approved.
 
