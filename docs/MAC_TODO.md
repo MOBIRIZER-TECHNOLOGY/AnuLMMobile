@@ -38,11 +38,11 @@ money and pushes to `main` still wait for his yes; pushing `mac/full-app-study` 
 
 | # | task | est. |
 |---|---|---|
-| L1 | Word lists of our own (`assets/words_en_v1.json`): 10 topics x 8 words, Hindi ↔ English, an example sentence each | 1.5 |
-| L2 | `Words.kt`: units, a quiz from a unit (Hindi→English and English→Hindi, 3 choices from the same unit), stars kept per unit; unit tests | 1.5 |
-| L3 | "शब्द सीखो" screen: unit grid with stars, a card per word (hear it with the phone's voice), choices, feedback, end of unit | 2 |
-| L4 | The बोलो tab becomes "भाषा सीखो": words, speaking, conversations, word of the day; works without the model | 1.5 |
-| L5 | Events for words (unit opened, unit finished), screenshots in Hindi and English, docs | 1 |
+| L1 ✓ | Word lists of our own (`assets/words_en_v1.json`): 10 topics x 8 words, Hindi ↔ English, an example sentence each | 1.5 |
+| L2 ✓ | `Words.kt`: units, a quiz from a unit (Hindi→English and English→Hindi, 3 choices from the same unit), stars kept per unit; unit tests | 1.5 |
+| L3 ✓ | "शब्द सीखो" screen: unit grid with stars, a card per word (hear it with the phone's voice), choices, feedback, end of unit | 2 |
+| L4 ✓ | The बोलो tab becomes "भाषा सीखो": words, speaking, conversations, word of the day; works without the model | 1.5 |
+| L5 ✓ | Events for words (unit opened, unit finished), screenshots in Hindi and English, docs | 1 |
 | 11, 12 | Type roles and tokens; contrast audit (above) | 4 |
 | - | Every 2-3 tasks: all unit tests, build, emulator check, commit, push the branch, progress note | - |
 

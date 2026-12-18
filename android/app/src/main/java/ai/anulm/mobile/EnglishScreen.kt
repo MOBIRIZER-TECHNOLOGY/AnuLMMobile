@@ -36,9 +36,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * "English सीखो": the spoken-English section for Hindi speakers (SpeakEnglish.kt). Three ways to practise, all by
- * voice and offline: listen and repeat, say a Hindi sentence in English, and role-play conversations where the app
- * speaks and the microphone opens by itself. Each opens the chat screen, where the voice turns happen.
+ * "भाषा सीखो" (the भाषा tab): English for Hindi speakers, offline. Words by topic with a quiz and the word of the
+ * day (Words.kt, no model needed), then speaking: listen and repeat, say a Hindi sentence in English, and
+ * role-play conversations where the app speaks and the microphone opens by itself (SpeakEnglish.kt, in the chat
+ * screen, where the voice turns happen).
  */
 @Composable
 fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
@@ -55,7 +56,7 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
                         Text("🗣️", fontSize = 44.sp)
                         Spacer(Modifier.width(14.dp))
                         Column {
-                            Text(tr(lang, "Learn English", "English सीखो"), style = MaterialTheme.typography.headlineMedium,
+                            Text(tr(lang, "Learn English", "भाषा सीखो · English"), style = MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.Bold, color = Color.White)
                             Text(tr(lang, "By speaking · free · works offline", "बोलकर · मुफ़्त · बिना इंटरनेट"),
                                 style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.9f))
@@ -69,7 +70,9 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
                 }
             }
         }
-        item { SectionTitle(tr(lang, "Practise", "अभ्यास करो"), Modifier.padding(horizontal = 18.dp)) }
+        item { SectionTitle(tr(lang, "Words", "शब्द"), Modifier.padding(horizontal = 18.dp)) }
+        item { WordsEntry(lang, kid, Modifier.padding(horizontal = 18.dp)) }
+        item { SectionTitle(tr(lang, "Speak", "बोलकर अभ्यास"), Modifier.padding(horizontal = 18.dp)) }
         item {
             Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Mode("🔊", tr(lang, "Listen and say", "सुनो और बोलो"), tr(lang, "Hear a sentence, say it after the phone", "फ़ोन से वाक्य सुनो, फिर वैसे ही बोलो"), blue) {
@@ -120,5 +123,32 @@ private fun Mode(emoji: String, title: String, sub: String, tone: Long, onClick:
             }
             Icon(Icons.Rounded.PlayArrow, null, tint = Color(tone), modifier = Modifier.size(30.dp))
         }
+    }
+}
+
+/** The word of the day (tap to hear it) and the way into "शब्द सीखो" with the stars so far. */
+@Composable
+private fun WordsEntry(lang: String, kid: KidViewModel, modifier: Modifier) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val topics = androidx.compose.runtime.remember { Words.load(ctx) }
+    val today = androidx.compose.runtime.remember(topics) { Words.ofTheDay(topics) }
+    val speaker = LocalReplay.current
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (today != null) TapCard({ speaker?.speak(-32L, today.en + ". " + today.exEn, "en") }, Modifier.fillMaxWidth(), color = soft(0xFFFFB627),
+            shape = RoundedCornerShape(22.dp), label = tr(lang, "Word of the day: ${today.en}", "आज का शब्द: ${today.en}")) {
+            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(tr(lang, "Word of the day", "आज का शब्द"), style = MaterialTheme.typography.labelLarge, color = onSoft(0xFFB37800))
+                    Text("${today.en} = ${today.hi}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(today.exEn, style = MaterialTheme.typography.bodyMedium)
+                    Text(today.exHi, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text("🔊", fontSize = 28.sp)
+            }
+        }
+        val got = kid.words.total(topics)
+        Mode("🔤", tr(lang, "Learn words", "शब्द सीखो"),
+            tr(lang, "${topics.size} topics · ${topics.sumOf { it.words.size }} words · $got stars", "${topics.size} विषय · ${topics.sumOf { it.words.size }} शब्द · $got सितारे"),
+            0xFF7C4DFF) { kid.go(Route.Words()) }
     }
 }

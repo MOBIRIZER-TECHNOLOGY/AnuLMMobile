@@ -7,7 +7,7 @@ import java.util.concurrent.TimeUnit
 
 /** Every event the app records. README.md lists when each one is sent and what it carries. */
 enum class EventType {
-    CLASS_CHOSEN, CLASS_CHANGED, PACK_LOADED, LESSON_OPENED, QUESTION_ASKED, ANSWER_SHOWN, VOICE_USED,
+    CLASS_CHOSEN, CLASS_CHANGED, PACK_LOADED, LESSON_OPENED, LESSON_FINISHED, QUESTION_ASKED, ANSWER_SHOWN, VOICE_USED,
     MODEL_LOADED, ERROR, CRASH,
 }
 
@@ -15,7 +15,7 @@ enum class EventType {
  * The only details an event may carry. Children use this app, so there is deliberately no key for what
  * was typed, said, photographed or answered: only ids, sizes, timings and error class names.
  */
-enum class EventKey { CLASS_ID, LESSON_ID, SOURCE, LENGTH, DURATION_MS, SIZE_MB, WHERE, ERROR_TYPE }
+enum class EventKey { CLASS_ID, LESSON_ID, SOURCE, LENGTH, DURATION_MS, SIZE_MB, WHERE, ERROR_TYPE, STARS }
 
 data class Event(val timeMs: Long, val type: EventType, val details: Map<EventKey, String> = emptyMap()) {
     fun toJson(): String = JSONObject().put("t", timeMs).put("type", type.name)

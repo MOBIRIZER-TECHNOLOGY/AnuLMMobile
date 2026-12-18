@@ -17,7 +17,8 @@ Nothing is sent off the phone.
 | `CLASS_CHOSEN` | onboarding is finished | class | `KidViewModel.finishOnboarding` |
 | `CLASS_CHANGED` | the class is changed in Settings | class | `KidViewModel.save` |
 | `PACK_LOADED` | the subject list is read | class, duration | `KidViewModel` |
-| `LESSON_OPENED` | a chapter is opened | class, lesson (`<pack>:<chapter>`) | `KidViewModel.markOpened` |
+| `LESSON_OPENED` | a chapter or a word topic is opened | class, lesson (`<pack>:<chapter>` or `words:<topic>`) | `KidViewModel.markOpened`, `wordsOpened` |
+| `LESSON_FINISHED` | a word topic is finished | lesson (`words:<topic>`), stars | `KidViewModel.wordsFinished` |
 | `MODEL_LOADED` | the model is ready | size, duration | `ChatViewModel.loadModel` |
 | `QUESTION_ASKED` | a question is sent | length, source (typed or voice) | `ChatViewModel.ask` |
 | `ANSWER_SHOWN` | an answer is complete | source (answer kind), duration | `ChatViewModel.ask` |

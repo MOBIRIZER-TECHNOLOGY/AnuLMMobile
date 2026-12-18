@@ -93,7 +93,8 @@ private fun describe(type: EventType, t: (String, String) -> String): Pair<Strin
     EventType.CLASS_CHOSEN -> "🎒" to t("Class chosen", "कक्षा चुनी")
     EventType.CLASS_CHANGED -> "🔁" to t("Class changed", "कक्षा बदली")
     EventType.PACK_LOADED -> "📚" to t("Subjects loaded", "विषय खुले")
-    EventType.LESSON_OPENED -> "📖" to t("Chapter opened", "अध्याय खोला")
+    EventType.LESSON_OPENED -> "📖" to t("Lesson opened", "पाठ खोला")
+    EventType.LESSON_FINISHED -> "🏁" to t("Lesson finished", "पाठ पूरा किया")
     EventType.QUESTION_ASKED -> "❓" to t("Question asked", "सवाल पूछा")
     EventType.ANSWER_SHOWN -> "💡" to t("Answer shown", "जवाब दिखा")
     EventType.VOICE_USED -> "🎤" to t("Voice used", "आवाज़ से बात")
@@ -108,6 +109,7 @@ private fun details(d: Map<EventKey, String>, t: (String, String) -> String): St
         EventKey.DURATION_MS -> v.toLongOrNull()?.let { if (it < 1000) "$it ms" else "%.1f s".format(java.util.Locale.ROOT, it / 1000.0) } ?: v
         EventKey.LENGTH -> t("$v letters", "$v अक्षर")
         EventKey.SIZE_MB -> "$v MB"
+        EventKey.STARS -> "⭐ $v"
         else -> v
     }
 }

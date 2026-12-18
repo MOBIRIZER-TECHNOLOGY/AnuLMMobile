@@ -30,6 +30,8 @@ sealed interface Route {
     data object Memory : Route
     /** "English सीखो": spoken English practice for Hindi speakers (EnglishScreen.kt). */
     data object English : Route
+    /** "शब्द सीखो": the word topics, or one topic's quiz when [topic] is set (WordsScreen.kt). */
+    data class Words(val topic: String? = null) : Route
     /** "मेरे काम": to-do lists on the phone (TodoScreen.kt). */
     data object Todo : Route
     /** The chat screen (free questions, page scan, copy check, voice tutor, a subject's or chapter's chat). */
@@ -94,6 +96,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
                 "memory" -> Route.Memory
                 "english" -> Route.English
                 "todo" -> Route.Todo
+                "words" -> Route.Words(p.getOrNull(1))
                 "chat" -> Route.Chat
                 "progress" -> Route.Progress(p.getOrNull(1))
                 "subject" -> p.getOrNull(1)?.let { Route.Subject(it) }
@@ -117,6 +120,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
             Route.Memory -> "memory"
             Route.English -> "english"
             Route.Todo -> "todo"
+            is Route.Words -> if (r.topic == null) "words" else "words:${r.topic}"
             Route.Chat -> "chat"
             is Route.Progress -> if (r.packId == null) "progress" else "progress:${r.packId}"
             is Route.Subject -> "subject:${r.packId}"
@@ -138,6 +142,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
             Route.Onboarding, Route.Home, Route.Check, Route.Me -> 0
             is Route.Subject, is Route.Progress, Route.Settings, Route.Chat, Route.English, Route.Todo -> 1
             is Route.Chapter, Route.Memory -> 2
+            is Route.Words -> if (r.topic == null) 2 else 3
             else -> 3
         }
     }
@@ -209,6 +214,15 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
     }
 
     /** The chapter opened last, for the "continue" card (not a study day by itself). */
+    /** Best stars per word topic ("शब्द सीखो"). */
+    val words = ai.anulm.mobile.Words.Progress(store.kv)
+    fun wordsOpened(topic: String) = events.log(EventType.LESSON_OPENED, EventKey.LESSON_ID to "words:$topic")
+    fun wordsFinished(topic: String, stars: Int) {
+        words.finished(topic, stars)
+        studied()
+        events.log(EventType.LESSON_FINISHED, EventKey.LESSON_ID to "words:$topic", EventKey.STARS to stars)
+    }
+
     fun markOpened(packId: String, chapterNo: Int) {
         store.setLast(packId, chapterNo, "chapter")
         events.log(EventType.LESSON_OPENED, EventKey.CLASS_ID to profile.classNo, EventKey.LESSON_ID to "$packId:$chapterNo")
