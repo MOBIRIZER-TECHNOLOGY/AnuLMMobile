@@ -30,6 +30,8 @@ sealed interface Route {
     data object Memory : Route
     /** "English सीखो": spoken English practice for Hindi speakers (EnglishScreen.kt). */
     data object English : Route
+    /** "मेरा गणित का स्तर": the short level check (LevelCheckScreen.kt). */
+    data object LevelCheck : Route
     /** "शब्द सीखो": the word topics, or one topic's quiz when [topic] is set (WordsScreen.kt). */
     data class Words(val topic: String? = null) : Route
     /** "मेरे काम": to-do lists on the phone (TodoScreen.kt). */
@@ -97,6 +99,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
                 "english" -> Route.English
                 "todo" -> Route.Todo
                 "words" -> Route.Words(p.getOrNull(1))
+                "level" -> Route.LevelCheck
                 "chat" -> Route.Chat
                 "progress" -> Route.Progress(p.getOrNull(1))
                 "subject" -> p.getOrNull(1)?.let { Route.Subject(it) }
@@ -121,6 +124,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
             Route.English -> "english"
             Route.Todo -> "todo"
             is Route.Words -> if (r.topic == null) "words" else "words:${r.topic}"
+            Route.LevelCheck -> "level"
             Route.Chat -> "chat"
             is Route.Progress -> if (r.packId == null) "progress" else "progress:${r.packId}"
             is Route.Subject -> "subject:${r.packId}"
@@ -143,6 +147,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
             is Route.Subject, is Route.Progress, Route.Settings, Route.Chat, Route.English, Route.Todo -> 1
             is Route.Chapter, Route.Memory -> 2
             is Route.Words -> if (r.topic == null) 2 else 3
+            Route.LevelCheck -> 2
             else -> 3
         }
     }
@@ -226,6 +231,14 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
     val skills = Mastery.Store(store.kv)
     /** Best stars per word topic ("शब्द सीखो"). */
     val words = ai.anulm.mobile.Words.Progress(store.kv)
+    /** The maths level found by the check ("level|skill hi|skill en"), or null before the first check. */
+    var level by mutableStateOf(store.kv.getString(LEVEL_KEY)); private set
+    fun levelFound(r: LevelCheck.Result) {
+        val v = "${r.level}|${r.missedSkill.orEmpty()}"
+        if (v == level) return
+        store.kv.putString(LEVEL_KEY, v); level = v
+        events.log(EventType.LESSON_FINISHED, EventKey.LESSON_ID to "level:maths", EventKey.STARS to r.level)
+    }
     fun wordsOpened(topic: String) = events.log(EventType.LESSON_OPENED, EventKey.LESSON_ID to "words:$topic")
     fun wordsFinished(topic: String, stars: Int) {
         words.finished(topic, stars)
@@ -243,6 +256,6 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
 
     val classSubjects: List<KidSubject> get() = KidCatalog.forClass(subjects, profile.classNo)
 
-    private companion object { const val NAV_KEY = "kid_nav"; const val TOUR_SEEN = "tour_seen" }
+    private companion object { const val NAV_KEY = "kid_nav"; const val TOUR_SEEN = "tour_seen"; const val LEVEL_KEY = "level_maths" }
     fun subject(packId: String) = subjects.firstOrNull { it.packId == packId }
 }

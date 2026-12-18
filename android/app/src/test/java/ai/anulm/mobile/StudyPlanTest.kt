@@ -47,5 +47,11 @@ class StudyPlanTest {
         assertTrue(p.all { it.tasks[1].ch!!.packId == "sci" })
     }
 
+    @Test fun basicsBelowClassLevelComeFirstEachDay() {
+        val p = StudyPlan.make(chs, null, 10, false, listOf("x"), mon, foundation = "भाग")
+        assertTrue(p.all { it.tasks[0].kind == Kind.FOUNDATION })
+        assertTrue(StudyPlan.text(p, hi = true).lines()[0].contains("बुनियाद: भाग"))
+    }
+
     @Test fun noChaptersNoPlan() = assertTrue(StudyPlan.make(emptyList(), null, 20, false, listOf("x"), mon).isEmpty())
 }

@@ -132,6 +132,24 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     tools.forEach { t -> ToolTile(t, Modifier.weight(1f)) }
                 }
             }
+            // Teaching at the right level (research point 2): until the short maths check is done, it is offered here.
+            if (kid.level == null && subjects.any { it.subject == "maths" }) item {
+                Spacer(Modifier.height(14.dp))
+                TapCard({ kid.go(Route.LevelCheck) }, Modifier.depth(RoundedCornerShape(24.dp), Color(0xFF00897B), 8.dp).fillMaxWidth(),
+                    brush = Brush.linearGradient(listOf(Color(0xFF00897B), Color(0xFF26A69A))), shape = RoundedCornerShape(24.dp),
+                    label = tr(lang, "Find my maths level", "मेरा गणित का स्तर जाँचो")) {
+                    Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("🎯", fontSize = 34.sp, modifier = Modifier.floating(2600, 4.dp, 4f))
+                        Spacer(Modifier.width(14.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(tr(lang, "Find my maths level", "मेरा गणित का स्तर जाँचो"), style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold, color = Color.White)
+                            Text(tr(lang, "2 minutes · so I teach from where you are", "2 मिनट · ताकि वहीं से पढ़ाऊँ जहाँ तुम हो"),
+                                style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.92f))
+                        }
+                    }
+                }
+            }
             // Today's lesson: one big button for the day (review, the next lesson, its questions); it takes the place
             // of "pick up where you left off", which is its first step anyway.
             if (subjects.isNotEmpty()) item {

@@ -1,0 +1,219 @@
+{
+ "src": "anulm_written",
+ "licence": "Own work (AnuLM team), see edtech/licences.json",
+ "version": 1,
+ "subject": "maths",
+ "about": "A short level check for maths, Classes 2 to 6, three questions per level. Written by the team; no textbook text. Research point 2 (teaching at the right level).",
+ "items": [
+  {
+   "id": "m2_0",
+   "level": 2,
+   "skill": "Place value",
+   "skill_hi": "स्थानीय मान",
+   "q": "How many tens are in 46?",
+   "q_hi": "46 में कितनी दहाइयाँ हैं?",
+   "options": [
+    "4",
+    "6",
+    "46"
+   ],
+   "answer": "4"
+  },
+  {
+   "id": "m2_1",
+   "level": 2,
+   "skill": "Adding",
+   "skill_hi": "जोड़",
+   "q": "23 + 14 = ?",
+   "q_hi": "23 + 14 = ?",
+   "options": [
+    "37",
+    "27",
+    "39"
+   ],
+   "answer": "37"
+  },
+  {
+   "id": "m2_2",
+   "level": 2,
+   "skill": "Taking away",
+   "skill_hi": "घटाना",
+   "q": "58 - 25 = ?",
+   "q_hi": "58 - 25 = ?",
+   "options": [
+    "33",
+    "43",
+    "23"
+   ],
+   "answer": "33"
+  },
+  {
+   "id": "m3_3",
+   "level": 3,
+   "skill": "Adding with carry",
+   "skill_hi": "हासिल वाला जोड़",
+   "q": "47 + 38 = ?",
+   "q_hi": "47 + 38 = ?",
+   "options": [
+    "85",
+    "75",
+    "815"
+   ],
+   "answer": "85"
+  },
+  {
+   "id": "m3_4",
+   "level": 3,
+   "skill": "Taking away with borrowing",
+   "skill_hi": "उधार वाला घटाना",
+   "q": "62 - 27 = ?",
+   "q_hi": "62 - 27 = ?",
+   "options": [
+    "35",
+    "45",
+    "25"
+   ],
+   "answer": "35"
+  },
+  {
+   "id": "m3_5",
+   "level": 3,
+   "skill": "Tables",
+   "skill_hi": "पहाड़े",
+   "q": "6 × 7 = ?",
+   "q_hi": "6 × 7 = ?",
+   "options": [
+    "42",
+    "36",
+    "48"
+   ],
+   "answer": "42"
+  },
+  {
+   "id": "m4_6",
+   "level": 4,
+   "skill": "Multiplying",
+   "skill_hi": "गुणा",
+   "q": "24 × 3 = ?",
+   "q_hi": "24 × 3 = ?",
+   "options": [
+    "72",
+    "62",
+    "27"
+   ],
+   "answer": "72"
+  },
+  {
+   "id": "m4_7",
+   "level": 4,
+   "skill": "Dividing",
+   "skill_hi": "भाग",
+   "q": "56 ÷ 8 = ?",
+   "q_hi": "56 ÷ 8 = ?",
+   "options": [
+    "7",
+    "6",
+    "8"
+   ],
+   "answer": "7"
+  },
+  {
+   "id": "m4_8",
+   "level": 4,
+   "skill": "Fractions",
+   "skill_hi": "भिन्न",
+   "q": "Which is bigger: 3/4 or 1/4?",
+   "q_hi": "कौन बड़ा है: 3/4 या 1/4?",
+   "options": [
+    "3/4",
+    "1/4",
+    "="
+   ],
+   "answer": "3/4"
+  },
+  {
+   "id": "m5_9",
+   "level": 5,
+   "skill": "Big multiplication",
+   "skill_hi": "बड़ा गुणा",
+   "q": "125 × 4 = ?",
+   "q_hi": "125 × 4 = ?",
+   "options": [
+    "500",
+    "400",
+    "540"
+   ],
+   "answer": "500"
+  },
+  {
+   "id": "m5_10",
+   "level": 5,
+   "skill": "Long division",
+   "skill_hi": "लंबा भाग",
+   "q": "144 ÷ 12 = ?",
+   "q_hi": "144 ÷ 12 = ?",
+   "options": [
+    "12",
+    "14",
+    "11"
+   ],
+   "answer": "12"
+  },
+  {
+   "id": "m5_11",
+   "level": 5,
+   "skill": "Adding fractions",
+   "skill_hi": "भिन्न जोड़ना",
+   "q": "1/2 + 1/4 = ?",
+   "q_hi": "1/2 + 1/4 = ?",
+   "options": [
+    "3/4",
+    "2/6",
+    "1/6"
+   ],
+   "answer": "3/4"
+  },
+  {
+   "id": "m6_12",
+   "level": 6,
+   "skill": "LCM",
+   "skill_hi": "लघुत्तम समापवर्त्य (LCM)",
+   "q": "LCM of 4 and 6?",
+   "q_hi": "4 और 6 का LCM?",
+   "options": [
+    "12",
+    "24",
+    "2"
+   ],
+   "answer": "12"
+  },
+  {
+   "id": "m6_13",
+   "level": 6,
+   "skill": "Decimals",
+   "skill_hi": "दशमलव",
+   "q": "0.5 + 0.25 = ?",
+   "q_hi": "0.5 + 0.25 = ?",
+   "options": [
+    "0.75",
+    "0.30",
+    "0.525"
+   ],
+   "answer": "0.75"
+  },
+  {
+   "id": "m6_14",
+   "level": 6,
+   "skill": "Per cent",
+   "skill_hi": "प्रतिशत",
+   "q": "20% of 50 = ?",
+   "q_hi": "50 का 20% = ?",
+   "options": [
+    "10",
+    "20",
+    "25"
+   ],
+   "answer": "10"
+  }
+ ]
+}

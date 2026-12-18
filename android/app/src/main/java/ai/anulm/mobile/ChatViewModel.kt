@@ -200,7 +200,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         }
         val wp = Words.Progress(PrefsKeyValue.of(getApplication()))
         val words = Words.load(getApplication()).sortedBy { wp.stars(it.id) }.map { if (lang == "hi") it.titleHi else it.title }
-        val plan = StudyPlan.make(chs, talk.hard, talk.minutes, talk.exam, words, java.time.LocalDate.now())
+        // the level check's missed skill, when the child is below their class (LevelCheck, KidViewModel.levelFound)
+        val lv = PrefsKeyValue.of(getApplication()).getString("level_maths")?.split('|')
+        val cls = ProfileStore(PrefsKeyValue.of(getApplication())).load().classNo
+        val basics = lv?.takeIf { (it[0].toIntOrNull() ?: 99) < cls }?.getOrNull(if (lang == "hi") 1 else 2)?.takeIf { it.isNotBlank() }
+        val plan = StudyPlan.make(chs, talk.hard, talk.minutes, talk.exam, words, java.time.LocalDate.now(), foundation = basics)
         if (plan.isEmpty()) { say(t("Your class has no chapters on the phone yet, so ask me anything for now!", "तुम्हारी कक्षा के अध्याय अभी फ़ोन पर नहीं हैं, तब तक कुछ भी पूछो!")); return }
         val body = StudyPlan.text(plan, hi = lang == "hi")
         say(t("Here is your plan for 7 days:", "ये रहा तुम्हारा 7 दिन का प्लान:") + "\n" + body +

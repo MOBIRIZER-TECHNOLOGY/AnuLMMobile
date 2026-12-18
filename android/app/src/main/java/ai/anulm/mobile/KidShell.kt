@@ -103,6 +103,7 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
                 Route.Memory -> MemoryScreen(vm, kid)
                 Route.English -> EnglishScreen(vm, kid)
                 Route.Todo -> TodoScreen(vm, kid)
+                Route.LevelCheck -> LevelCheckScreen(vm, kid, actions)
                 is Route.Words -> if (r.topic == null) WordTopicsScreen(vm, kid) else WordQuizScreen(vm, kid, r.topic)
                 Route.Chat -> ChatPlace(vm, kid)
                 is Route.Learn -> NeedsPack(vm, kid, r.packId) {

@@ -15,7 +15,7 @@ object StudyPlan {
                   val weak: Boolean = false, val practised: Boolean = false)
 
     data class Task(val kind: Kind, val ch: Ch? = null, val words: String? = null)
-    enum class Kind { LEARN, PRACTICE, WORDS }
+    enum class Kind { FOUNDATION, LEARN, PRACTICE, WORDS }
     data class Day(val date: LocalDate, val tasks: List<Task>)
 
     /** The three questions of the talk, in order. */
@@ -29,7 +29,7 @@ object StudyPlan {
 
     /** A plan of [days] days from [start]: per day [minutes]/10 tasks (1 to 3) and one word topic. */
     fun make(chs: List<Ch>, hard: String?, minutes: Int, examSoon: Boolean, wordTopics: List<String>,
-             start: LocalDate, days: Int = 7): List<Day> {
+             start: LocalDate, days: Int = 7, foundation: String? = null): List<Day> {
         val slots = (minutes / 10).coerceIn(1, 3)
         // learn before practice; with an exam soon, each chapter is practised right after it is learnt
         fun tasks(c: Ch) = when {
@@ -48,7 +48,8 @@ object StudyPlan {
             if (fromHard && hardQ.isNotEmpty() || restQ.isEmpty()) hardQ[h++ % hardQ.size] else restQ[r++ % restQ.size]
         return (0 until days).map { d ->
             val day = (0 until slots).map { next(fromHard = it == 0) }.distinct()
-            Day(start.plusDays(d.toLong()), day + listOfNotNull(wordTopics.getOrNull(d % wordTopics.size.coerceAtLeast(1))?.let { Task(Kind.WORDS, words = it) }))
+            // below class level (the level check): the missed basic skill first, every day, before the chapters
+            Day(start.plusDays(d.toLong()), listOfNotNull(foundation?.let { Task(Kind.FOUNDATION, words = it) }) + day + listOfNotNull(wordTopics.getOrNull(d % wordTopics.size.coerceAtLeast(1))?.let { Task(Kind.WORDS, words = it) }))
         }
     }
 
@@ -62,6 +63,7 @@ object StudyPlan {
                     Kind.LEARN -> (if (hi) "सीखो " else "Learn ") + "${t.ch!!.subject} ${t.ch.no}"
                     Kind.PRACTICE -> (if (hi) "अभ्यास " else "Practise ") + "${t.ch!!.subject} ${t.ch.no}"
                     Kind.WORDS -> (if (hi) "शब्द: " else "Words: ") + t.words
+                    Kind.FOUNDATION -> (if (hi) "बुनियाद: " else "Basics: ") + t.words
                 }
             }
         }

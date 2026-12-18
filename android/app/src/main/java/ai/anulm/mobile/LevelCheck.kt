@@ -1,0 +1,72 @@
+package ai.anulm.mobile
+
+import org.json.JSONObject
+
+/**
+ * Teaching at the right level (research point 2): a short check that finds the maths level a child really works at,
+ * not the class they are in (ASER 2024: in rural government schools only 30.7 % of Class 5 children can divide).
+ * Questions from assets/level_maths_v1.json (the team's own, Classes 2-6, three per level). A staircase: two
+ * questions at a level; both right goes one level up, otherwise one level down, until the level is pinned. The
+ * result is the highest level passed and the first skill missed, which the plan studies first. Pure apart from
+ * [load], so LevelCheckTest runs it on the PC.
+ */
+object LevelCheck {
+    data class Item(val id: String, val level: Int, val skill: String, val skillHi: String, val q: String, val qHi: String,
+                    val options: List<String>, val answer: String)
+
+    /** Where the check is: [asked] (item id to right or not), the level now and the levels passed or failed. */
+    data class State(val level: Int, val asked: List<Pair<String, Boolean>> = emptyList(),
+                     val passed: Set<Int> = emptySet(), val failed: Set<Int> = emptySet(), val missed: String? = null) {
+        val done: Boolean get() = level < MIN || level > MAX || level in passed || level in failed
+    }
+
+    data class Result(val level: Int, val missedSkill: String?)
+
+    const val MIN = 2; const val MAX = 6; const val PER_LEVEL = 2
+
+    fun parse(json: String): List<Item> {
+        val a = JSONObject(json).getJSONArray("items")
+        return List(a.length()) { i -> a.getJSONObject(i).let { o ->
+            val op = o.getJSONArray("options")
+            Item(o.getString("id"), o.getInt("level"), o.getString("skill"), o.getString("skill_hi"), o.getString("q"), o.getString("q_hi"),
+                List(op.length()) { op.getString(it) }, o.getString("answer"))
+        } }
+    }
+
+    fun load(ctx: android.content.Context): List<Item> =
+        runCatching { parse(ctx.assets.open("level_maths_v1.json").bufferedReader().readText()) }.getOrDefault(emptyList())
+
+    /** Start two levels below the child's class (Class 6 starts at Class 4), within 2..6. */
+    fun start(classNo: Int) = State((classNo - 2).coerceIn(MIN, MAX))
+
+    /** The next question, or null when the level is pinned. */
+    fun next(items: List<Item>, s: State): Item? {
+        if (s.done) return null
+        val done = s.asked.map { it.first }.toSet()
+        return items.firstOrNull { it.level == s.level && it.id !in done }
+    }
+
+    /** [s] after answering [item] with [given]. */
+    fun answer(s: State, item: Item, given: String): State {
+        val right = given.trim() == item.answer
+        val asked = s.asked + (item.id to right)
+        val missed = s.missed ?: if (!right) item.id else null
+        val here = asked.filter { a -> a.first.startsWith("m${s.level}_") }
+        if (here.size < PER_LEVEL) return s.copy(asked = asked, missed = missed)
+        val ok = here.all { it.second }
+        return if (ok) {
+            val p = s.passed + s.level
+            // up one level, unless it already failed (then the level is pinned)
+            val up = s.level + 1
+            s.copy(asked = asked, passed = p, level = if (up in s.failed) s.level else up, missed = missed)
+        } else {
+            val f = s.failed + s.level
+            val down = s.level - 1
+            s.copy(asked = asked, failed = f, level = if (down in s.passed) s.level else down, missed = missed)
+        }
+    }
+
+    /** The level found: the highest passed (1 when none), and the skill of the first missed question. */
+    fun result(items: List<Item>, s: State): Result =
+        Result(s.passed.maxOrNull() ?: (MIN - 1), s.missed?.let { id -> items.firstOrNull { it.id == id }?.let { it.skillHi + "|" + it.skill } })
+}
