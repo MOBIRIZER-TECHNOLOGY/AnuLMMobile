@@ -55,6 +55,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.Assignment
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
@@ -1331,9 +1332,10 @@ private fun Meta(a: Assistant.Answer, ms: Long, lang: String, speaking: Boolean 
         Assistant.Kind.CARD -> if (lang == "hi") "जाँचा हुआ पाठ · तुरंत" else "checked text · instant"
         Assistant.Kind.CALC -> if (lang == "hi") "कैलकुलेटर · तुरंत" else "calculator · instant"
         Assistant.Kind.NOTE -> ""
-        Assistant.Kind.ACT -> (if (lang == "hi") "फ़ोन पर काम · %.1f s" else "phone action · %.1f s").format(ms / 1000.0)
-        Assistant.Kind.LOOK -> (if (lang == "hi") "फ़ोटो · %.1f s" else "photo · %.1f s").format(ms / 1000.0)
-        else -> if (ms > 0) (if (lang == "hi") "इसी फ़ोन पर · %.1f s" else "on this phone · %.1f s").format(ms / 1000.0) else ""
+        // B180: where the answer came from, not the seconds it took (timings are in the dev bench)
+        Assistant.Kind.ACT -> if (lang == "hi") "फ़ोन पर काम" else "phone action"
+        Assistant.Kind.LOOK -> if (lang == "hi") "फ़ोटो से" else "from the photo"
+        else -> if (ms > 0) (if (lang == "hi") "इसी फ़ोन पर" else "on this phone") else ""
     }
     Row(Modifier.fillMaxWidth().padding(start = 6.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Rounded.PhoneAndroid, null, Modifier.size(13.dp), tint = c.onSurfaceVariant)
@@ -1838,6 +1840,7 @@ private fun DemoPicker(vm: ChatViewModel, lang: String, onClose: () -> Unit) {
 }
 
 /** Above the input while a demo is open: its four examples and its sample questions. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DemoBar(vm: ChatViewModel, lang: String, onLearn: (String) -> Unit = {}, onPractice: (String) -> Unit = {}) {
     val p = vm.demo ?: return
@@ -1851,14 +1854,15 @@ private fun DemoBar(vm: ChatViewModel, lang: String, onLearn: (String) -> Unit =
                     color = c.primary, modifier = Modifier.weight(1f))
                 IconButton(onClick = { vm.closeDemo() }, Modifier.size(48.dp)) { Icon(Icons.Rounded.Close, S.closeDemo.of(lang), Modifier.size(18.dp)) }
             }
-            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // B188: the tools wrap onto a second line instead of being cut at the edge
+            FlowRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AssistChip(onClick = { onLearn(p.id) }, enabled = idle, label = { Text(LS.learn.of(lang)) },
                     leadingIcon = { Icon(Icons.Rounded.AutoStories, null, Modifier.size(18.dp)) })
                 AssistChip(onClick = { onPractice(p.id) }, enabled = idle, label = { Text(LS.practice.of(lang)) },
                     leadingIcon = { Icon(Icons.Rounded.EditNote, null, Modifier.size(18.dp)) })
                 if (p.demo?.optJSONObject("answer_sheet")?.has(lang) == true)
-                    AssistChip(onClick = { vm.openSheet(p.id, lang) }, enabled = idle, label = { Text(LS.checkAnswers.of(lang)) },
-                        leadingIcon = { Icon(Icons.Rounded.Grading, null, Modifier.size(18.dp)) })
+                    AssistChip(onClick = { vm.openSheet(p.id, lang) }, enabled = idle, label = { Text(if (lang == "hi") "टेस्ट पेपर" else "Test paper") },
+                        leadingIcon = { Icon(Icons.AutoMirrored.Rounded.Assignment, null, Modifier.size(18.dp)) })
                 AssistChip(onClick = { vm.demoPage() }, enabled = idle, label = { Text(S.scanPage.of(lang)) },
                     leadingIcon = { Icon(Icons.Rounded.DocumentScanner, null, Modifier.size(18.dp)) })
                 AssistChip(onClick = { vm.demoCopy() }, enabled = idle, label = { Text(S.checkCopy.of(lang)) },

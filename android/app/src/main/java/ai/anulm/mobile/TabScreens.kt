@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.Assignment
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -63,7 +64,7 @@ fun CheckScreen(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
             if (subjects.isNotEmpty()) {
                 item { SectionTitle(tr(lang, "Test papers: solve, then get them checked", "टेस्ट पेपर: हल करो, फिर जँचवाओ")) }
                 items(subjects, key = { it.packId }) { s ->
-                    HubRow(Icons.Rounded.Assignment, s.title(lang), tr(lang, "${s.chapters.size} chapters · questions with marks, like the exam", "${s.chapters.size} अध्याय · परीक्षा जैसे सवाल और अंक"),
+                    HubRow(Icons.AutoMirrored.Rounded.Assignment, s.title(lang), tr(lang, "${s.chapters.size} chapters · questions with marks, like the exam", "${s.chapters.size} अध्याय · परीक्षा जैसे सवाल और अंक"),
                         s.style.color, Modifier.padding(bottom = 10.dp)) { act.sheet(s.packId) }
                 }
             }

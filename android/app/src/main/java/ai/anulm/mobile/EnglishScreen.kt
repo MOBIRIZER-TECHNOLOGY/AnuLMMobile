@@ -17,9 +17,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -143,7 +145,7 @@ private fun WordsEntry(lang: String, kid: KidViewModel, modifier: Modifier) {
     val speaker = LocalReplay.current
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (today != null) TapCard({ speaker?.speak(-32L, today.en + ". " + today.exEn, "en") }, Modifier.fillMaxWidth(), color = soft(0xFFFFB627),
-            shape = RoundedCornerShape(22.dp), label = tr(lang, "Word of the day: ${today.en}", "आज का शब्द: ${today.en}")) {
+            shape = RoundedCornerShape(22.dp), label = tr(lang, "Word of the day: ${today.en}. Tap to hear it.", "आज का शब्द: ${today.en}। छूकर सुनो।")) {
             Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(tr(lang, "Word of the day", "आज का शब्द"), style = MaterialTheme.typography.labelLarge, color = onSoft(0xFFB37800))
@@ -151,7 +153,9 @@ private fun WordsEntry(lang: String, kid: KidViewModel, modifier: Modifier) {
                     Text(today.exEn, style = MaterialTheme.typography.bodyMedium)
                     Text(today.exHi, style = MaterialTheme.typography.bodySmall.fit(today.exHi), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Text("🔊", fontSize = 28.sp)
+                // B105: a real speaker icon in a circle, not only an emoji
+                Icon(Icons.AutoMirrored.Rounded.VolumeUp, null, Modifier.size(48.dp).background(onSoft(0xFFB37800), CircleShape).padding(11.dp),
+                    tint = MaterialTheme.colorScheme.surface)
             }
         }
         val got = kid.words.total(topics)

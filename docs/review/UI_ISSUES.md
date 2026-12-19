@@ -1,8 +1,8 @@
 # UI issues: list and status (19 Dec 2026)
 
-**232 issues found, 190 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
+**232 issues found, 197 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
 
-After screenshots: batch 6 `screens/batch6/` (class symbols grow with age, class tiles at font 1.4×, home tile names); batch 4 `screens/batch4/` (subject gradients, English cards, test paper tile, to-do opens the lesson); batch 3 `screens/batch3/` (progress ring, Me tab, to-do, level check marks, learn line height); batch 2 `screens/batch2/` (onboarding colours, settings info card, words quiz tints, home). Batch 1 and the class tiles: `screens/` and `before_after.png`.
+After screenshots: batch 15 `screens/batch15/` (word of the day, progress month, test papers); batch 6 `screens/batch6/` (class symbols grow with age, class tiles at font 1.4×, home tile names); batch 4 `screens/batch4/` (subject gradients, English cards, test paper tile, to-do opens the lesson); batch 3 `screens/batch3/` (progress ring, Me tab, to-do, level check marks, learn line height); batch 2 `screens/batch2/` (onboarding colours, settings info card, words quiz tints, home). Batch 1 and the class tiles: `screens/` and `before_after.png`.
 
 Found on the OPPO (screenshots in `screens/`, light and dark) and in a read of every Compose screen.
 Severity: high = broken, unreadable or unusable; med = clearly below a world-class app; low = polish.
@@ -36,7 +36,7 @@ Severity: high = broken, unreadable or unusable; med = clearly below a world-cla
 | A23 | Answer sheet | "किताब तैयार हो रही है…" ~10 s on first open | med | no |
 | A24 | Scene | Animation area mostly empty; small magnets at the top | low | no |
 | A25 | Scene | Controls explained by a small grey tip | low | no |
-| A26 | Progress | Calendar has no month name | low | no |
+| A26 | Progress | Calendar has no month name | low | yes: month name after "Last 14 days", both months when the days cross one (batch 15) |
 | A27 | Me tab | Large empty area; parents' section only via Settings | low | no |
 | A28 | Memory (child) | Big red "सब कुछ मिटाओ" always on screen for a child | med | yes: a quiet outlined button, still asks first (batch 8) |
 | A29 | Settings | One long page, no grouping | med | no |
@@ -69,7 +69,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B13 | KidShell.kt:213-214 | A failed load shows the same "needs its model, open chat" text as a missing model | med | Separate failed message with a retry | yes: failed vs missing told apart |
 | B14 | KidShell.kt:214 | "मॉडल" is jargon on a child's screen | low | "पढ़ाई का साथी अभी तैयार नहीं" | yes: "पढ़ाई का साथी", no "मॉडल" |
 | B15 | KidHome.kt:84 | ReplayButton is squeezed into a 36 dp Box (target under 48 dp) | med | Use a 48 dp box, or put it in the row's end slot | yes: 48 dp |
-| B16 | KidHome.kt:77,103 | The avatar (labelled "My profile") and the gear icon both open Settings | low | One entry, or label the avatar "Settings" | no |
+| B16 | KidHome.kt:77,103 | The avatar (labelled "My profile") and the gear icon both open Settings | low | One entry, or label the avatar "Settings" | yes: avatar labelled "My profile and settings" (batch 15) |
 | B17 | KidHome.kt:103 | "सेटिंग" here, but "सेटिंग्स" in KidUi:217 and Ui S.agentSettings | low | Use one spelling everywhere | yes: सेटिंग्स everywhere |
 | B18 | KidHome.kt:98 | Class pill text has `maxLines=1` and no overflow | low | Add ellipsis | yes: ellipsis (batch 7) |
 | B19 | KidHome.kt:110 | Streak chip text `onSoft(FF6D00)` is about 4:1 | med | Use a darker text tone | yes: via onSoft |
@@ -158,7 +158,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B102 | EnglishScreen.kt:97 | Hindi title is the main line on the English UI, without `.fit()` (matras clipped) | med | Order by language, and use `.fit()` | yes: UI language on top, fit() |
 | B103 | EnglishScreen.kt:106-108 | A 3-sentence "How it works" paragraph in 12 sp Caption | med | bodyMedium, or a short bullet list | yes: bodyMedium |
 | B104 | EnglishScreen.kt:147-149 | Hindi meaning and example shown on the English UI without `.fit()` | low | Use `.fit()` | yes: .fit() on the Hindi lines (batch 11) |
-| B105 | EnglishScreen.kt:151 | The 🔊 emoji is the only sign the card speaks; the label lacks "tap to hear" | low | Speaker Icon plus label | no |
+| B105 | EnglishScreen.kt:151 | The 🔊 emoji is the only sign the card speaks; the label lacks "tap to hear" | low | Speaker Icon plus label | yes: speaker icon in a circle; label says "Tap to hear it" (batch 15) |
 | B106 | EnglishScreen.kt:156 | Word topics are called "विषय", the same word as school subjects on Home | low | "टॉपिक"/"समूह" | yes: "टॉपिक" (batch 12) |
 | B107 | EnglishScreen.kt:91 | No talk scenes leaves a "Conversations" heading over nothing | low | Hide the heading when empty | yes: heading hidden when there are no scenes (batch 11) |
 | B108 | WordsScreen.kt:64 | "1 stars"/"1 सितारे" in the label | low | Singular forms | yes: 1 सितारा |
@@ -189,7 +189,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B133 | ParentsScreen.kt:265 | Node says "Notes"/"बातें", the section says "Your notes"/"आपके नोट" | low | Same word | yes: "आपके नोट" on both (batch 9) |
 | B134 | ParentsScreen.kt:321 | "1 answers" | low | Singular | yes: 1 answer |
 | B135 | ParentsScreen.kt:325,344 & MemoryScreen:137 | Delete is "भूलो", "हटाओ" and "मिटाओ" | low | One verb | yes: "मिटाओ"/"Delete" everywhere (batch 11) |
-| B136 | ParentsScreen.kt:356 | InfoCard actions "See"/"Check"/"Change" have no context for TalkBack | low | Add the topic to the label | no |
+| B136 | ParentsScreen.kt:356 | InfoCard actions "See"/"Check"/"Change" have no context for TalkBack | low | Add the topic to the label | yes: TalkBack reads the action with its topic (batch 15) |
 | B137 | ParentsScreen.kt:369 | Edit dialog title is just "Change" | low | "Change note" | yes: "नोट बदलो" (batch 9) |
 | B138 | ParentsScreen.kt:202 | `"⭐".repeat(s)` is read as "star star star" | low | "3 stars" text | yes: "⭐ 3 सितारे" text (batch 9) |
 | B139 | SettingsScreen.kt:151 | "Everything stays on this phone" is a BigButton with `onClick = {}`: looks tappable, does nothing | med | Make it a plain info card | yes: plain info card |
@@ -233,7 +233,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B177 | Ui.kt:986-995 | Source expander has no role or expanded state; null icon | low | Role and stateDescription | yes: role, open/closed state, 18 dp icon (batch 14) |
 | B178 | Ui.kt:1227 | NoteBar close: `size(36.dp)` and a null icon contentDescription | high | 48 dp, "Close"/"बंद करो" | yes: 48 dp, बंद करो |
 | B179 | Ui.kt:1225 | NoteBar fix button only 44 dp tall | low | 48 dp | yes: 48 dp (batch 9) |
-| B180 | Ui.kt:1322-1332 | Timing such as "इसी फ़ोन पर · 2.3 s" in 12 sp under every answer to a child | low | Hide it in kid mode | no |
+| B180 | Ui.kt:1322-1332 | Timing such as "इसी फ़ोन पर · 2.3 s" in 12 sp under every answer to a child | low | Hide it in kid mode | yes: says where the answer came from, no seconds (batch 15) |
 | B181 | Ui.kt:1338 | Speaker says "सुनें"/"पढ़ना रोकें"; ReplayButton says "फिर सुनाओ"/"रोको" | low | One wording | yes: "फिर सुनाओ"/"रोको" as ReplayButton (batch 11) |
 | B182 | Ui.kt:1320 | Shared text ends in English "— AnuLM (offline)" in Hindi too | low | `tr()` | yes: बिना इंटरनेट in Hindi |
 | B183 | Ui.kt:1527 | Animation WebView fixed at 380 dp, with no loading state or description | low | Spinner and a description | no |
@@ -241,7 +241,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B185 | Ui.kt:1590 | "Tap the red button" points by colour only, in 12 sp | low | Name the button; bodyMedium | yes: names the "बात खत्म करो" button; bodyMedium (batch 10) |
 | B186 | Ui.kt:1540 | "Thinking" state: white icon on amber #F9A825 (about 1.9:1) | low | Darker amber | yes: darker amber B26A00 (batch 9) |
 | B187 | Ui.kt:1842 | DemoBar close IconButton is `size(32.dp)` | med | 48 dp | yes: 48 dp |
-| B188 | Ui.kt:1844 | Chips in a horizontal scroll get cut at the edge (KidHome:106 calls that "looks broken") | low | FlowRow | no |
+| B188 | Ui.kt:1844 | Chips in a horizontal scroll get cut at the edge (KidHome:106 calls that "looks broken") | low | FlowRow | yes: FlowRow, chips wrap (batch 15) |
 | B189 | Ui.kt:830 | User's photo has a null contentDescription | low | "Your photo" | yes: "तुम्हारी फ़ोटो" (batch 9) |
 | B190 | Ui.kt:1437-1438 | "Page set" line and its clear button in 12 sp Caption | low | labelLarge | yes: labelLarge (batch 10) |
 | B191 | AnimPlayer.kt:85 | Selected scene chip: white on the subject colour (E65100 is 3.8:1); selected state not exposed | med | Darker fill, `selected` semantics | yes: selected semantics |
@@ -251,4 +251,4 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B195 | LearnUi:237, LearnUi:460, WordsScreen:119, LevelCheckScreen:77 | Four different answer-option designs (letters or none, icon or none, radii 18/16) | med | One shared AnswerOption | no |
 | B196 | LearnUi:111-112 vs WordsScreen:118, LevelCheckScreen:76 | Right/wrong colours differ (#1E9E6A/#C0392B vs #2E7D32/#C62828) | low | Shared Good/Bad tokens | yes: shared Good/Bad tokens (batch 10) |
 | B197 | SubjectScreen:121, ProgressScreen:159, TabScreens:127, MemoryScreen:126, TodoScreen:130, ParentsScreen:334 | List-row cards use corner radii 22, 20, 18 and 16 | low | One list-card radius | no |
-| B198 | TabScreens:59 vs SubjectScreen:68, ChapterScreen:124, Ui:1850 | Answer-sheet check names and icons differ (Assignment, FactCheck, Grading) | low | One name and one icon | no |
+| B198 | TabScreens:59 vs SubjectScreen:68, ChapterScreen:124, Ui:1850 | Answer-sheet check names and icons differ (Assignment, FactCheck, Grading) | low | One name and one icon | yes: "टेस्ट पेपर" with the Assignment icon everywhere; FactCheck only for copy check (batch 15) |

@@ -74,7 +74,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 28.dp)) {
             item {
                 Row(Modifier.statusBarsPadding().fillMaxWidth().padding(top = 10.dp).enter(0), verticalAlignment = Alignment.CenterVertically) {
-                    TapCard({ kid.go(Route.Settings) }, shape = CircleShape, label = tr(lang, "My profile", "मेरी प्रोफ़ाइल")) { AvatarBubble(p.avatar, 58.dp, lang = lang) }
+                    TapCard({ kid.go(Route.Settings) }, shape = CircleShape, label = tr(lang, "My profile and settings", "मेरी प्रोफ़ाइल और सेटिंग")) { AvatarBubble(p.avatar, 58.dp, lang = lang) }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         val hi = tr(lang, "Hello 👋", "नमस्ते 👋")

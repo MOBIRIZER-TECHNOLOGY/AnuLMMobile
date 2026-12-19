@@ -124,7 +124,10 @@ private fun StreakCalendar(days: List<Pair<LocalDate, Boolean>>, lang: String, m
     val n = days.count { it.second }
     Column(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp)
         .semantics(mergeDescendants = true) { contentDescription = tr(lang, "Studied on $n of the last 14 days", "पिछले 14 में से $n दिन पढ़ाई की") }) {
-        val t = tr(lang, "Last 14 days", "पिछले 14 दिन")
+        // A26: the month too, so the dates mean something
+        val loc = if (lang == "hi") java.util.Locale("hi") else java.util.Locale.ENGLISH
+        val months = days.map { it.first.month }.distinct().joinToString(" – ") { it.getDisplayName(java.time.format.TextStyle.FULL, loc) }
+        val t = tr(lang, "Last 14 days · $months", "पिछले 14 दिन · $months")
         Text(t, style = MaterialTheme.typography.titleSmall.fit(t), fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(10.dp))
         val letters = if (lang == "hi") listOf("सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि", "रवि") else listOf("M", "T", "W", "T", "F", "S", "S")
