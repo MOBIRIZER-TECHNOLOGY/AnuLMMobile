@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.foundation.background
@@ -41,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -58,6 +60,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -91,13 +96,13 @@ fun Modifier.pressScale(source: MutableInteractionSource): Modifier = composed {
     graphicsLayer { scaleX = s; scaleY = s }
 }
 
-/** A card that can be tapped: rounded, press-scale, one label for TalkBack. */
+/** A card that can be tapped: rounded, tilts toward the finger when pressed (Depth.kt), one label for TalkBack. */
 @Composable
 fun TapCard(onClick: () -> Unit, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.surfaceContainerLow,
             brush: Brush? = null, shape: RoundedCornerShape = RoundedCornerShape(24.dp), label: String? = null,
             content: @Composable () -> Unit) {
     val src = remember { MutableInteractionSource() }
-    Box(modifier.pressScale(src).clip(shape)
+    Box(modifier.pressTilt(src).clip(shape)
         .then(if (brush != null) Modifier.background(brush) else Modifier.background(color))
         .clickable(src, androidx.compose.material3.ripple(), role = Role.Button, onClick = onClick)
         .then(if (label != null) Modifier.semantics(mergeDescendants = true) { contentDescription = label } else Modifier)) { content() }
@@ -120,13 +125,14 @@ fun AvatarBubble(index: Int, size: Dp = 56.dp, ring: Boolean = false, lang: Stri
 @Composable
 fun StatChip(emoji: String, text: String, bg: Color, fg: Color, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     val src = remember { MutableInteractionSource() }
-    Row(modifier.heightIn(min = 40.dp).then(if (onClick != null) Modifier.pressScale(src) else Modifier).clip(RoundedCornerShape(50)).background(bg)
+    Row(modifier.heightIn(min = if (onClick != null) 48.dp else 40.dp).then(if (onClick != null) Modifier.pressScale(src) else Modifier).clip(RoundedCornerShape(50)).background(bg)
         .then(if (onClick != null) Modifier.clickable(src, androidx.compose.material3.ripple(), role = Role.Button, onClick = onClick) else Modifier)
         .semantics(mergeDescendants = true) {}
         .padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(emoji, fontSize = 18.sp)
+        Text(emoji, fontSize = 18.sp, modifier = Modifier.clearAndSetSemantics {})   // TalkBack reads "3 दिन", not "fire 3 दिन"
         Spacer(Modifier.width(6.dp))
-        Text(text, style = MaterialTheme.typography.labelLarge.fit(text), color = fg, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text(text, style = MaterialTheme.typography.labelLarge.fit(text), color = fg, fontWeight = FontWeight.Bold, maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 
@@ -136,7 +142,7 @@ fun ProgressRing(fraction: Float, color: Color, size: Dp = 52.dp, stroke: Dp = 6
                  content: @Composable () -> Unit = {}) {
     val a = remember { Animatable(0f) }
     LaunchedEffect(fraction) { a.animateTo(fraction.coerceIn(0f, 1f), tween(900)) }
-    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(size).semantics { progressBarRangeInfo = ProgressBarRangeInfo(fraction.coerceIn(0f, 1f), 0f..1f) }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(size)) {
             val w = stroke.toPx(); val d = this.size.minDimension - w
             drawArc(track, 0f, 360f, false, Offset(w / 2, w / 2), Size(d, d), style = Stroke(w))
@@ -151,7 +157,7 @@ fun ProgressRing(fraction: Float, color: Color, size: Dp = 52.dp, stroke: Dp = 6
 fun FillBar(fraction: Float, color: Color, modifier: Modifier = Modifier, track: Color = color.copy(alpha = 0.2f), height: Dp = 8.dp) {
     val a = remember { Animatable(0f) }
     LaunchedEffect(fraction) { a.animateTo(fraction.coerceIn(0f, 1f), tween(800)) }
-    Canvas(modifier.fillMaxWidth().height(height)) {
+    Canvas(modifier.fillMaxWidth().height(height).semantics { progressBarRangeInfo = ProgressBarRangeInfo(fraction.coerceIn(0f, 1f), 0f..1f) }) {
         val h = size.height
         drawRoundRect(track, cornerRadius = androidx.compose.ui.geometry.CornerRadius(h / 2))
         if (a.value > 0f) drawRoundRect(color, size = Size(size.width * a.value, h), cornerRadius = androidx.compose.ui.geometry.CornerRadius(h / 2))
@@ -179,7 +185,20 @@ fun KidTopBar(title: String, lang: String, onBack: (() -> Unit)?, emoji: String?
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).semantics { heading() })
             if (say != null) ReplayButton(say, lang, tint = fg)
             actions()
+            HomeButton(lang, tint = fg)
         }
+    }
+}
+
+/** One tap home from a deep screen (UI point 13): KidShell provides it two or more screens below a tab, where the
+ *  tab bar is hidden; elsewhere it is null and [HomeButton] draws nothing. */
+val LocalGoHome = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
+
+@Composable
+fun HomeButton(lang: String, tint: Color = MaterialTheme.colorScheme.onBackground) {
+    val home = LocalGoHome.current ?: return
+    IconButton(onClick = home, Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
+        Icon(Icons.Rounded.Home, tr(lang, "Home", "होम"), tint = tint)
     }
 }
 
@@ -215,7 +234,19 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 }
 
 /** Items slide up and fade in one after another when a screen opens ([index] staggers them). */
+/** True when the phone's "Remove animations" is on (animator duration scale 0, UI point 100): screens then appear
+ *  at once, confetti and bobbing stop. Read once per composition; the setting rarely changes while the app is open. */
+@Composable
+fun reduceMotion(): Boolean {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val lite = LocalLite.current
+    return lite || remember(ctx) {
+        android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    }
+}
+
 fun Modifier.enter(index: Int): Modifier = composed {
+    if (reduceMotion()) return@composed this
     val a = remember { Animatable(0f) }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(40L * index.coerceAtMost(10)); a.animateTo(1f, tween(360)) }
     graphicsLayer { alpha = a.value; translationY = (1f - a.value) * 24.dp.toPx() }
@@ -245,7 +276,7 @@ fun isDark() = MaterialTheme.colorScheme.background.let { (it.red + it.green + i
 fun soft(c: Long): Color = if (isDark()) Color(c).copy(alpha = 0.28f) else Color(c).copy(alpha = 0.14f)
 
 @Composable @ReadOnlyComposable
-fun onSoft(c: Long): Color = if (isDark()) lerpWhite(Color(c), 0.55f) else lerpBlack(Color(c), 0.25f)
+fun onSoft(c: Long): Color = if (isDark()) lerpWhite(Color(c), 0.55f) else lerpBlack(Color(c), 0.4f)   // 0.25 left orange and cyan text near 4:1
 
 private fun lerpWhite(c: Color, t: Float) = Color(c.red + (1 - c.red) * t, c.green + (1 - c.green) * t, c.blue + (1 - c.blue) * t)
 private fun lerpBlack(c: Color, t: Float) = Color(c.red * (1 - t), c.green * (1 - t), c.blue * (1 - t))
@@ -265,5 +296,16 @@ fun <T> Grid(items: List<T>, columns: Int = 2, gap: Dp = 12.dp, cell: @Composabl
 @Composable
 fun StatusScrim() {
     Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars)
-        .background(MaterialTheme.colorScheme.background.copy(alpha = 0.92f)))
+        .background(MaterialTheme.colorScheme.background))
+}
+
+/**
+ * [StatusScrim] for a list whose first item is a coloured banner that reaches under the status bar: none while the
+ * list is at the top, the strip as soon as it moves (the OPPO review showed the chapter title under the clock while
+ * the banner was half scrolled, because the strip waited for the banner to leave).
+ */
+@Composable
+fun StatusScrim(ls: androidx.compose.foundation.lazy.LazyListState) {
+    val moved by remember(ls) { derivedStateOf { ls.firstVisibleItemIndex > 0 || ls.firstVisibleItemScrollOffset > 0 } }
+    if (moved) StatusScrim()
 }

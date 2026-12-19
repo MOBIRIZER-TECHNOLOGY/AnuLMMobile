@@ -456,6 +456,8 @@ object Calc {
             // Needs an operator between numbers; "1800-180-1551" (a helpline) is not a sum.
             val norm = e.replace(Regex("""(?<=[\d)])\s*[x×]\s*(?=[\d(])"""), "*").replace('÷', '/')
             if (!Regex("""\d\s*[+*/^]\s*[\d(]|\d\s+-\s+\d""").containsMatchIn(norm)) continue
+            // A lone fraction in a question with other numbers ("2/5 और 1/5 को जोड़ो") is a number, not the sum asked for.
+            if (LONE_FRACTION.matches(norm) && Regex("""\d""").containsMatchIn(q.removeRange(m.range))) continue
             val v = try { Parser(norm).parse() } catch (_: Exception) { continue }
             if (v.isNaN() || v.isInfinite()) continue
             return show(e, v)
@@ -472,6 +474,7 @@ object Calc {
     }
 
     private val FRACTION = Regex("""\d\s*/\s*\d""")
+    private val LONE_FRACTION = Regex("""\d+\s*/\s*\d+""")
 
     /** [v] as n/d in lowest terms with d up to 1000, or null. */
     fun fraction(v: Double): String? {

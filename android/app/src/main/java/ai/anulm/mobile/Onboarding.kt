@@ -2,10 +2,6 @@ package ai.anulm.mobile
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -26,6 +22,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -52,6 +49,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -124,15 +122,12 @@ private fun StepDots(at: Int, n: Int, modifier: Modifier, lang: String) {
     }
 }
 
-/** The waving mascot: the app's अ in a bubble that bobs. */
+/** अनु waving (Anu.kt), with the step's emoji beside it. */
 @Composable
-private fun Mascot(emoji: String = "👋") {
-    val t = rememberInfiniteTransition(label = "bob")
-    val y by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "y")
-    Box(Modifier.padding(top = 8.dp, bottom = 12.dp).graphicsLayer { translationY = -10f * y; rotationZ = -4f + 8f * y }) {
-        Box(Modifier.size(104.dp).clip(RoundedCornerShape(34.dp)).background(Brush.linearGradient(listOf(Brand.Indigo, Brand.Saffron))),
-            contentAlignment = Alignment.Center) { Text("अ", color = Color.White, fontSize = 52.sp, fontWeight = FontWeight.Bold) }
-        Text(emoji, fontSize = 40.sp, modifier = Modifier.align(Alignment.TopEnd).graphicsLayer { translationX = 30f; translationY = -20f })
+private fun Mascot(emoji: String? = null) {
+    Box(Modifier.padding(top = 4.dp, bottom = 8.dp)) {
+        Anu(AnuMood.HELLO, Modifier.size(132.dp))
+        if (emoji != null) Text(emoji, fontSize = 34.sp, modifier = Modifier.align(Alignment.TopEnd).graphicsLayer { translationX = 24f; translationY = -6f })
     }
 }
 
@@ -149,7 +144,7 @@ private fun LangStep(lang: String, onPick: (String) -> Unit) {
     Mascot()
     Question("नमस्ते! Hello!", "अपनी भाषा चुनो · Choose your language")
     for ((code, big, small, emoji, color) in listOf(
-        Five("hi", "हिंदी", "Hindi", "🇮🇳", 0xFFFF7A00), Five("en", "English", "अंग्रेज़ी", "🔤", 0xFF2979FF))) {
+        Five("hi", "हिंदी", "Hindi", "🇮🇳", 0xFFC85A00), Five("en", "English", "अंग्रेज़ी", "🔤", 0xFF1E5FD8))) {
         PickCard(selected = lang == code, color = color, onClick = { onPick(code) }, label = big) {
             Text(emoji, fontSize = 34.sp)
             Spacer(Modifier.width(16.dp))
@@ -183,26 +178,47 @@ private fun BoardStep(lang: String, board: String, onPick: (String) -> Unit) {
 private fun ClassStep(lang: String, cls: Int, ready: Set<Int>, loaded: Boolean, onPick: (Int) -> Unit) {
     Mascot("🎒")
     Question(tr(lang, "Which class are you in?", "तुम किस कक्षा में हो?"))
-    val colors = listOf(0xFFFF7043, 0xFF7E57C2, 0xFF26A69A, 0xFF42A5F5, 0xFFEC407A)
-    Grid(Profile.CLASSES.toList(), columns = 3) { c, m ->
+    ClassGrid(lang, cls, ready, loaded, onPick)
+}
+
+/**
+ * Classes 1-12 as big coloured tiles, the chosen one ringed. A class with no chapters on the phone says "soon" (once
+ * [loaded], so nothing flickers at start) but can still be picked. Used by onboarding and Settings.
+ */
+@Composable
+fun ClassGrid(lang: String, cls: Int, ready: Set<Int>, loaded: Boolean, onPick: (Int) -> Unit) {
+    Grid(Profile.CLASSES.toList(), columns = 4, gap = 10.dp) { c, m ->
         val soon = loaded && c !in ready
+        val look = ClassArt.of(c)
+        val words = tr(lang, look.en, look.hi)
         val t = tr(lang, "Class $c", "कक्षा $c")
-        TapCard({ onPick(c) }, m.aspectRatio(0.78f), color = Color(colors[(c - 6) % colors.size]), shape = RoundedCornerShape(26.dp),
-            label = t + if (soon) tr(lang, ", coming soon", ", जल्द आ रही है") else "") {
-            Column(Modifier.fillMaxSize().padding(8.dp)
-                .then(if (cls == c) Modifier.border(3.dp, Color.White, RoundedCornerShape(20.dp)) else Modifier),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Text("$c", fontSize = 36.sp, lineHeight = 40.sp, fontWeight = FontWeight.Black, color = Color.White)
-                Text(tr(lang, "Class", "कक्षा"), style = MaterialTheme.typography.labelLarge.fit(t), color = Color.White)
-                if (soon) Text(tr(lang, "soon", "जल्द"), style = MaterialTheme.typography.labelSmall.fit(tr(lang, "soon", "जल्द")),
-                    color = Color.White, modifier = Modifier.padding(top = 4.dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.25f)).padding(horizontal = 10.dp, vertical = 1.dp))
+        // a fixed height, not a ratio: on the narrower onboarding page a ratio cut the bottom line in half
+        TapCard({ onPick(c) }, m.height(128.dp), color = Color(look.color), shape = RoundedCornerShape(22.dp),
+            label = "$t, $words" + if (soon) tr(lang, ", coming soon", ", जल्द आ रही है") else "") {
+            Box(Modifier.fillMaxSize().background(look.brush)) {
+                // the class's picture, large and faint behind, as on the subject cards
+                Text(look.emoji, fontSize = 54.sp, modifier = Modifier.align(Alignment.BottomEnd).offset(x = 14.dp, y = 12.dp).alpha(0.22f))
+                Column(Modifier.fillMaxSize().padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = if (soon) 22.dp else 6.dp)
+                    .then(if (cls == c) Modifier.border(3.dp, Color.White, RoundedCornerShape(18.dp)) else Modifier)
+                    .semantics { selected = cls == c }.padding(horizontal = 2.dp, vertical = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    Text(look.emoji, fontSize = 22.sp, lineHeight = 26.sp)
+                    Text("$c", fontSize = 28.sp, lineHeight = 30.sp, fontWeight = FontWeight.Black, color = Color.White)
+                    Text(words, style = MaterialTheme.typography.labelSmall.fit(words), color = Color.White, fontWeight = FontWeight.SemiBold,
+                        maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                }
+                // "soon" as a band along the bottom, clear of the picture and the number
+                if (soon) Text(tr(lang, "soon", "जल्द"), style = MaterialTheme.typography.labelSmall.fit(tr(lang, "soon", "जल्द")), fontWeight = FontWeight.Bold,
+                    color = Color.White, textAlign = TextAlign.Center,
+                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color.Black.copy(alpha = 0.22f)))
             }
         }
     }
-    Spacer(Modifier.height(16.dp))
+    Spacer(Modifier.height(12.dp))
     val note = tr(lang, "Classes marked \"soon\" have no chapters yet, but you can ask anything.",
         "\"जल्द\" वाली कक्षाओं के अध्याय अभी नहीं हैं, पर तुम कुछ भी पूछ सकते हो।")
-    Text(note, style = MaterialTheme.typography.bodySmall.fit(note), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+    Text(note, style = MaterialTheme.typography.bodySmall.fit(note), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth())
 }
 
 @Composable
@@ -222,7 +238,7 @@ private fun NameStep(lang: String, p: Profile, onChange: (Profile) -> Unit, onDo
     Spacer(Modifier.height(10.dp))
     AvatarPicker(p.avatar, lang) { onChange(p.copy(avatar = it)) }
     Spacer(Modifier.height(24.dp))
-    BigButton("🚀", tr(lang, "Let's start!", "चलो शुरू करें!"), { focus.clearFocus(); onDone() }, bg = Brand.Leaf, fg = Color.White)
+    BigButton("🚀", tr(lang, "Let's start!", "चलो शुरू करो!"), { focus.clearFocus(); onDone() }, bg = Color(0xFF13804F), fg = Color.White)   // Leaf with white was 3.4:1
     if (p.name.isBlank()) TextButton(onClick = { focus.clearFocus(); onDone() }, Modifier.heightIn(min = 48.dp)) {
         Text(tr(lang, "Skip the name", "नाम छोड़ो"))
     }

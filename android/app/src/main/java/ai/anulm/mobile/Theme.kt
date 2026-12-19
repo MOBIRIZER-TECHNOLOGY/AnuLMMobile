@@ -63,7 +63,15 @@ private val Type = Typography().run {
         titleLarge = titleLarge.copy(fontWeight = FontWeight.SemiBold),
         headlineMedium = headlineMedium.copy(fontWeight = FontWeight.SemiBold),
         labelLarge = labelLarge.copy(fontWeight = FontWeight.SemiBold),
-    )
+    ).tabularDigits()
+}
+
+/** UI point 73: every digit as wide as the others ("tnum"), so marks, sums and counters line up and do not jump
+ *  while they count. Letters are not changed. */
+private fun Typography.tabularDigits(): Typography {
+    fun TextStyle.t() = copy(fontFeatureSettings = "tnum")
+    return copy(displayLarge.t(), displayMedium.t(), displaySmall.t(), headlineLarge.t(), headlineMedium.t(), headlineSmall.t(),
+        titleLarge.t(), titleMedium.t(), titleSmall.t(), bodyLarge.t(), bodyMedium.t(), bodySmall.t(), labelLarge.t(), labelMedium.t(), labelSmall.t())
 }
 
 /** Noto Sans Devanagari, shipped in the app (OFL, assets/licenses): every phone's own Hindi font

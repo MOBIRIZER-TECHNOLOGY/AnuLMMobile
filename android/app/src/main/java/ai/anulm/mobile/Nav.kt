@@ -1,5 +1,8 @@
 package ai.anulm.mobile
 
+import ai.anulm.study.DeviceEvents
+import ai.anulm.study.EventKey
+import ai.anulm.study.EventType
 import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,8 +28,16 @@ sealed interface Route {
     data object Settings : Route
     /** "What I remember": the facts the child told and the study diary, to see and delete (MemoryScreen.kt). */
     data object Memory : Route
+    /** "बड़ों के लिए": behind a grown-up check, what the app knows about the child, to change (ParentsScreen.kt). */
+    data object Parents : Route
     /** "English सीखो": spoken English practice for Hindi speakers (EnglishScreen.kt). */
     data object English : Route
+    /** "मेरा गणित का स्तर": the short level check (LevelCheckScreen.kt). */
+    data object LevelCheck : Route
+    /** "पढ़ने की रफ़्तार": a minute of reading aloud, words right per minute (ReadingScreen.kt). */
+    data object Reading : Route
+    /** "शब्द सीखो": the word topics, or one topic's quiz when [topic] is set (WordsScreen.kt). */
+    data class Words(val topic: String? = null) : Route
     /** "मेरे काम": to-do lists on the phone (TodoScreen.kt). */
     data object Todo : Route
     /** The chat screen (free questions, page scan, copy check, voice tutor, a subject's or chapter's chat). */
@@ -89,8 +100,12 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
                 "onboarding" -> Route.Onboarding
                 "settings" -> Route.Settings
                 "memory" -> Route.Memory
+                "parents" -> Route.Parents
                 "english" -> Route.English
                 "todo" -> Route.Todo
+                "words" -> Route.Words(p.getOrNull(1))
+                "level" -> Route.LevelCheck
+                "reading" -> Route.Reading
                 "chat" -> Route.Chat
                 "progress" -> Route.Progress(p.getOrNull(1))
                 "subject" -> p.getOrNull(1)?.let { Route.Subject(it) }
@@ -112,8 +127,12 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
             Route.Onboarding -> "onboarding"
             Route.Settings -> "settings"
             Route.Memory -> "memory"
+            Route.Parents -> "parents"
             Route.English -> "english"
             Route.Todo -> "todo"
+            is Route.Words -> if (r.topic == null) "words" else "words:${r.topic}"
+            Route.LevelCheck -> "level"
+            Route.Reading -> "reading"
             Route.Chat -> "chat"
             is Route.Progress -> if (r.packId == null) "progress" else "progress:${r.packId}"
             is Route.Subject -> "subject:${r.packId}"
@@ -134,7 +153,9 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
         fun depth(r: Route): Int = when (r) {
             Route.Onboarding, Route.Home, Route.Check, Route.Me -> 0
             is Route.Subject, is Route.Progress, Route.Settings, Route.Chat, Route.English, Route.Todo -> 1
-            is Route.Chapter, Route.Memory -> 2
+            is Route.Chapter, Route.Memory, Route.Parents -> 2
+            is Route.Words -> if (r.topic == null) 2 else 3
+            Route.LevelCheck, Route.Reading -> 2
             else -> 3
         }
     }
@@ -147,6 +168,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
 class KidViewModel(app: Application, private val saved: androidx.lifecycle.SavedStateHandle) : AndroidViewModel(app) {
     val store = ProfileStore(PrefsKeyValue.of(app))
     var profile by mutableStateOf(store.load()); private set
+    private val events = DeviceEvents.get(app).log
     var subjects by mutableStateOf<List<KidSubject>>(emptyList()); private set
     var loaded by mutableStateOf(false); private set
     private var navState by mutableStateOf(NavState(listOf(Route.Home)))
@@ -161,8 +183,12 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
 
     init {
         viewModelScope.launch {
-            val s = withContext(Dispatchers.IO) { runCatching { KidCatalog.load(getApplication()) }.getOrDefault(emptyList()) }
+            val t0 = System.currentTimeMillis()
+            val s = withContext(Dispatchers.IO) {
+                runCatching { KidCatalog.load(getApplication()) }.onFailure { events.error("catalog", it) }.getOrDefault(emptyList())
+            }
             subjects = s; loaded = true
+            events.log(EventType.PACK_LOADED, EventKey.CLASS_ID to profile.classNo, EventKey.DURATION_MS to System.currentTimeMillis() - t0)
         }
     }
 
@@ -183,10 +209,22 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
     fun back(): Boolean { val b = nav.back() ?: return false; nav = b; return true }
     fun replace(r: Route) { nav = nav.replace(r) }
 
-    fun save(p: Profile) { store.save(p); profile = store.load() }
+    fun save(p: Profile) {
+        val before = profile
+        store.save(p); profile = store.load()
+        ClassEvent.of(before, profile)?.let { events.log(it, EventKey.CLASS_ID to profile.classNo) }
+    }
     /** Confetti on the home screen right after onboarding. */
     var welcome by mutableStateOf(false)
-    fun finishOnboarding(p: Profile) { save(p.copy(onboarded = true)); welcome = true; nav = NavState(listOf(Route.Home), forward = true) }
+    fun finishOnboarding(p: Profile) {
+        save(p.copy(onboarded = true)); welcome = true; nav = NavState(listOf(Route.Home), forward = true)
+        if (!store.kv.getBool(TOUR_SEEN, false)) showTour = true
+    }
+    /** The opening has played (once per process; a turned phone does not play it again). */
+    var splashDone by mutableStateOf(false)
+    /** The first-run tour of the four tabs (Welcome.kt): after onboarding once, and from Settings. */
+    var showTour by mutableStateOf(false)
+    fun tourDone() { showTour = false; store.kv.putBool(TOUR_SEEN, true) }
     /** Debug and Settings: show onboarding again (nothing is deleted). */
     fun redoOnboarding() { store.reset(); profile = store.load(); nav = NavState(listOf(Route.Onboarding), forward = true) }
 
@@ -197,13 +235,50 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
     }
 
     /** The chapter opened last, for the "continue" card (not a study day by itself). */
-    fun markOpened(packId: String, chapterNo: Int) = store.setLast(packId, chapterNo, "chapter")
+    /** The skill map (Mastery), the same store as ChatViewModel.skills. */
+    val skills = Mastery.Store(store.kv)
+    /** Best stars per word topic ("शब्द सीखो"). */
+    val words = ai.anulm.mobile.Words.Progress(store.kv)
+    /** The maths level found by the check ("level|skill hi|skill en"), or null before the first check. */
+    var level by mutableStateOf(store.kv.getString(LEVEL_KEY)); private set
+    fun levelFound(r: LevelCheck.Result) {
+        val v = "${r.level}|${r.missedSkill.orEmpty()}"
+        if (v == level) return
+        store.kv.putString(LEVEL_KEY, v); level = v
+        events.log(EventType.LESSON_FINISHED, EventKey.LESSON_ID to "level:maths", EventKey.STARS to r.level)
+    }
+    /** A parent's "remove" in the parents' section: the plan stops adding the basics until the next check. */
+    fun clearLevel() { store.kv.putString(LEVEL_KEY, null); level = null }
+    /** Reading-speed results (ReadingMeter.Log); re-read after each so the cards update. */
+    val reading = ReadingMeter.Log(store.kv)
+    var readingVersion by mutableStateOf(0); private set
+    fun readingFinished(level: Int, s: ReadingMeter.Score) {
+        reading.add(ReadingMeter.Entry(java.time.LocalDate.now().toEpochDay(), level, s.wcpm, s.accuracy))
+        readingVersion++
+        studied()
+        events.log(EventType.LESSON_FINISHED, EventKey.LESSON_ID to "reading:$level", EventKey.STARS to s.wcpm)
+    }
+    /** The study plan was removed (parents' section): "आज का पाठ" goes back to following where the child is. */
+    fun planCleared() { store.kv.putString(StudyPlan.KEY, null); TodayPlan.replan(store.kv) }
+
+    fun readingCleared() { reading.clear(); readingVersion++ }
+    fun wordsOpened(topic: String) = events.log(EventType.LESSON_OPENED, EventKey.LESSON_ID to "words:$topic")
+    fun wordsFinished(topic: String, stars: Int) {
+        words.finished(topic, stars)
+        studied()
+        events.log(EventType.LESSON_FINISHED, EventKey.LESSON_ID to "words:$topic", EventKey.STARS to stars)
+    }
+
+    fun markOpened(packId: String, chapterNo: Int) {
+        store.setLast(packId, chapterNo, "chapter")
+        events.log(EventType.LESSON_OPENED, EventKey.CLASS_ID to profile.classNo, EventKey.LESSON_ID to "$packId:$chapterNo")
+    }
 
     /** Debug: open a screen from text ("chapter:class6_maths:7"); see MainActivity. */
     fun debugOpen(spec: String) { NavState.route(spec)?.let { r -> nav = NavState(if (r == Route.Home) listOf(Route.Home) else listOf(Route.Home, r)) } }
 
     val classSubjects: List<KidSubject> get() = KidCatalog.forClass(subjects, profile.classNo)
 
-    private companion object { const val NAV_KEY = "kid_nav" }
+    private companion object { const val NAV_KEY = "kid_nav"; const val TOUR_SEEN = "tour_seen"; const val LEVEL_KEY = "level_maths" }
     fun subject(packId: String) = subjects.firstOrNull { it.packId == packId }
 }

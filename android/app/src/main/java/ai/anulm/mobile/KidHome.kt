@@ -67,6 +67,8 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
     val last = remember(ver, kid.nav, subjects) { kid.store.last()?.takeIf { l -> subjects.any { it.packId == l.packId } } }
     val party = rememberCelebrator()
     LaunchedEffect(kid.welcome) { if (kid.welcome) { party.fire(CelebrateKind.CONFETTI); kid.welcome = false } }
+    var pickClass by remember { mutableStateOf(false) }
+    if (pickClass) ClassSheet(lang, kid) { pickClass = false }
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 28.dp)) {
@@ -79,7 +81,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(hi, style = MaterialTheme.typography.labelLarge.fit(hi), color = MaterialTheme.colorScheme.onSurfaceVariant)
                             // "फिर सुनाओ" (UI point 17) beside the greeting, so the name and class keep their width
-                            Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
+                            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {   // 48 dp: a child's finger
                                 ReplayButton(tr(lang, "Hello ${p.name}. What shall we do? Check your copy, ask, scan a page, or read aloud.",
                                     "नमस्ते ${p.name}। आज क्या करें? कॉपी जँचवाओ, कुछ पूछो, पेज स्कैन करो, या बोलकर पढ़ो।"), lang)
                             }
@@ -88,10 +90,17 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                         Text(hello, style = MaterialTheme.typography.headlineSmall.fit(hello), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         val sub = tr(lang, "Class ${p.classNo} · ${if (p.board == Profile.BOARD_BIHAR) "Bihar Board" else "CBSE"}",
                             "कक्षा ${p.classNo} · ${if (p.board == Profile.BOARD_BIHAR) "बिहार बोर्ड" else "CBSE"}")
-                        Text(sub, style = MaterialTheme.typography.bodyMedium.fit(sub), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        // The class is one tap away, as a course switcher: a pill with ▾ that opens the class grid.
+                        TapCard({ pickClass = true }, Modifier.padding(top = 2.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            shape = RoundedCornerShape(50), label = tr(lang, "$sub, change class", "$sub, कक्षा बदलो")) {
+                            // only the class on the pill, one line on a 360 dp phone too; the board is in the label and in Settings
+                            val pill = tr(lang, "Class ${p.classNo}", "कक्षा ${p.classNo}") + "  ▾"
+                            Text(pill, style = MaterialTheme.typography.labelLarge.fit(pill), fontWeight = FontWeight.SemiBold, maxLines = 1,
+                                color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                        }
                     }
                     LangToggle(lang) { vm.lang = it }
-                    IconButton(onClick = { kid.go(Route.Settings) }) { Icon(Icons.Rounded.Settings, tr(lang, "Settings", "सेटिंग")) }
+                    IconButton(onClick = { kid.go(Route.Settings) }) { Icon(Icons.Rounded.Settings, tr(lang, "Settings", "सेटिंग्स")) }
                 }
                 Spacer(Modifier.height(14.dp))
                 // wraps instead of scrolling: a chip cut at the edge ("My progres") does not look like it scrolls
@@ -100,8 +109,8 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     StatChip("🔥", tr(lang, if (streak == 1) "1 day" else "$streak days", "$streak दिन"), soft(0xFFFF6D00), onSoft(0xFFFF6D00),
                         onClick = { kid.go(Route.Progress()) })
-                    StatChip("⭐", tr(lang, if (stars == 1) "1 star" else "$stars stars", "$stars सितारे"), soft(0xFFFFB627), onSoft(0xFFB37800), onClick = { kid.go(Route.Progress()) })
-                    StatChip("📊", tr(lang, "My progress", "मेरी प्रगति"), soft(0xFF5E35B1), onSoft(0xFF5E35B1), onClick = { kid.go(Route.Progress()) })
+                    StatChip("⭐", tr(lang, if (stars == 1) "1 star" else "$stars stars", if (stars == 1) "1 सितारा" else "$stars सितारे"), soft(0xFFFFB627), onSoft(0xFFB37800), onClick = { kid.go(Route.Progress()) })
+                    // no third "मेरी प्रगति" chip: both chips open it already, and in English it wrapped to a row of its own
                 }
             }
             // The four tools a child uses most, one tap each, on the first screen (they were below every subject card,
@@ -121,6 +130,24 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                 )
                 Row(Modifier.fillMaxWidth().enter(2), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     tools.forEach { t -> ToolTile(t, Modifier.weight(1f)) }
+                }
+            }
+            // Teaching at the right level (research point 2): until the short maths check is done, it is offered here.
+            if (kid.level == null && subjects.any { it.subject == "maths" }) item {
+                Spacer(Modifier.height(14.dp))
+                TapCard({ kid.go(Route.LevelCheck) }, Modifier.depth(RoundedCornerShape(24.dp), Color(0xFF00897B), 8.dp).fillMaxWidth(),
+                    brush = Brush.linearGradient(listOf(Color(0xFF00796B), Color(0xFF00897B))) /* white small text: 4.5:1 or more */, shape = RoundedCornerShape(24.dp),
+                    label = tr(lang, "Find my maths level", "मेरा गणित का स्तर जाँचो")) {
+                    Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("🎯", fontSize = 34.sp, modifier = Modifier.floating(2600, 4.dp, 4f))
+                        Spacer(Modifier.width(14.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(tr(lang, "Find my maths level", "मेरा गणित का स्तर जाँचो"), style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold, color = Color.White)
+                            Text(tr(lang, "2 minutes · so I teach from where you are", "2 मिनट · ताकि वहीं से पढ़ाऊँ जहाँ तुम हो"),
+                                style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.92f))
+                        }
+                    }
                 }
             }
             // Today's lesson: one big button for the day (review, the next lesson, its questions); it takes the place
@@ -145,16 +172,12 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     ContinueCard(s, ch, lang, Modifier.enter(2)) { act.chapter(s.packId, ch.no) }
                 }
             }
-            item { SpeakEnglishCard(lang, Modifier.enter(3).padding(top = 16.dp)) { kid.go(Route.English) } }
-            item {
-                WideCard(tr(lang, "My tasks", "मेरे काम"), tr(lang, "Today's lesson and your own to-do list", "आज का पाठ और अपनी टू-डू लिस्ट"),
-                    "✅", 0xFF00A884, Modifier.enter(3).padding(top = 12.dp)) { kid.go(Route.Todo) }
-            }
+            // Spoken English and the to-do list live in the बोलो and मेरा tabs; home keeps to study (UI point 16).
             item {
                 SectionTitle(tr(lang, "Your subjects", "तुम्हारे विषय"), Modifier.enter(3))
                 when {
                     !kid.loaded -> Box(Modifier.fillMaxWidth().height(120.dp))
-                    subjects.isEmpty() -> ComingSoon(p.classNo, lang) { act.askAnything() }
+                    subjects.isEmpty() -> ComingSoon(p.classNo, lang, onAsk = { act.askAnything() }, onChange = { pickClass = true })
                     else -> Grid(subjects) { s, m ->
                         // The bar is the whole subject (every chapter, as on the progress screen), not only the chapters begun:
                         // one finished chapter of eight is an eighth, not a full bar.
@@ -169,31 +192,6 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
         }
         StatusScrim()
         CelebrationHost(party)
-    }
-}
-
-/** "बोलकर English": spoken English practice (SpeakEnglish.kt) — a wide card in its own colour, with the day's idea. */
-@Composable
-private fun SpeakEnglishCard(lang: String, modifier: Modifier, onClick: () -> Unit) =
-    WideCard(tr(lang, "Learn English by speaking", "बोलकर English सीखो"),
-        tr(lang, "Listen and say · Hindi to English · talk with the phone", "सुनो और बोलो · हिंदी से English · फ़ोन से बातचीत"),
-        "🗣️", 0xFF1E88E5, modifier, onClick)
-
-/** A wide card in its own colour: emoji tile, title, one line, play arrow. */
-@Composable
-private fun WideCard(t: String, sub: String, emoji: String, tone: Long, modifier: Modifier, onClick: () -> Unit) {
-    TapCard(onClick, modifier.fillMaxWidth(), color = soft(tone), shape = RoundedCornerShape(24.dp), label = t) {
-        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(Color(tone)), contentAlignment = Alignment.Center) {
-                Text(emoji, fontSize = 28.sp)
-            }
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text(t, style = MaterialTheme.typography.titleMedium.fit(t), fontWeight = FontWeight.Bold, color = onSoft(tone))
-                Text(sub, style = MaterialTheme.typography.bodySmall.fit(sub), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Icon(Icons.Rounded.PlayArrow, null, tint = Color(tone), modifier = Modifier.size(30.dp))
-        }
     }
 }
 
@@ -218,18 +216,22 @@ private fun ToolTile(t: Tool, modifier: Modifier) {
 @Composable
 fun SubjectCard(s: KidSubject, lang: String, fraction: Float, stars: Int, modifier: Modifier, onClick: () -> Unit) {
     val st = s.style
-    TapCard(onClick, modifier.heightIn(min = 150.dp), brush = subjectBrush(st), shape = RoundedCornerShape(26.dp), label = s.title(lang)) {
+    val shape = RoundedCornerShape(26.dp)
+    // 2.5D: lifted on a shadow of its own colour; the big picture behind and the badge in front float at different
+    // speeds, so the card reads as layers
+    TapCard(onClick, modifier.depth(shape, Color(st.color)).heightIn(min = 150.dp), brush = subjectBrush(st), shape = shape, label = s.title(lang)) {
         Box(Modifier.fillMaxWidth()) {
             // The subject's picture again, big and faint, running off the corner.
-            SubjectIcon(st.key, Modifier.align(Alignment.BottomEnd).offset(x = 22.dp, y = 22.dp).size(100.dp), Color.White.copy(alpha = 0.13f))
+            SubjectIcon(st.key, Modifier.align(Alignment.BottomEnd).offset(x = 22.dp, y = 22.dp).floating(3400, 6.dp, 4f, phase = st.key.hashCode()).size(100.dp),
+                Color.White.copy(alpha = 0.13f))
             Column(Modifier.padding(16.dp)) {
-                Box(Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.25f)), contentAlignment = Alignment.Center) {
+                Box(Modifier.floating(2600, 3.dp, 0f, phase = st.key.hashCode() / 3).size(48.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.25f)), contentAlignment = Alignment.Center) {
                     SubjectIcon(st.key, Modifier.size(30.dp))
                 }
                 Spacer(Modifier.height(10.dp))
                 val name = s.name(lang)
                 Text(name, style = MaterialTheme.typography.titleLarge.fit(name), fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2)
-                val n = tr(lang, "${s.chapters.size} chapters", "${s.chapters.size} अध्याय") + if (stars > 0) "  ⭐ $stars" else ""
+                val n = tr(lang, if (s.chapters.size == 1) "1 chapter" else "${s.chapters.size} chapters", "${s.chapters.size} अध्याय") + if (stars > 0) "  ⭐ $stars" else ""
                 Text(n, style = MaterialTheme.typography.bodySmall.fit(n), color = Color.White.copy(alpha = 0.92f))
                 Spacer(Modifier.height(8.dp))
                 FillBar(fraction, Color.White, track = Color.White.copy(alpha = 0.3f), height = 6.dp)
@@ -246,7 +248,7 @@ private fun TodayCard(plan: TodayPlan.Plan, kid: KidViewModel, lang: String, mod
     val s = kid.subject((next ?: plan.steps.last()).packId) ?: return
     val st = s.style
     val white = Color.White
-    Box(modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(subjectBrush(st))) {
+    Box(modifier.fillMaxWidth().depth(RoundedCornerShape(28.dp), Color(st.color), 12.dp).clip(RoundedCornerShape(28.dp)).background(subjectBrush(st))) {
         // the subject's icon, large and faint, in the corner (as on the subject cards)
         SubjectIcon(st.key, Modifier.size(150.dp).align(Alignment.TopEnd).offset(x = 36.dp, y = (-24).dp).alpha(0.16f))
         Column(Modifier.fillMaxWidth().padding(18.dp)) {
@@ -320,7 +322,7 @@ private fun ContinueCard(s: KidSubject, ch: KidChapter, lang: String, modifier: 
 }
 
 @Composable
-private fun ComingSoon(cls: Int, lang: String, onAsk: () -> Unit) {
+private fun ComingSoon(cls: Int, lang: String, onAsk: () -> Unit, onChange: () -> Unit) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
         .background(Brush.linearGradient(listOf(soft(0xFF7C4DFF), soft(0xFFFFB627)))).padding(20.dp)) {
         Text("🚧", fontSize = 40.sp)
@@ -332,5 +334,24 @@ private fun ComingSoon(cls: Int, lang: String, onAsk: () -> Unit) {
         Text(b, style = MaterialTheme.typography.bodyMedium.fit(b))
         Spacer(Modifier.height(12.dp))
         BigButton("💬", tr(lang, "Ask anything", "कुछ भी पूछो"), onAsk)
+        Spacer(Modifier.height(10.dp))
+        BigButton("🎒", tr(lang, "Change class", "कक्षा बदलो"), onChange,
+            bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+/** The class grid in a bottom sheet, from the home screen's class pill. A pick saves at once and closes the sheet. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun ClassSheet(lang: String, kid: KidViewModel, onClose: () -> Unit) {
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onClose,
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).navigationBarsPadding()) {
+            val t = tr(lang, "Which class are you in?", "तुम किस कक्षा में हो?")
+            Text(t, style = MaterialTheme.typography.titleLarge.fit(t), fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 14.dp))
+            ClassGrid(lang, kid.profile.classNo, KidCatalog.classesWithPacks(kid.subjects), kid.loaded) {
+                kid.save(kid.profile.copy(classNo = it)); onClose()
+            }
+        }
     }
 }

@@ -1,5 +1,7 @@
 package ai.anulm.mobile
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -107,9 +109,9 @@ private object S {
     val demosSub = L("One demo per subject: book answers, a page scan, a copy check and the voice tutor, in Hindi and English. Our own short notes, offline.",
         "हर विषय का एक डेमो: किताब से जवाब, पेज स्कैन, कॉपी जाँच और आवाज़ वाला ट्यूटर, हिंदी और अंग्रेज़ी में। हमारे अपने छोटे नोट्स, ऑफ़लाइन।")
     val demo = L("demo", "डेमो")
-    val closeDemo = L("Close the demo", "डेमो बंद करें")
-    val demoVoice = L("Voice tutor", "आवाज़ से पूछें")
-    val close = L("Close", "बंद करें")
+    val closeDemo = L("Close the demo", "डेमो बंद करो")
+    val demoVoice = L("Voice tutor", "आवाज़ से पूछो")
+    val close = L("Close", "बंद करो")
     val studyHint = L("Ask a question…", "सवाल पूछो…")
     val studyHello = L("Let's study", "चलो पढ़ाई करें")
     val studyIntro = L("Ask by voice, in Hindi or English. Answers come from the book pack on this phone; when it is not sure, it says so.",
@@ -135,15 +137,16 @@ private object S {
     val stopped = L("Stopped", "रोका गया")
     val calc = L("Calculated exactly", "सटीक गणना")
     val listening = L("Listening… stops when you pause", "सुन रहा है… रुकते ही बंद हो जाएगा")
-    val hearing = L("Writing down what you said…", "आपकी बात लिख रहा है…")
-    val live = L("Talk hands-free", "बिना बटन बात करें")
-    val scanPage = L("Scan a book page", "किताब का पेज स्कैन करें")
+    // the chat a child sees speaks in तुम, like every kid screen (the formal करें/आपकी read like a bank app)
+    val hearing = L("Writing down what you said…", "तुम्हारी बात लिख रहा हूँ…")
+    val live = L("Talk hands-free", "बिना बटन बात करो")
+    val scanPage = L("Scan a book page", "किताब का पेज स्कैन करो")
     val checkCopy = L("Check my copy", "कॉपी जाँचें")
     val practiceQ = L("Practice question", "अभ्यास प्रश्न")
-    val readAloud = L("Read aloud practice", "पढ़कर सुनाइए")
-    val pageSet = L("Questions use your page", "सवाल आपके पेज से")
+    val readAloud = L("Read aloud practice", "बोलकर पढ़ो")
+    val pageSet = L("Questions use your page", "सवाल तुम्हारे पेज से")
     val clearPage = L("Stop using the page", "पेज हटाएँ")
-    val endLive = L("End hands-free talk", "बात खत्म करें")
+    val endLive = L("End hands-free talk", "बात खत्म करो")
     val liveListening = L("I'm listening — go ahead", "मैं सुन रहा हूँ — बोलो")
     val liveHearing = L("Got it, one moment…", "सुन लिया, एक पल…")
     val liveThinking = L("Thinking…", "सोच रहा हूँ…")
@@ -159,15 +162,15 @@ private object S {
     val deleteAll = L("Delete all chats", "सारी चैट मिटाएँ")
     val deleteAllQ = L("Delete every saved chat from this phone? This cannot be undone.", "इस फ़ोन से सारी सेव की हुई चैट मिटा दें? यह वापस नहीं होगा।")
     val delete = L("Delete", "मिटाएँ")
-    val cancel = L("Cancel", "रद्द करें")
+    val cancel = L("Cancel", "रद्द करो")
     val chooseModel = L("Choose model file", "मॉडल फ़ाइल चुनें")
     val photo = L("Add a photo", "फ़ोटो जोड़ें")
     val speak = L("Speak", "बोलें")
-    val send = L("Send", "भेजें")
+    val send = L("Send", "भेजो")
     val stop = L("Stop", "रोकें")
-    val stopListening = L("Stop listening", "सुनना बंद करें")
-    val copy = L("Copy", "कॉपी करें")
-    val share = L("Share", "शेयर करें")
+    val stopListening = L("Stop listening", "सुनना रोको")
+    val copy = L("Copy", "कॉपी करो")
+    val share = L("Share", "शेयर करो")
     val done = L("Done", "हो गया")
     val failed = L("Failed", "नहीं हुआ")
     val planTitle = L("I will do these %d things:", "मैं ये %d काम करूँगा:")
@@ -198,7 +201,7 @@ private object S {
     val toolOff = L("Turned off in agent settings", "एजेंट सेटिंग्स में बंद है")
     val overLimit = L("More steps than agent settings allow", "एजेंट सेटिंग्स की सीमा से ज़्यादा काम")
     val answerAgain = L("Answer again", "फिर से जवाब दें")
-    val editQ = L("Edit and ask again", "बदलकर फिर पूछें")
+    val editQ = L("Edit and ask again", "बदलकर फिर पूछो")
     val camera = L("Take a photo", "फ़ोटो खींचें")
     val gallery = L("From gallery", "गैलरी से")
     val noCamera = L("No camera app found", "कैमरा ऐप नहीं मिला")
@@ -344,13 +347,10 @@ fun AnuApp(vm: ChatViewModel, kidBar: (@Composable (@Composable RowScope.() -> U
         onTutorial = { showSettings = false; vm.openTutorial() })
 }
 
+/** The app's mark: अनु (the launcher icon's mascot, res drawable ic_anu_mark), not the old "अ" tile (19 Dec). */
 @Composable
 private fun Logo(size: Int = 38) {
-    Box(
-        Modifier.size(size.dp).clip(RoundedCornerShape((size * 0.32).dp))
-            .background(Brush.linearGradient(listOf(Brand.Indigo, Brand.Saffron))),
-        contentAlignment = Alignment.Center,
-    ) { Text("अ", color = Color.White, fontSize = (size * 0.5).sp, fontWeight = FontWeight.Bold) }
+    Image(painterResource(R.drawable.ic_anu_mark), contentDescription = null, modifier = Modifier.size(size.dp))
 }
 
 @Composable
@@ -429,8 +429,8 @@ internal fun LangToggle(lang: String, onLang: (String) -> Unit) {
 private fun LoadingView(lang: String, unpacking: ChatViewModel.Load.Unpacking? = null) {
     Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Logo(72)
-        Spacer(Modifier.height(24.dp))
+        Anu(AnuMood.THINK, Modifier.size(120.dp), lang)
+        Spacer(Modifier.height(16.dp))
         val hi = lang == "hi"
         Text(if (unpacking != null) (if (hi) "पहली बार तैयारी हो रही है" else "Getting ready the first time")
              else (if (hi) "तैयार हो रहा हूँ…" else "Getting ready…"), style = MaterialTheme.typography.titleLarge,
@@ -861,7 +861,17 @@ private fun AnswerView(m: ChatViewModel.Msg, uiLang: String, vm: ChatViewModel) 
                 a == null -> FreeCard(m.text, lang, streaming = true, stopped = false, glow = m.id to spoken)
                 a.kind == Assistant.Kind.CARD -> SafetyCard(a, lang)
                 a.kind == Assistant.Kind.READ -> ReadCard(a, lang, glow = m.id to spoken)
+                a.kind == Assistant.Kind.CALC && m.hidden -> HintCard(m.tutor!!, uiLang) { vm.reveal(m.id) }
                 a.kind == Assistant.Kind.CALC -> CalcCard(a, lang)
+                a.kind == Assistant.Kind.NOTE && m.choices.isNotEmpty() -> Column {
+                    NoteCard(a.text, glow = m.id to spoken)
+                    Spacer(Modifier.height(8.dp))
+                    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for ((key, label) in m.choices) androidx.compose.material3.FilledTonalButton({ vm.choose(m.id, key) }) { Text(label) }
+                    }
+                }
+                m.plan != null -> PlanCard(m.plan, lang)
                 a.kind == Assistant.Kind.NOTE -> NoteCard(a.text, glow = m.id to spoken)
                 a.kind == Assistant.Kind.LOOK -> FreeCard(a.text, lang, streaming = false, stopped = false, note = S.photoNote.of(lang), trust = Trust.PHOTO)
                 a.kind == Assistant.Kind.ACT -> ActionCards(m, lang, vm)
@@ -880,8 +890,8 @@ private fun Thinking(lang: String) {
     val t = rememberInfiniteTransition(label = "dots")
     Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            AnuBadge(small = true)
-            Spacer(Modifier.width(10.dp))
+            Anu(AnuMood.THINK, Modifier.size(44.dp), lang)
+            Spacer(Modifier.width(8.dp))
             for (i in 0 until 3) {
                 val alpha by t.animateFloat(0.25f, 1f, infiniteRepeatable(tween(500, delayMillis = i * 160), RepeatMode.Reverse), label = "d$i")
                 Box(Modifier.padding(end = 5.dp).size(8.dp).alpha(alpha).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
@@ -994,6 +1004,24 @@ private fun ReadCard(a: Assistant.Answer, lang: String, glow: Pair<Long, Speaker
             }
         }
         CallChips(src.text, lang, c.primary, c.onPrimary)
+    }
+}
+
+@Composable
+private fun HintCard(t: HintFirst.Tutor, lang: String, onReveal: () -> Unit) {
+    AnswerShell(Trust.CALC, lang) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            // अनु thinks along at first, and says "again" after a miss
+            Anu(if (t.tries > 0) AnuMood.OOPS else AnuMood.THINK, Modifier.size(56.dp), lang)
+            Spacer(Modifier.width(8.dp))
+            Text(tr(lang, "Try it yourself first ✍️", "पहले खुद करके देखो ✍️"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(t.hint, style = MaterialTheme.typography.bodyLarge)
+        Spacer(Modifier.height(6.dp))
+        Text(tr(lang, "Type your answer below.", "अपना जवाब नीचे लिखो।") + if (t.tries > 0) tr(lang, " (try ${t.tries + 1})", " (कोशिश ${t.tries + 1})") else "",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        androidx.compose.material3.TextButton(onReveal) { Text(tr(lang, "Show the answer", "हल दिखाओ")) }
     }
 }
 
@@ -1199,7 +1227,7 @@ internal fun NoteBar(text: String, onClose: (() -> Unit)? = null, action: String
         // UI point 89: one button that does the fix ("take the photo again", "open settings")
         if (action != null && onAction != null) FilledTonalButton(onClick = onAction, Modifier.padding(start = 6.dp).heightIn(min = 44.dp),
             contentPadding = PaddingValues(horizontal = 12.dp)) { Text(action, style = MaterialTheme.typography.labelLarge, maxLines = 2) }
-        if (onClose != null) IconButton(onClick = onClose, Modifier.size(36.dp)) { Icon(Icons.Rounded.Close, null, Modifier.size(18.dp), tint = ex.onCaution) }
+        if (onClose != null) IconButton(onClick = onClose, Modifier.size(48.dp)) { Icon(Icons.Rounded.Close, if (text.any { it in 'ऀ'..'ॿ' }) "बंद करो" else "Close", Modifier.size(18.dp), tint = ex.onCaution) }
     }
 }
 
@@ -1535,7 +1563,7 @@ private fun LivePanel(vm: ChatViewModel, lang: String) {
         Spacer(Modifier.height(20.dp))
         val title = label.of(lang)
         Text(title, style = MaterialTheme.typography.headlineSmall.fit(title), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-            modifier = Modifier.semantics { contentDescription = title })
+            modifier = Modifier.semantics { contentDescription = title; liveRegion = LiveRegionMode.Polite })   // "सुन रहा हूँ" → "सोच रहा हूँ" is announced
         if (state == "listening") {
             Spacer(Modifier.height(6.dp))
             Text(if (hi) "हिंदी या English में कुछ भी पूछो" else "Ask anything, in Hindi or English",
@@ -1814,7 +1842,7 @@ private fun DemoBar(vm: ChatViewModel, lang: String, onLearn: (String) -> Unit =
             Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("${SUBJECT_ICON[p.subject] ?: "📘"}  ${p.titleIn(lang)} · ${S.demo.of(lang)}", style = MaterialTheme.typography.labelLarge,
                     color = c.primary, modifier = Modifier.weight(1f))
-                IconButton(onClick = { vm.closeDemo() }, Modifier.size(32.dp)) { Icon(Icons.Rounded.Close, S.closeDemo.of(lang), Modifier.size(18.dp)) }
+                IconButton(onClick = { vm.closeDemo() }, Modifier.size(48.dp)) { Icon(Icons.Rounded.Close, S.closeDemo.of(lang), Modifier.size(18.dp)) }
             }
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AssistChip(onClick = { onLearn(p.id) }, enabled = idle, label = { Text(LS.learn.of(lang)) },

@@ -73,6 +73,24 @@ class StudyMemoryTest {
         assertEquals(0, StudyMemory(MemoryStore(file, now = { clock })).entries(true).let { it.first.size + it.second.size })
     }
 
+    @Test fun planAndParentNotesAreNotTheChilds() {
+        val m = memory()
+        m.reply("याद रखना कि मेरी परीक्षा 20 मार्च को है", hi = true)
+        m.store.upsert(MemoryStore.Kind.FACT, "plan", "Study plan: शनि: सीखो विज्ञान 2", mapOf("type" to "plan"), embedNow = false)
+        m.store.add(MemoryStore.Kind.FACT, "Gets nervous with fractions", mapOf("type" to ParentView.PARENT_TAG), embedNow = false)
+        assertEquals(listOf("मेरी परीक्षा 20 मार्च को है"), m.entries(true).first.map { it.text })
+        // the child's "who said what" never answers with a parent's note
+        assertNull(m.reply("Do I get nervous with fractions?", hi = false)?.takeIf { it.startsWith("You told me") })
+        // the child's wipe (screen or "सब भूल जाओ") keeps the plan and the notes; the parents' wipe takes all
+        assertEquals(1, m.forgetAll())
+        assertEquals(2, m.store.all(MemoryStore.Kind.FACT).size)
+        m.reply("याद रखना कि मेरा दोस्त रिया है", hi = true)
+        assertTrue(m.reply("सब कुछ भूल जाओ", hi = true)!!.contains("1"))
+        assertEquals(2, m.store.all(MemoryStore.Kind.FACT).size)
+        assertEquals(2, m.forgetAll(everything = true))
+        assertEquals(0, m.store.size())
+    }
+
     @Test fun diaryByDay() {
         val m = memory()
         clock -= day

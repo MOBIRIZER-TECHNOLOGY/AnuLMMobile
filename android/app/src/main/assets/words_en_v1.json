@@ -1,0 +1,568 @@
+{
+ "src": "anulm_written",
+ "licence": "Own work (AnuLM team), see edtech/licences.json",
+ "version": 1,
+ "about": "Everyday English words for Hindi-speaking children, by topic, with one example sentence each. Written by the team; no textbook text.",
+ "units": [
+  {
+   "id": "family",
+   "title": "Family",
+   "title_hi": "परिवार",
+   "emoji": "👨‍👩‍👧",
+   "words": [
+    {
+     "en": "mother",
+     "hi": "माँ",
+     "ex_en": "My mother cooks food.",
+     "ex_hi": "मेरी माँ खाना बनाती है।"
+    },
+    {
+     "en": "father",
+     "hi": "पिता",
+     "ex_en": "My father goes to work.",
+     "ex_hi": "मेरे पिता काम पर जाते हैं।"
+    },
+    {
+     "en": "brother",
+     "hi": "भाई",
+     "ex_en": "My brother plays cricket.",
+     "ex_hi": "मेरा भाई क्रिकेट खेलता है।"
+    },
+    {
+     "en": "sister",
+     "hi": "बहन",
+     "ex_en": "My sister reads a book.",
+     "ex_hi": "मेरी बहन किताब पढ़ती है।"
+    },
+    {
+     "en": "grandmother",
+     "hi": "दादी",
+     "ex_en": "My grandmother tells stories.",
+     "ex_hi": "मेरी दादी कहानियाँ सुनाती हैं।"
+    },
+    {
+     "en": "grandfather",
+     "hi": "दादा",
+     "ex_en": "My grandfather walks in the morning.",
+     "ex_hi": "मेरे दादा सुबह टहलते हैं।"
+    },
+    {
+     "en": "uncle",
+     "hi": "चाचा",
+     "ex_en": "My uncle lives in Patna.",
+     "ex_hi": "मेरे चाचा पटना में रहते हैं।"
+    },
+    {
+     "en": "friend",
+     "hi": "दोस्त",
+     "ex_en": "Ravi is my friend.",
+     "ex_hi": "रवि मेरा दोस्त है।"
+    }
+   ]
+  },
+  {
+   "id": "body",
+   "title": "Body",
+   "title_hi": "शरीर",
+   "emoji": "🖐️",
+   "words": [
+    {
+     "en": "head",
+     "hi": "सिर",
+     "ex_en": "I wear a cap on my head.",
+     "ex_hi": "मैं सिर पर टोपी पहनता हूँ।"
+    },
+    {
+     "en": "eye",
+     "hi": "आँख",
+     "ex_en": "I see with my eyes.",
+     "ex_hi": "मैं आँखों से देखता हूँ।"
+    },
+    {
+     "en": "ear",
+     "hi": "कान",
+     "ex_en": "I hear with my ears.",
+     "ex_hi": "मैं कानों से सुनता हूँ।"
+    },
+    {
+     "en": "nose",
+     "hi": "नाक",
+     "ex_en": "I smell with my nose.",
+     "ex_hi": "मैं नाक से सूँघता हूँ।"
+    },
+    {
+     "en": "mouth",
+     "hi": "मुँह",
+     "ex_en": "I eat with my mouth.",
+     "ex_hi": "मैं मुँह से खाता हूँ।"
+    },
+    {
+     "en": "hand",
+     "hi": "हाथ",
+     "ex_en": "Wash your hands before eating.",
+     "ex_hi": "खाने से पहले हाथ धोओ।"
+    },
+    {
+     "en": "leg",
+     "hi": "पैर",
+     "ex_en": "I run with my legs.",
+     "ex_hi": "मैं पैरों से दौड़ता हूँ।"
+    },
+    {
+     "en": "tooth",
+     "hi": "दाँत",
+     "ex_en": "Brush your teeth every day.",
+     "ex_hi": "रोज़ दाँत साफ़ करो।"
+    }
+   ]
+  },
+  {
+   "id": "colours",
+   "title": "Colours",
+   "title_hi": "रंग",
+   "emoji": "🎨",
+   "words": [
+    {
+     "en": "red",
+     "hi": "लाल",
+     "ex_en": "The apple is red.",
+     "ex_hi": "सेब लाल है।"
+    },
+    {
+     "en": "blue",
+     "hi": "नीला",
+     "ex_en": "The sky is blue.",
+     "ex_hi": "आसमान नीला है।"
+    },
+    {
+     "en": "green",
+     "hi": "हरा",
+     "ex_en": "The leaf is green.",
+     "ex_hi": "पत्ता हरा है।"
+    },
+    {
+     "en": "yellow",
+     "hi": "पीला",
+     "ex_en": "The banana is yellow.",
+     "ex_hi": "केला पीला है।"
+    },
+    {
+     "en": "white",
+     "hi": "सफ़ेद",
+     "ex_en": "Milk is white.",
+     "ex_hi": "दूध सफ़ेद है।"
+    },
+    {
+     "en": "black",
+     "hi": "काला",
+     "ex_en": "The crow is black.",
+     "ex_hi": "कौआ काला है।"
+    },
+    {
+     "en": "orange",
+     "hi": "नारंगी",
+     "ex_en": "The marigold is orange.",
+     "ex_hi": "गेंदे का फूल नारंगी है।"
+    },
+    {
+     "en": "pink",
+     "hi": "गुलाबी",
+     "ex_en": "Her dress is pink.",
+     "ex_hi": "उसकी पोशाक गुलाबी है।"
+    }
+   ]
+  },
+  {
+   "id": "numbers",
+   "title": "Numbers",
+   "title_hi": "गिनती",
+   "emoji": "🔢",
+   "words": [
+    {
+     "en": "one",
+     "hi": "एक",
+     "ex_en": "I have one pen.",
+     "ex_hi": "मेरे पास एक पेन है।"
+    },
+    {
+     "en": "two",
+     "hi": "दो",
+     "ex_en": "I have two hands.",
+     "ex_hi": "मेरे दो हाथ हैं।"
+    },
+    {
+     "en": "three",
+     "hi": "तीन",
+     "ex_en": "Three birds sit on the tree.",
+     "ex_hi": "पेड़ पर तीन चिड़ियाँ बैठी हैं।"
+    },
+    {
+     "en": "four",
+     "hi": "चार",
+     "ex_en": "A cow has four legs.",
+     "ex_hi": "गाय के चार पैर होते हैं।"
+    },
+    {
+     "en": "five",
+     "hi": "पाँच",
+     "ex_en": "I have five fingers on a hand.",
+     "ex_hi": "मेरे एक हाथ में पाँच उँगलियाँ हैं।"
+    },
+    {
+     "en": "six",
+     "hi": "छह",
+     "ex_en": "I am in class six.",
+     "ex_hi": "मैं कक्षा छह में हूँ।"
+    },
+    {
+     "en": "seven",
+     "hi": "सात",
+     "ex_en": "A week has seven days.",
+     "ex_hi": "एक हफ़्ते में सात दिन होते हैं।"
+    },
+    {
+     "en": "ten",
+     "hi": "दस",
+     "ex_en": "I can count to ten.",
+     "ex_hi": "मैं दस तक गिन सकता हूँ।"
+    }
+   ]
+  },
+  {
+   "id": "school",
+   "title": "School",
+   "title_hi": "स्कूल",
+   "emoji": "🏫",
+   "words": [
+    {
+     "en": "book",
+     "hi": "किताब",
+     "ex_en": "Open your book.",
+     "ex_hi": "अपनी किताब खोलो।"
+    },
+    {
+     "en": "pencil",
+     "hi": "पेंसिल",
+     "ex_en": "I write with a pencil.",
+     "ex_hi": "मैं पेंसिल से लिखता हूँ।"
+    },
+    {
+     "en": "teacher",
+     "hi": "शिक्षक",
+     "ex_en": "Our teacher is kind.",
+     "ex_hi": "हमारे शिक्षक दयालु हैं।"
+    },
+    {
+     "en": "bag",
+     "hi": "बस्ता",
+     "ex_en": "My bag is heavy.",
+     "ex_hi": "मेरा बस्ता भारी है।"
+    },
+    {
+     "en": "class",
+     "hi": "कक्षा",
+     "ex_en": "Our class starts at nine.",
+     "ex_hi": "हमारी कक्षा नौ बजे शुरू होती है।"
+    },
+    {
+     "en": "lesson",
+     "hi": "पाठ",
+     "ex_en": "Read the lesson again.",
+     "ex_hi": "पाठ फिर से पढ़ो।"
+    },
+    {
+     "en": "question",
+     "hi": "सवाल",
+     "ex_en": "I have a question.",
+     "ex_hi": "मेरा एक सवाल है।"
+    },
+    {
+     "en": "answer",
+     "hi": "जवाब",
+     "ex_en": "Write the answer in your copy.",
+     "ex_hi": "जवाब अपनी कॉपी में लिखो।"
+    }
+   ]
+  },
+  {
+   "id": "food",
+   "title": "Food",
+   "title_hi": "खाना",
+   "emoji": "🍚",
+   "words": [
+    {
+     "en": "rice",
+     "hi": "चावल",
+     "ex_en": "We eat rice and dal.",
+     "ex_hi": "हम चावल और दाल खाते हैं।"
+    },
+    {
+     "en": "bread",
+     "hi": "रोटी",
+     "ex_en": "Mother makes bread.",
+     "ex_hi": "माँ रोटी बनाती है।"
+    },
+    {
+     "en": "water",
+     "hi": "पानी",
+     "ex_en": "Drink clean water.",
+     "ex_hi": "साफ़ पानी पियो।"
+    },
+    {
+     "en": "milk",
+     "hi": "दूध",
+     "ex_en": "I drink milk at night.",
+     "ex_hi": "मैं रात को दूध पीता हूँ।"
+    },
+    {
+     "en": "fruit",
+     "hi": "फल",
+     "ex_en": "Eat a fruit every day.",
+     "ex_hi": "रोज़ एक फल खाओ।"
+    },
+    {
+     "en": "vegetable",
+     "hi": "सब्ज़ी",
+     "ex_en": "Spinach is a green vegetable.",
+     "ex_hi": "पालक एक हरी सब्ज़ी है।"
+    },
+    {
+     "en": "salt",
+     "hi": "नमक",
+     "ex_en": "Add a little salt.",
+     "ex_hi": "थोड़ा नमक डालो।"
+    },
+    {
+     "en": "sugar",
+     "hi": "चीनी",
+     "ex_en": "Tea has sugar in it.",
+     "ex_hi": "चाय में चीनी होती है।"
+    }
+   ]
+  },
+  {
+   "id": "animals",
+   "title": "Animals",
+   "title_hi": "जानवर",
+   "emoji": "🐘",
+   "words": [
+    {
+     "en": "cow",
+     "hi": "गाय",
+     "ex_en": "The cow gives milk.",
+     "ex_hi": "गाय दूध देती है।"
+    },
+    {
+     "en": "dog",
+     "hi": "कुत्ता",
+     "ex_en": "The dog guards the house.",
+     "ex_hi": "कुत्ता घर की रखवाली करता है।"
+    },
+    {
+     "en": "cat",
+     "hi": "बिल्ली",
+     "ex_en": "The cat drinks milk.",
+     "ex_hi": "बिल्ली दूध पीती है।"
+    },
+    {
+     "en": "horse",
+     "hi": "घोड़ा",
+     "ex_en": "The horse runs fast.",
+     "ex_hi": "घोड़ा तेज़ दौड़ता है।"
+    },
+    {
+     "en": "elephant",
+     "hi": "हाथी",
+     "ex_en": "The elephant is very big.",
+     "ex_hi": "हाथी बहुत बड़ा होता है।"
+    },
+    {
+     "en": "bird",
+     "hi": "चिड़िया",
+     "ex_en": "The bird sings in the morning.",
+     "ex_hi": "चिड़िया सुबह गाती है।"
+    },
+    {
+     "en": "fish",
+     "hi": "मछली",
+     "ex_en": "The fish lives in water.",
+     "ex_hi": "मछली पानी में रहती है।"
+    },
+    {
+     "en": "goat",
+     "hi": "बकरी",
+     "ex_en": "The goat eats grass.",
+     "ex_hi": "बकरी घास खाती है।"
+    }
+   ]
+  },
+  {
+   "id": "days",
+   "title": "Days and time",
+   "title_hi": "दिन और समय",
+   "emoji": "📅",
+   "words": [
+    {
+     "en": "Monday",
+     "hi": "सोमवार",
+     "ex_en": "School opens on Monday.",
+     "ex_hi": "सोमवार को स्कूल खुलता है।"
+    },
+    {
+     "en": "Sunday",
+     "hi": "रविवार",
+     "ex_en": "Sunday is a holiday.",
+     "ex_hi": "रविवार को छुट्टी होती है।"
+    },
+    {
+     "en": "today",
+     "hi": "आज",
+     "ex_en": "Today is a sunny day.",
+     "ex_hi": "आज धूप वाला दिन है।"
+    },
+    {
+     "en": "tomorrow",
+     "hi": "कल (आने वाला)",
+     "ex_en": "Tomorrow we have a test.",
+     "ex_hi": "कल हमारी परीक्षा है।"
+    },
+    {
+     "en": "yesterday",
+     "hi": "कल (बीता हुआ)",
+     "ex_en": "Yesterday it rained.",
+     "ex_hi": "कल बारिश हुई थी।"
+    },
+    {
+     "en": "morning",
+     "hi": "सुबह",
+     "ex_en": "I wake up in the morning.",
+     "ex_hi": "मैं सुबह उठता हूँ।"
+    },
+    {
+     "en": "night",
+     "hi": "रात",
+     "ex_en": "We sleep at night.",
+     "ex_hi": "हम रात को सोते हैं।"
+    },
+    {
+     "en": "week",
+     "hi": "हफ़्ता",
+     "ex_en": "A week has seven days.",
+     "ex_hi": "एक हफ़्ते में सात दिन होते हैं।"
+    }
+   ]
+  },
+  {
+   "id": "feelings",
+   "title": "Feelings",
+   "title_hi": "भावनाएँ",
+   "emoji": "😊",
+   "words": [
+    {
+     "en": "happy",
+     "hi": "ख़ुश",
+     "ex_en": "I am happy today.",
+     "ex_hi": "मैं आज ख़ुश हूँ।"
+    },
+    {
+     "en": "sad",
+     "hi": "उदास",
+     "ex_en": "He is sad.",
+     "ex_hi": "वह उदास है।"
+    },
+    {
+     "en": "angry",
+     "hi": "गुस्सा",
+     "ex_en": "Do not be angry.",
+     "ex_hi": "गुस्सा मत करो।"
+    },
+    {
+     "en": "tired",
+     "hi": "थका हुआ",
+     "ex_en": "I am tired after play.",
+     "ex_hi": "खेलने के बाद मैं थका हुआ हूँ।"
+    },
+    {
+     "en": "hungry",
+     "hi": "भूखा",
+     "ex_en": "I am hungry.",
+     "ex_hi": "मुझे भूख लगी है।"
+    },
+    {
+     "en": "afraid",
+     "hi": "डरा हुआ",
+     "ex_en": "The child is afraid of the dark.",
+     "ex_hi": "बच्चा अँधेरे से डरा हुआ है।"
+    },
+    {
+     "en": "proud",
+     "hi": "गर्व",
+     "ex_en": "I am proud of my work.",
+     "ex_hi": "मुझे अपने काम पर गर्व है।"
+    },
+    {
+     "en": "kind",
+     "hi": "दयालु",
+     "ex_en": "Be kind to animals.",
+     "ex_hi": "जानवरों के साथ दयालु रहो।"
+    }
+   ]
+  },
+  {
+   "id": "actions",
+   "title": "Actions",
+   "title_hi": "काम के शब्द",
+   "emoji": "🏃",
+   "words": [
+    {
+     "en": "eat",
+     "hi": "खाना",
+     "ex_en": "I eat an apple.",
+     "ex_hi": "मैं एक सेब खाता हूँ।"
+    },
+    {
+     "en": "drink",
+     "hi": "पीना",
+     "ex_en": "Drink your milk.",
+     "ex_hi": "अपना दूध पियो।"
+    },
+    {
+     "en": "read",
+     "hi": "पढ़ना",
+     "ex_en": "I read every day.",
+     "ex_hi": "मैं रोज़ पढ़ता हूँ।"
+    },
+    {
+     "en": "write",
+     "hi": "लिखना",
+     "ex_en": "Write your name.",
+     "ex_hi": "अपना नाम लिखो।"
+    },
+    {
+     "en": "run",
+     "hi": "दौड़ना",
+     "ex_en": "We run in the field.",
+     "ex_hi": "हम मैदान में दौड़ते हैं।"
+    },
+    {
+     "en": "sleep",
+     "hi": "सोना",
+     "ex_en": "Babies sleep a lot.",
+     "ex_hi": "छोटे बच्चे बहुत सोते हैं।"
+    },
+    {
+     "en": "play",
+     "hi": "खेलना",
+     "ex_en": "Let us play together.",
+     "ex_hi": "चलो साथ खेलें।"
+    },
+    {
+     "en": "speak",
+     "hi": "बोलना",
+     "ex_en": "Speak slowly and clearly.",
+     "ex_hi": "धीरे और साफ़ बोलो।"
+    }
+   ]
+  }
+ ]
+}

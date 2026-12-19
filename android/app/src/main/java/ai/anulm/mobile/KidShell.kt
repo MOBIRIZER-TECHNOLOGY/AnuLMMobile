@@ -69,16 +69,19 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
     // another class's book that happens to share a word.
     LaunchedEffect(kid.profile.classNo, kid.subjects, kid.loaded) {
         if (kid.loaded && !kid.devChat) vm.setClassPacks(kid.classSubjects.map { it.packId }.toSet().ifEmpty { kid.subjects.map { it.packId }.toSet() }.ifEmpty { null })
+        vm.setPackClass(if (kid.devChat) null else kid.profile.classNo)
     }
 
     LaunchedEffect(kid.profile.readAloud, kid.devChat) { vm.readAloud = kid.profile.readAloud && !kid.devChat }
+    LaunchedEffect(kid.profile.learnStyle, kid.devChat) { vm.learnStyle = if (kid.devChat) LearnStyle.FULL else kid.profile.learnStyle }
     LaunchedEffect(kid.profile.voiceSpeed, kid.profile.classNo) { vm.speaker.rate = kid.profile.speechRate() }
 
     val actions = remember(vm, kid) { KidActions(vm, kid) { pending = it } }
     // a screen read aloud by "फिर सुनाओ" stops when the child goes to another screen
     LaunchedEffect(nav.top) { if (vm.speaker.speaking == SCREEN_SPEECH) vm.speaker.stop() }
     // A Surface, so every text gets the theme's colour on the dark theme too (not black on dark).
-    androidx.compose.runtime.CompositionLocalProvider(LocalReplay provides vm.speaker) {
+    val goHome: (() -> Unit)? = if (NavState.depth(nav.top) >= 2 && !kid.devChat) { { vm.speaker.stop(); kid.go(Route.Home) } } else null
+    androidx.compose.runtime.CompositionLocalProvider(LocalReplay provides vm.speaker, LocalGoHome provides goHome) {
     androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
       Column(Modifier.fillMaxSize()) {
         AnimatedContent(modifier = Modifier.weight(1f), targetState = nav.top, label = "kid-nav", transitionSpec = {
@@ -98,8 +101,12 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
                 is Route.Progress -> ProgressScreen(vm, kid, r.packId)
                 Route.Settings -> SettingsScreen(vm, kid)
                 Route.Memory -> MemoryScreen(vm, kid)
+                Route.Parents -> ParentsScreen(vm, kid)
+                Route.Reading -> ReadingScreen(vm, kid)
                 Route.English -> EnglishScreen(vm, kid)
                 Route.Todo -> TodoScreen(vm, kid)
+                Route.LevelCheck -> LevelCheckScreen(vm, kid, actions)
+                is Route.Words -> if (r.topic == null) WordTopicsScreen(vm, kid) else WordQuizScreen(vm, kid, r.topic)
                 Route.Chat -> ChatPlace(vm, kid)
                 is Route.Learn -> NeedsPack(vm, kid, r.packId) {
                     LearnScreen(vm, r.packId, r.no, lang, onClose = { kid.back() }, onPractice = { kid.replace(Route.Practice(r.packId, r.no)) },
@@ -113,6 +120,9 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
         // the four bottom tabs (UI point 8), on the four tab screens only: deeper screens keep the whole height
         if (nav.top in NavState.TABS && !kid.devChat) KidTabBar(nav.top, lang) { r -> vm.speaker.stop(); kid.tab(r) }
       }
+      // first-run tour over the home screen, then the opening over everything on a cold start (Welcome.kt)
+      if (kid.showTour && nav.top == Route.Home) KidTour(lang) { kid.tourDone() }
+      if (!kid.splashDone && !kid.devChat) AppSplash(kid.loaded, lang) { kid.splashDone = true }
     }
     }
 }
@@ -180,7 +190,7 @@ object KidSuggest {
             }
             return chs.take(4).map { explain(it.title(lang)) }
         }
-        return kid.classSubjects.ifEmpty { kid.subjects }.mapNotNull { s -> s.chapters.firstOrNull()?.let { ch -> ch.topics(lang).firstOrNull()?.let { about(it) } ?: explain(ch.title(lang)) } }.take(4)
+        return listOf(tr(lang, "Make my plan", "मेरा प्लान बनाओ")) + kid.classSubjects.ifEmpty { kid.subjects }.mapNotNull { s -> s.chapters.firstOrNull()?.let { ch -> ch.topics(lang).firstOrNull()?.let { about(it) } ?: explain(ch.title(lang)) } }.take(4)
     }
 }
 

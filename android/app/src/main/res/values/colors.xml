@@ -2,6 +2,7 @@
 <resources>
     <!-- The window behind Compose and the splash: the same as the Compose background (Theme.kt). -->
     <color name="anulm_background">#FFFFF9F1</color>
+    <color name="anulm_splash">#FF2A2F7A</color>
     <color name="anulm_primary">#FF26337A</color>
     <!-- Brand palette (Brand.kt, docs/BRANDING.md). -->
     <color name="brand_indigo">#FF26337A</color>

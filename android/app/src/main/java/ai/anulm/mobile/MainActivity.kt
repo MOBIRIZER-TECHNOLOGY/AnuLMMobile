@@ -23,6 +23,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Local crash log (CrashLog.kt): stack trace only, in private files; a note on the next start.
         CrashLog.install(applicationContext)
+        // On-device event log (:anulm-study): records a crash too, then hands it to CrashLog's handler.
+        ai.anulm.study.DeviceEvents.get(applicationContext)
         if (savedInstanceState == null && CrashLog.takePending(this)) android.widget.Toast.makeText(this,
             if (resources.configuration.locales[0].language == "hi") "पिछली बार ऐप अचानक बंद हो गया था। माफ़ करना!"
             else "AnuLM closed unexpectedly last time. Sorry!", android.widget.Toast.LENGTH_LONG).show()
@@ -59,6 +61,8 @@ class MainActivity : ComponentActivity() {
         // Debug only: `--es lang hi|en` sets the screen language first (screenshots of both).
         if (dev && savedInstanceState == null) intent.getStringExtra("lang")?.takeIf { it == "hi" || it == "en" }?.let { vm.lang = it }
         if (dev && savedInstanceState == null) intent.getStringExtra("kid")?.let { kid.debugOpen(it) }
+        // Debug only: `--es readwav <file>` (in the external files folder) is read by the reading meter instead of the mic.
+        if (dev) intent.getStringExtra("readwav")?.let { vm.meterWav = java.io.File(getExternalFilesDir(null), it) }
         when {
             bench != null -> Executors.newSingleThreadExecutor().execute {
                 DevTools.benchmark(this, bench, intent.getIntExtra("threads", 0)) }
@@ -78,10 +82,13 @@ class MainActivity : ComponentActivity() {
         // Debug only: --ef fontscale 2.0 draws the app at 200% text, for the accessibility check
         // (some phones do not let adb change the system font size).
         val fontScale = if (dev) intent.getFloatExtra("fontscale", 0f) else 0f
+        val small = Lite.deviceIsSmall(this)
         setContent { AnuTheme(vm.lang, if (kid.devChat) Profile.LOOK_PHONE else kid.profile.look) {
+          androidx.compose.runtime.CompositionLocalProvider(LocalLite provides Lite.on(kid.profile.effects, small)) {
             if (fontScale > 0f) androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides
                 androidx.compose.ui.unit.Density(androidx.compose.ui.platform.LocalDensity.current.density, fontScale)) { KidApp(vm, kid) }
             else KidApp(vm, kid)
+          }
         } }
     }
 

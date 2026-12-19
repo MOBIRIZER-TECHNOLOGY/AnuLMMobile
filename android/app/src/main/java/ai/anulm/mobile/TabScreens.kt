@@ -28,7 +28,7 @@ fun KidTabBar(top: Route, lang: String, onTab: (Route) -> Unit) {
     val tabs = listOf(
         Triple(Route.Home, Icons.Rounded.MenuBook, tr(lang, "Learn", "पढ़ो")),
         Triple(Route.Check, Icons.Rounded.FactCheck, tr(lang, "Check", "जाँचो")),
-        Triple(Route.English, Icons.Rounded.RecordVoiceOver, tr(lang, "Speak", "बोलो")),
+        Triple(Route.English, Icons.Rounded.RecordVoiceOver, tr(lang, "Language", "भाषा")),
         Triple(Route.Me, Icons.Rounded.Face, tr(lang, "Me", "मेरा")),
     )
     NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
@@ -45,7 +45,7 @@ fun CheckScreen(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
     Column(Modifier.fillMaxSize()) {
         KidTopBar(tr(lang, "Check", "जाँचो"), lang, onBack = null, icon = Icons.Rounded.FactCheck,
             say = tr(lang, "Check. Take a photo of your copy and every line is checked. Or scan a book page, or check an answer sheet.",
-                "जाँचो। अपनी कॉपी की फ़ोटो लो, हर लाइन जँचेगी। या किताब का पेज स्कैन करो, या उत्तर पुस्तिका जँचवाओ।"))
+                "जाँचो। अपनी कॉपी की फ़ोटो लो, हर लाइन जँचेगी। या किताब का पेज स्कैन करो, या टेस्ट पेपर हल करके जँचवाओ।"))
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 24.dp)) {
             item {
                 HeroButton(Icons.Rounded.PhotoCamera, tr(lang, "Check my copy", "कॉपी जाँचो"),
@@ -56,7 +56,7 @@ fun CheckScreen(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     tr(lang, "Read it aloud, ask about it", "सुनो और उस पर सवाल पूछो"), 0xFF00838F, Modifier.enter(1)) { act.chatTool("scan") }
             }
             if (subjects.isNotEmpty()) {
-                item { SectionTitle(tr(lang, "Check an answer sheet", "उत्तर पुस्तिका जँचवाओ")) }
+                item { SectionTitle(tr(lang, "Test papers: solve, then get them checked", "टेस्ट पेपर: हल करो, फिर जँचवाओ")) }
                 items(subjects, key = { it.packId }) { s ->
                     HubRow(Icons.Rounded.Assignment, s.title(lang), tr(lang, "Board-style questions, marks like the exam", "बोर्ड जैसे सवाल, परीक्षा जैसे अंक"),
                         s.style.color, Modifier.padding(bottom = 10.dp)) { act.sheet(s.packId) }
@@ -93,10 +93,10 @@ fun MeScreen(vm: ChatViewModel, kid: KidViewModel) {
                 HubRow(Icons.Rounded.Checklist, tr(lang, "My tasks", "मेरे काम"), tr(lang, "Homework and reminders", "गृहकार्य और याद दिलाना"),
                     0xFF00A884, Modifier.enter(2)) { kid.go(Route.Todo) }
                 Spacer(Modifier.height(10.dp))
-                HubRow(Icons.Rounded.Psychology, tr(lang, "What I remember", "मुझे क्या याद है"), tr(lang, "See it, delete it", "देखो, मिटाओ"),
+                HubRow(Icons.Rounded.Psychology, tr(lang, "What Anu remembers", "अनु को क्या याद है"), tr(lang, "See it, delete it", "देखो, मिटाओ"),
                     0xFFEF6C00, Modifier.enter(3)) { kid.go(Route.Memory) }
                 Spacer(Modifier.height(10.dp))
-                HubRow(Icons.Rounded.Settings, tr(lang, "Settings", "सेटिंग"), tr(lang, "Name, class, language, voice", "नाम, कक्षा, भाषा, आवाज़"),
+                HubRow(Icons.Rounded.Settings, tr(lang, "Settings", "सेटिंग्स"), tr(lang, "Name, class, language, voice", "नाम, कक्षा, भाषा, आवाज़"),
                     0xFF546E7A, Modifier.enter(4)) { kid.go(Route.Settings) }
             }
         }
@@ -106,9 +106,9 @@ fun MeScreen(vm: ChatViewModel, kid: KidViewModel) {
 /** A big full-width button for the one main job of a screen: icon in a circle, a big word, a line under it. */
 @Composable
 fun HeroButton(icon: ImageVector, title: String, sub: String, color: Long, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    TapCard(onClick, modifier.fillMaxWidth(), color = Color(color), shape = RoundedCornerShape(26.dp), label = title) {
+    TapCard(onClick, modifier.depth(RoundedCornerShape(26.dp), Color(color)).fillMaxWidth(), color = Color(color), shape = RoundedCornerShape(26.dp), label = title) {
         Row(Modifier.heightIn(min = 112.dp).padding(horizontal = 20.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(68.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
+            Box(Modifier.floating(2800, 3.dp, 3f).size(68.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
                 Icon(icon, null, tint = Color.White, modifier = Modifier.size(38.dp))
             }
             Spacer(Modifier.width(16.dp))

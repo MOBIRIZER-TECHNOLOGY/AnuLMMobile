@@ -1,5 +1,7 @@
 package ai.anulm.mobile
 
+import ai.anulm.study.DeviceEvents
+import ai.anulm.study.EventsView
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -10,6 +12,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -36,6 +40,8 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -49,9 +55,15 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
     var name by remember { mutableStateOf(p.name) }
     val focus = LocalFocusManager.current
     fun save(np: Profile) = kid.save(np)
+    var activity by remember { mutableStateOf(false) }
+    if (activity) {
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        EventsView(DeviceEvents.get(ctx).file, lang, onClose = { activity = false }, onShare = { shareActivity(ctx, lang) })
+        return
+    }
 
     Column(Modifier.fillMaxSize()) {
-        KidTopBar(tr(lang, "Settings", "सेटिंग"), lang, onBack = { save(kid.profile.copy(name = name)); kid.back() }, icon = androidx.compose.material.icons.Icons.Rounded.Settings)
+        KidTopBar(tr(lang, "Settings", "सेटिंग्स"), lang, onBack = { save(kid.profile.copy(name = name)); kid.back() }, icon = androidx.compose.material.icons.Icons.Rounded.Settings)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 AvatarBubble(p.avatar, 72.dp, lang = lang)
@@ -72,9 +84,20 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
             Choice(listOf(Profile.LOOK_BRIGHT to tr(lang, "☀️ Bright", "☀️ उजला"), Profile.LOOK_DARK to tr(lang, "🌙 Dark", "🌙 गहरा"),
                 Profile.LOOK_PHONE to tr(lang, "📱 Phone", "📱 फ़ोन जैसा")), p.look) { save(kid.profile.copy(look = it, name = name)) }
 
+            SectionTitle(tr(lang, "Effects", "चमक-दमक"))
+            Choice(listOf(Lite.AUTO to tr(lang, "📱 Auto", "📱 अपने-आप"), Lite.OFF to tr(lang, "✨ Full", "✨ पूरी"),
+                Lite.ON to tr(lang, "🍃 Lite", "🍃 हल्की")), p.effects) { save(kid.profile.copy(effects = it, name = name)) }
+            val en = tr(lang, "Lite: no moving pictures or shadows, for slow phones. Auto picks it on phones under 3 GB.",
+                "हल्की: चलती तस्वीरें और परछाईं बंद, धीमे फ़ोन के लिए। अपने-आप 3 GB से कम वाले फ़ोन पर इसे चुनता है।")
+            Text(en, style = MaterialTheme.typography.bodySmall.fit(en), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+
             SectionTitle(tr(lang, "Read answers aloud", "जवाब बोलकर सुनाओ"))
             Choice(listOf("on" to tr(lang, "🔊 Always", "🔊 हमेशा"), "off" to tr(lang, "Only when I speak", "जब मैं बोलूँ")),
                 if (p.readAloud) "on" else "off") { save(kid.profile.copy(readAloud = it == "on", name = name)) }
+
+            SectionTitle(tr(lang, "How I like answers", "जवाब कैसे चाहिए"))
+            Choice(listOf(LearnStyle.FULL to tr(lang, "📖 Full", "📖 पूरा"), LearnStyle.SHORT to tr(lang, "⚡ Short", "⚡ छोटा"),
+                LearnStyle.STEPS to tr(lang, "🪜 Steps", "🪜 कदम-कदम")), p.learnStyle) { save(kid.profile.copy(learnStyle = it, name = name)) }
 
             SectionTitle(tr(lang, "Voice speed", "आवाज़ की रफ़्तार"))
             Choice(listOf(Profile.SPEED_SLOW to tr(lang, "🐢 Slow", "🐢 धीमी"), Profile.SPEED_NORMAL to tr(lang, "Normal", "सामान्य"),
@@ -85,28 +108,58 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
                 vm.speaker.speak(SCREEN_SPEECH, tr(lang, "I will read like this.", "मैं ऐसे पढ़कर सुनाऊँगा।"), lang)
             }
 
+            SectionTitle(tr(lang, "Study reminder", "पढ़ाई की याद"))
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            fun remind(on: Boolean) { save(kid.profile.copy(studyReminder = on, name = name)); StudyReminder.sync(ctx, on) }
+            val ask = androidx.activity.compose.rememberLauncherForActivityResult(
+                androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted -> remind(granted) }
+            Choice(listOf("on" to tr(lang, "🔔 5 pm daily", "🔔 रोज़ शाम 5 बजे"), "off" to tr(lang, "Off", "बंद")),
+                if (p.studyReminder) "on" else "off") { v ->
+                val needsAsk = v == "on" && android.os.Build.VERSION.SDK_INT >= 33 && androidx.core.content.ContextCompat.checkSelfPermission(ctx,
+                    android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                if (needsAsk) ask.launch(android.Manifest.permission.POST_NOTIFICATIONS) else remind(v == "on")
+            }
+            val rn = tr(lang, "Only on days you have not studied yet.", "सिर्फ़ उन दिनों जब तुमने अभी पढ़ाई नहीं की।")
+            Text(rn, style = MaterialTheme.typography.bodySmall.fit(rn), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+
             SectionTitle(tr(lang, "Board", "बोर्ड"))
             Choice(listOf(Profile.BOARD_CBSE to "CBSE", Profile.BOARD_BIHAR to tr(lang, "Bihar Board", "बिहार बोर्ड")), p.board) { save(kid.profile.copy(board = it, name = name)) }
 
             SectionTitle(tr(lang, "Class", "कक्षा"))
-            val ready = KidCatalog.classesWithPacks(kid.subjects)
-            Choice(Profile.CLASSES.map { it.toString() to (if (it in ready) "$it" else "$it ⏳") }, p.classNo.toString()) {
-                save(kid.profile.copy(classNo = it.toInt(), name = name))
-            }
-            val soon = tr(lang, "⏳ = chapters coming soon; you can still ask anything.", "⏳ = अध्याय जल्द आएँगे; तब भी कुछ भी पूछ सकते हो।")
-            Text(soon, style = MaterialTheme.typography.bodySmall.fit(soon), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+            ClassGrid(lang, p.classNo, KidCatalog.classesWithPacks(kid.subjects), kid.loaded) { save(kid.profile.copy(classNo = it, name = name)) }
 
             SectionTitle(tr(lang, "More", "और"))
+            BigButton("👪", tr(lang, "For grown-ups", "बड़ों के लिए"), { save(kid.profile.copy(name = name)); kid.go(Route.Parents) },
+                bg = soft(0xFF00897B), fg = onSoft(0xFF00897B),
+                sub = tr(lang, "What the app knows about your child: see, add, change, remove.", "ऐप बच्चे के बारे में क्या जानता है: देखें, जोड़ें, बदलें, हटाएँ।"))
+            Spacer(Modifier.height(10.dp))
             BigButton("🧠", tr(lang, "What I remember", "मुझे क्या याद है"), { save(kid.profile.copy(name = name)); kid.go(Route.Memory) },
                 bg = soft(0xFF7E57C2), fg = onSoft(0xFF7E57C2),
                 sub = tr(lang, "See and delete what you told me and your study diary.", "तुम्हारी बताई बातें और पढ़ाई की डायरी देखो और मिटाओ।"))
+            Spacer(Modifier.height(10.dp))
+            BigButton("📋", tr(lang, "Activity on this phone", "इस फ़ोन की गतिविधि"), { save(kid.profile.copy(name = name)); activity = true },
+                bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface,
+                sub = tr(lang, "What the app did: class, chapters, timings. Not your questions.", "ऐप ने क्या किया: कक्षा, अध्याय, समय। तुम्हारे सवाल नहीं।"))
+            Spacer(Modifier.height(10.dp))
+            BigButton("🧭", tr(lang, "Tour of the app", "ऐप का टूर"), { save(kid.profile.copy(name = name)); kid.go(Route.Home); kid.showTour = true },
+                bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface,
+                sub = tr(lang, "What each tab at the bottom is for.", "नीचे के हर टैब में क्या है।"))
             Spacer(Modifier.height(10.dp))
             BigButton("👋", tr(lang, "Show the welcome again", "स्वागत फिर से दिखाओ"), { save(kid.profile.copy(name = name)); kid.redoOnboarding() },
                 bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface,
                 sub = tr(lang, "Nothing is deleted: stars and progress stay.", "कुछ नहीं मिटता: सितारे और प्रगति बने रहते हैं।"))
             Spacer(Modifier.height(10.dp))
-            BigButton("🔒", tr(lang, "Everything stays on this phone", "सब कुछ इसी फ़ोन पर रहता है"), {}, bg = soft(0xFF43A047), fg = onSoft(0xFF43A047),
-                sub = tr(lang, "Your name, buddy, questions and progress are never sent anywhere.", "तुम्हारा नाम, साथी, सवाल और प्रगति कहीं नहीं भेजे जाते।"))
+            // information, not a button: a card that looked tappable but did nothing
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(soft(0xFF43A047)).padding(horizontal = 18.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Text("🔒", fontSize = 26.sp); Spacer(Modifier.width(14.dp))
+                Column {
+                    val head = tr(lang, "Everything stays on this phone", "सब कुछ इसी फ़ोन पर रहता है")
+                    Text(head, style = MaterialTheme.typography.titleMedium.fit(head), color = onSoft(0xFF43A047), fontWeight = FontWeight.Bold)
+                    val sub = tr(lang, "Your name, buddy, questions and progress are never sent anywhere.", "तुम्हारा नाम, साथी, सवाल और प्रगति कहीं नहीं भेजे जाते।")
+                    Text(sub, style = MaterialTheme.typography.bodySmall.fit(sub), color = onSoft(0xFF43A047))
+                }
+            }
             Spacer(Modifier.height(24.dp))
             Spacer(Modifier.navigationBarsPadding())
         }
@@ -116,18 +169,34 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
 /** A row of big pills, one chosen. */
 @Composable
 private fun Choice(options: List<Pair<String, String>>, chosen: String, onPick: (String) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // a long label ("🪜 कदम-दर-कदम") takes two lines and the row keeps one height: with one line only the OPPO
+    // showed just the icon of the chosen chip
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for ((key, label) in options) {
             val on = key == chosen
-            TapCard({ onPick(key) }, Modifier.weight(1f), color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow,
+            TapCard({ onPick(key) }, Modifier.weight(1f).fillMaxHeight(), color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow,
                 shape = RoundedCornerShape(18.dp), label = label) {
-                Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).semantics { selected = on }
-                    .then(if (!on) Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp)) else Modifier),
+                Box(Modifier.fillMaxSize().heightIn(min = 52.dp).semantics { selected = on }
+                    .then(if (!on) Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp)) else Modifier)
+                    .padding(horizontal = 6.dp),
                     contentAlignment = Alignment.Center) {
                     Text(label, style = MaterialTheme.typography.titleMedium.fit(label), fontWeight = FontWeight.Bold,
-                        color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                        color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, maxLines = 2, textAlign = TextAlign.Center)
                 }
             }
         }
     }
+}
+
+/** Sends the event log (ids, timings, error class names; never what the child typed or said) through the share sheet,
+ *  which the person picks the app for. Written to cache/share, served by the app's FileProvider. */
+private fun shareActivity(ctx: android.content.Context, lang: String) {
+    val dir = java.io.File(ctx.cacheDir, "share").apply { mkdirs() }
+    val f = java.io.File(dir, "anulm-activity.jsonl")
+    f.writeText("# AnuLM ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}), Android ${android.os.Build.VERSION.RELEASE}\n" +
+        DeviceEvents.get(ctx).file.export())
+    val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", f)
+    val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
+        .putExtra(android.content.Intent.EXTRA_STREAM, uri).addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    ctx.startActivity(android.content.Intent.createChooser(send, tr(lang, "Share activity", "गतिविधि भेजें")))
 }

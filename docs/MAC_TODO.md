@@ -1,0 +1,100 @@
+# Mac to-do (Android app first, iOS after)
+
+The Mac owns the app; the GPU PC owns the model and the SDK (docs/PC_MAC_SYNC.md). Work happens on branch
+`mac/full-app-study`, checked on the `AnuLM_Demo` emulator with screenshots. Model files and the Hindi speech
+AAR stay out of git (`android/.gitignore`). Estimates are hours.
+
+## Done (18 Dec 2026)
+
+- [x] Full app from `main`; builds without the speech AAR (`src/nosherpa`) and with it (`app/libs`, git-ignored).
+- [x] Class picker 1-12 (`ClassGrid`: onboarding, Settings, home sheet); "soon" for classes without packs.
+- [x] On-device event log `:anulm-study` (no question/answer text) and Settings › Activity on this phone.
+- [x] Home class switcher pill; "coming soon" card offers "change class".
+- [x] v16 model and AAR from HF `toonist/AnuLM-Omni-400M` cb223ac/v16, sha256 checked.
+
+## Next, in order
+
+| # | task | UI point | est. |
+|---|---|---|---|
+| 1 ✓ | Lighter home: drop the English and tasks cards that repeat the बोलो / मेरा tabs; continue card first | 16 | 1 |
+| 2 ✓ | One-tap Home on deep screens (chapter, learn, practice); chapter and learn headers already carry the subject › chapter line | 13, 14 | 2 |
+| 3 ✓ | Respect the phone's "remove animations" setting | 100 | 1 |
+| 4 ✓ | Even maths digits (tabular figures) in sums, marks and progress | 73 | 1 |
+| 5 ✓ | Plain "phone is full" message instead of an exception name | 85 | 1 |
+| 6 ✓ | Streak with one rest day a week (56). Daily goal (57) waits: today's lesson is review → learn → quiz, so "N steps" needs a design choice first | 56, 57 | 3 |
+| 7 ✓ | Daily study reminder, default 5 pm, off switch in Settings (no new permission) | 62 | 2 |
+| 8 ✓ | Load only the chosen class's packs; reload on class change without reloading the model (unit-tested; the reload with the model loaded waits for the phone) | CLASS_PACKS §5 | 3 |
+| 9 ✓ | App logging (docs/LOGGING.md; Share on the activity screen): levels, tags, a shareable log file with no child data; document every tag | PC_MAC_SYNC 4 | 2 |
+| 10 ✓ | Class 6 demo pass (Learn and Practice now work without the model): every Class 6 screen in Hindi and English, screenshots in `docs/demo_class6/` | demo | 2 |
+| 11 | Font sizes down to the 5 type roles; spacing and corner tokens | 67, 68 | 3 |
+| 12 | Contrast audit of white text on subject colours, fixes | 69 | 1 |
+| 13 | Hindi speech: check the sherpa ear end to end once a phone is attached (emulator has no SME-safe runtime, see below) | - | 1 |
+| 14 | iOS: Kotlin Multiplatform shared module plan per docs/CROSS_PLATFORM.md (only after Android is done) | - | later |
+
+## Night plan (18-19 Dec), in this order, without stopping between tasks
+
+Pawan, 18 Dec 19:35: add language learning to the app; plan the whole night and keep going. Upload, deploy,
+money and pushes to `main` still wait for his yes; pushing `mac/full-app-study` is allowed.
+
+| # | task | est. |
+|---|---|---|
+| L1 ✓ | Word lists of our own (`assets/words_en_v1.json`): 10 topics x 8 words, Hindi ↔ English, an example sentence each | 1.5 |
+| L2 ✓ | `Words.kt`: units, a quiz from a unit (Hindi→English and English→Hindi, 3 choices from the same unit), stars kept per unit; unit tests | 1.5 |
+| L3 ✓ | "शब्द सीखो" screen: unit grid with stars, a card per word (hear it with the phone's voice), choices, feedback, end of unit | 2 |
+| L4 ✓ | The बोलो tab becomes "भाषा सीखो": words, speaking, conversations, word of the day; works without the model | 1.5 |
+| L5 ✓ | Events for words (unit opened, unit finished), screenshots in Hindi and English, docs | 1 |
+| 11, 12 | Type roles and tokens; contrast audit (above) | 4 |
+| - | Every 2-3 tasks: all unit tests, build, emulator check, commit, push the branch, progress note | - |
+
+## UI first (Pawan, 18 Dec 20:35): effects for children, splash, tour
+
+- [x] Bottom tab bar checked on the phone: four tabs, पढ़ो · जाँचो · भाषा · मेरा; kept as it is ("ऐसे ही रहने दो").
+- [x] 2.5D (`Depth.kt`): every card tilts toward the finger and springs back; subject, hero and today cards lifted on a
+      shadow of their own colour; pictures on cards float in layers. Off with "Remove animations".
+- [x] Opening (`Welcome.kt` AppSplash): the अ tile drops in and swings round in depth, circles drift behind; 1.1-2.2 s,
+      once per cold start; the system splash is the same indigo, so there is no flash.
+- [x] First-run tour (`Welcome.kt` KidTour): one page per tab, tiles that turn in depth as the page is swiped; once after
+      onboarding, again from Settings › ऐप का टूर.
+- [x] Checked on the OPPO (4 GB, debug build): home scroll 2.8 % janky frames, median 9 ms.
+- [ ] Next: UI 116 batch items in order (type roles and tokens, contrast), a moving mascot on empty and done screens,
+      gentle sounds for right/wrong (no new permission).
+
+## Research order to 1 Jan (research doc "AnuLM स्टडी ऐप को वर्ल्ड-क्लास बनाने की रिसर्च")
+
+- [x] 1 Hint first, answer later: sums in the chat (HintFirst.kt). Next: the copy check shows the wrong line first.
+- [x] 5 Guardrails, first layer (KidSafety.kt). Next: a second check on answers, a growing test set of risky questions.
+- [x] 3 Skill mastery (Mastery.kt): one skill per topic and per word topic, BKT estimate, पक्का after three right in a row; shown per chapter. Next: the context graph reads it (with 9).
+- [x] Plan by talking first (StudyPlan.kt): "मेरा प्लान बनाओ" in the chat asks hard subject, minutes, exam; makes a 7-day plan from progress and the skill map; saved with the facts.
+- [x] 2 Teach at the child's level, first form (LevelCheck.kt): a maths check Classes 2-6 (15 own questions, read aloud, tap to answer), staircase from two below the class, level and first missed skill saved; the plan puts that skill first each day. Missing: practice content for the basics (Class 2-5), Hindi and other subjects, answers by voice.
+- [x] 9 Parents' section (ParentsScreen.kt): behind a times-table check, the context map (child, subjects with skill levels, maths level, plan, notes, words), then each part to see, add, change or remove, sizes of what is on the phone, and clear all; data on the phone only. Missing: removing downloads from here, the model reading parents' notes (needs the PC's prompt), a parent's own PIN.
+- [x] 10 Our own mascot अनु (Anu.kt, drawn in code: hello, think, oops, cheer) in onboarding, the chat, the hint card and the level result; the lite look (Lite.kt: no motion or shadows, auto under 2.5 GB, Settings › चमक-दमक). OPPO: 0 janky frames full, 0 frames drawn idle in lite (docs/MASCOT.md). Missing: Rive vs Lottie, which needs a designer's animation files.
+- [x] 7 Reading-speed meter (ReadingMeter.kt, ReadingScreen.kt; भाषा tab › पढ़ने की रफ़्तार): our own Hindi stories for Classes 1-4+, up to a minute read aloud, the Hindi ear (no model needed), words right per minute against NIPUN Bharat (45 in Class 2, 60 in Class 3), words heard differently underlined, last results as bars and in the parents' section. OPPO with recorded Hindi readings: 55 and 151 a minute. Missing: a child reading into the phone's mic (needs a person), English passages, comprehension questions after the story.
+
+## Review of 19 Dec (docs/review/APP_REVIEW_2026-12-19.md)
+
+- [x] Every screen screenshotted on the OPPO and checked; top 5 fixes done and checked on the phone (182d4a5).
+- [ ] Chapter numbers skip in the Class 6 demo packs (science 1 and 6, maths 3 missing): content, for the PC's packs.
+- [x] Plan as a card in the chat (PlanCard.kt): today coloured, each task with its icon and chapter name. Next: tap a line to open it.
+
+## Needs Pawan (left undone on purpose)
+
+- Copy check with a real child's handwriting and the camera; reading meter with a child at the phone's mic.
+- NIPUN Bharat targets (45 / 60 words a minute) to be checked against the official document.
+- Daily goal: which default (minutes or lessons) and whether the child picks it.
+- Any new Gradle dependency (screenshot tests, Rive/Lottie) or permission; Rive vs Lottie needs designer files.
+- Merging `mac/full-app-study` to `main`, any upload, release or deploy.
+
+- Model download to v17: files are on HF (`v17/`, commit 0a5868b, anulm.pte 508,447,872 bytes, sha256 003d464c…). Switching `assets/model_manifest.json` from v11 waits for Pawan's clear yes; v17 has not had its phone checks yet.
+- Pooled analytics across children (which teaching method works per topic): designed in `docs/review/LEARNING_AGENTS_PLAN.md`, nothing leaves the phone without Pawan's yes and a privacy note.
+- Swipe feed, tutor, subject/test agents, learning profile: on hold until the research report (Pawan, 19 Dec: "सोचो ना, लगो नहीं").
+
+## Waits for the OPPO phone
+
+The emulator on this Mac (Apple M5) cannot run the model: ExecuTorch takes its SME path (`rdsvl`) because the
+guest CPU reports SME, and the emulator faults on it (SIGILL in `AnuLMEngine.<init>`). Real phones are not affected.
+
+- [x] Install the debug APK, push v17 (was v16) `anulm.pte` + `anulm.json`, check the model loads and answers (Class 6 questions in Hindi and English).
+- [x] Change class with the model loaded: logcat `study packs for class N` shows only that class's packs, answers come from them.
+- [x] Hindi ear (sherpa) works, 0.25 s a clip (docs/PHONE_CHECK_2026-12-18.md). Still to do with a person: hands-free voice; copy check with the camera; read-aloud karaoke; voice speed.
+- [ ] Start-up time and memory of a release build; compare with the PC's phone checks in docs/MODEL_VERSIONS.md.
+- [x] Two unit tests failed on `main` too (`ChatDiaryTest.byDayAndByTopic`, `StudyMemoryTest.diaryByDay`): the JVM's `\b` and Devanagari; fixed 19 Dec (c559e6c).

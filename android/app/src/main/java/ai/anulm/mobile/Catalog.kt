@@ -30,11 +30,12 @@ data class KidSubject(val packId: String, val classNo: Int, val subject: String,
 data class SubjectStyle(val key: String, val en: String, val hi: String, val emoji: String, val color: Long, val color2: Long) {
     companion object {
         val ALL = listOf(
+            // white text sits on these gradients: each light end keeps at least 3:1 with white
             SubjectStyle("maths", "Maths", "गणित", "➗", 0xFF6C3CE0, 0xFF9C6BFF),
-            SubjectStyle("science", "Science", "विज्ञान", "🔬", 0xFF00897B, 0xFF26C6A6),
-            SubjectStyle("english", "English", "अंग्रेज़ी", "🔤", 0xFFE65100, 0xFFFF8F3A),
+            SubjectStyle("science", "Science", "विज्ञान", "🔬", 0xFF00897B, 0xFF12A790),
+            SubjectStyle("english", "English", "अंग्रेज़ी", "🔤", 0xFFE65100, 0xFFF16C1A),
             SubjectStyle("hindi", "Hindi", "हिंदी", "अ", 0xFFC2185B, 0xFFF0508A),
-            SubjectStyle("social", "Social Science", "सामाजिक विज्ञान", "🌏", 0xFF1565C0, 0xFF42A0F5),
+            SubjectStyle("social", "Social Science", "सामाजिक विज्ञान", "🌏", 0xFF1565C0, 0xFF3B97ED),
         )
         private val OTHER = SubjectStyle("other", "Study", "पढ़ाई", "📘", 0xFF455A64, 0xFF78909C)
         fun of(key: String) = ALL.firstOrNull { it.key == key } ?: OTHER

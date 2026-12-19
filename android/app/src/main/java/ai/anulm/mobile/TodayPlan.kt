@@ -9,7 +9,9 @@ import java.time.LocalDate
  *  3. QUIZ: that lesson's questions.
  * With nothing studied yet: the first chapter of the first subject, learned then quizzed (no review).
  * The plan is fixed for the day (stored with the date), so it does not move while the child works through it;
- * a step counts as done once it is opened from the card. A new day makes a new plan from where the child is.
+ * a step counts as done once it is opened from the card. A new day makes a new plan from where the child is, or from
+ * the child's 7-day plan when one has a chapter for that day (the OPPO review: the plan said "maths 1" while the
+ * card still showed science).
  */
 object TodayPlan {
     enum class Kind { REVIEW, LEARN, QUIZ }
@@ -36,12 +38,29 @@ object TodayPlan {
             Step(Kind.LEARN, s.packId, next), Step(Kind.QUIZ, s.packId, next))
     }
 
-    /** Today's plan: the stored one when it is from [today], else a new one (stored). */
+    /**
+     * The day's steps from the child's own 7-day plan ("मेरा प्लान बनाओ", StudyPlan): its first chapter task for
+     * today in one of [subjects], learned then quizzed (or only quizzed for a practice task), after a review of the
+     * lesson studied last. Null when the plan has nothing for today here, so [make] decides.
+     */
+    fun fromPlan(planned: List<Triple<StudyPlan.Kind, String, Int>>, last: ProfileStore.Last?, subjects: List<KidSubject>): List<Step>? {
+        val (kind, packId, no) = planned.firstOrNull { (_, p, n) -> subjects.any { s -> s.packId == p && s.chapters.any { it.no == n } } } ?: return null
+        val review = last?.takeIf { l -> subjects.any { it.packId == l.packId } && !(l.packId == packId && l.chapterNo == no) }
+            ?.let { Step(Kind.REVIEW, it.packId, it.chapterNo) }
+        val work = if (kind == StudyPlan.Kind.PRACTICE) listOf(Step(Kind.QUIZ, packId, no)) else listOf(Step(Kind.LEARN, packId, no), Step(Kind.QUIZ, packId, no))
+        return listOfNotNull(review) + work
+    }
+
+    /** Today's plan: the stored one when it is from [today], else a new one (stored), from the child's plan when it has today. */
     fun today(kv: KeyValue, last: ProfileStore.Last?, subjects: List<KidSubject>, today: LocalDate = LocalDate.now()): Plan {
         val day = today.toEpochDay()
         read(kv.getString(KEY))?.takeIf { it.day == day && it.steps.all { st -> subjects.any { s -> s.packId == st.packId } } }?.let { return it }
-        return Plan(day, make(last, subjects), emptySet()).also { kv.putString(KEY, write(it)) }
+        val steps = fromPlan(StudyPlan.tasksOn(kv.getString(StudyPlan.KEY), today), last, subjects) ?: make(last, subjects)
+        return Plan(day, steps, emptySet()).also { kv.putString(KEY, write(it)) }
     }
+
+    /** A new study plan was made: today's card is made again from it (ticks of the old card are dropped). */
+    fun replan(kv: KeyValue) = kv.putString(KEY, null)
 
     /** [kind] opened from the card today. */
     fun mark(kv: KeyValue, plan: Plan, kind: Kind): Plan = plan.copy(done = plan.done + kind).also { kv.putString(KEY, write(it)) }

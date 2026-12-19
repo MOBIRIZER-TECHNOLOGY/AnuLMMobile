@@ -1,0 +1,403 @@
+package ai.anulm.mobile
+
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import ai.anulm.sdk.memory.MemoryStore
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.FamilyRestroom
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import java.io.File
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
+
+/**
+ * "बड़ों के लिए" (Settings → this; research point 9): behind a grown-up check, everything the app knows about the
+ * child as one map (the context graph: skills per subject, the maths level, the plan, notes, word stars), then each
+ * part to see, add to, change or remove, and what is downloaded on the phone. Nothing here leaves the phone.
+ */
+@Composable
+fun ParentsScreen(vm: ChatViewModel, kid: KidViewModel) {
+    val lang = vm.lang
+    // the check is asked on every visit (a child who saw the answer once does not keep the door open)
+    var open by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize()) {
+        KidTopBar(tr(lang, "For grown-ups", "बड़ों के लिए"), lang, onBack = { kid.back() }, icon = Icons.Rounded.FamilyRestroom)
+        if (!open) GateView(lang) { open = true } else ParentsBody(vm, kid)
+    }
+}
+
+@Composable
+private fun GateView(lang: String, onOpen: () -> Unit) {
+    var gate by remember { mutableStateOf(ParentView.Gate.of(System.nanoTime())) }
+    var typed by remember { mutableStateOf("") }
+    var wrong by remember { mutableStateOf(false) }
+    fun tryOpen() { if (gate.ok(typed)) onOpen() else { wrong = true; typed = ""; gate = ParentView.Gate.of(System.nanoTime()) } }
+    // above the keyboard and scrollable: on the OPPO the keyboard hid the "not right" line and the button
+    Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Spacer(Modifier.height(40.dp))
+        Text("🔒", style = MaterialTheme.typography.displayMedium)
+        Spacer(Modifier.height(12.dp))
+        val t = tr(lang, "This part is for parents and teachers.", "यह हिस्सा माता-पिता और शिक्षक के लिए है।")
+        Text(t, style = MaterialTheme.typography.titleMedium.fit(t), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(18.dp))
+        val q = "${gate.a} × ${gate.b} = ?"
+        Text(q, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(14.dp))
+        OutlinedTextField(typed, { typed = it.filter(Char::isDigit).take(3); wrong = false }, Modifier.widthIn(max = 220.dp),
+            label = { Text(tr(lang, "Answer", "जवाब")) }, singleLine = true, shape = RoundedCornerShape(16.dp), isError = wrong,
+            supportingText = if (wrong) { { Text(tr(lang, "Not right. Try this one.", "सही नहीं। यह वाला करो।")) } } else null,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { tryOpen() }))
+        Spacer(Modifier.height(12.dp))
+        BigButton("🔓", tr(lang, "Open", "खोलो"), { tryOpen() }, Modifier.widthIn(max = 260.dp))
+    }
+}
+
+@Composable
+private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
+    val lang = vm.lang
+    val hi = lang == "hi"
+    val ctx = LocalContext.current
+    val p = kid.profile
+    // bumped after a change made here that the view-models do not announce (skills, word stars)
+    var ver by remember { mutableIntStateOf(0) }
+    val memVer = vm.memoryVersion
+    val facts = remember(memVer) { runCatching { vm.memory.store.all(MemoryStore.Kind.FACT).asReversed() }.getOrDefault(emptyList()) }
+    val plan = facts.firstOrNull { ParentView.kindOf(it.tags) == ParentView.FactKind.PLAN }
+    val notes = facts.filter { ParentView.kindOf(it.tags) == ParentView.FactKind.PARENT }
+    val told = facts.filter { ParentView.kindOf(it.tags) == ParentView.FactKind.CHILD }
+    val diaryCount = remember(memVer) { runCatching { vm.memory.store.all(MemoryStore.Kind.EPISODE).size }.getOrDefault(0) }
+    val topics = remember { Words.load(ctx) }
+    val skills = remember(ver, vm.allPacks, lang) {
+        ParentView.skills(kid.skills.all()) { id -> skillName(id, vm, kid, topics, lang) }
+    }
+    val wordStars = remember(ver) { topics.map { it to kid.words.stars(it.id) }.filter { it.second > 0 } }
+    val level = ParentView.level(kid.level, p.classNo, hi)
+    val readings = remember(ver, kid.readingVersion) { kid.reading.all() }
+    var editing by remember { mutableStateOf<MemoryStore.Item?>(null) }
+    var adding by remember { mutableStateOf(false) }
+    var askAll by remember { mutableStateOf(false) }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
+        val lead = tr(lang, "What the app knows about ${p.name.ifBlank { "your child" }}. Only on this phone, never sent anywhere.",
+            "ऐप ${p.name.ifBlank { "बच्चे" }} के बारे में क्या जानता है। सिर्फ़ इसी फ़ोन पर, कहीं नहीं भेजा जाता।")
+        Text(lead, style = MaterialTheme.typography.bodyMedium.fit(lead), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(12.dp))
+        ContextMap(p, lang, mapNodes(skills, ParentView.levelNo(kid.level), plan != null, notes.size + told.size, wordStars.sumOf { it.second }, readings.lastOrNull()?.wcpm, lang))
+
+        // ---------------------------------------------------------------- the child
+        SectionTitle(tr(lang, "Child", "बच्चा"))
+        val style = when (p.learnStyle) { LearnStyle.SHORT -> tr(lang, "short", "छोटा"); LearnStyle.STEPS -> tr(lang, "step by step", "कदम-कदम"); else -> tr(lang, "full", "पूरा") }
+        val board = if (p.board == Profile.BOARD_BIHAR) tr(lang, "Bihar Board", "बिहार बोर्ड") else "CBSE"
+        InfoCard(tr(lang, "Class ${p.classNo} · $board · answers: $style", "कक्षा ${p.classNo} · $board · जवाब: $style"),
+            tr(lang, "Change", "बदलो")) { kid.go(Route.Settings) }
+
+        // ---------------------------------------------------------------- maths level
+        SectionTitle(tr(lang, "Maths level", "गणित का स्तर"))
+        if (level == null) InfoCard(tr(lang, "Not checked yet (2 minutes).", "अभी जाँचा नहीं (2 मिनट)।"), tr(lang, "Check", "जाँचो")) { kid.go(Route.LevelCheck) }
+        else Line(level, "📏", 0xFF6C3CE0, lang, onEdit = { kid.go(Route.LevelCheck) }, onDelete = { kid.clearLevel() })
+
+        // ---------------------------------------------------------------- skills
+        SectionTitle(tr(lang, "Skills", "कौशल") + if (skills.isNotEmpty()) " (${skills.size})" else "")
+        if (skills.isEmpty()) Quiet(tr(lang, "Nothing yet: each Learn step answered adds a skill here.", "अभी कुछ नहीं: पढ़ाई में हर जवाब से कौशल यहाँ जुड़ता है।"))
+        for ((group, rows) in skills.groupBy { it.group }) {
+            Text(group, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 6.dp, bottom = 4.dp))
+            for (r in rows) SkillLine(r, lang) { kid.skills.forget(r.id); ver++ }
+        }
+
+        // ---------------------------------------------------------------- plan
+        SectionTitle(tr(lang, "Study plan", "पढ़ाई का प्लान"))
+        if (plan == null) InfoCard(tr(lang, "No plan yet. In the chat: “make my plan”.", "अभी प्लान नहीं। चैट में: “मेरा प्लान बनाओ”।"), tr(lang, "Make", "बनाओ")) {
+            kid.go(Route.Chat); vm.send(tr(lang, "make my plan", "मेरा प्लान बनाओ"))
+        } else Line(plan.text.removePrefix("Study plan: ").removePrefix("पढ़ाई का प्लान: ").replace("; ", "\n"), "🗓️", 0xFF1E88E5, lang,
+            onDelete = { vm.forgetMemory(plan.id); kid.planCleared() })
+
+        // ---------------------------------------------------------------- notes
+        // kept with the facts: the chat's "what do you remember" finds them; the model's answers do not read them yet
+        SectionTitle(tr(lang, "Your notes", "आपके नोट"))
+        Quiet(tr(lang, "Kept on the phone with what the child told. For example: “gets nervous with fractions”, “exam on 20 March”.",
+            "बच्चे की बताई बातों के साथ फ़ोन पर रहते हैं। जैसे: “भिन्न से घबराता है”, “परीक्षा 20 मार्च को है”।"))
+        for (n in notes) Line(n.text, "📝", 0xFF00897B, lang, onEdit = { editing = n }, onDelete = { vm.forgetMemory(n.id) })
+        BigButton("➕", tr(lang, "Add a note", "नोट जोड़ो"), { adding = true }, bg = soft(0xFF00897B), fg = onSoft(0xFF00897B))
+
+        // ---------------------------------------------------------------- what the child said
+        SectionTitle(tr(lang, "What the child told the app", "बच्चे ने जो बताया") + if (told.isNotEmpty()) " (${told.size})" else "")
+        if (told.isEmpty()) Quiet(tr(lang, "Nothing yet.", "अभी कुछ नहीं।"))
+        for (f in told) Line(f.text, "💡", 0xFFFFA000, lang, onEdit = { editing = f }, onDelete = { vm.forgetMemory(f.id) })
+        InfoCard(tr(lang, "Study diary and past questions: $diaryCount lines.", "पढ़ाई की डायरी और पूछे सवाल: $diaryCount लाइनें।"),
+            tr(lang, "See", "देखो")) { kid.go(Route.Memory) }
+
+        // ---------------------------------------------------------------- reading speed
+        SectionTitle(tr(lang, "Reading speed", "पढ़ने की रफ़्तार"))
+        if (readings.isEmpty()) InfoCard(tr(lang, "Not measured yet: a minute of reading a Hindi story.", "अभी नापी नहीं: एक मिनट हिंदी कहानी पढ़नी है।"),
+            tr(lang, "Measure", "नापो")) { kid.go(Route.Reading) }
+        else {
+            val fmt = java.time.format.DateTimeFormatter.ofPattern(if (hi) "d MMMM" else "d MMM", if (hi) java.util.Locale("hi", "IN") else java.util.Locale.ENGLISH)
+            val t = ReadingMeter.target(p.classNo)
+            val lines = readings.takeLast(5).asReversed().joinToString("\n") { e ->
+                java.time.LocalDate.ofEpochDay(e.day).format(fmt) + " · " + tr(lang, "level ${e.level} · ${e.wcpm} a minute · ${e.accuracy}% right",
+                    "स्तर ${e.level} · ${e.wcpm} प्रति मिनट · ${e.accuracy}% ठीक")
+            } + (t?.let { "\n" + tr(lang, "NIPUN Bharat target: $it words right a minute", "निपुण भारत लक्ष्य: $it सही शब्द प्रति मिनट") } ?: "")
+            Line(lines, "⏱️", 0xFF00897B, lang, onEdit = { kid.go(Route.Reading) }, onDelete = { kid.readingCleared() })
+        }
+
+        // ---------------------------------------------------------------- words
+        if (wordStars.isNotEmpty()) {
+            SectionTitle(tr(lang, "English words", "अंग्रेज़ी शब्द"))
+            for ((t, s) in wordStars) Line("${t.emoji} ${if (hi) t.titleHi else t.title}  " + "⭐".repeat(s), null, 0xFFE65100, lang,
+                onDelete = { kid.words.reset(t.id); kid.skills.forget("words:${t.id}"); ver++ })
+        }
+
+        // ---------------------------------------------------------------- downloads
+        SectionTitle(tr(lang, "On this phone", "इस फ़ोन पर"))
+        val files by produceState<List<Pair<String, String>>?>(null) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { downloads(ctx, lang) } }
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                for ((what, size) in files.orEmpty()) Row {
+                    Text(what, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.fit(what))
+                    Text(size, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+
+        Spacer(Modifier.height(18.dp))
+        BigButton("🗑️", tr(lang, "Clear what the app knows", "ऐप की जानकारी मिटाओ"), { askAll = true }, bg = soft(0xFFE53935), fg = onSoft(0xFFE53935),
+            sub = tr(lang, "Notes, plan, level, skills, diary. Name, class and downloads stay.", "नोट, प्लान, स्तर, कौशल, डायरी। नाम, कक्षा और डाउनलोड बने रहेंगे।"))
+        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.navigationBarsPadding())
+    }
+
+    if (adding || editing != null) NoteDialog(editing?.text.orEmpty(), lang, onDone = { t ->
+        ParentView.note(t)?.let { vm.saveNote(it, editing?.id) }; adding = false; editing = null
+    }, onCancel = { adding = false; editing = null })
+    if (askAll) AlertDialog(onDismissRequest = { askAll = false },
+        title = { Text(tr(lang, "Clear everything the app knows?", "ऐप की सारी जानकारी मिटा दें?")) },
+        text = { Text(tr(lang, "Notes, what the child told, the plan, the maths level, the skill map, word stars, reading speeds and the study diary are deleted from this phone. This can't be undone.",
+            "नोट, बच्चे की बताई बातें, प्लान, गणित का स्तर, कौशल, शब्दों के सितारे, पढ़ने की रफ़्तार और पढ़ाई की डायरी इस फ़ोन से मिट जाएँगे। यह वापस नहीं आएगा।")) },
+        confirmButton = { TextButton(onClick = {
+            askAll = false
+            vm.forgetAllMemory(everything = true); kid.planCleared(); kid.skills.forget(null); kid.clearLevel(); topics.forEach { kid.words.reset(it.id) }; kid.readingCleared(); ver++
+        }) { Text(tr(lang, "Delete", "मिटाओ"), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) } },
+        dismissButton = { TextButton(onClick = { askAll = false }) { Text(tr(lang, "Keep", "रहने दो")) } })
+}
+
+/** A skill id for a person: (subject, "अध्याय 2 · topic"), or (शब्द, topic); null when its pack is not loaded. */
+private fun skillName(id: String, vm: ChatViewModel, kid: KidViewModel, topics: List<Words.Topic>, lang: String): Pair<String, String>? {
+    val packId = id.substringBefore(':'); val rest = id.substringAfter(':')
+    if (packId == "words") return tr(lang, "English words", "अंग्रेज़ी शब्द") to (topics.firstOrNull { it.id == rest }?.let { if (lang == "hi") it.titleHi else it.title } ?: rest)
+    val subject = kid.subject(packId)
+    val group = subject?.let { tr(lang, "Class ${it.classNo} ", "कक्षा ${it.classNo} ") + it.name(lang) } ?: vm.pack(packId)?.titleIn(lang) ?: return null
+    val ch = tr(lang, "Ch ", "अध्याय ")
+    rest.removePrefix("ch").toIntOrNull()?.takeIf { rest.startsWith("ch") }?.let { no -> return group to ch + no + (subject?.chapter(no)?.let { " · " + it.title(lang) } ?: "") }
+    val chunk = vm.pack(packId)?.chunks?.firstOrNull { it.id == rest } ?: return group to rest
+    return group to "$ch${chunk.chapterNo} · ${chunk.topic}"
+}
+
+/** The map's outer nodes: each subject with its skills, then level, plan, notes and words. */
+private class MapNode(val emoji: String, val title: String, val sub: String, val color: Long)
+
+private fun mapNodes(skills: List<ParentView.SkillRow>, level: Int?, plan: Boolean, notes: Int, stars: Int, wcpm: Int?, lang: String): List<MapNode> {
+    val out = ArrayList<MapNode>()
+    for ((g, rows) in skills.groupBy { it.group }.entries.take(4)) {
+        val c = ParentView.counts(rows)
+        val style = SubjectStyle.ALL.firstOrNull { g.contains(it.hi) || g.contains(it.en) }
+        out += MapNode(style?.emoji ?: "🔤", g.substringAfter(' ').substringAfter(' ').ifBlank { g },
+            "✅${c[Mastery.Level.STRONG] ?: 0} 🌱${c[Mastery.Level.LEARNING] ?: 0} 🔁${c[Mastery.Level.WEAK] ?: 0}", style?.color ?: 0xFFE65100)
+    }
+    out += MapNode("📏", tr(lang, "Level", "स्तर"), level?.let { tr(lang, "class $it", "कक्षा $it") }
+        ?: tr(lang, "not checked", "जाँचा नहीं"), 0xFF6C3CE0)
+    out += MapNode("🗓️", tr(lang, "Plan", "प्लान"), if (plan) tr(lang, "7 days", "7 दिन") else tr(lang, "none", "नहीं"), 0xFF1E88E5)
+    out += MapNode("📝", tr(lang, "Notes", "बातें"), "$notes", 0xFF00897B)
+    if (stars > 0) out += MapNode("⭐", tr(lang, "Words", "शब्द"), "$stars", 0xFFFFA000)
+    if (wcpm != null) out += MapNode("⏱️", tr(lang, "Reading", "पढ़ना"), tr(lang, "$wcpm a min", "$wcpm/मिनट"), 0xFF00897B)
+    return out
+}
+
+/** The context graph: the child in the middle, what the app knows around them, a line to each. */
+@Composable
+private fun ContextMap(p: Profile, lang: String, nodes: List<MapNode>) {
+    val bg = MaterialTheme.colorScheme.surfaceContainerLow
+    BoxWithConstraints(Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(26.dp)).background(bg)
+        .semantics { contentDescription = nodes.joinToString(", ") { it.title + " " + it.sub } }) {
+        val w = constraints.maxWidth.toFloat(); val h = constraints.maxHeight.toFloat()
+        val pts = nodes.indices.map { i ->
+            val a = -PI / 2 + 2 * PI * i / nodes.size
+            Offset(w / 2 + w * 0.33f * cos(a).toFloat(), h / 2 + h * 0.36f * sin(a).toFloat())
+        }
+        Canvas(Modifier.matchParentSize()) {
+            pts.forEachIndexed { i, pt -> drawLine(Color(nodes[i].color).copy(alpha = 0.5f), center, pt, 3.dp.toPx(), StrokeCap.Round) }
+        }
+        Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+            AvatarBubble(p.avatar, 64.dp, ring = true, lang = lang)
+            Text(p.name.ifBlank { tr(lang, "Child", "बच्चा") }, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
+                modifier = Modifier.clip(RoundedCornerShape(50)).background(bg).padding(horizontal = 8.dp))
+        }
+        nodes.forEachIndexed { i, n ->
+            Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp), shadowElevation = 2.dp,
+                modifier = Modifier.layout { m, c ->
+                    val pl = m.measure(c.copy(minWidth = 0, minHeight = 0))
+                    layout(0, 0) {
+                        val x = (pts[i].x - pl.width / 2).coerceIn(0f, (w - pl.width).coerceAtLeast(0f))
+                        val y = (pts[i].y - pl.height / 2).coerceIn(0f, (h - pl.height).coerceAtLeast(0f))
+                        pl.place(x.roundToInt(), y.roundToInt())
+                    }
+                }.widthIn(max = 116.dp)) {
+                // TalkBack reads the counts in words ("3 पक्का, 2 सीख रहा, 1 दोबारा"), not three emoji
+                val spoken = n.sub.replace("✅", tr(lang, " strong ", " पक्का ")).replace("🌱", tr(lang, ", learning ", ", सीख रहा ")).replace("🔁", tr(lang, ", again ", ", दोबारा "))
+                Column(Modifier.background(soft(n.color)).clearAndSetSemantics { contentDescription = "${n.title}: $spoken" }
+                    .padding(horizontal = 10.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("${n.emoji} ${n.title}", style = MaterialTheme.typography.labelLarge.fit(n.title), fontWeight = FontWeight.Bold, color = onSoft(n.color),
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(n.sub, style = MaterialTheme.typography.labelMedium.fit(n.sub), color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SkillLine(r: ParentView.SkillRow, lang: String, onDelete: () -> Unit) {
+    val (badge, tone) = when (r.level) {
+        Mastery.Level.STRONG -> tr(lang, "✅ Strong", "✅ पक्का") to 0xFF2E7D32
+        Mastery.Level.LEARNING -> tr(lang, "🌱 Learning", "🌱 सीख रहा") to 0xFF1E88E5
+        Mastery.Level.WEAK -> tr(lang, "🔁 Needs help", "🔁 मदद चाहिए") to 0xFFE65100
+        Mastery.Level.NEW -> tr(lang, "✨ New", "✨ नया") to 0xFF757575
+    }
+    Row(Modifier.fillMaxWidth().padding(bottom = 6.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)
+        .heightIn(min = 52.dp).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
+            Text(r.name, style = MaterialTheme.typography.bodyMedium.fit(r.name), maxLines = 2)
+            Text(tr(lang, if (r.tries == 1) "1 answer" else "${r.tries} answers", "${r.tries} जवाब"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Text(badge, Modifier.clip(RoundedCornerShape(50)).background(soft(tone)).padding(horizontal = 10.dp, vertical = 3.dp),
+            style = MaterialTheme.typography.labelMedium.fit(badge), color = onSoft(tone), fontWeight = FontWeight.SemiBold)
+        IconButton(onClick = onDelete, Modifier.semantics { contentDescription = tr(lang, "Forget: ", "भूलो: ") + r.name }) {
+            Icon(Icons.Rounded.DeleteOutline, null, tint = MaterialTheme.colorScheme.error)
+        }
+    }
+}
+
+/** A saved line with change and remove. */
+@Composable
+private fun Line(text: String, emoji: String?, tint: Long, lang: String, onEdit: (() -> Unit)? = null, onDelete: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+        Row(Modifier.heightIn(min = 56.dp).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (emoji != null) {
+                Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(soft(tint)), contentAlignment = Alignment.Center) { Text(emoji) }
+                Spacer(Modifier.width(10.dp))
+            }
+            Text(text, Modifier.weight(1f).padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium.fit(text))
+            if (onEdit != null) IconButton(onClick = onEdit, Modifier.semantics { contentDescription = tr(lang, "Change: ", "बदलो: ") + text }) {
+                Icon(Icons.Rounded.Edit, null, tint = MaterialTheme.colorScheme.primary)
+            }
+            IconButton(onClick = onDelete, Modifier.semantics { contentDescription = tr(lang, "Remove: ", "हटाओ: ") + text }) {
+                Icon(Icons.Rounded.DeleteOutline, null, tint = MaterialTheme.colorScheme.error)
+            }
+        }
+    }
+}
+
+@Composable
+private fun InfoCard(text: String, action: String, onClick: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+        Row(Modifier.heightIn(min = 56.dp).padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(text, Modifier.weight(1f).padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium.fit(text))
+            TextButton(onClick = onClick) { Text(action, fontWeight = FontWeight.Bold) }
+        }
+    }
+}
+
+@Composable
+private fun Quiet(text: String) =
+    Text(text, style = MaterialTheme.typography.bodySmall.fit(text), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 8.dp))
+
+@Composable
+private fun NoteDialog(start: String, lang: String, onDone: (String) -> Unit, onCancel: () -> Unit) {
+    var t by remember { mutableStateOf(start) }
+    AlertDialog(onDismissRequest = onCancel,
+        title = { Text(if (start.isEmpty()) tr(lang, "Add a note", "नोट जोड़ो") else tr(lang, "Change", "बदलो")) },
+        text = { OutlinedTextField(t, { t = it.take(ParentView.NOTE_MAX) }, Modifier.fillMaxWidth(), minLines = 2, shape = RoundedCornerShape(14.dp),
+            supportingText = { Text("${t.length}/${ParentView.NOTE_MAX}") }) },
+        confirmButton = { TextButton(onClick = { onDone(t) }, enabled = ParentView.note(t) != null) { Text(tr(lang, "Save", "सहेजो"), fontWeight = FontWeight.Bold) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(tr(lang, "Cancel", "रहने दो")) } })
+}
+
+/** What is downloaded or stored, with sizes: the model, the Hindi ear, the study packs and the app's memory. */
+private fun downloads(ctx: android.content.Context, lang: String): List<Pair<String, String>> {
+    fun du(f: File?): Long = if (f == null || !f.exists()) 0 else if (f.isFile) f.length() else f.listFiles()?.sumOf { du(it) } ?: 0
+    val none = tr(lang, "not on phone", "फ़ोन पर नहीं")
+    val model = runCatching { ModelStore.find(ctx) }.getOrNull()
+    val ear = listOfNotNull(File(ctx.filesDir, IndicLekhanFiles.DIR), ctx.getExternalFilesDir(null)?.let { File(it, IndicLekhanFiles.DIR) })
+        .firstOrNull { IndicLekhanFiles.missing(it).isEmpty() }
+    val own = File(ctx.filesDir, "packs").listFiles { f -> f.name.endsWith(".pack") }.orEmpty().toList()
+    val bundled = runCatching { ctx.assets.list("packs") }.getOrNull().orEmpty().filter { it.endsWith(".pack") }
+    val packBytes = own.sumOf { it.length() } + bundled.sumOf { n -> assetSize(ctx, "packs/$n") }
+    return listOf(
+        tr(lang, "🧠 AnuLM model", "🧠 AnuLM मॉडल") to (model?.let { ParentView.size(it.length()) } ?: none),
+        tr(lang, "👂 Hindi ear (speech)", "👂 हिंदी कान (आवाज़)") to (ear?.let { ParentView.size(du(it)) } ?: none),
+        tr(lang, "📚 Books (${own.size + bundled.size})", "📚 किताबें (${own.size + bundled.size})") to ParentView.size(packBytes),
+        tr(lang, "📝 Memory and diary", "📝 याद और डायरी") to ParentView.size(du(File(ctx.filesDir, "memory.json"))),
+    )
+}
+
+/** An asset's size: from its file descriptor when stored plain, else the stream's length (a compressed asset). */
+private fun assetSize(ctx: android.content.Context, path: String): Long =
+    runCatching { ctx.assets.openFd(path).use { it.length } }.getOrNull()
+        ?: runCatching { ctx.assets.open(path).use { s -> var n = 0L; val buf = ByteArray(1 shl 16); while (true) { val r = s.read(buf); if (r < 0) break; n += r }; n } }.getOrDefault(0L)

@@ -1,5 +1,6 @@
 package ai.anulm.mobile
 
+import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
@@ -82,7 +83,8 @@ fun ScenePlayer(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int, s
                     horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     for ((k, sc) in scenes.withIndex()) {
                         val on = k == i
-                        StatChip(sc.emoji, sc.title(lang), if (on) Color(st.color) else soft(st.color), if (on) Color.White else onSoft(st.color)) { vm.speaker.stop(); i = k }
+                        StatChip(sc.emoji, sc.title(lang), if (on) Color(st.color) else soft(st.color), if (on) Color.White else onSoft(st.color),
+                            Modifier.semantics { selected = on }) { vm.speaker.stop(); i = k }
                     }
                 }
                 Spacer(Modifier.height(6.dp))

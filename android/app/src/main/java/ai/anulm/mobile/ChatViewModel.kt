@@ -1,6 +1,9 @@
 package ai.anulm.mobile
 
 import ai.anulm.sdk.Mel
+import ai.anulm.study.DeviceEvents
+import ai.anulm.study.EventKey
+import ai.anulm.study.EventType
 import ai.anulm.sdk.Vision
 import ai.anulm.sdk.AnuLMEngine
 import ai.anulm.sdk.BpeTokenizer
@@ -25,6 +28,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /** Holds the model across screen rotations; one background thread owns the engine. */
 class ChatViewModel(app: Application) : AndroidViewModel(app) {
+    /** On-device event log: ids, sizes and timings only, never the question or the answer (:anulm-study). */
+    private val events = DeviceEvents.get(app).log
     data class Msg(
         val id: Long,
         val user: Boolean,
@@ -36,7 +41,13 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val ms: Long = 0,
         val actions: List<Action> = emptyList(),   // the agent's steps, when the message was a command
         val anim: String? = null,           // a live animation scene for the answer (Anim, assets/anim/engine.html)
-    )
+        val tutor: HintFirst.Tutor? = null, // a sum the child tries first; the answer shows once revealed (HintFirst)
+        val choices: List<Pair<String, String>> = emptyList(),   // tap-to-answer chips (key, label): the plan talk
+        val plan: List<StudyPlan.Day>? = null,   // a made plan, drawn as PlanCard (its text is what is read aloud)
+    ) {
+        /** What is read aloud and shown: the hint while the child is still trying, else the answer. */
+        val hidden: Boolean get() = tutor != null && !tutor.revealed
+    }
 
     /** One agent step in a message: planned (a plan shown first, waiting for "do all"), ready
      *  (waits for a tap), done, failed, skipped, dropped (the person left it out), cancelled,
@@ -67,6 +78,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     fun speak(m: Msg) {
         val a = m.answer ?: return
         if (speaker.speaking == m.id) speaker.stop()
+        else if (m.hidden) { if (!speaker.speak(m.id, m.tutor!!.hint, a.lang)) note(noVoice(a.lang), "tts") }
         else if (!speaker.speak(m.id, a.text.ifBlank { if (a.kind == Assistant.Kind.READ) a.source?.text.orEmpty() else "" }, a.lang))
             note(noVoice(a.lang), "tts")
     }
@@ -77,7 +89,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         if (!spoken && !readAloud) return
         // Short sentences when listening: a free, read or photo answer is cut to its first two
         // sentences; a checked safety card and phone actions are read whole.
-        messages.firstOrNull { it.id == id }?.let { m -> m.answer?.let {
+        messages.firstOrNull { it.id == id }?.let { m -> if (m.hidden) { speaker.speak(id, m.tutor!!.hint, m.answer?.lang ?: lang); return }; m.answer?.let {
             // A read answer with no short answer (the book's lines shown as the source): its first sentences are read.
             val text = if (it.kind == Assistant.Kind.READ && it.text.isBlank()) it.source?.text.orEmpty() else it.text
             val say = if (it.kind == Assistant.Kind.CARD || it.kind == Assistant.Kind.ACT) text else Speaker.brief(text)
@@ -126,6 +138,141 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     @Volatile private var onlyWanted: StudyPack? = null
     private fun setOnly(p: StudyPack?) { onlyWanted = p; assistant?.only = p }
     @Volatile private var allowWanted: Set<String>? = null
+    /** The class whose packs are read (null: every pack, for adb test runs). Set by KidShell; when it changes only the
+     *  packs are read again, the model stays loaded (docs/CLASS_PACKS.md §5). The packs do not wait for the model:
+     *  Learn and Practice work from them alone. */
+    @Volatile private var packClass: Int? = ProfileStore(PrefsKeyValue.of(app)).load().classNo
+    @Volatile private var packsOf: Int? = -1
+    @Volatile private var loadedPacks: List<StudyPack> = emptyList()
+    // ---------------------------------------------------------------- "मेरा प्लान बनाओ" (StudyPlan.kt)
+    private data class PlanTalk(val ask: StudyPlan.Ask, val hard: String? = null, val minutes: Int = 20, val exam: Boolean = false)
+    private var planTalk: PlanTalk? = null
+    private val PLAN_ASK = Regex("""प्लान\s*(बनाओ|बना\s*दो|बनाइए|बनाना)|\bmake\s+(a\s+|my\s+)?(study\s+)?plan\b|\bplan\s+bana""", RegexOption.IGNORE_CASE)
+
+    private fun t(en: String, hi: String) = if (lang == "hi") hi else en
+    /** The class's subject packs (the Class 6 ones are also demo packs, so no demo filter here). */
+    private fun studyPacks() = allPacks
+    private fun shortTitle(p: StudyPack) = p.titleIn(lang).replace(Regex("""^(कक्षा|Class)\s*\d+\s*"""), "")
+
+    private fun say(text: String, choices: List<Pair<String, String>> = emptyList(), plan: List<StudyPlan.Day>? = null) {
+        val l = if (text.any { it in 'ऀ'..'ॿ' }) "hi" else "en"
+        messages.add(Msg(nextId++, user = false, text = text, answer = Assistant.Answer(Assistant.Kind.NOTE, l, text), choices = choices, plan = plan))
+    }
+
+    private fun startPlanTalk(q: String) {
+        messages.add(Msg(nextId++, user = true, text = q))
+        val subjects = studyPacks().map { p -> p.id to shortTitle(p) }
+        planTalk = PlanTalk(StudyPlan.Ask.HARD)
+        say(t("Let's make your plan together. Which subject feels hard?", "चलो साथ में तुम्हारा प्लान बनाते हैं। कौन सा विषय मुश्किल लगता है?"),
+            subjects + ("none" to t("All are fine", "सब ठीक है")))
+        busy = false
+    }
+
+    /** A chip tapped in the plan talk. */
+    fun choose(msgId: Long, key: String) {
+        val talk = planTalk ?: return
+        val m = messages.firstOrNull { it.id == msgId } ?: return
+        val label = m.choices.firstOrNull { it.first == key }?.second ?: return
+        update(msgId) { it.copy(choices = emptyList()) }
+        messages.add(Msg(nextId++, user = true, text = label))
+        when (talk.ask) {
+            StudyPlan.Ask.HARD -> {
+                planTalk = talk.copy(ask = StudyPlan.Ask.MINUTES, hard = key.takeIf { it != "none" })
+                say(t("How many minutes a day can you study?", "रोज़ कितने मिनट पढ़ सकते हो?"),
+                    listOf("10" to t("10 minutes", "10 मिनट"), "20" to t("20 minutes", "20 मिनट"), "30" to t("30 minutes", "30 मिनट")))
+            }
+            StudyPlan.Ask.MINUTES -> {
+                planTalk = talk.copy(ask = StudyPlan.Ask.EXAM, minutes = key.toIntOrNull() ?: 20)
+                say(t("Is there an exam or a test soon?", "क्या जल्दी कोई परीक्षा या टेस्ट है?"),
+                    listOf("yes" to t("Yes, soon", "हाँ, जल्दी"), "no" to t("No", "नहीं")))
+            }
+            StudyPlan.Ask.EXAM, StudyPlan.Ask.DONE -> { planTalk = null; makePlan(talk.copy(exam = key == "yes")) }
+        }
+    }
+
+    private fun makePlan(talk: PlanTalk) {
+        val chs = studyPacks().flatMap { p ->
+            p.chunks.groupBy { it.chapterNo }.filterKeys { it > 0 }.toSortedMap().map { (no, cs) ->
+                val pr = progress.chapter(p.id, no)
+                val name = cs.firstOrNull { it.lang == lang }?.chapter ?: cs.first().chapter
+                val weak = cs.any { skills.get("${p.id}:${it.id}").level == Mastery.Level.WEAK }
+                StudyPlan.Ch(p.id, shortTitle(p), no, name, if (pr.stepsTotal > 0) pr.stepsDone / pr.stepsTotal.toFloat() else 0f, weak, pr.bestPracticePct >= 0)
+            }
+        }
+        val wp = Words.Progress(PrefsKeyValue.of(getApplication()))
+        val words = Words.load(getApplication()).sortedBy { wp.stars(it.id) }.map { if (lang == "hi") it.titleHi else it.title }
+        // the level check's missed skill, when the child is below their class (LevelCheck, KidViewModel.levelFound)
+        val lv = PrefsKeyValue.of(getApplication()).getString("level_maths")?.split('|')
+        val cls = ProfileStore(PrefsKeyValue.of(getApplication())).load().classNo
+        val basics = lv?.takeIf { (it[0].toIntOrNull() ?: 99) < cls }?.getOrNull(if (lang == "hi") 1 else 2)?.takeIf { it.isNotBlank() }
+        val plan = StudyPlan.make(chs, talk.hard, talk.minutes, talk.exam, words, java.time.LocalDate.now(), foundation = basics)
+        if (plan.isEmpty()) { say(t("Your class has no chapters on the phone yet, so ask me anything for now!", "तुम्हारी कक्षा के अध्याय अभी फ़ोन पर नहीं हैं, तब तक कुछ भी पूछो!")); return }
+        val body = StudyPlan.text(plan, hi = lang == "hi")
+        say(t("Here is your plan for 7 days:", "ये रहा तुम्हारा 7 दिन का प्लान:") + "\n" + body +
+            "\n\n" + t("Today's part is ready on the home screen under \"Today's lesson\". Say \"make my plan\" again any time to change it.",
+                "आज वाला हिस्सा होम पर \"आज का पाठ\" में तैयार है। बदलना हो तो फिर से \"प्लान बनाओ\" बोलो।"), plan = plan)
+        // kept on the phone with the facts (the parents' section shows it), one plan at a time
+        runCatching { memory.store.upsert(ai.anulm.sdk.memory.MemoryStore.Kind.FACT, "plan", t("Study plan: ", "पढ़ाई का प्लान: ") + body.replace("\n", "; "), mapOf("type" to "plan"), embedNow = false) }
+        // "आज का पाठ" on the home follows it from now (TodayPlan.fromPlan)
+        PrefsKeyValue.of(getApplication()).let { kv -> kv.putString(StudyPlan.KEY, StudyPlan.encode(plan)); TodayPlan.replan(kv) }
+        events.log(EventType.ANSWER_SHOWN, EventKey.SOURCE to "PLAN", EventKey.DURATION_MS to 0)
+    }
+
+    /** Mastery per skill (topic), on the phone: the skill map the context graph and the plan read. */
+    val skills = Mastery.Store(PrefsKeyValue.of(app))
+
+    /** The sum the child is trying (its message id), until it is revealed or a new question is asked. */
+    private var openTry: Long? = null
+
+    /** The child's try [q] at the hidden sum [open]: praise and the answer, a second hint, or the answer after two tries. */
+    private fun answerTry(open: Msg, q: String, v: HintFirst.Verdict, byVoice: Boolean) {
+        val t = open.tutor!!
+        val hi = lang == "hi" || open.answer?.lang == "hi"      // a sum has no words: the screen's language
+        val reply = when (v) {
+            HintFirst.Verdict.RIGHT -> if (hi) "शाबाश! ⭐ बिल्कुल सही। पूरा हल ऊपर है।" else "Well done! ⭐ That's right. The full working is above."
+            HintFirst.Verdict.WRONG -> if (hi) "करीब हो! एक बार और कोशिश करो। ${t.hint}" else "Close! Try once more. ${t.hint}"
+            HintFirst.Verdict.REVEAL -> if (hi) "कोई बात नहीं। ऊपर पूरा हल देखो, फिर अगला सवाल खुद करके देखना।" else "That's okay. See the full working above, then try the next one yourself."
+        }
+        update(open.id) { it.copy(tutor = t.copy(tries = t.tries + if (v == HintFirst.Verdict.RIGHT) 0 else 1, revealed = v != HintFirst.Verdict.WRONG)) }
+        messages.add(Msg(nextId++, user = true, text = q))
+        val rid = nextId++
+        messages.add(Msg(rid, user = false, text = reply, answer = Assistant.Answer(Assistant.Kind.NOTE, if (hi) "hi" else "en", reply)))
+        busy = false
+        events.log(EventType.ANSWER_SHOWN, EventKey.SOURCE to "TRY_${v.name}", EventKey.DURATION_MS to 0)
+        speakIfVoice(rid, byVoice)
+    }
+
+    /** "हल दिखाओ": shows the hidden sum's answer. */
+    fun reveal(id: Long) { update(id) { m -> m.tutor?.let { m.copy(tutor = it.copy(revealed = true)) } ?: m }; if (openTry == id) openTry = null }
+
+    /** The child's learning style (LearnStyle), set by KidShell from the profile. */
+    @Volatile var learnStyle: String = LearnStyle.FULL
+    fun setPackClass(classNo: Int?) {
+        packClass = classNo
+        if (packsOf == classNo) return
+        viewModelScope.launch(worker) { if (packsOf != classNo) usePacks(assistant, classNo) }
+    }
+
+    /** Reads [classNo]'s packs into the screens' lists and [a] (when the model is loaded); on the model's worker, so no
+     *  answer reads half-swapped packs. */
+    private suspend fun usePacks(a: Assistant?, classNo: Int?) {
+        val t0 = System.currentTimeMillis()
+        val packs = runCatching { StudyPack.loadAll(getApplication(), classNo) }.onFailure { events.error("packs", it) }.getOrDefault(emptyList())
+        loadedPacks = packs
+        a?.packs = packs
+        packsOf = classNo
+        val study = packs.filter { it.demo == null }
+        val info = study.map { p -> p.title to p.chunks.map { it.chapter }.filter { it.isNotBlank() }.distinct() }
+        val pq = study.flatMap { pk -> pk.questions.filter { it.answers.isNotEmpty() }.map { q ->
+            Practice(q.id, q.lang, q.marks, q.question, q.answers) } }
+        fun order(p: StudyPack) = DEMO_ORDER.indexOf(p.subject).let { if (it < 0) 99 else it }
+        set {
+            allPacks = packs.sortedBy(::order); packInfo = info; packPractice = pq; demos = packs.filter { it.demo != null }.sortedBy(::order)
+            if (onlyWanted != null && packs.none { it.id == onlyWanted?.id }) setOnly(null)
+        }
+        android.util.Log.i("AnuLM", "study packs for class ${classNo ?: "all"} in ${System.currentTimeMillis() - t0} ms: " +
+            packs.joinToString { "${it.id} v${it.version} ${it.chunks.size} chunks ${it.questions.size} questions" })
+    }
     /** The kid app: free questions search the child's class packs ([ids]; every pack when the class has none). */
     fun setClassPacks(ids: Set<String>?) { allowWanted = ids; assistant?.allow = ids }
     var load by mutableStateOf<Load>(Load.Loading); private set
@@ -372,30 +519,28 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val a = Assistant(AnuLMEngine(f.absolutePath, tok, adapter = adapter), kb, templates, toolCalls, multiStep)
             // tools switched off in the agent settings are left out of the tool-call grammar (Assistant.offTools)
             a.offTools = { AgentPrefs.TOOLS.filter { agentPrefs.mode(it) == AgentPrefs.Mode.OFF }.toSet() }
-            a.packs = runCatching { StudyPack.loadAll(getApplication()) }.getOrDefault(emptyList())
-            val study = a.packs.filter { it.demo == null }
-            val info = study.map { p -> p.title to p.chunks.map { it.chapter }.filter { it.isNotBlank() }.distinct() }
-            val pq = study.flatMap { pk -> pk.questions.filter { it.answers.isNotEmpty() }.map { q ->
-                Practice(q.id, q.lang, q.marks, q.question, q.answers) } }
-            set { allPacks = a.packs.sortedBy { p -> DEMO_ORDER.indexOf(p.subject).let { if (it < 0) 99 else it } }; packInfo = info; packPractice = pq; demos = a.packs.filter { it.demo != null }.sortedBy { p -> DEMO_ORDER.indexOf(p.subject).let { if (it < 0) 99 else it } } }
+            if (packsOf == packClass) a.packs = loadedPacks else usePacks(a, packClass)
             a.embedder = if (NativeGuard.translated) null else runCatching { Embedder.open(getApplication()) }.getOrNull()
             a.memory = memory
             memory.store.embedder = a.embedder?.let { GemmaQueryEmbedder(it) }
             set { betterSearch = if (a.embedder != null) "on" else "off" }
             android.util.Log.i("AnuLM", "meaning search: " + (if (a.embedder != null) "on" else "off (keyword search)"))
-            android.util.Log.i("AnuLM", "study packs: " + a.packs.joinToString { "${it.id} v${it.version} ${it.chunks.size} chunks ${it.questions.size} questions" })
             val ms = System.currentTimeMillis() - t0
             assistant = a
             a.uiLang = lang
             a.only = onlyWanted
             a.allow = allowWanted
+            // the class may have changed while the model loaded
+            if (packClass != packsOf) usePacks(a, packClass)
+            events.log(EventType.MODEL_LOADED, EventKey.SIZE_MB to f.length() / 1_000_000, EventKey.DURATION_MS to ms)
             set {
                 load = Load.Ready(ms, f.length() / 1_000_000, kb.passages.size)
                 waitingPhoto?.let { (u, q, d) -> waitingPhoto = null; lookUri(u, q, d) }
             }
         } catch (e: Throwable) {
+            events.error("model", e)
             // the error text can carry file paths: shown in full only in debug builds
-            set { load = Load.Failed(if (BuildConfig.DEBUG) e.toString() else e.javaClass.simpleName) }
+            set { load = Load.Failed(loadErrorText(e, hi = lang == "hi", debug = BuildConfig.DEBUG)) }
         }
     }
 
@@ -416,9 +561,29 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         speaker.stop()
         val byVoice = voiceTurn
         voiceTurn = false
+        // Guardrails first (KidSafety.kt): in the kid app an unsafe question never reaches the planner, packs or model,
+        // and a phone number typed in is hidden in the chat and not kept.
+        val stop = if (studyMode) KidSafety.check(q, hi = q.any { it in 'ऀ'..'ॿ' } || Roman.isHinglish(q)) else null
+        if (stop != null) {
+            messages.add(Msg(nextId++, user = true, text = KidSafety.mask(q)))
+            val sid = nextId++
+            val sl = if (stop.reply.any { it in 'ऀ'..'ॿ' }) "hi" else "en"
+            messages.add(Msg(sid, user = false, text = stop.reply, answer = Assistant.Answer(Assistant.Kind.NOTE, sl, stop.reply)))
+            busy = false
+            events.log(EventType.SAFETY, EventKey.WHERE to stop.kind.name.lowercase())
+            speakIfVoice(sid, byVoice)
+            return
+        }
+        // Hint first: a number typed after a sum's hint is the child's try at that sum, not a new question.
+        val open = openTry?.let { tid -> messages.firstOrNull { it.id == tid } }?.takeIf { it.hidden }
+        val verdict = open?.let { HintFirst.check(it.tutor!!, q) }
+        if (open != null && verdict != null) { answerTry(open, q, verdict, byVoice); return }
+        openTry = null                       // a new question leaves the sum behind
+        if (studyMode && PLAN_ASK.containsMatchIn(q)) { startPlanTalk(q); return }
         messages.add(Msg(nextId++, user = true, text = q))
         val id = nextId++
         messages.add(Msg(id, user = false, text = "", pending = true))
+        events.log(EventType.QUESTION_ASKED, EventKey.LENGTH to q.length, EventKey.SOURCE to if (byVoice) "voice" else "typed")
         viewModelScope.launch {
             val t0 = System.currentTimeMillis()
             // A command becomes actions; a question (or a plan that is one answer) goes to answer().
@@ -466,6 +631,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 }
             } catch (e: Throwable) {
                 android.util.Log.e("AnuLM", "answer failed", e)
+                events.error("answer", e)
                 val t = if (lang == "hi") "माफ़ करना, अभी जवाब नहीं बन पाया। फिर से पूछकर देखो।" else "Sorry, I could not make an answer just now. Please ask again."
                 update(id) { it.copy(text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, lang, t), pending = false, streaming = false) }
                 busy = false
@@ -473,7 +639,13 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             }
             val ms = System.currentTimeMillis() - t0
             val anim = runCatching { Anim.forQuestion(q, res.lang) }.getOrNull()
-            update(id) { it.copy(text = res.text, answer = res, pending = false, streaming = false, ms = ms, anim = anim) }
+            // the child's learning style (Settings): short or step by step, for written answers
+            val styled = if (res.kind == Assistant.Kind.FREE || res.kind == Assistant.Kind.READ) res.copy(text = LearnStyle.apply(res.text, learnStyle)) else res
+            // a sum in the kid app: a hint first, the child tries (HintFirst)
+            val tutor = if (studyMode && res.kind == Assistant.Kind.CALC) HintFirst.forCalc(res.text, hi = lang == "hi" || res.lang == "hi") else null
+            update(id) { it.copy(text = styled.text, answer = styled, pending = false, streaming = false, ms = ms, anim = anim, tutor = tutor) }
+            if (tutor != null) openTry = id
+            events.log(EventType.ANSWER_SHOWN, EventKey.SOURCE to res.kind.name, EventKey.DURATION_MS to ms)
             busy = false
             persist()
             if (!res.stopped) speakIfVoice(id, byVoice)
@@ -657,10 +829,12 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** The whole utterance through the Hindi ear (null: not ready or it heard nothing). */
+    /** The whole utterance through the Hindi ear (null: not ready or it heard nothing). The live-mode cap of 20 s
+     *  is lifted to the recording's length: with it, a minute of reading (or a long spoken question) ended inside
+     *  feed() and came back empty (OPPO, 19 Dec). */
     private fun hearHindi(audio: FloatArray): String? {
         val e = hindiEar ?: return null
-        val asr = StreamingAsr(e)
+        val asr = StreamingAsr(e, maxMs = audio.size / 16 + 1_000)
         asr.begin(); asr.feed(audio)
         return asr.end().takeIf { it.isNotBlank() }
     }
@@ -681,6 +855,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         v.phoneTalking = { speaker.speaking != null }
         try { v.start() } catch (e: Throwable) { android.util.Log.w("AnuLM", "live mic", e); note(if (lang == "hi") "माइक शुरू नहीं हो पाया। कोई दूसरा ऐप माइक चला रहा हो तो उसे बंद करके फिर दबाओ।" else "The microphone did not start. If another app is using it, close that app and tap again.", "mic"); return }
         liveVoice = v; live = true; liveState = "listening"; voiceNote = null
+        events.log(EventType.VOICE_USED, EventKey.WHERE to "live")
     }
 
     fun stopLive() {
@@ -738,6 +913,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             recorder.start(onLevel = { v -> viewModelScope.launch(Dispatchers.Main) { level = v } },
                             onEnd = { viewModelScope.launch(Dispatchers.Main) { stopListening() } })
             listening = true; voiceNote = null
+            events.log(EventType.VOICE_USED, EventKey.WHERE to "mic")
         } catch (e: Throwable) { android.util.Log.w("AnuLM", "mic", e); note(if (lang == "hi") "माइक शुरू नहीं हो पाया। कोई दूसरा ऐप माइक चला रहा हो तो उसे बंद करके फिर दबाओ।" else "The microphone did not start. If another app is using it, close that app and tap again.", "mic") }
     }
 
@@ -835,6 +1011,66 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     fun clearPage() { assistant?.page = null; pageLines = 0 }
 
     // ---------------------------------------------------------------- read aloud
+    // ---------------------------------------------------------------- reading-speed meter (ReadingMeter.kt)
+    /** "listening", "hearing" (the Hindi ear at work), or null; [meterScore] / [meterNote] after a reading. */
+    var meterState by mutableStateOf<String?>(null); private set
+    var meterScore by mutableStateOf<ReadingMeter.Score?>(null); private set
+    var meterNote by mutableStateOf<String?>(null); private set
+    var meterStartedAt by mutableStateOf(0L); private set
+    private var meterText: String? = null
+
+    /** Back to a fresh reading (next story, or leaving the screen). */
+    fun meterReset() { meterScore = null; meterNote = null }
+
+    /** Gets the Hindi ear ready (downloading it the first time) before the child starts. */
+    fun meterPrepare() = prepareHindiEar()
+    val meterEarReady: Boolean get() = hindiEar != null
+
+    /** Starts a one-minute reading of [passage]; it ends after 3 s of quiet, at 60 s, or with [meterStop]. */
+    fun meterStart(passage: String, classNo: Int, onScored: (ReadingMeter.Score) -> Unit) {
+        if (meterState != null || listening || live) return
+        meterScore = null; meterNote = null; meterText = passage
+        meterWav?.let { f ->
+            // debug: a recorded reading stands in for the microphone (MainActivity --es readwav)
+            meterState = "listening"; meterStartedAt = System.currentTimeMillis()
+            viewModelScope.launch { kotlinx.coroutines.delay(1500); meterHeard(Mel.readWav(f), classNo, onScored) }
+            return
+        }
+        try {
+            recorder.start(onLevel = { v -> viewModelScope.launch(Dispatchers.Main) { level = v } },
+                onEnd = { viewModelScope.launch(Dispatchers.Main) { meterStop(classNo, onScored) } }, maxSeconds = 60, quietSeconds = 3.0)
+            meterState = "listening"; meterStartedAt = System.currentTimeMillis()
+            events.log(EventType.VOICE_USED, EventKey.WHERE to "reading_meter")
+        } catch (e: Throwable) {
+            android.util.Log.w("AnuLM", "meter mic", e)
+            meterNote = t("The microphone did not start. Close any app using it and tap again.", "माइक शुरू नहीं हो पाया। कोई दूसरा ऐप माइक चला रहा हो तो उसे बंद करके फिर दबाओ।")
+        }
+    }
+
+    fun meterStop(classNo: Int, onScored: (ReadingMeter.Score) -> Unit) {
+        if (meterState != "listening") return
+        val audio = recorder.stop(); level = 0f
+        meterHeard(audio, classNo, onScored)
+    }
+
+    /** Debug: a WAV file in the external files folder read instead of the microphone. */
+    var meterWav: java.io.File? = null
+
+    private fun meterHeard(audio: FloatArray, classNo: Int, onScored: (ReadingMeter.Score) -> Unit) {
+        val passage = meterText ?: return
+        meterState = "hearing"
+        viewModelScope.launch {
+            val heard = try { withContext(Dispatchers.Default) { hearHindi(audio) } } catch (e: Throwable) { android.util.Log.w("AnuLM", "reading meter ear", e); null }
+            val secs = ReadAloud.pauses(audio).second
+            val s = heard?.let { ReadingMeter.score(passage, it, secs, classNo) }
+            android.util.Log.i("AnuLM", "reading meter: ${"%.1f".format(secs)} s, heard=${heard?.take(80)}, wcpm=${s?.wcpm}")
+            meterState = null
+            if (s == null) meterNote = if (hindiEar == null) t("The Hindi ear is not ready yet. Try again in a minute.", "हिंदी कान अभी तैयार नहीं है। एक मिनट बाद फिर कोशिश करो।")
+                                       else t("I couldn't hear enough. Read a little louder, from the start.", "ठीक से सुनाई नहीं दिया। शुरू से थोड़ा ज़ोर से पढ़ो।")
+            else { meterScore = s; onScored(s) }
+        }
+    }
+
     /** Our own short passages to read aloud (assets/read_v1.json; anulm_written). */
     private val passages: List<Pair<String, String>> by lazy {
         val a = org.json.JSONObject(getApplication<Application>().assets.open("read_v1.json").bufferedReader().readText()).getJSONArray("items")
@@ -1345,8 +1581,15 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     fun forgetMemory(id: Long) = forgetMemories(listOf(id))
     fun forgetMemories(ids: List<Long>) = memoryWork({ ids.mapNotNull { memory.forget(it) } }) { gone -> if (!gone.isNullOrEmpty()) memoryUndo = gone }
     fun undoForget() { val back = memoryUndo; if (back.isEmpty()) return; memoryUndo = emptyList(); memoryWork({ back.forEach { memory.restore(it) } }) }
-    fun forgetAllMemory() { memoryUndo = emptyList(); memoryWork({ memory.forgetAll() }) }
+    fun forgetAllMemory(everything: Boolean = false) { memoryUndo = emptyList(); memoryWork({ memory.forgetAll(everything) }) }
     fun dropUndo() { memoryUndo = emptyList() }
+    /** The parents' section: a grown-up's note added, or a saved line's words changed (same kind and tags; a new id).
+     *  Kept with the facts, so the chat's "what do you remember" finds it too. */
+    fun saveNote(text: String, replace: Long? = null) = memoryWork({
+        val old = replace?.let { id -> memory.store.all().firstOrNull { it.id == id } }
+        old?.let { memory.store.forget(it.id) }
+        memory.store.add(ai.anulm.sdk.memory.MemoryStore.Kind.FACT, text, old?.tags ?: mapOf("type" to ParentView.PARENT_TAG), embedNow = false)
+    })
 
     /** A Learn step or practice set into the diary; never fails the session. */
     private fun diary(packId: String, chapterNo: Int?, write: (String, String, Int, String, String) -> Unit) {
@@ -1429,10 +1672,21 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val ch = chapters(packId).firstOrNull { it.no == chapterNo }
         val kept = if (resume) keptResults(p.id, chapterNo, lang, steps.size) else emptyList()
         if (!resume) keepLesson(null)
-        lesson = Lesson(p.id, p.titleIn(lang), lang, chapterNo, ch?.title(lang) ?: steps.first().chapter, steps, i = kept.size, results = kept)
+        // "guess first" only on a chapter never opened: once it has been studied the child already knows the answer
+        val seen = progress.chapter(p.id, chapterNo).stepsDone > 0
+        lesson = Lesson(p.id, p.titleIn(lang), lang, chapterNo, ch?.title(lang) ?: steps.first().chapter, steps, i = kept.size, results = kept,
+            guess = if (seen) "" else null)
         learnHeard = null
         if (lang == "hi") prepareHindiEar()
         return lesson
+    }
+
+    /** The child's guess before the lesson ("" = skipped); the answer opens at that step and at the end. */
+    fun learnGuess(option: String) {
+        val l = lesson ?: return
+        if (!l.needsGuess) return
+        lesson = l.copy(guess = option)
+        events.log(EventType.ANSWER_SHOWN, EventKey.SOURCE to if (option.isEmpty()) "GUESS_SKIP" else "GUESS", EventKey.DURATION_MS to 0)
     }
 
     /** The child's answer to the step on screen (typed, tapped or heard). */
@@ -1442,6 +1696,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val n = l.answer(text)
         lesson = n
         val f = n.feedback ?: return
+        // the skill map (Mastery): only the first try at a step counts, right or not
+        val s = l.step
+        if (s != null && l.tries == 0 && f.kind != Lesson.Kind.PICK)
+            skills.answered(Mastery.ofStep(l.packId, s.chunk, s.chapterNo), f.kind == Lesson.Kind.RIGHT)
         if (n.step != null && (f.kind == Lesson.Kind.RIGHT || f.kind == Lesson.Kind.REVEAL)) {
             // every finished step is saved at once (best kept), not only when the session ends
             val finished = n.results.size
@@ -1575,7 +1833,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val ids = sh.optJSONArray("questions")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
         val qs = ai.anulm.mobile.Practice.fromIds(p, ids)
         if (qs.isEmpty()) return null
-        return PracticeState(p.id, lang, null, (if (lang == "hi") "उत्तर-पत्र जाँच · " else "Answer sheet check · ") + p.titleIn(lang), qs)
+        return PracticeState(p.id, lang, null, (if (lang == "hi") "टेस्ट पेपर · " else "Test paper · ") + p.titleIn(lang), qs)
     }
 
     /** Checks a photographed answer sheet against the practice set on screen (or the demo sheet's set). */

@@ -6,9 +6,14 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val sherpaAar = file("libs/sherpa-onnx-static-link-onnxruntime-2.0.4.aar")
+if (!sherpaAar.exists()) logger.warn("Hindi speech AAR not found ($sherpaAar): building without it")
+
 android {
     // Hindi streaming speech (sherpa-onnx); the AAR is in app/libs, not in git (docs/REVIEW_indic_lekhan_asr.md).
-    sourceSets["main"].java.srcDir("src/sherpa/java")
+    // Without it the app still builds: src/nosherpa holds a SherpaEngine that always fails, so the model's own
+    // ear is used for Hindi too.
+    sourceSets["main"].java.srcDir(if (sherpaAar.exists()) "src/sherpa/java" else "src/nosherpa/java")
     // 32-bit x86 only: sherpa-onnx ships its own libonnxruntime.so there, clashing with onnxruntime-android's.
     // No phone we target is 32-bit x86 (OPPO arm64, emulator x86_64).
     packaging { jniLibs {
@@ -62,8 +67,9 @@ android {
 
 dependencies {
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")  // meaning search (EmbeddingGemma)
-    implementation(files("libs/sherpa-onnx-static-link-onnxruntime-2.0.4.aar"))  // Hindi speech: ONNX Runtime linked inside
+    if (sherpaAar.exists()) implementation(files(sherpaAar))  // Hindi speech: ONNX Runtime linked inside
     implementation(project(":anulm-sdk"))       // runtime, gated tools, model downloader
+    implementation(project(":anulm-study"))     // on-device event log
     // Page scan and copy check: printed and handwritten text in a photo, on the phone (ML Kit, bundled model, offline).
     implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
     implementation("com.facebook.soloader:soloader:0.10.5")

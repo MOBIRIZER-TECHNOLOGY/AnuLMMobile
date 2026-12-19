@@ -1,5 +1,6 @@
 package ai.anulm.mobile
 
+import ai.anulm.study.EventType
 import java.time.LocalDate
 
 /**
@@ -22,6 +23,12 @@ data class Profile(
     /** How fast the voice reads (UI point 19): [SPEED_SLOW], [SPEED_NORMAL], [SPEED_FAST], or "" (not chosen: slow
      *  up to class 7, normal from class 8). */
     val voiceSpeed: String = "",
+    /** The 5 pm study reminder (StudyReminder.kt); off until the child turns it on. */
+    val studyReminder: Boolean = false,
+    /** How answers are shown (LearnStyle.kt): "" whole, "short", "steps". */
+    val learnStyle: String = "",
+    /** The lite look (Lite.kt): "" decided by the phone's memory, "lite" always, "full" never. */
+    val effects: String = Lite.AUTO,
 ) {
     /** The chosen speed, or the class's default when none was chosen. */
     fun speed(): String = voiceSpeed.takeIf { it in SPEEDS } ?: if (classNo <= 7) SPEED_SLOW else SPEED_NORMAL
@@ -36,7 +43,8 @@ data class Profile(
         const val SPEED_SLOW = "slow"; const val SPEED_NORMAL = "normal"; const val SPEED_FAST = "fast"
         val SPEEDS = listOf(SPEED_SLOW, SPEED_NORMAL, SPEED_FAST)
         val BOARDS = listOf(BOARD_CBSE, BOARD_BIHAR)
-        val CLASSES = 6..10
+        /** Every school class. One without packs on the phone shows "coming soon" (free chat still works). */
+        val CLASSES = 1..12
         const val NAME_MAX = 20
 
         /** A name as typed, made safe to show: no control characters or emoji-only junk, one space between words, at
@@ -98,6 +106,9 @@ class ProfileStore(val kv: KeyValue) {
         readAloud = kv.getBool(READ_ALOUD, true),
         look = kv.getString(LOOK)?.takeIf { it in Profile.LOOKS } ?: Profile.LOOK_BRIGHT,
         voiceSpeed = kv.getString(VOICE_SPEED)?.takeIf { it in Profile.SPEEDS }.orEmpty(),
+        studyReminder = kv.getBool(STUDY_REMINDER, false),
+        learnStyle = kv.getString(LEARN_STYLE)?.takeIf { it in LearnStyle.ALL }.orEmpty(),
+        effects = kv.getString(EFFECTS)?.takeIf { it in Lite.ALL } ?: Lite.AUTO,
     )
 
     fun save(p: Profile) {
@@ -109,6 +120,9 @@ class ProfileStore(val kv: KeyValue) {
         kv.putBool(READ_ALOUD, p.readAloud)
         kv.putString(LOOK, p.look.takeIf { it in Profile.LOOKS } ?: Profile.LOOK_BRIGHT)
         kv.putString(VOICE_SPEED, p.voiceSpeed.takeIf { it in Profile.SPEEDS }.orEmpty())
+        kv.putBool(STUDY_REMINDER, p.studyReminder)
+        kv.putString(LEARN_STYLE, p.learnStyle.takeIf { it in LearnStyle.ALL }.orEmpty())
+        kv.putString(EFFECTS, p.effects.takeIf { it in Lite.ALL } ?: Lite.AUTO)
     }
 
     /** Shows onboarding again on the next start; keeps the answers (they are the defaults), the days and stars. */
@@ -143,24 +157,48 @@ class ProfileStore(val kv: KeyValue) {
         private const val BOARD = "board"; private const val CLASS = "class"; private const val NAME = "name"
         private const val AVATAR = "avatar"; private const val DONE = "onboarded"; private const val DAYS = "days"
         private const val LAST = "last"; private const val READ_ALOUD = "read_aloud"; private const val LOOK = "look"
-        private const val VOICE_SPEED = "voice_speed"
+        private const val VOICE_SPEED = "voice_speed"; private const val STUDY_REMINDER = "study_reminder"
+        private const val LEARN_STYLE = "learn_style"
+        private const val EFFECTS = "effects"
         const val KEEP_DAYS = 60
     }
 }
 
 /** Streak maths: pure, so it is tested on the PC. */
 object Streak {
-    /** Days in a row up to [today]; a streak survives until the end of today even when today is not done yet. */
+    /**
+     * Study days in a row up to [today]. A streak survives until the end of today even when today is not done yet,
+     * and one missed day a week is a rest day (UI point 56): it keeps the streak but does not add to it. Two missed
+     * days in a row, or a second rest day within [REST_EVERY] days, end it.
+     */
     fun days(studied: Set<LocalDate>, today: LocalDate = LocalDate.now()): Int {
         var d = if (today in studied) today else today.minusDays(1)
         var n = 0
-        while (d in studied) { n++; d = d.minusDays(1) }
-        return n
+        var rest: LocalDate? = null
+        while (true) {
+            if (d in studied) { n++; d = d.minusDays(1); continue }
+            val restOk = d.minusDays(1) in studied && (rest == null || !d.isAfter(rest.minusDays(REST_EVERY.toLong())))
+            if (!restOk) return n
+            rest = d; d = d.minusDays(1)
+        }
     }
+
+    /** At most one rest day in this many days. */
+    const val REST_EVERY = 7
 
     /** The last [n] days, oldest first, each with whether it was a study day (the calendar strip). */
     fun lastDays(studied: Set<LocalDate>, today: LocalDate = LocalDate.now(), n: Int = 14): List<Pair<LocalDate, Boolean>> =
         (n - 1 downTo 0).map { today.minusDays(it.toLong()) }.map { it to (it in studied) }
+}
+
+/** The event a saved profile records about the class: the first choice (onboarding finished), a later change, or
+ *  none. Pure, so it is tested on the PC. */
+object ClassEvent {
+    fun of(before: Profile, after: Profile): EventType? = when {
+        after.onboarded && !before.onboarded -> EventType.CLASS_CHOSEN
+        after.onboarded && after.classNo != before.classNo -> EventType.CLASS_CHANGED
+        else -> null
+    }
 }
 
 /** The onboarding steps, in order (language first, so the rest is read in it); [next] and [back] are pure so the flow is tested without a screen. */

@@ -329,6 +329,15 @@ class Agent(private val intent: (String) -> String,
         fun wordsToOps(q: String): String {
             var s = normDigits(q)
             wordProblem(s)?.let { return it }
+            // "2/5 और 1/5 को जोड़ो", "add 3 and 4", "9 में से 4 घटाओ", "subtract 4 from 9": two numbers (or fractions) and a verb
+            val n = """(\d+(?:\.\d+)?(?:\s*/\s*\d+)?)"""
+            for ((pat, out) in listOf(
+                """$n\s+(?:और|aur|and)\s+$n\s+(?:को\s+)?(?:जो(?:ड़|ड़)(?:ो|ें|िए|\s+दो)|jodo|jod\s+do)""" to "$1 + $2",
+                """\badd\s+$n\s+and\s+$n""" to "$1 + $2",
+                """$n\s+में\s+से\s+$n\s+(?:को\s+)?(?:घटाओ|घटाएँ|घटा\s+दो|घटाइए)""" to "$1 - $2",
+                """\bsubtract\s+$n\s+from\s+$n""" to "$2 - $1",
+                """$n\s+(?:और|aur|and)\s+$n\s+(?:का|को)\s+गुणा""" to "$1 * $2",
+            )) if (rxi(pat).containsMatchIn(s)) return rxi(pat).replace(s, out)
             for ((pat, op) in listOf("""\b(times|into|multiplied by|guna|gune)\b|गुणा|गुणे""" to "*", """\bdivided by\b|भाग""" to "/",
                                      """\bplus\b|जमा""" to "+", """\bminus\b|घटा""" to "-"))
                 s = rxi("""(?<=\d)\s*(?:$pat)\s*(?=\d)""").replace(s, " $op ")

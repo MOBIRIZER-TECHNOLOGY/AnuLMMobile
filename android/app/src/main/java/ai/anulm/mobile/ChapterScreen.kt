@@ -79,6 +79,7 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
                         Spacer(Modifier.weight(1f))
                         ReplayButton(tr(lang, "Chapter ${ch.no}. ", "अध्याय ${ch.no}। ") + title + ". " +
                             ch.topics(lang).take(6).joinToString(", "), lang, tint = Color.White)
+                        HomeButton(lang, tint = Color.White)
                     }
                     Column(Modifier.padding(horizontal = 20.dp)) {
                         val sub = "${s.name(lang)} · ${tr(lang, "Chapter ${ch.no}", "अध्याय ${ch.no}")}"
@@ -120,7 +121,7 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
                 Spacer(Modifier.height(12.dp))
                 val acts = listOf(
                     Act(Icons.Rounded.Edit, tr(lang, "Practice", "अभ्यास"), tr(lang, "Questions with marks", "अंकों वाले सवाल"), 0xFFFF7043) { act.practice(packId, no) },
-                    Act(Icons.Rounded.FactCheck, tr(lang, "Check my answers", "मेरे उत्तर जाँचो"), tr(lang, "Photo of your sheet", "उत्तर पुस्तिका की फ़ोटो"), 0xFF43A047) { act.sheet(packId) },
+                    Act(Icons.Rounded.FactCheck, tr(lang, "Test paper", "टेस्ट पेपर"), tr(lang, "Solve on paper, then a photo", "कागज़ पर हल करो, फिर फ़ोटो"), 0xFF43A047) { act.sheet(packId) },
                     Act(Icons.AutoMirrored.Rounded.Chat, tr(lang, "Ask about it", "इस पर पूछो"), tr(lang, "Only this chapter", "सिर्फ़ यह अध्याय"), 0xFF7C4DFF) { act.chapterChat(packId, no) },
                     Act(Icons.Rounded.Insights, tr(lang, "My progress", "मेरी प्रगति"), tr(lang, "Stars and scores", "सितारे और अंक"), 0xFF1E88E5) { kid.go(Route.Progress(packId)) },
                 )
@@ -161,7 +162,7 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
                     ProgressRing(f, Color(st.color), 64.dp, 7.dp) { Text("${(f * 100).toInt()}%", fontWeight = FontWeight.Bold, fontSize = 15.sp) }
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
-                        val a = tr(lang, if (p.stars == 1) "⭐ 1 star" else "⭐ ${p.stars} stars", "⭐ ${p.stars} सितारे")
+                        val a = tr(lang, if (p.stars == 1) "⭐ 1 star" else "⭐ ${p.stars} stars", if (p.stars == 1) "⭐ 1 सितारा" else "⭐ ${p.stars} सितारे")
                         Text(a, style = MaterialTheme.typography.titleMedium.fit(a), fontWeight = FontWeight.Bold)
                         val b = if (p.bestPracticePct >= 0) tr(lang, "Best practice: ${p.bestPracticePct}%", "सबसे अच्छा अभ्यास: ${p.bestPracticePct}%")
                                 else tr(lang, "No practice yet", "अभी अभ्यास नहीं किया")
@@ -169,6 +170,17 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
                         val c = KidProgressMath.cheer(f, lang)
                         Text(c, style = MaterialTheme.typography.bodyMedium.fit(c), color = onSoft(st.color), fontWeight = FontWeight.SemiBold)
                     }
+                }
+                // the skill map for this chapter (Mastery): each topic, how sure the app is the child knows it
+                val topics = remember(vm.allPacks, packId, no, lang) {
+                    // packs hold each topic in Hindi and in English: the screen's language only, else whatever there is
+                    val all = vm.pack(packId)?.chunks?.filter { it.chapterNo == no }?.distinctBy { it.id }.orEmpty()
+                    all.filter { it.lang == lang }.ifEmpty { all }.map { it.id to it.topic } }
+                if (topics.isNotEmpty()) {
+                    val ver by vm.progress.version.collectAsState()
+                    val levels = remember(ver, topics) { topics.map { (id, name) -> name to vm.skills.get("$packId:$id").level } }
+                    Spacer(Modifier.height(10.dp))
+                    SkillList(levels, lang)
                 }
                 if (p.weakTopics.isNotEmpty()) {
                     Spacer(Modifier.height(10.dp))
@@ -180,9 +192,33 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
             }
         }
     }
-    // The coloured banner reaches under the status bar; once it has scrolled away, a strip keeps the clock readable.
-    if (ls.firstVisibleItemIndex > 0) StatusScrim()
+    // The coloured banner reaches under the status bar; once it moves, a strip keeps the clock readable.
+    StatusScrim(ls)
     }
 }
 
 private class Act(val icon: androidx.compose.ui.graphics.vector.ImageVector, val title: String, val sub: String, val color: Long, val onClick: () -> Unit)
+
+/** Each topic of the chapter with its mastery: पक्का (three right in a row), सीख रहे, फिर देखो, or नया. */
+@Composable
+private fun SkillList(levels: List<Pair<String, Mastery.Level>>, lang: String) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val h = tr(lang, "Skills in this chapter", "इस अध्याय के कौशल")
+        Text(h, style = MaterialTheme.typography.titleSmall.fit(h), fontWeight = FontWeight.Bold)
+        for ((name, lv) in levels) Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.fit(name), maxLines = 2)
+            val (emoji, en, hi, tone) = when (lv) {
+                Mastery.Level.STRONG -> Badge4("✅", "Strong", "पक्का", 0xFF2E7D32)
+                Mastery.Level.LEARNING -> Badge4("🌱", "Learning", "सीख रहा", 0xFF1E88E5)
+                Mastery.Level.WEAK -> Badge4("🔁", "Again", "फिर देखो", 0xFFE65100)
+                Mastery.Level.NEW -> Badge4("✨", "New", "नया", 0xFF757575)
+            }
+            val t = "$emoji " + tr(lang, en, hi)
+            Text(t, Modifier.clip(RoundedCornerShape(50)).background(soft(tone)).padding(horizontal = 10.dp, vertical = 3.dp),
+                style = MaterialTheme.typography.labelMedium.fit(t), color = onSoft(tone), fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+private data class Badge4(val emoji: String, val en: String, val hi: String, val tone: Long)

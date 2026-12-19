@@ -1,5 +1,9 @@
 package ai.anulm.mobile
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.selectable
@@ -103,6 +107,7 @@ internal object LS {
     val learnSub = L("Step by step, with stars", "कदम-दर-कदम, सितारों के साथ")
     val practiceSub = L("Questions with marks", "अंकों वाले सवाल")
     val close = L("Close", "बंद करो")
+    val back = L("Back", "पीछे")
     val pick = L("Pick one", "एक चुनो")
 }
 
@@ -111,6 +116,10 @@ private fun fmtL(l: L, lang: String, vararg a: Any) = String.format(java.util.Lo
 private val Good = Color(0xFF1E9E6A)
 private val Bad = Color(0xFFC0392B)
 private val Star = Color(0xFFFFB627)
+/** Green for text on white (about 5:1); [Good] stays for icons, borders and tints. */
+private val GoodText = Color(0xFF0E7A50)
+/** Part marks as text: amber dark enough on white (about 5:1). */
+private val PartText = Color(0xFF9A6400)
 
 // ------------------------------------------------------------------ Learn
 /** Learn mode for chapter [chapterNo] of [packId]: one small bit at a time (read aloud on request), its question,
@@ -133,13 +142,15 @@ fun LearnScreen(vm: ChatViewModel, packId: String, chapterNo: Int, lang: String,
     LangText(lang) {
     Box(Modifier.fillMaxSize().background(c.background)) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
-            Header(l?.let { "${it.title} · ${it.chapter}" } ?: "", lang, leave, stars = l?.stars)
+            // the chapter only: "कक्षा 6 विज्ञान · …" took two lines on a 720 px phone
+            Header(l?.chapter ?: "", lang, leave, stars = l?.stars)
             // our own bar: Material's new one draws a dot at the far end, which read as a bug ("already done?")
             if (l != null) FillBar(l.results.size.toFloat() / l.steps.size.coerceAtLeast(1), Good,
                 Modifier.padding(horizontal = 16.dp), track = c.surfaceVariant, height = 10.dp)
             when {
                 l == null -> WaitOrNote(vm.voiceNote, lang)
                 l.done -> LearnSummary(vm, l, lang, leave, onPractice)
+                l.needsGuess -> GuessFirst(l, lang) { vm.learnGuess(it) }
                 else -> LearnStep(vm, l, lang, onScene)
             }
         }
@@ -169,15 +180,18 @@ private fun WaitOrNote(note: String?, lang: String) {
 @Composable
 private fun Header(title: String, lang: String, onClose: () -> Unit, stars: Int? = null) {
     Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, LS.close.of(lang)) }
-        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 2,
+        IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, LS.back.of(lang)) }
+        Text(title, style = MaterialTheme.typography.titleMedium.fit(title), fontWeight = FontWeight.SemiBold, maxLines = 2,
             overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        if (stars != null) Row(Modifier.clip(RoundedCornerShape(50)).background(Star.copy(alpha = 0.18f)).padding(horizontal = 10.dp, vertical = 4.dp),
+        if (stars != null) Row(Modifier.clip(RoundedCornerShape(50)).background(Star.copy(alpha = 0.18f))
+            .clearAndSetSemantics { contentDescription = tr(lang, if (stars == 1) "1 star" else "$stars stars", if (stars == 1) "1 सितारा" else "$stars सितारे") }
+            .padding(horizontal = 10.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Star, null, tint = Star, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(4.dp))
             Text("$stars", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
         }
+        HomeButton(lang, tint = MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -208,7 +222,7 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String, onScene: (() -
             // the bit
             Surface(shape = RoundedCornerShape(24.dp), color = c.primaryContainer.copy(alpha = 0.55f), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(18.dp)) {
-                    Text(s.bit, style = MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp, lineHeight = 28.sp))
+                    Text(s.bit, style = MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp, lineHeight = 28.sp).fit(s.bit))   // fit after copy: Hindi matras need 1.65×
                     Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TextButton(onClick = { vm.speakStep() }, contentPadding = PaddingValues(horizontal = 8.dp)) {
@@ -226,8 +240,15 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String, onScene: (() -
                 }
             }
             Spacer(Modifier.height(16.dp))
+            // the question guessed before the lesson: now the child finds out
+            if (!l.guess.isNullOrEmpty() && s.id == l.guessStep?.id) {
+                val t = tr(lang, "🤔 Your guess question! You guessed: ${l.guess}", "🤔 यही था तुम्हारा अंदाज़े वाला सवाल! तुमने कहा था: ${l.guess}")
+                Text(t, Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Star.copy(alpha = 0.2f)).padding(horizontal = 12.dp, vertical = 8.dp),
+                    style = MaterialTheme.typography.bodyMedium.fit(t), fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(10.dp))
+            }
             // the question
-            Text(s.q, style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp, lineHeight = 30.sp), fontWeight = FontWeight.SemiBold)
+            Text(s.q, style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp, lineHeight = 30.sp).fit(s.q), fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(12.dp))
             if (s.type == "mcq") s.options.forEachIndexed { k, o ->
                 val chosen = f != null && Learn.option(s.options, f.given).let { it is Learn.Pick.One && it.i == k }
@@ -235,10 +256,12 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String, onScene: (() -
                 val col = when { showRight -> Good; chosen && f?.kind != Lesson.Kind.RIGHT -> Bad; else -> c.outlineVariant }
                 Surface(shape = RoundedCornerShape(18.dp), color = if (showRight) Good.copy(alpha = 0.12f) else c.surfaceContainerLowest,
                     modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp).heightIn(min = 56.dp).border(2.dp, col, RoundedCornerShape(18.dp))
-                        .clip(RoundedCornerShape(18.dp)).clickable(enabled = l.waiting) { vm.learnAnswer(o) }) {
+                        .clip(RoundedCornerShape(18.dp)).selectable(selected = chosen, enabled = l.waiting, role = Role.RadioButton) { vm.learnAnswer(o) }
+                        .semantics { if (showRight) stateDescription = tr(lang, "right answer", "सही उत्तर") else if (chosen) stateDescription = tr(lang, "not right", "सही नहीं") }) {
                     Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(30.dp).clip(CircleShape).background(c.secondaryContainer), contentAlignment = Alignment.Center) {
-                            Text(if (lang == "hi") "कखगघ"[k].toString() else "ABCD"[k].toString(), fontWeight = FontWeight.Bold)
+                            // a fifth option gets a number instead of crashing on the 4-letter string
+                            Text((if (lang == "hi") "कखगघ" else "ABCD").getOrNull(k)?.toString() ?: "${k + 1}", fontWeight = FontWeight.Bold)
                         }
                         Spacer(Modifier.width(12.dp))
                         Text(o, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -251,7 +274,7 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String, onScene: (() -
             if (f != null) {
                 Spacer(Modifier.height(12.dp))
                 val (bg, fg) = when (f.kind) {
-                    Lesson.Kind.RIGHT -> Good.copy(alpha = 0.14f) to Good
+                    Lesson.Kind.RIGHT -> Good.copy(alpha = 0.14f) to c.onSurface   // green text on the green tint was 2.8:1
                     Lesson.Kind.RETRY, Lesson.Kind.PICK -> Star.copy(alpha = 0.2f) to c.onSurface
                     Lesson.Kind.REVEAL -> c.surfaceVariant to c.onSurface
                 }
@@ -282,10 +305,10 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String, onScene: (() -
                         Spacer(Modifier.width(8.dp))
                         when {
                             vm.listening -> FilledIconButton(onClick = { vm.stopListening() }, modifier = Modifier.size(52.dp),
-                                colors = IconButtonDefaults.filledIconButtonColors(containerColor = c.error)) { Icon(Icons.Rounded.Stop, null) }
+                                colors = IconButtonDefaults.filledIconButtonColors(containerColor = c.error)) { Icon(Icons.Rounded.Stop, tr(lang, "Stop listening", "सुनना रोको")) }
                             text.isBlank() -> FilledIconButton(onClick = mic, enabled = !vm.busy && vm.assistant?.engine?.multimodal == true,
                                 modifier = Modifier.size(52.dp)) { Icon(Icons.Rounded.Mic, LS.say.of(lang)) }
-                            else -> FilledIconButton(onClick = { vm.learnAnswer(text) }, modifier = Modifier.size(52.dp)) { Icon(Icons.AutoMirrored.Rounded.Send, null) }
+                            else -> FilledIconButton(onClick = { vm.learnAnswer(text) }, modifier = Modifier.size(52.dp)) { Icon(Icons.AutoMirrored.Rounded.Send, tr(lang, "Send", "भेजो")) }
                         }
                     }
                 } else Button(onClick = { vm.learnNext() }, modifier = Modifier.fillMaxWidth().height(56.dp), shape = RoundedCornerShape(28.dp)) {
@@ -294,6 +317,55 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String, onScene: (() -
                     Icon(Icons.AutoMirrored.Rounded.ArrowForward, null)
                 }
             }
+        }
+    }
+}
+
+/**
+ * "पहले अंदाज़ा लगाओ": before a fresh lesson, one of its questions to guess (unmarked), so the lesson has an open
+ * question to find out (docs/review/PLAY_AND_REWARDS_PLAN.md #1; guessing first helps recall even when wrong).
+ */
+@Composable
+private fun GuessFirst(l: Lesson, lang: String, onGuess: (String) -> Unit) {
+    val s = l.guessStep ?: return
+    val c = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Anu(AnuMood.THINK, Modifier.size(120.dp), lang)
+        val h = tr(lang, "Guess first!", "पहले अंदाज़ा लगाओ!")
+        Text(h, style = MaterialTheme.typography.headlineSmall.fit(h), fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(6.dp))
+        val sub = tr(lang, "You haven't read it yet: just think. No marks. The answer opens in the lesson.",
+            "अभी पढ़ा नहीं, फिर भी सोचो। कोई नंबर नहीं कटेगा। जवाब पाठ में खुलेगा।")
+        Text(sub, style = MaterialTheme.typography.bodyMedium.fit(sub), color = c.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Spacer(Modifier.height(18.dp))
+        Text(s.q, style = MaterialTheme.typography.titleLarge.fit(s.q), fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(12.dp))
+        for (o in s.options) {
+            TapCard({ onGuess(o) }, Modifier.fillMaxWidth().padding(vertical = 5.dp), color = c.surfaceContainerLow, shape = RoundedCornerShape(18.dp), label = o) {
+                Text(o, style = MaterialTheme.typography.titleMedium.fit(o), modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp))
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        TextButton(onClick = { onGuess("") }) { Text(tr(lang, "Skip, start the lesson", "छोड़ो, पाठ शुरू करो")) }
+    }
+}
+
+/** At the lesson's end: the guess from the start, and whether it was right (never a loss: "now you know"). */
+@Composable
+private fun GuessReveal(l: Lesson, lang: String) {
+    val s = l.guessStep ?: return
+    val right = l.guessRight ?: return
+    val c = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(if (right) Good.copy(alpha = 0.14f) else Star.copy(alpha = 0.16f)).padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Anu(if (right) AnuMood.CHEER else AnuMood.HELLO, Modifier.size(72.dp), lang)
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            val h = if (right) tr(lang, "Your guess was right!", "तुम्हारा अंदाज़ा सही था!") else tr(lang, "Now you know!", "अब तुम्हें पता है!")
+            Text(h, style = MaterialTheme.typography.titleMedium.fit(h), fontWeight = FontWeight.Bold)
+            val t = tr(lang, "You guessed: ${l.guess} · Answer: ${s.answer}", "तुम्हारा अंदाज़ा: ${l.guess} · सही जवाब: ${s.answer}")
+            Text(t, style = MaterialTheme.typography.bodyMedium.fit(t), color = c.onSurfaceVariant)
         }
     }
 }
@@ -311,6 +383,7 @@ private fun LearnSummary(vm: ChatViewModel, l: Lesson, lang: String, onClose: ()
         Text(if (hi) "अध्याय पूरा!" else "Chapter done!", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Text(if (hi) "⭐ ${l.stars} / ${l.steps.size} सितारे" else "⭐ ${l.stars} of ${l.steps.size} stars", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(16.dp))
+        if (l.guessRight != null) { GuessReveal(l, lang); Spacer(Modifier.height(12.dp)) }
         val again = l.revisit
         Surface(shape = RoundedCornerShape(20.dp), color = c.surfaceContainerLowest, modifier = Modifier.fillMaxWidth().border(1.dp, c.outlineVariant, RoundedCornerShape(20.dp))) {
             Column(Modifier.padding(16.dp)) {
@@ -318,7 +391,7 @@ private fun LearnSummary(vm: ChatViewModel, l: Lesson, lang: String, onClose: ()
                 else {
                     Text(if (hi) "इन्हें फिर से देखो:" else "Look at these again:", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     for (s in again) { Spacer(Modifier.height(8.dp)); Text("• ${s.q}", style = MaterialTheme.typography.bodyLarge)
-                        Text("   " + LS.rightAns.of(lang) + s.answer, style = MaterialTheme.typography.bodyMedium, color = Good) }
+                        Text("   " + LS.rightAns.of(lang) + s.answer, style = MaterialTheme.typography.bodyMedium, color = GoodText) }
                 }
             }
         }
@@ -423,7 +496,8 @@ private fun TotalCard(m: List<Practice.Marked>, lang: String) {
                      else listOfNotNull("$ok right", if (fix > 0) "$fix to fix" else null, if (skip > 0) "$skip not tried yet" else null).joinToString(", "),
                     style = MaterialTheme.typography.bodyLarge)
             }
-            Row { repeat(3) { k -> Icon(Icons.Rounded.Star, null, tint = if (k < st) Star else MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.size(32.dp)) } }
+            Row(Modifier.clearAndSetSemantics { contentDescription = tr(lang, "$st of 3 stars", "3 में से $st सितारे") }) {
+                repeat(3) { k -> Icon(Icons.Rounded.Star, null, tint = if (k < st) Star else MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.size(32.dp)) } }
         }
     }
 }
@@ -431,7 +505,8 @@ private fun TotalCard(m: List<Practice.Marked>, lang: String) {
 @Composable
 private fun QuestionCard(q: Practice.Q, lang: String, m: Practice.Marked?, value: String, enabled: Boolean, onAnswer: (String) -> Unit) {
     val c = MaterialTheme.colorScheme
-    val border = when { m == null -> c.outlineVariant; m.ok -> Good; m.score > 0 -> Star; else -> Bad }
+    // part marks in a dark amber: the bright star amber on white was 1.8:1
+    val border = when { m == null -> c.outlineVariant; m.ok -> Good; m.score > 0 -> PartText; else -> Bad }
     Surface(shape = RoundedCornerShape(20.dp), color = c.surfaceContainerLowest,
         modifier = Modifier.fillMaxWidth().border(if (m == null) 1.dp else 2.dp, border, RoundedCornerShape(20.dp))) {
         Column(Modifier.padding(16.dp)) {
@@ -442,8 +517,9 @@ private fun QuestionCard(q: Practice.Q, lang: String, m: Practice.Marked?, value
                 Text(when (q.kind) { "mcq" -> LS.mcq; "blank" -> LS.blank; else -> LS.short }.of(lang), style = MaterialTheme.typography.labelLarge,
                     color = c.primary, modifier = Modifier.weight(1f))
                 Text(if (m != null) "${m.score}/${q.marks}" else fmtL(if (q.marks == 1) LS.marks else LS.marksN, lang, q.marks),
-                    style = MaterialTheme.typography.labelLarge, color = if (m == null) c.onSurfaceVariant else border, fontWeight = FontWeight.Bold)
-                if (m != null) { Spacer(Modifier.width(6.dp)); Icon(if (m.ok) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel, null, tint = border) }
+                    style = MaterialTheme.typography.labelLarge, color = if (m == null) c.onSurfaceVariant else if (m.ok) GoodText else border, fontWeight = FontWeight.Bold)
+                if (m != null) { Spacer(Modifier.width(6.dp)); Icon(if (m.ok) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel,
+                    if (m.ok) tr(lang, "right", "सही") else tr(lang, "needs fixing", "सुधारना है"), tint = border) }
             }
             Spacer(Modifier.height(8.dp))
             Text(q.q, style = MaterialTheme.typography.titleMedium)
@@ -553,11 +629,11 @@ private fun SheetCheckBody(vm: ChatViewModel, s: ChatViewModel.PracticeState, la
 @Composable
 private fun SheetRow(m: Practice.Marked, lang: String) {
     val c = MaterialTheme.colorScheme
-    val col = if (m.ok) Good else if (m.score > 0) Star else Bad
+    val col = if (m.ok) GoodText else if (m.score > 0) PartText else Bad
     Surface(shape = RoundedCornerShape(18.dp), color = c.surfaceContainerLowest, modifier = Modifier.fillMaxWidth().border(2.dp, col, RoundedCornerShape(18.dp))) {
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(if (m.ok) "✓" else "✗", color = col, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Text(if (m.ok) "✓" else if (m.score > 0) "½" else "✗", color = col, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.width(10.dp))
                 Text("${m.q.no}. ${m.q.q}", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f), maxLines = 3, overflow = TextOverflow.Ellipsis)
                 Text("${m.score}/${m.q.marks}", color = col, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
@@ -620,7 +696,7 @@ fun StreakLine(vm: ChatViewModel, lang: String) {
         Text(when { d > 1 -> fmtL(LS.streak, lang, d); d == 1 -> LS.streak1.of(lang); else -> LS.noStreak.of(lang) },
             style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         if (st > 0) { Icon(Icons.Rounded.Star, null, tint = Star, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(4.dp))
-            Text(if (st == 1 && lang != "hi") "1 star" else fmtL(LS.stars, lang, st), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold) }
+            Text(if (st == 1) tr(lang, "1 star", "1 सितारा") else fmtL(LS.stars, lang, st), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold) }
     }
 }
 

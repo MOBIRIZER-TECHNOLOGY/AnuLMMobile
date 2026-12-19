@@ -64,8 +64,10 @@ fun SubjectScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, act: Kid
             @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
             androidx.compose.foundation.layout.FlowRow(Modifier.padding(horizontal = 18.dp, vertical = 14.dp).enter(1),
                 horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatChip("💬", tr(lang, "Ask about ${s.name(lang)}", "${s.name(lang)} पर पूछो"), soft(st.color), onSoft(st.color)) { act.subjectChat(packId) }
-                StatChip("📝", tr(lang, "Check my answer sheet", "मेरी उत्तर पुस्तिका जाँचो"), soft(0xFF43A047), onSoft(0xFF43A047)) { act.sheet(packId) }
+                StatChip("💬", tr(lang, "Ask", "पूछो"), soft(st.color), onSoft(st.color)) { act.subjectChat(packId) }
+                // short labels so the three fit one row (the long ones pushed "प्रगति" to a row of its own); one name for the
+                // board-style sheet everywhere: "टेस्ट पेपर"
+                StatChip("📝", tr(lang, "Test paper", "टेस्ट पेपर"), soft(0xFF43A047), onSoft(0xFF43A047)) { act.sheet(packId) }
                 StatChip("📊", tr(lang, "Progress", "प्रगति"), soft(0xFF5E35B1), onSoft(0xFF5E35B1)) { kid.go(Route.Progress(packId)) }
             }
         }
@@ -76,8 +78,8 @@ fun SubjectScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, act: Kid
         }
         item { Spacer(Modifier.navigationBarsPadding()) }
     }
-    // The coloured banner reaches under the status bar; once it has scrolled away, a strip keeps the clock readable.
-    if (ls.firstVisibleItemIndex > 0) StatusScrim()
+    // The coloured banner reaches under the status bar; once it moves, a strip keeps the clock readable.
+    StatusScrim(ls)
     }
 }
 

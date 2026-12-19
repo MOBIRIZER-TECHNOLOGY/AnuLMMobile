@@ -19,10 +19,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,26 +34,30 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * "English सीखो": the spoken-English section for Hindi speakers (SpeakEnglish.kt). Three ways to practise, all by
- * voice and offline: listen and repeat, say a Hindi sentence in English, and role-play conversations where the app
- * speaks and the microphone opens by itself. Each opens the chat screen, where the voice turns happen.
+ * "भाषा सीखो" (the भाषा tab): English for Hindi speakers, offline. Words by topic with a quiz and the word of the
+ * day (Words.kt, no model needed), then speaking: listen and repeat, say a Hindi sentence in English, and
+ * role-play conversations where the app speaks and the microphone opens by itself (SpeakEnglish.kt, in the chat
+ * screen, where the voice turns happen).
  */
 @Composable
 fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
     val lang = vm.lang
     val blue = 0xFF1E88E5
     fun open(go: () -> Unit) { if (!vm.busy) { vm.closeDemo(); vm.closeScope(); vm.clear() }; kid.go(Route.Chat); go() }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
+    val ls = androidx.compose.foundation.lazy.rememberLazyListState()
+    Box(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), state = ls, contentPadding = PaddingValues(bottom = 28.dp)) {
         item {
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF1565C0), Color(0xFF26A69A))))) {
+                .background(Brush.linearGradient(listOf(Color(0xFF1565C0), Color(0xFF00897B))))) {
                 Column(Modifier.statusBarsPadding().padding(start = 8.dp, end = 20.dp, bottom = 24.dp)) {
-                    IconButton(onClick = { kid.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr(lang, "Back", "पीछे"), tint = Color.White) }
+                    // a tab's own page: no back arrow (जाँचो and मेरा have none either)
+                    Spacer(Modifier.height(20.dp))
                     Row(Modifier.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("🗣️", fontSize = 44.sp)
                         Spacer(Modifier.width(14.dp))
                         Column {
-                            Text(tr(lang, "Learn English", "English सीखो"), style = MaterialTheme.typography.headlineMedium,
+                            Text(tr(lang, "Learn English", "भाषा सीखो · English"), style = MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.Bold, color = Color.White)
                             Text(tr(lang, "By speaking · free · works offline", "बोलकर · मुफ़्त · बिना इंटरनेट"),
                                 style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.9f))
@@ -63,13 +65,17 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
                     }
                     Spacer(Modifier.height(14.dp))
                     val done = vm.speakDone
-                    val line = tr(lang, "$done sentences said right so far", "अब तक $done वाक्य सही बोले") + if (done > 0) " ⭐" else ""
+                    // nothing yet: an invitation, not "0 sentences"
+                    val line = if (done == 0) tr(lang, "Say your first sentence today! 🎤", "आज पहला वाक्य बोलकर देखो! 🎤")
+                        else tr(lang, "$done sentences said right so far ⭐", "अब तक $done वाक्य सही बोले ⭐")
                     Text(line, Modifier.padding(start = 12.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.2f))
                         .padding(horizontal = 14.dp, vertical = 6.dp), color = Color.White, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
-        item { SectionTitle(tr(lang, "Practise", "अभ्यास करो"), Modifier.padding(horizontal = 18.dp)) }
+        item { SectionTitle(tr(lang, "Words", "शब्द"), Modifier.padding(horizontal = 18.dp)) }
+        item { WordsEntry(lang, kid, Modifier.padding(horizontal = 18.dp)) }
+        item { SectionTitle(tr(lang, "Speak", "बोलकर अभ्यास"), Modifier.padding(horizontal = 18.dp)) }
         item {
             Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Mode("🔊", tr(lang, "Listen and say", "सुनो और बोलो"), tr(lang, "Hear a sentence, say it after the phone", "फ़ोन से वाक्य सुनो, फिर वैसे ही बोलो"), blue) {
@@ -85,12 +91,14 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
             Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (row in vm.talkScenes.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for (sc in row) TapCard({ open { vm.startTalk(sc.id) } }, Modifier.weight(1f), color = soft(0xFF00A884),
-                        shape = RoundedCornerShape(20.dp), label = sc.titleHi) {
+                        shape = RoundedCornerShape(20.dp), label = tr(lang, sc.title, sc.titleHi)) {
                         Column(Modifier.fillMaxWidth().heightIn(min = 96.dp).padding(14.dp)) {
                             Text(sc.emoji, fontSize = 28.sp)
                             Spacer(Modifier.height(6.dp))
-                            Text(sc.titleHi, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                            Text(sc.title, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            // the UI's language on top; the other one below as the helper line
+                            val (top, under) = if (lang == "hi") sc.titleHi to sc.title else sc.title to sc.titleHi
+                            Text(top, style = MaterialTheme.typography.titleSmall.fit(top), fontWeight = FontWeight.Bold)
+                            Text(under, style = MaterialTheme.typography.bodySmall.fit(under), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     if (row.size == 1) Spacer(Modifier.weight(1f))
@@ -100,9 +108,12 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
         item {
             val how = tr(lang, "How it works: tap a practice; the phone speaks, then the microphone opens by itself. Speak, and you get tips in Hindi. Nothing leaves the phone.",
                 "कैसे चलता है: कोई अभ्यास दबाओ। फ़ोन बोलेगा, फिर माइक अपने-आप खुलेगा। तुम बोलो, सुझाव हिंदी में मिलेंगे। कुछ भी फ़ोन से बाहर नहीं जाता।")
-            Text(how, Modifier.padding(horizontal = 22.dp, vertical = 18.dp), style = Caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(how, Modifier.padding(horizontal = 22.dp, vertical = 18.dp), style = MaterialTheme.typography.bodyMedium.fit(how), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         item { Spacer(Modifier.navigationBarsPadding()) }
+    }
+    // the blue banner reaches under the status bar; once the list moves, a strip keeps the clock readable
+    StatusScrim(ls)
     }
 }
 
@@ -120,5 +131,37 @@ private fun Mode(emoji: String, title: String, sub: String, tone: Long, onClick:
             }
             Icon(Icons.Rounded.PlayArrow, null, tint = Color(tone), modifier = Modifier.size(30.dp))
         }
+    }
+}
+
+/** The word of the day (tap to hear it) and the way into "शब्द सीखो" with the stars so far. */
+@Composable
+private fun WordsEntry(lang: String, kid: KidViewModel, modifier: Modifier) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val topics = androidx.compose.runtime.remember { Words.load(ctx) }
+    val today = androidx.compose.runtime.remember(topics) { Words.ofTheDay(topics) }
+    val speaker = LocalReplay.current
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (today != null) TapCard({ speaker?.speak(-32L, today.en + ". " + today.exEn, "en") }, Modifier.fillMaxWidth(), color = soft(0xFFFFB627),
+            shape = RoundedCornerShape(22.dp), label = tr(lang, "Word of the day: ${today.en}", "आज का शब्द: ${today.en}")) {
+            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(tr(lang, "Word of the day", "आज का शब्द"), style = MaterialTheme.typography.labelLarge, color = onSoft(0xFFB37800))
+                    Text("${today.en} = ${today.hi}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(today.exEn, style = MaterialTheme.typography.bodyMedium)
+                    Text(today.exHi, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text("🔊", fontSize = 28.sp)
+            }
+        }
+        val got = kid.words.total(topics)
+        Mode("🔤", tr(lang, "Learn words", "शब्द सीखो"),
+            tr(lang, "${topics.size} topics · ${topics.sumOf { it.words.size }} words · $got stars", "${topics.size} विषय · ${topics.sumOf { it.words.size }} शब्द · $got सितारे"),
+            0xFF7C4DFF) { kid.go(Route.Words()) }
+        val last = kid.reading.last()
+        Mode("⏱️", tr(lang, "Reading speed", "पढ़ने की रफ़्तार"),
+            last?.let { tr(lang, "Last time: ${it.wcpm} words a minute", "पिछली बार: ${it.wcpm} शब्द प्रति मिनट") }
+                ?: tr(lang, "Read a Hindi story for a minute", "एक मिनट हिंदी कहानी पढ़ो"),
+            0xFF00897B) { kid.go(Route.Reading) }
     }
 }

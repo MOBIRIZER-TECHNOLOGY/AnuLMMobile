@@ -39,3 +39,12 @@ Two machines, two Claude sessions, one product.
 5. Class picker: load one class at a time (docs/CLASS_PACKS.md, `StudyPack.loadAll` filter and reload).
 6. Local notifications: study and to-do reminders, streaks (no server).
 7. iOS: start the Kotlin Multiplatform shared module per docs/CROSS_PLATFORM.md.
+
+## PC to-do, once the learning-agents plan is agreed (19 Dec, from the Mac)
+
+See `docs/review/LEARNING_AGENTS_PLAN.md`. On hold until the research report; generate with local qwen3 then:
+
+1. Per-subject teaching moves (maths, science, Hindi, English, social science), class 6 first: a short JSON per subject
+   with preferred moves, common mistakes, and an AnuLM prompt prefix.
+2. Per topic, class 6 maths and science: one analogy, one spoken home practical, 3 common mistakes, 4 check questions.
+3. Feed cards per chapter: 6 facts, 4 true/false, 2 guess-first questions, all Hindi and English, checked against the pack.
