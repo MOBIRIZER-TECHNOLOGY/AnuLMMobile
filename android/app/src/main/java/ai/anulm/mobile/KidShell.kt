@@ -120,6 +120,10 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
         // the four bottom tabs (UI point 8), on the four tab screens only: deeper screens keep the whole height
         if (nav.top in NavState.TABS && !kid.devChat) KidTabBar(nav.top, lang) { r -> vm.speaker.stop(); kid.tab(r) }
       }
+      // अनु at the side while anything is read aloud (AnuTalk.kt); home shows its own अनु card
+      Box(Modifier.fillMaxSize().padding(end = 10.dp, bottom = 120.dp), contentAlignment = Alignment.BottomEnd) {
+          AnuDock(vm.speaker, vm.listening, lang, hidden = kid.devChat || nav.top == Route.Home || nav.top == Route.Onboarding)
+      }
       // first-run tour over the home screen, then the opening over everything on a cold start (Welcome.kt)
       if (kid.showTour && nav.top == Route.Home) KidTour(lang) { kid.tourDone() }
       if (!kid.splashDone && !kid.devChat) AppSplash(kid.loaded, lang) { kid.splashDone = true }
@@ -200,7 +204,7 @@ private fun NeedsPack(vm: ChatViewModel, kid: KidViewModel, packId: String, cont
     if (vm.pack(packId) != null) { content(); return }
     val lang = vm.lang
     Column(Modifier.fillMaxSize()) {
-        KidTopBar(kid.subject(packId)?.title(lang) ?: "", lang, onBack = { kid.back() }, subject = kid.subject(packId)?.style)
+        KidTopBar(kid.subject(packId)?.title(lang) ?: tr(lang, "Study", "पढ़ाई"), lang, onBack = { kid.back() }, subject = kid.subject(packId)?.style)
         Column(Modifier.fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(60.dp))
             val st = kid.subject(packId)?.style
@@ -211,7 +215,10 @@ private fun NeedsPack(vm: ChatViewModel, kid: KidViewModel, packId: String, cont
             Spacer(Modifier.height(20.dp))
             when (vm.load) {
                 is ChatViewModel.Load.Missing, is ChatViewModel.Load.Failed -> {
-                    val t = tr(lang, "First the study helper needs its model. Open the chat to get it.", "पहले पढ़ाई के साथी का मॉडल चाहिए। उसे लेने के लिए चैट खोलो।")
+                    // a load that failed is not a missing download: say which, in a child's words
+                    val t = if (vm.load is ChatViewModel.Load.Failed)
+                        tr(lang, "Your study buddy did not open this time. Open the chat and try again.", "पढ़ाई का साथी इस बार नहीं खुला। चैट खोलकर फिर से कोशिश करो।")
+                    else tr(lang, "Your study buddy needs one download first. Open the chat to get it.", "पढ़ाई के साथी को पहले एक बार डाउनलोड करना है। उसके लिए चैट खोलो।")
                     Text(t, style = MaterialTheme.typography.titleMedium.fit(t), textAlign = TextAlign.Center)
                     Spacer(Modifier.height(16.dp))
                     // a real button (it was a small text link): this is the only way on from here

@@ -123,7 +123,7 @@ private object S {
     val betterSearch = L("Better book search", "किताब में बेहतर खोज")
     val betterSearchHint = L("Finds the right page even when the words differ. 193 MB download, Wi-Fi is best. Uses Google's EmbeddingGemma (Gemma Terms of Use).",
         "शब्द अलग हों तब भी सही हिस्सा ढूँढता है। 193 MB download, Wi-Fi अच्छा रहेगा। Google का EmbeddingGemma (Gemma Terms of Use)।")
-    val downloading = L("Downloading", "Download हो रहा है")
+    val downloading = L("Downloading", "डाउनलोड हो रहा है")
     val noPack = L("No book pack yet: questions are answered by the model alone, and marked as not sure.",
         "अभी कोई किताब पैक नहीं है: जवाब सिर्फ़ मॉडल देगा, और उन पर \"पक्का नहीं\" लिखा होगा।")
     val modelGuess = L("Not sure · model's guess", "पक्का नहीं · मॉडल का अनुमान")
@@ -1320,7 +1320,7 @@ private fun Meta(a: Assistant.Answer, ms: Long, lang: String, speaking: Boolean 
         Assistant.Kind.READ -> listOf(a.text, a.source?.let { "${S.source.of(lang)}: ${it.title}. ${it.text}" } ?: "")
             .filter { it.isNotBlank() }.joinToString("\n\n")
         else -> if (a.roman) Roman.roman(a.text) else a.text
-    } + "\n\n— AnuLM (offline)"
+    } + if (lang == "hi") "\n\n— AnuLM (बिना इंटरनेट)" else "\n\n— AnuLM (offline)"
     val info = when (a.kind) {
         Assistant.Kind.CARD -> if (lang == "hi") "जाँचा हुआ पाठ · तुरंत" else "checked text · instant"
         Assistant.Kind.CALC -> if (lang == "hi") "कैलकुलेटर · तुरंत" else "calculator · instant"

@@ -179,7 +179,7 @@ fun KidTopBar(title: String, lang: String, onBack: (() -> Unit)?, emoji: String?
                 subject != null -> { Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(subjectBrush(subject)), contentAlignment = Alignment.Center) {
                     SubjectIcon(subject.key, Modifier.size(22.dp)) }; Spacer(Modifier.width(10.dp)) }
                 icon != null -> { Icon(icon, null, tint = fg, modifier = Modifier.size(26.dp)); Spacer(Modifier.width(10.dp)) }
-                emoji != null -> { Text(emoji, fontSize = 22.sp); Spacer(Modifier.width(8.dp)) }
+                emoji != null -> { Text(emoji, fontSize = 22.sp, modifier = Modifier.clearAndSetSemantics {}); Spacer(Modifier.width(8.dp)) }   // TalkBack reads the title alone
             }
             Text(title, style = MaterialTheme.typography.titleLarge.fit(title), fontWeight = FontWeight.Bold, color = fg, maxLines = 1,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).semantics { heading() })
@@ -258,7 +258,7 @@ fun BigButton(emoji: String, text: String, onClick: () -> Unit, modifier: Modifi
               fg: Color = MaterialTheme.colorScheme.onPrimary, sub: String? = null) {
     TapCard(onClick, modifier.fillMaxWidth(), color = bg, shape = RoundedCornerShape(22.dp)) {
         Row(Modifier.heightIn(min = 60.dp).padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(emoji, fontSize = 26.sp)
+            Text(emoji, fontSize = 26.sp, modifier = Modifier.clearAndSetSemantics {})
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(text, style = MaterialTheme.typography.titleMedium.fit(text), fontWeight = FontWeight.Bold, color = fg)

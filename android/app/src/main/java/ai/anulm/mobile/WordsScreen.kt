@@ -116,7 +116,8 @@ fun WordQuizScreen(vm: ChatViewModel, kid: KidViewModel, topicId: String) {
             q.choices.forEachIndexed { i, c ->
                 val state = when { picked == null -> 0; i == q.answer -> 1; i == picked -> 2; else -> 0 }
                 val border = when (state) { 1 -> Color(0xFF2E7D32); 2 -> Color(0xFFC62828); else -> MaterialTheme.colorScheme.outlineVariant }
-                TapCard({ if (picked == null) { picked = i; if (i == q.answer) right++; kid.skills.answered("words:${topic.id}", i == q.answer); say(q.word.en) } }, Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                TapCard({ if (picked == null) { picked = i; if (i == q.answer) right++; kid.skills.answered("words:${topic.id}", i == q.answer)
+                    kid.reviews.answered("words:${topic.id}", Review.grade(i == q.answer), java.time.LocalDate.now().toEpochDay()); say(q.word.en) } }, Modifier.fillMaxWidth().padding(bottom = 10.dp),
                     color = if (state == 1) soft(0xFF2E7D32) else MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(18.dp),
                     label = c + when (state) { 1 -> tr(lang, ", right", ", सही"); 2 -> tr(lang, ", not right", ", सही नहीं"); else -> "" }) {
                     Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).border(2.dp, border, RoundedCornerShape(18.dp)).padding(horizontal = 18.dp),

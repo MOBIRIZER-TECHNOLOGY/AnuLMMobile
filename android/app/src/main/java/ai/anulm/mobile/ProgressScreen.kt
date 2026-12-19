@@ -62,7 +62,7 @@ fun ProgressScreen(vm: ChatViewModel, kid: KidViewModel, packId: String?) {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.enter(0)) {
                     BigStat("🔥", "$streak", tr(lang, if (streak == 1) "day in a row" else "days in a row", "दिन लगातार"), 0xFFFF6D00, Modifier.weight(1f))
-                    BigStat("⭐", "$stars", tr(lang, "stars", "सितारे"), 0xFFFFB300, Modifier.weight(1f))
+                    BigStat("⭐", "$stars", tr(lang, if (stars == 1) "star" else "stars", if (stars == 1) "सितारा" else "सितारे"), 0xFFFFB300, Modifier.weight(1f))
                 }
                 Spacer(Modifier.height(12.dp))
                 StreakCalendar(days, lang, Modifier.enter(1))

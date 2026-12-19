@@ -1,5 +1,7 @@
 package ai.anulm.mobile
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
@@ -163,7 +165,9 @@ fun KidTour(lang: String, onDone: () -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.Center) {
+            Row(Modifier.fillMaxWidth().padding(vertical = 12.dp).clearAndSetSemantics {
+                contentDescription = tr(lang, "Page ${pager.currentPage + 1} of ${TOUR.size}", "${TOUR.size} में से पेज ${pager.currentPage + 1}") },
+                horizontalArrangement = Arrangement.Center) {
                 TOUR.indices.forEach { i ->
                     val on = i == pager.currentPage
                     Box(Modifier.padding(4.dp).height(10.dp).width(if (on) 28.dp else 10.dp).clip(RoundedCornerShape(50))

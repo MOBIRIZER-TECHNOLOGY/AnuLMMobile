@@ -120,7 +120,7 @@ fun ReadingScreen(vm: ChatViewModel, kid: KidViewModel) {
                 if (vm.meterState == "listening") {
                     var secs by remember { mutableIntStateOf(0) }
                     LaunchedEffect(vm.meterStartedAt) { while (true) { secs = ((System.currentTimeMillis() - vm.meterStartedAt) / 1000).toInt(); delay(250) } }
-                    val c = "0:%02d / 1:00".format(secs.coerceAtMost(60))
+                    val s = secs.coerceAtMost(60); val c = "%d:%02d / 1:00".format(s / 60, s % 60)   // 1:00 at the end, not 0:60
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(c, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.width(12.dp))
@@ -148,7 +148,7 @@ private fun ResultView(s: ReadingMeter.Score, kid: KidViewModel, lang: String, c
         Anu(when (s.band) { ReadingMeter.Band.MET -> AnuMood.CHEER; ReadingMeter.Band.GROWING -> AnuMood.HELLO; ReadingMeter.Band.START -> AnuMood.OOPS },
             Modifier.size(120.dp), lang)
         Text("${s.wcpm}", style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
-        Text(tr(lang, "words right a minute", "सही शब्द प्रति मिनट"), style = MaterialTheme.typography.titleMedium)
+        Text(tr(lang, "correct words per minute", "सही शब्द प्रति मिनट"), style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(10.dp))
         val msg = when (s.band) {
             ReadingMeter.Band.MET -> tr(lang, "Well done! Target reached.", "शाबाश! लक्ष्य पूरा।")

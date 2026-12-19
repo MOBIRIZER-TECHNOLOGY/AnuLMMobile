@@ -237,6 +237,7 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
     /** The chapter opened last, for the "continue" card (not a study day by itself). */
     /** The skill map (Mastery), the same store as ChatViewModel.skills. */
     val skills = Mastery.Store(store.kv)
+    val reviews = Review.Store(store.kv)
     /** Best stars per word topic ("शब्द सीखो"). */
     val words = ai.anulm.mobile.Words.Progress(store.kv)
     /** The maths level found by the check ("level|skill hi|skill en"), or null before the first check. */
