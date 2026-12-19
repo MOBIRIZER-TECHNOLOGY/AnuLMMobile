@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -308,4 +309,10 @@ fun StatusScrim() {
 fun StatusScrim(ls: androidx.compose.foundation.lazy.LazyListState) {
     val moved by remember(ls) { derivedStateOf { ls.firstVisibleItemIndex > 0 || ls.firstVisibleItemScrollOffset > 0 } }
     if (moved) StatusScrim()
+}
+
+/** A whole screen that is still being read (the subjects at start): a spinner in the middle, never a blank page. */
+@Composable
+fun LoadingScreen() {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { androidx.compose.material3.CircularProgressIndicator(Modifier.size(40.dp)) }
 }

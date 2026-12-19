@@ -48,7 +48,7 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun SubjectScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, act: KidActions) {
     val lang = vm.lang
-    if (!kid.loaded) return                       // the subjects are still being read (a screen opened at start)
+    if (!kid.loaded) { LoadingScreen(); return }   // B31: a spinner, not a blank screen;                      // the subjects are still being read (a screen opened at start)
     val s = kid.subject(packId) ?: run { androidx.compose.runtime.LaunchedEffect(Unit) { kid.back() }; return }
     val st = s.style
     val ver by vm.progress.version.collectAsState()

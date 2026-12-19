@@ -19,7 +19,7 @@ data class KidChapter(val no: Int, val titleEn: String, val titleHi: String, val
 
 data class KidSubject(val packId: String, val classNo: Int, val subject: String, val titleEn: String, val titleHi: String,
                       val chapters: List<KidChapter>, val demo: Boolean) {
-    fun title(lang: String) = if (lang == "hi") titleHi else titleEn
+    fun title(lang: String) = if (lang == "hi") titleHi.ifBlank { titleEn } else titleEn.ifBlank { titleHi }   // B11: never an empty header
     /** Just the subject word ("Maths", "गणित"), for cards that already say the class. */
     fun name(lang: String) = SubjectStyle.of(subject).let { if (lang == "hi") it.hi else it.en }
     val style get() = SubjectStyle.of(subject)

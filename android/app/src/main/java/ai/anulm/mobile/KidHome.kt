@@ -88,7 +88,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                             shape = RoundedCornerShape(50), label = tr(lang, "$sub, change class", "$sub, कक्षा बदलो")) {
                             // only the class on the pill, one line on a 360 dp phone too; the board is in the label and in Settings
                             val pill = ClassArt.of(p.classNo).emoji + "  " + tr(lang, "Class ${p.classNo}", "कक्षा ${p.classNo}") + "  ▾"
-                            Text(pill, style = MaterialTheme.typography.labelLarge.fit(pill), fontWeight = FontWeight.SemiBold, maxLines = 1,
+                            Text(pill, style = MaterialTheme.typography.labelLarge.fit(pill), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
                         }
                     }
@@ -237,7 +237,7 @@ private fun ToolTile(t: Tool, modifier: Modifier) {
             }
             Spacer(Modifier.height(8.dp))
             Text(t.title, style = MaterialTheme.typography.labelLarge.fit(t.title), fontWeight = FontWeight.Bold, color = onSoft(t.color),
-                maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
     }
 }

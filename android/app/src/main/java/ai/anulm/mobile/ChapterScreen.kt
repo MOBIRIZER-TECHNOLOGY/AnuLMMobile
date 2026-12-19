@@ -1,5 +1,7 @@
 package ai.anulm.mobile
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
+
 import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Edit
@@ -53,7 +55,7 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int, act: KidActions) {
     val lang = vm.lang
-    if (!kid.loaded) return
+    if (!kid.loaded) { LoadingScreen(); return }   // B37: a spinner, not a blank screen
     val s = kid.subject(packId)
     val ch = s?.chapter(no)
     if (s == null || ch == null) { LaunchedEffect(Unit) { kid.back() }; return }
@@ -70,7 +72,7 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
         item {
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)).background(subjectBrush(st))) {
                 Text("${ch.no}", fontSize = 140.sp, fontWeight = FontWeight.Black, color = Color.White.copy(alpha = 0.14f),
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 12.dp))
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 12.dp).clearAndSetSemantics {})   // B38: decoration, not read aloud
                 Column(Modifier.statusBarsPadding().padding(bottom = 20.dp)) {
                     Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { kid.back() }) {
@@ -186,7 +188,7 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
                     Spacer(Modifier.height(10.dp))
                     val w = tr(lang, "Look at these again:", "इन्हें फिर से देखो:")
                     Text(w, style = MaterialTheme.typography.labelLarge.fit(w), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    for (t in p.weakTopics.take(3)) Text("• $t", style = MaterialTheme.typography.bodyMedium.fit(t), maxLines = 2)
+                    for (t in p.weakTopics.take(3)) Text("• $t", style = MaterialTheme.typography.bodyMedium.fit(t), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
                 Spacer(Modifier.navigationBarsPadding())
             }
@@ -207,7 +209,7 @@ private fun SkillList(levels: List<Pair<String, Mastery.Level>>, lang: String) {
         val h = tr(lang, "Skills in this chapter", "इस अध्याय के कौशल")
         Text(h, style = MaterialTheme.typography.titleSmall.fit(h), fontWeight = FontWeight.Bold)
         for ((name, lv) in levels) Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.fit(name), maxLines = 2)
+            Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.fit(name), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             val (emoji, en, hi, tone) = when (lv) {
                 Mastery.Level.STRONG -> Badge4("✅", "Strong", "पक्का", 0xFF2E7D32)
                 Mastery.Level.LEARNING -> Badge4("🌱", "Learning", "सीख रहा", 0xFF1E88E5)

@@ -311,7 +311,7 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String, onScene: (() -
                             else -> FilledIconButton(onClick = { vm.learnAnswer(text) }, modifier = Modifier.size(52.dp)) { Icon(Icons.AutoMirrored.Rounded.Send, tr(lang, "Send", "भेजो")) }
                         }
                     }
-                } else Button(onClick = { vm.learnNext() }, modifier = Modifier.fillMaxWidth().height(56.dp), shape = RoundedCornerShape(28.dp)) {
+                } else Button(onClick = { vm.learnNext() }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = RoundedCornerShape(28.dp)) {
                     Text(if (l.i + 1 >= l.steps.size) LS.finish.of(lang) else LS.next.of(lang), style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.width(8.dp))
                     Icon(Icons.AutoMirrored.Rounded.ArrowForward, null)
@@ -396,8 +396,8 @@ private fun LearnSummary(vm: ChatViewModel, l: Lesson, lang: String, onClose: ()
             }
         }
         Spacer(Modifier.height(20.dp))
-        if (onPractice != null) { Button(onClick = onPractice, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(LS.practice.of(lang)) }; Spacer(Modifier.height(8.dp)) }
-        OutlinedButton(onClick = { vm.startLearn(l.packId, l.chapterNo, l.lang) }, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(LS.again.of(lang)) }
+        if (onPractice != null) { Button(onClick = onPractice, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(LS.practice.of(lang)) }; Spacer(Modifier.height(8.dp)) }
+        OutlinedButton(onClick = { vm.startLearn(l.packId, l.chapterNo, l.lang) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(LS.again.of(lang)) }
         Spacer(Modifier.height(8.dp))
         TextButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text(LS.done.of(lang)) }
     }
@@ -474,7 +474,7 @@ private fun PracticeBody(vm: ChatViewModel, s: ChatViewModel.PracticeState, lang
                         Icon(Icons.Rounded.FactCheck, null); Spacer(Modifier.width(8.dp)); Text(LS.submit.of(lang), style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                OutlinedButton(onClick = { vm.openSheet(s.packId, s.lang) }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp).height(50.dp), shape = RoundedCornerShape(25.dp)) {
+                OutlinedButton(onClick = { vm.openSheet(s.packId, s.lang) }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 50.dp), shape = RoundedCornerShape(25.dp)) {
                     Icon(Icons.Rounded.DocumentScanner, null); Spacer(Modifier.width(8.dp)); Text(LS.onPaper.of(lang))
                 }
             }
@@ -592,7 +592,7 @@ private fun SheetCheckBody(vm: ChatViewModel, s: ChatViewModel.PracticeState, la
                     Text(LS.gallery.of(lang), maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
             }
             if (hasExample) FilledTonalButton(onClick = { vm.demoSheet(s.packId, s.lang) }, enabled = !vm.busy,
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(50.dp)) { Icon(Icons.Rounded.Description, null); Spacer(Modifier.width(6.dp)); Text(LS.example.of(lang)) }
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 50.dp)) { Icon(Icons.Rounded.Description, null); Spacer(Modifier.width(6.dp)); Text(LS.example.of(lang)) }
             vm.voiceNote?.let { Surface(shape = RoundedCornerShape(14.dp), color = c.errorContainer, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = c.onErrorContainer, modifier = Modifier.padding(12.dp)) } }
             if (vm.busy) Surface(shape = RoundedCornerShape(14.dp), color = c.secondaryContainer, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
@@ -619,7 +619,7 @@ private fun SheetCheckBody(vm: ChatViewModel, s: ChatViewModel.PracticeState, la
             item {
                 if (s.sheetExample) Text(LS.exampleNote.of(lang), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
                 s.sheetImage?.let { b -> val img = remember(b) { b.asImageBitmap() }
-                    Image(img, null, contentScale = ContentScale.FillWidth, modifier = Modifier.fillMaxWidth().heightIn(max = 260.dp).clip(RoundedCornerShape(16.dp))) }
+                    Image(img, tr(lang, "Your answer sheet", "तुम्हारी उत्तर-पुस्तिका"), contentScale = ContentScale.FillWidth, modifier = Modifier.fillMaxWidth().heightIn(max = 260.dp).clip(RoundedCornerShape(16.dp))) }
                 Spacer(Modifier.height(8.dp))
                 TotalCard(sheet, lang)
             }
