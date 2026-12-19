@@ -51,7 +51,7 @@ no model or AAR in the repo; handoffs go in docs/PC_MAC_SYNC.md with a version, 
 | अनु avatar v1: talking mouth, glow, listening ring, side dock, home greeting | 2 | built early (19011dc), before the plan arrived; stays, no more work until Phase 2 |
 | मेरी किताबें: PDF / photos / shared PDF → pages → chapters → tags; quiz; ask with page numbers | 2 | first version built early (this commit); hands-free scanner, hint ladder, teach screen wait for Phase 2 |
 | Summary and viva (mock interview) on a book | 3 | a rules-only first cut came with the books screen before the plan arrived; no further work until Phase 3 |
-| Voice A/B (neural Hindi TTS evaluation) | 2 | evaluation running in the background (docs/VOICE_TTS_EVAL.md when done); wiring waits for Phase 2 |
+| Voice A/B (neural Hindi TTS evaluation) | 2 | evaluation done (docs/VOICE_TTS_EVAL.md, samples in docs/review/voice_samples/index.html): Supertonic 3 int8 leads (Hindi WER 1.3%, 129 MB, ~450 MB RAM, phone speed borderline); needs Pawan's ear, a licence check (OpenRAIL-M) and a 15-min speed test on the OPPO before wiring in Phase 2 |
 | FSRS spaced repetition (Review.kt) | 3 (daily plan) | built 18–19 Dec before the plan (3cd147a) |
 
 ## Done (18 Dec 2026)
@@ -127,6 +127,10 @@ money and pushes to `main` still wait for his yes; pushing `mac/full-app-study` 
 - [x] Plan as a card in the chat (PlanCard.kt): today coloured, each task with its icon and chapter name. Next: tap a line to open it.
 
 ## Needs Pawan (left undone on purpose)
+- **Voice (docs/VOICE_TTS_EVAL.md):** pick by ear in docs/review/voice_samples/index.html (blind mode). Supertonic 3's
+  weights are OpenRAIL-M: commercial use allowed, but its use rules (say the voice is machine-made, no harm to minors)
+  must go into the app's terms with the licence text; a quick legal check is advised. +129 MB download. Its English is
+  not Indian-accented.
 
 - Copy check with a real child's handwriting and the camera; reading meter with a child at the phone's mic.
 - NIPUN Bharat targets (45 / 60 words a minute) to be checked against the official document.
