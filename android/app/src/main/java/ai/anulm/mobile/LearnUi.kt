@@ -35,7 +35,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
@@ -181,9 +180,12 @@ fun LearnScreen(vm: ChatViewModel, packId: String, chapterNo: Int, lang: String,
     val c = MaterialTheme.colorScheme
     LangText(lang) {
     Box(Modifier.fillMaxSize().background(c.background)) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
-            // the chapter only: "कक्षा 6 विज्ञान · …" took two lines on a 720 px phone
-            Header(l?.chapter ?: "", lang, leave, stars = l?.stars)
+        Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
+            // the chapter only: "कक्षा 6 विज्ञान · …" took two lines on a 720 px phone. B53: the kid screens' own bar;
+            // "read again" in it only where the card has no Listen button of its own (the guess-first page)
+            val g = l?.takeIf { it.needsGuess }?.guessStep
+            Header(l?.chapter ?: "", lang, leave, stars = l?.stars,
+                say = g?.let { tr(lang, "Guess first! ", "पहले अंदाज़ा लगाओ! ") + it.q.replace("____", tr(lang, "blank", "खाली जगह")) })
             // our own bar: Material's new one draws a dot at the far end, which read as a bug ("already done?")
             if (l != null) FillBar(l.results.size.toFloat() / l.steps.size.coerceAtLeast(1), Good,
                 Modifier.padding(horizontal = 16.dp), track = c.surfaceVariant, height = 10.dp)
@@ -217,13 +219,12 @@ private fun WaitOrNote(note: String?, lang: String) {
     }
 }
 
+/** B53: Learn's and practice's bar is the kid screens' [KidTopBar] (big back, title, "read again", home), with the
+ *  lesson's stars as a chip. */
 @Composable
-private fun Header(title: String, lang: String, onClose: () -> Unit, stars: Int? = null) {
-    Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, LS.back.of(lang)) }
-        Text(title, style = MaterialTheme.typography.titleMedium.fit(title), fontWeight = FontWeight.SemiBold, maxLines = 2,
-            overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        if (stars != null) Row(Modifier.clip(RoundedCornerShape(50)).background(Star.copy(alpha = 0.18f))
+private fun Header(title: String, lang: String, onClose: () -> Unit, stars: Int? = null, say: String? = null) {
+    KidTopBar(title, lang, onBack = onClose, say = say) {
+        if (stars != null) Row(Modifier.padding(end = 4.dp).clip(RoundedCornerShape(50)).background(Star.copy(alpha = 0.18f))
             .clearAndSetSemantics { contentDescription = tr(lang, if (stars == 1) "1 star" else "$stars stars", if (stars == 1) "1 सितारा" else "$stars सितारे") }
             .padding(horizontal = 10.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -231,7 +232,6 @@ private fun Header(title: String, lang: String, onClose: () -> Unit, stars: Int?
             Spacer(Modifier.width(4.dp))
             Text("$stars", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
         }
-        HomeButton(lang, tint = MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -375,11 +375,9 @@ private fun GuessFirst(l: Lesson, lang: String, onGuess: (String) -> Unit) {
         Spacer(Modifier.height(18.dp))
         Text(s.q, style = MaterialTheme.typography.titleLarge.fit(s.q), fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(12.dp))
-        for (o in s.options) {
-            TapCard({ onGuess(o) }, Modifier.fillMaxWidth().padding(vertical = 5.dp), color = c.surfaceContainerLow, shape = RoundedCornerShape(18.dp), label = o) {
-                Text(o, style = MaterialTheme.typography.titleMedium.fit(o), modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp))
-            }
-        }
+        Column(Modifier.selectableGroup()) { s.options.forEachIndexed { k, o ->
+            AnswerOption(o, optionLetter(k, lang), OptionState.IDLE, selected = false, enabled = true, lang = lang) { onGuess(o) }
+        } }
         Spacer(Modifier.height(8.dp))
         TextButton(onClick = { onGuess("") }) { Text(tr(lang, "Skip, start the lesson", "छोड़ो, पाठ शुरू करो")) }
     }
@@ -462,8 +460,10 @@ private fun PracticeShell(vm: ChatViewModel, lang: String, onClose: () -> Unit) 
     val c = MaterialTheme.colorScheme
     LangText(lang) {
     Box(Modifier.fillMaxSize().background(c.background)) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
-            Header(s?.title ?: LS.practice.of(lang), lang, onClose = { if (s?.sheetMode == true) vm.closeSheet() else onClose() })
+        Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
+            // the chapter alone, as in Learn: "Class 6 Science · Exploring Magnets" ran past one line
+            Header(s?.title?.substringAfter(" · ") ?: LS.practice.of(lang), lang, onClose = { if (s?.sheetMode == true) vm.closeSheet() else onClose() },
+                say = s?.takeIf { it.marked == null && !it.sheetMode }?.qs?.joinToString("  ") { "${it.no}. " + it.q.replace("____", tr(lang, "blank", "खाली जगह")) })
             when {
                 s == null -> WaitOrNote(vm.voiceNote, lang)
                 s.sheetMode -> SheetCheckBody(vm, s, lang)

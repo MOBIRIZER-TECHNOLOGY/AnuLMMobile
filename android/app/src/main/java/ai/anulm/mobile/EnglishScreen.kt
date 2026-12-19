@@ -14,12 +14,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.Icon
@@ -47,16 +48,20 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
     val blue = 0xFF1E88E5
     fun open(go: () -> Unit) { if (!vm.busy) { vm.closeDemo(); vm.closeScope(); vm.clear() }; kid.go(Route.Chat); go() }
     val ls = androidx.compose.foundation.lazy.rememberLazyListState()
-    Box(Modifier.fillMaxSize()) {
-    LazyColumn(Modifier.fillMaxSize(), state = ls, contentPadding = PaddingValues(bottom = 28.dp)) {
+    // B85: the tab roots share one bar (the tab's icon and name, "read again", no back arrow), as जाँचो and मेरा do;
+    // the blue banner is now a card under it
+    Column(Modifier.fillMaxSize()) {
+    KidTopBar(tr(lang, "Speak", "बोलो"), lang, onBack = null, icon = Icons.Rounded.RecordVoiceOver,
+        say = tr(lang, "Speak. Learn a new word every day, and practise English by speaking: listen and say, Hindi to English, or talk.",
+            "बोलो। रोज़ नए शब्द सीखो, और बोलकर English का अभ्यास करो: सुनो और बोलो, हिंदी से English, या बातचीत।"))
+    LazyColumn(Modifier.fillMaxWidth().weight(1f), state = ls, contentPadding = PaddingValues(bottom = 28.dp)) {
         item {
-            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
+            Box(Modifier.padding(horizontal = 18.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp))
                 .background(Brush.linearGradient(listOf(Color(0xFF1565C0), Color(0xFF00897B))))) {
-                Column(Modifier.statusBarsPadding().padding(start = 8.dp, end = 20.dp, bottom = 24.dp)) {
-                    // a tab's own page: no back arrow (जाँचो and मेरा have none either)
-                    Spacer(Modifier.height(20.dp))
+                Column(Modifier.padding(start = 8.dp, end = 20.dp, bottom = 20.dp)) {
+                    Spacer(Modifier.height(18.dp))
                     Row(Modifier.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("🗣️", fontSize = 44.sp)
+                        Text("🗣️", fontSize = 40.sp, modifier = Modifier.clearAndSetSemantics {})
                         Spacer(Modifier.width(14.dp))
                         Column {
                             Text(tr(lang, "Learn English", "भाषा सीखो · English"), style = MaterialTheme.typography.headlineMedium,
@@ -114,8 +119,6 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
         }
         item { Spacer(Modifier.navigationBarsPadding()) }
     }
-    // the blue banner reaches under the status bar; once the list moves, a strip keeps the clock readable
-    StatusScrim(ls)
     }
 }
 
