@@ -86,3 +86,25 @@ The 400M model does not follow style instructions reliably, so this is done in t
 ## Order of work
 
 1 guardrails → 5 style → 4 plan talk → 2 graph + 3 parent section. Each checked on the OPPO and committed.
+
+## Spaced repetition (`Review.kt`, 19 Dec 2026; research build plan step 4)
+
+`Mastery` says how well a skill is known. `Review` says **when it comes back**.
+
+**How it schedules**
+- One FSRS-5 card per skill id (default parameters, target retention 0.9, whole days, at most 365).
+- The grade comes from what the child did, never from a button:
+  - wrong → again (back tomorrow);
+  - right after a hint, or slow → hard;
+  - right → good;
+  - right and quick → easy.
+
+**Where it is used**
+- Every first try at a Learn step and every word-quiz answer updates a card.
+- Today's plan (`TodayPlan.today`) reviews the most overdue chapter first, then falls back to the lesson studied last.
+- There are at most 10 reviews a day, so a long break does not come back as a wall of questions.
+
+**Storage**
+- Cards are kept on the phone in the "kid" preferences (`review:<id>`).
+- The parents' "remove" and "clear all" forget them along with the skills.
+- Tests: `ReviewTest` (7) and `TodayPlanTest.aChapterDueForReviewIsReviewedFirst`.

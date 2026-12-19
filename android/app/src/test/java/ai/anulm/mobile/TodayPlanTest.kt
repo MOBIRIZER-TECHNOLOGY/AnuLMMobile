@@ -74,4 +74,14 @@ class TodayPlanTest {
         TodayPlan.replan(kv)
         assertEquals(Step(Kind.LEARN, "class6_maths", 1), TodayPlan.today(kv, ProfileStore.Last("class6_science", 1, "learn"), listOf(maths, sci), day).steps[1])
     }
+
+    @Test fun aChapterDueForReviewIsReviewedFirst() {
+        val kv = MapKeyValue(); val day = java.time.LocalDate.of(2026, 12, 19)
+        // science 1 answered wrong two days ago: due; maths 2 answered right today: not due
+        Review.Store(kv).answered("class6_science:c6sci_01_01", Review.Grade.AGAIN, day.toEpochDay() - 2, chapter = 1)
+        Review.Store(kv).answered("class6_maths:c6mat_02_01", Review.Grade.GOOD, day.toEpochDay(), chapter = 2)
+        val p = TodayPlan.today(kv, ProfileStore.Last("class6_maths", 2, "practice"), listOf(maths, sci), day)
+        assertEquals(Step(Kind.REVIEW, "class6_science", 1), p.steps[0])
+        assertEquals(Step(Kind.LEARN, "class6_maths", 2), p.steps[1])   // maths has no chapter after 2: learned again
+    }
 }

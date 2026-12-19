@@ -98,3 +98,27 @@ guest CPU reports SME, and the emulator faults on it (SIGILL in `AnuLMEngine.<in
 - [x] Hindi ear (sherpa) works, 0.25 s a clip (docs/PHONE_CHECK_2026-12-18.md). Still to do with a person: hands-free voice; copy check with the camera; read-aloud karaoke; voice speed.
 - [ ] Start-up time and memory of a release build; compare with the PC's phone checks in docs/MODEL_VERSIONS.md.
 - [x] Two unit tests failed on `main` too (`ChatDiaryTest.byDayAndByTopic`, `StudyMemoryTest.diaryByDay`): the JVM's `\b` and Devanagari; fixed 19 Dec (c559e6c).
+
+## Engagement research build plan (18 steps, Doc "AnuLM study app: engagement research"), 19 Dec
+
+| Step | What | Status |
+|---|---|---|
+| 1 | Data layer (Room `StudyDb`) | Not started. Needs a new dependency (Room); today the same data sits in prefs and JSON files |
+| 2 | Profiles and resume | Partly: one profile; a lesson resumes where it stopped |
+| 3 | Learner model | Partly: BKT mastery (`Mastery.kt`); Elo/θ not yet |
+| 4 | Scheduler (FSRS) | **Done**: `Review.kt`, wired to lessons, words and today's plan |
+| 5–6 | Tactic bandit, orchestrator | Not started |
+| 7 | Placement down to Class 2–5 | Next: maths level check today starts at Class 2 items, so the ASER ladder is to be extended |
+| 8–9 | 8-card pack, predict-then-reveal | Predict-then-reveal partly (पहले अंदाज़ा लगाओ) |
+| 10 | Parametric scenes | Not started |
+| 11 | Verifier and hint ladder | Partly: `HintFirst` for sums, `Learn.judge`; ladder not yet |
+| 12 | अनु को सिखाओ | Not started |
+| 13 | पढ़ो साथी | Partly: reading meter |
+| 14 | Rewards | Not started |
+| 15 | Session cap | Not started |
+| 16 | Parent section | Partly: बड़ों के लिए; nightly voice summary next |
+| 17 | Events | Partly: anulm-study event log |
+| 18 | Device test | Not started |
+
+Needs Pawan:
+- The plan's rule "no network permission in the app" conflicts with the Offline-mode model download (the INTERNET permission is used only for it). Kept as is until Pawan decides.

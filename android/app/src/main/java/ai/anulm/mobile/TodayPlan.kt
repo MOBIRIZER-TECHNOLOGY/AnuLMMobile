@@ -7,7 +7,8 @@ import java.time.LocalDate
  *  1. REVIEW: the questions of the lesson studied last (what was learned stays fresh),
  *  2. LEARN: the next lesson, in its short steps,
  *  3. QUIZ: that lesson's questions.
- * With nothing studied yet: the first chapter of the first subject, learned then quizzed (no review).
+ * The review is the chapter whose skills spaced repetition says are due (Review.kt, most overdue first), else the lesson
+ * studied last. With nothing studied yet: the first chapter of the first subject, learned then quizzed (no review).
  * The plan is fixed for the day (stored with the date), so it does not move while the child works through it;
  * a step counts as done once it is opened from the card. A new day makes a new plan from where the child is, or from
  * the child's 7-day plan when one has a chapter for that day (the OPPO review: the plan said "maths 1" while the
@@ -22,7 +23,7 @@ object TodayPlan {
     }
 
     /** The day's steps from where the child stopped ([last]) in their class's [subjects]. */
-    fun make(last: ProfileStore.Last?, subjects: List<KidSubject>): List<Step> {
+    fun make(last: ProfileStore.Last?, subjects: List<KidSubject>, due: List<Pair<String, Int>> = emptyList()): List<Step> {
         val s = last?.let { l -> subjects.firstOrNull { it.packId == l.packId } }
         if (last == null || s == null) {
             val first = subjects.firstOrNull { it.chapters.isNotEmpty() } ?: return emptyList()
@@ -33,8 +34,9 @@ object TodayPlan {
         // A lesson only opened or being learned is learned again today; one already practised moves on.
         val moveOn = last.what == "practice" || last.what == "scene"
         val next = if (moveOn) nos.firstOrNull { it > last.chapterNo } ?: last.chapterNo else last.chapterNo
-        val review = if (next != last.chapterNo) last.chapterNo else nos.lastOrNull { it < next }
-        return listOfNotNull(review?.let { Step(Kind.REVIEW, s.packId, it) },
+        val review = dueReview(due, subjects, s.packId to next)
+            ?: (if (next != last.chapterNo) last.chapterNo else nos.lastOrNull { it < next })?.let { Step(Kind.REVIEW, s.packId, it) }
+        return listOfNotNull(review,
             Step(Kind.LEARN, s.packId, next), Step(Kind.QUIZ, s.packId, next))
     }
 
@@ -43,9 +45,10 @@ object TodayPlan {
      * today in one of [subjects], learned then quizzed (or only quizzed for a practice task), after a review of the
      * lesson studied last. Null when the plan has nothing for today here, so [make] decides.
      */
-    fun fromPlan(planned: List<Triple<StudyPlan.Kind, String, Int>>, last: ProfileStore.Last?, subjects: List<KidSubject>): List<Step>? {
+    fun fromPlan(planned: List<Triple<StudyPlan.Kind, String, Int>>, last: ProfileStore.Last?, subjects: List<KidSubject>,
+                 due: List<Pair<String, Int>> = emptyList()): List<Step>? {
         val (kind, packId, no) = planned.firstOrNull { (_, p, n) -> subjects.any { s -> s.packId == p && s.chapters.any { it.no == n } } } ?: return null
-        val review = last?.takeIf { l -> subjects.any { it.packId == l.packId } && !(l.packId == packId && l.chapterNo == no) }
+        val review = dueReview(due, subjects, packId to no) ?: last?.takeIf { l -> subjects.any { it.packId == l.packId } && !(l.packId == packId && l.chapterNo == no) }
             ?.let { Step(Kind.REVIEW, it.packId, it.chapterNo) }
         val work = if (kind == StudyPlan.Kind.PRACTICE) listOf(Step(Kind.QUIZ, packId, no)) else listOf(Step(Kind.LEARN, packId, no), Step(Kind.QUIZ, packId, no))
         return listOfNotNull(review) + work
@@ -55,9 +58,14 @@ object TodayPlan {
     fun today(kv: KeyValue, last: ProfileStore.Last?, subjects: List<KidSubject>, today: LocalDate = LocalDate.now()): Plan {
         val day = today.toEpochDay()
         read(kv.getString(KEY))?.takeIf { it.day == day && it.steps.all { st -> subjects.any { s -> s.packId == st.packId } } }?.let { return it }
-        val steps = fromPlan(StudyPlan.tasksOn(kv.getString(StudyPlan.KEY), today), last, subjects) ?: make(last, subjects)
+        val due = Review.Store(kv).dueChapters(day)
+        val steps = fromPlan(StudyPlan.tasksOn(kv.getString(StudyPlan.KEY), today), last, subjects, due) ?: make(last, subjects, due)
         return Plan(day, steps, emptySet()).also { kv.putString(KEY, write(it)) }
     }
+
+    /** The most overdue chapter in [subjects] that is not today's new lesson ([new]). */
+    private fun dueReview(due: List<Pair<String, Int>>, subjects: List<KidSubject>, new: Pair<String, Int>): Step? =
+        due.firstOrNull { (p, n) -> (p to n) != new && subjects.any { it.packId == p && it.chapter(n) != null } }?.let { (p, n) -> Step(Kind.REVIEW, p, n) }
 
     /** A new study plan was made: today's card is made again from it (ticks of the old card are dropped). */
     fun replan(kv: KeyValue) = kv.putString(KEY, null)

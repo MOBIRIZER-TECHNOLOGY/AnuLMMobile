@@ -159,7 +159,7 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
         for ((group, rows) in skills.groupBy { it.group }) {
             Text(group, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 6.dp, bottom = 4.dp))
-            for (r in rows) SkillLine(r, lang) { kid.skills.forget(r.id); ver++ }
+            for (r in rows) SkillLine(r, lang) { kid.skills.forget(r.id); kid.reviews.forget(r.id); ver++ }
         }
 
         // ---------------------------------------------------------------- plan
@@ -202,7 +202,7 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
         if (wordStars.isNotEmpty()) {
             SectionTitle(tr(lang, "English words", "अंग्रेज़ी शब्द"))
             for ((t, s) in wordStars) Line("${t.emoji} ${if (hi) t.titleHi else t.title}  " + "⭐".repeat(s).ifEmpty { "–" }, null, 0xFFE65100, lang,
-                onDelete = { kid.words.reset(t.id); kid.skills.forget("words:${t.id}"); ver++ })
+                onDelete = { kid.words.reset(t.id); kid.skills.forget("words:${t.id}"); kid.reviews.forget("words:${t.id}"); ver++ })
         }
 
         // ---------------------------------------------------------------- downloads
@@ -233,7 +233,7 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
             "नोट, बच्चे की बताई बातें, प्लान, गणित का स्तर, कौशल, शब्दों के सितारे, पढ़ने की रफ़्तार और पढ़ाई की डायरी इस फ़ोन से मिट जाएँगे। यह वापस नहीं आएगा।")) },
         confirmButton = { TextButton(onClick = {
             askAll = false
-            vm.forgetAllMemory(everything = true); kid.planCleared(); kid.skills.forget(null); kid.clearLevel(); topics.forEach { kid.words.reset(it.id) }; kid.readingCleared(); ver++
+            vm.forgetAllMemory(everything = true); kid.planCleared(); kid.skills.forget(null); kid.reviews.forget(null); kid.clearLevel(); topics.forEach { kid.words.reset(it.id) }; kid.readingCleared(); ver++
         }) { Text(tr(lang, "Delete", "मिटाओ"), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) } },
         dismissButton = { TextButton(onClick = { askAll = false }) { Text(tr(lang, "Keep", "रहने दो")) } })
 }
