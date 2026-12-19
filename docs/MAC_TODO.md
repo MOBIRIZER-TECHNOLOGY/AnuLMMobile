@@ -35,6 +35,9 @@ no model or AAR in the repo; handoffs go in docs/PC_MAC_SYNC.md with a version, 
 - Agents per subject, quiz and animation agents; the three memories; skills templates; agents and skills on/off in Settings.
 - A symbol per class, LKG–12 generic levels (no CBSE / Bihar Board branding), parents mode (LKG/UKG inside it).
 - Class 11–12 data, then more Indian languages. iOS after Android is solid.
+- Also from Pawan's call (19 Dec, 08:03 IST, relayed): Android phones **and Android tablets** first (tablet layouts), the
+  child's goal setting and a daily diary (on the phone, offline). Fitted into Phase 3; tablet layouts are checked with
+  each UI batch where cheap.
 - PC → Mac: agent/skill registry API. Mac → PC: sample skill templates.
 
 ### Where the Mac stands (19 Dec, 08:10 IST)
@@ -168,4 +171,4 @@ guest CPU reports SME, and the emulator faults on it (SIGILL in `AnuLMEngine.<in
 | 18 | Device test | Not started |
 
 Needs Pawan:
-- The plan's rule "no network permission in the app" conflicts with the Offline-mode model download (the INTERNET permission is used only for it). Kept as is until Pawan decides.
+- ~~The plan's rule "no network permission in the app" conflicts with the Offline-mode model download.~~ Decided 19 Dec (plan doc): INTERNET stays, for downloads only (model, voices, ASR, knowledge packs, open books); a child's data never leaves the phone. Written in README §9 and docs/PRODUCTION.md.

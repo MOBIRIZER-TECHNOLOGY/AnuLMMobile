@@ -9,6 +9,9 @@ What is in place, how it was checked, and what is still needed before a public r
 ## In place
 
 **Privacy and safety**
+- **INTERNET only for downloads (decided by Pawan, 19 Dec 2026): the model, voices, speech (ASR), knowledge packs
+  and open books.** A child's data (questions, voice, photos, scanned books, progress) never leaves the phone; there is
+  no account and no sign-in. Earlier note, still true for today's build:
 - **INTERNET only for the model download (Offline mode, 2026-12-16).** The model, the knowledge pack,
   speech and photos all run on the phone. The one network use is the SDK's `ModelDownloader`, fetching the
   files named in `assets/model_manifest.json` and checking their SHA-256; nothing the person types, says or

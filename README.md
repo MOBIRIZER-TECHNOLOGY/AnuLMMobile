@@ -246,6 +246,10 @@ All of this stays on the phone (`docs/LOGGING.md`, `docs/SDK_LOGGING.md`):
 
 ## 9. Privacy and safety rules (must keep)
 
+- **The INTERNET permission stays, for downloads only** (Pawan's decision, 19 Dec 2026; plan doc "AnuLM Study App — पूरा Plan"):
+  the model, voices, speech (ASR), knowledge packs and open books. A child's data (what they type, say, photograph or scan,
+  their books and progress) never leaves the phone. No account, no Gmail, no sign-in of any kind.
+
 **Nothing leaves the phone**
 - No analytics, no server, no accounts.
 - The only network use is downloading the model, the Hindi ear and the meaning-search model, all named in manifests and checked by SHA-256.
