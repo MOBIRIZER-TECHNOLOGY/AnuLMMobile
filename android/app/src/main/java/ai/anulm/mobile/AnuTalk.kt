@@ -126,7 +126,6 @@ fun AnuTalking(speaking: Boolean, word: Speaker.Spoken?, modifier: Modifier = Mo
     val still = reduceMotion()
     val loop = rememberInfiniteTransition(label = "anu-talk")
     val t by loop.animateFloat(0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing), RepeatMode.Restart), label = "t")
-    val flap by loop.animateFloat(0f, 1f, infiniteRepeatable(tween(220, easing = LinearEasing), RepeatMode.Reverse), label = "flap")
     val pulse by loop.animateFloat(0f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "pulse")
     val open = remember { Animatable(0f) }
     var recent by remember { mutableStateOf(false) }
@@ -137,12 +136,8 @@ fun AnuTalking(speaking: Boolean, word: Speaker.Spoken?, modifier: Modifier = Mo
         open.animateTo(0.15f, tween(170))
         delay(350); recent = false
     }
-    val mouth = when {
-        !speaking -> -1f
-        still -> 0.6f
-        recent -> open.value
-        else -> 0.2f + 0.6f * flap      // no word reports from this voice: a steady talking movement
-    }
+    // the opening while a word is said; between words, or with a voice that reports none, the file's own talking loop
+    val mouth: () -> Float? = { when { !speaking -> null; still -> 0.6f; recent -> open.value; else -> null } }
     val glow = when { speaking -> Brand.Saffron; listening -> Brand.Leaf; else -> null }
     val desc = when {
         speaking -> tr(lang, "Anu is speaking", "अनु बोल रहा है")
@@ -161,9 +156,8 @@ fun AnuTalking(speaking: Boolean, word: Speaker.Spoken?, modifier: Modifier = Mo
                     style = androidx.compose.ui.graphics.drawscope.Stroke(r * 0.03f))
             }
         }
-        Canvas(Modifier.fillMaxSize().padding(6.dp)) {
-            drawAnu(if (speaking) AnuMood.HELLO else mood, if (still) 0.25f else t, still, mouth)
-        }
+        Anu(when { speaking -> AnuMood.SPEAK; listening -> AnuMood.LISTEN; else -> mood }, Modifier.fillMaxSize().padding(6.dp)
+            .clearAndSetSemantics {}, lang, mouth)
     }
 }
 

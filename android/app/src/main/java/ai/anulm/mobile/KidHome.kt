@@ -74,7 +74,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
     val reached = kid.dailyGoal > 0 && mins >= kid.dailyGoal
     LaunchedEffect(reached) {
         val d = java.time.LocalDate.now().toEpochDay()
-        if (reached && kid.goals.cheered != d) { kid.goals.cheered = d; party.fire(CelebrateKind.CONFETTI) }
+        if (reached && kid.goals.cheered != d) { kid.goals.cheered = d; party.fire(CelebrateKind.TROPHY) }
     }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val wroteToday = remember(kid.nav) { DiaryStore(ctx.filesDir).all().any { it.day == java.time.LocalDate.now().toEpochDay() } }

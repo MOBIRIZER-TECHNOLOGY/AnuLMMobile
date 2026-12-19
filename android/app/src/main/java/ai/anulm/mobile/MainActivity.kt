@@ -6,7 +6,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.lifecycle.lifecycleScope
 import java.util.concurrent.Executors
+import kotlinx.coroutines.launch
 
 /**
  * AnuLM on the phone, fully offline: the kid study app (KidShell.kt: onboarding, home, subjects, chapters,
@@ -84,9 +86,14 @@ class MainActivity : ComponentActivity() {
         // (some phones do not let adb change the system font size).
         val fontScale = if (dev) intent.getFloatExtra("fontscale", 0f) else 0f
         val small = Lite.deviceIsSmall(this)
+        // अनु is on most screens: load it now, so it is there on the first frame
+        lifecycleScope.launch { LottieArt.load(applicationContext, LottieArt.ANU) }
+        // Debug only: `--ez anugallery true` shows every mood of अनु and the effects, for screenshots.
+        val gallery = dev && intent.getBooleanExtra("anugallery", false)
         setContent { AnuTheme(vm.lang, if (kid.devChat) Profile.LOOK_PHONE else kid.profile.look) {
           androidx.compose.runtime.CompositionLocalProvider(LocalLite provides Lite.on(kid.profile.effects, small)) {
-            if (fontScale > 0f) androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides
+            if (gallery) androidx.compose.material3.Surface { AnuGallery(vm.lang) }
+            else if (fontScale > 0f) androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides
                 androidx.compose.ui.unit.Density(androidx.compose.ui.platform.LocalDensity.current.density, fontScale)) { KidApp(vm, kid) }
             else KidApp(vm, kid)
           }

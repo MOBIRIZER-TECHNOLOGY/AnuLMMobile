@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -45,11 +46,13 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * Celebrations, drawn on a Canvas (no images, no libraries): light enough for a mid phone.
+ * Celebrations: confetti and sparks drawn on a Canvas, the star and the trophy from our own Lottie files
+ * (assets/lottie, tools/lottie/make_lottie.py); light enough for a mid phone, and none at all with reduced motion.
  *
- *  - [CelebrateKind.STAR]     a right answer: a star pops in the middle and small stars fly out (~1.2 s).
+ *  - [CelebrateKind.STAR]     a right answer: a star pops in the middle with rays and sparkles (~1.2 s).
  *  - [CelebrateKind.CONFETTI] a good practice score: confetti falls across the screen (~2.2 s).
- *  - [CelebrateKind.PARTY]    a chapter finished: confetti, a star burst and a big message card; a tap closes it.
+ *  - [CelebrateKind.TROPHY]   a goal met: confetti and a trophy that drops in (~2.6 s).
+ *  - [CelebrateKind.PARTY]    a chapter finished: confetti, the trophy and a big message card; a tap closes it.
  *
  * Use it from any screen in two lines:
  * ```
@@ -59,7 +62,7 @@ import kotlin.math.sin
  * ```
  * Or put [Celebrate] in a Box yourself and drop it in [onDone]. STAR and CONFETTI never take touches.
  */
-enum class CelebrateKind(val ms: Int) { STAR(1200), CONFETTI(2200), PARTY(3600) }
+enum class CelebrateKind(val ms: Int) { STAR(1200), CONFETTI(2200), PARTY(3600), TROPHY(2600) }
 
 /** Holds the celebration on screen now; [fire] starts one (a new one replaces the old). */
 class Celebrator {
@@ -105,12 +108,12 @@ fun Celebrate(kind: CelebrateKind = CelebrateKind.STAR, message: String? = null,
             if (sparks.isNotEmpty()) drawSparks(sparks, k.coerceAtMost(0.6f) / 0.6f)
         }
         if (kind != CelebrateKind.CONFETTI) {
-            val p = pop.value
+            // the star or the trophy plays its own pop-in; here it only fades with the rest at the end
             val fade = if (t.value > 0.75f) (1f - t.value) / 0.25f else 1f
-            Text("⭐", fontSize = 84.sp, modifier = Modifier.graphicsLayer {
-                val s = Confetti.overshoot(p); scaleX = s; scaleY = s; alpha = fade.coerceIn(0f, 1f)
-                rotationZ = (1f - p) * -40f
-                translationY = if (kind == CelebrateKind.PARTY) -120.dp.toPx() else 0f
+            val star = kind == CelebrateKind.STAR
+            LottieOnce(if (star) LottieArt.STAR else LottieArt.TROPHY, Modifier.size(if (star) 200.dp else 240.dp).graphicsLayer {
+                alpha = fade.coerceIn(0f, 1f)
+                translationY = if (kind == CelebrateKind.PARTY && message != null) -150.dp.toPx() else 0f
             })
         }
         if (kind == CelebrateKind.PARTY && message != null) {

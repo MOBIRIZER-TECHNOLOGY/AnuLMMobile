@@ -103,7 +103,7 @@ fun GoalsScreen(vm: ChatViewModel, kid: KidViewModel) {
             }
             items(Goals.view(own), key = { it.id }) { g ->
                 GoalRow(g, lang,
-                    onToggle = { if (!g.done) party.fire(CelebrateKind.CONFETTI); change { l -> Goals.toggle(l, g.id, System.currentTimeMillis()) } },
+                    onToggle = { if (!g.done) party.fire(CelebrateKind.TROPHY); change { l -> Goals.toggle(l, g.id, System.currentTimeMillis()) } },
                     onDelete = { removed = g; change { l -> Goals.remove(l, g.id) } })
             }
             item {

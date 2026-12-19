@@ -82,6 +82,8 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.11.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.4")
+    // अनु and the celebrations play Lottie files we make ourselves (tools/lottie); Rive waits for a designer's .riv
+    implementation("com.airbnb.android:lottie-compose:6.7.1")
 
     // JVM unit tests (AgentTest): the real org.json, since Android's is a stub off the phone.
     testImplementation("junit:junit:4.13.2")
