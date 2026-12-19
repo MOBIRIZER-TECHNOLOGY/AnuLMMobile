@@ -39,3 +39,26 @@ Pronunciation step 2 (the phoneme adapter) runs the next night, if CMUdict is ap
 
 - CMUdict download (about 3.5 MB, public domain / BSD): needed for pronunciation step 2.
 - Common Voice Hindi (several GB; Mozilla terms must be accepted by the owner): for Hindi speech tests.
+
+## 20:35 update: owner's new priority, Classes 1-10 first
+
+- Class 11-12 work is paused. Class 10, then 7, 8, 9, then 1-5, for both CBSE and Bihar Board.
+- Class packs are built for Classes 6-10 (25 packs, data/packs/classes on the PC): `cbse_6..8_*` and `both_9..10_*`.
+  Bihar Board 6-8 is CBSE-only until the Bihar syllabus is checked.
+- Classes 1-5 have **no packs**: no open book material fits that level. Teacher-training items were dropped.
+  The full list is in docs/OPEN_BOOK_GAPS.md.
+- Language learning data (language_v1) now runs Classes 6-10, then 5 down to 1. Class 11-12 is left for later.
+- Class 10, 7-9 and 1-5 question sets come next, from the local qwen3.
+- v18 training is unchanged and starts when the GPU is free.
+- CMUdict was downloaded with the owner's yes. Pronunciation step 2 data is ready: 81,514 LibriSpeech sentences
+  in phonemes.
+
+## 19 Dec, 07:30 update
+
+- Merged `mac/full-app-study` into this branch (no conflicts). The three learning-agents jobs in docs/PC_MAC_SYNC.md
+  stay on hold until the research report.
+- v18 training stopped at step 2,600 of 3,000 when the PC's session closed. It resumed from step 2,500 and is
+  running. Next: v18 vs v17 on the validation sets.
+- Study question sets: every Class 7-10 row was read. 191 of 1,127 rows (17%) were wrong, garbled or above level and
+  were dropped; 936 are left (Class 10: 370, Classes 7-9: 566). Classes 1-5 wait for the quality check on the GPU.
+- StoryWeaver story text needs a sign-in, so nothing was downloaded (docs/OPEN_BOOK_GAPS.md).
