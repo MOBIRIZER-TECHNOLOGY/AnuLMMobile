@@ -1,6 +1,6 @@
 # UI issues: list and status (19 Dec 2026)
 
-**232 issues found, 176 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
+**232 issues found, 184 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
 
 After screenshots: batch 6 `screens/batch6/` (class symbols grow with age, class tiles at font 1.4×, home tile names); batch 4 `screens/batch4/` (subject gradients, English cards, test paper tile, to-do opens the lesson); batch 3 `screens/batch3/` (progress ring, Me tab, to-do, level check marks, learn line height); batch 2 `screens/batch2/` (onboarding colours, settings info card, words quiz tints, home). Batch 1 and the class tiles: `screens/` and `before_after.png`.
 
@@ -60,7 +60,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B4 | KidUi.kt:178 | The emoji in KidTopBar is read before the heading ("check mark My tasks") | low | Hide the emoji from TalkBack | yes: emoji hidden from TalkBack |
 | B5 | KidUi.kt:275 | `onSoft()` darkens by only 25%; cyan, orange and FF6D00 text gives about 4:1 (fails AA) | med | Darken more, or pick the shade by contrast | yes: onSoft darker (0.4) |
 | B6 | KidUi.kt:137,153 | ProgressRing and FillBar have no progress semantics, so TalkBack cannot read progress | med | Add `semantics { progressBarRangeInfo }` | yes: progressBarRangeInfo on ring and bar |
-| B7 | KidUi.kt:117 | Avatar emoji size in sp inside a fixed dp circle overflows at large font scale | low | Size it in dp, not scaled sp | no |
+| B7 | KidUi.kt:117 | Avatar emoji size in sp inside a fixed dp circle overflows at large font scale | low | Size it in dp, not scaled sp | yes: emoji sized from the circle in dp (batch 13) |
 | B8 | KidUi.kt:257 | BigButton's emoji is read aloud ("rocket, Let's start") | low | Hide the emoji from semantics | yes: emoji hidden from TalkBack |
 | B9 | Theme.kt:140 | English Caption is 12 sp and is used for instructions (rows 64, 74, 109, 197) | low | Use 14 sp or more for instructions to children | yes: Caption 13 sp in English too (batch 12) |
 | B10 | Theme.kt:58-66 | The English type scale leaves labelSmall at 11 sp (used in rows 99, 174) | low | Set labelSmall/labelMedium to at least 12–13 sp | yes: labelSmall 12 sp, labelMedium 13 sp (batch 12) |
@@ -82,13 +82,13 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B26 | KidHome.kt:210 | Tool tile title has `maxLines=2` and no overflow | low | Add ellipsis | yes: ellipsis (batch 7) |
 | B27 | KidHome.kt:233-235 | White text on the subject gradient; science and English ends are about 2.2:1 | med | Darken color2, or add a scrim behind the text | yes: light ends ≥3:1 (science, English, social) |
 | B28 | KidHome.kt:234 | Shows "1 chapters" (no singular) | low | Singular form for 1 | yes: 1 chapter |
-| B29 | KidHome.kt:273 | Done steps at alpha 0.75 white on the gradient lose more contrast | low | Use a tick instead of fading | no |
-| B30 | KidHome.kt:291 | Subject-colour text on the white button; English E65100 is 3.8:1 | low | Darker shade for text | no |
+| B29 | KidHome.kt:273 | Done steps at alpha 0.75 white on the gradient lose more contrast | low | Use a tick instead of fading | yes: no fading; the tick shows done (batch 13) |
+| B30 | KidHome.kt:291 | Subject-colour text on the white button; English E65100 is 3.8:1 | low | Darker shade for text | yes: darker shade of the subject colour on the white button (batch 13) |
 | B31 | SubjectScreen.kt:51 | `if (!kid.loaded) return`: a blank screen with no bar and no spinner | low | Show the top bar and a spinner | yes: LoadingScreen spinner (batch 7) |
 | B32 | SubjectScreen.kt:68 | "Check my answer sheet" here, "Check my answers" in ChapterScreen:124, "Check an answer sheet" in TabScreens:59, all for the same action | med | One label | yes: "टेस्ट पेपर" everywhere |
-| B33 | SubjectScreen.kt:104 | White bodyMedium at alpha 0.92 sits over the light end of the gradient | low | Scrim, or a darker color2 | no |
-| B34 | SubjectScreen.kt:110 | "100%" at 18 sp in a fixed 76 dp ring overflows at large font scale | low | Size in dp, or shrink to fit | no |
-| B35 | SubjectScreen.kt:122 | ChapterRow's TalkBack label leaves out the stars and "moving pictures" | low | Add them to the label | no |
+| B33 | SubjectScreen.kt:104 | White bodyMedium at alpha 0.92 sits over the light end of the gradient | low | Scrim, or a darker color2 | yes: full white (also on Home and Chapter banners) (batch 13) |
+| B34 | SubjectScreen.kt:110 | "100%" at 18 sp in a fixed 76 dp ring overflows at large font scale | low | Size in dp, or shrink to fit | yes: % sized in dp (batch 13) |
+| B35 | SubjectScreen.kt:122 | ChapterRow's TalkBack label leaves out the stars and "moving pictures" | low | Add them to the label | yes: label adds stars and moving pictures (batch 13) |
 | B36 | SubjectScreen.kt:135 | "Moving pictures" here, "See it move" in ChapterScreen:142 and LearnUi:224, for the same feature | low | Use one name | yes: "Moving pictures" / चलती तस्वीर |
 | B37 | ChapterScreen.kt:56 | Blank screen while `!kid.loaded` | low | Show bar and spinner | yes: LoadingScreen spinner (batch 7) |
 | B38 | ChapterScreen.kt:72 | The decorative 140 sp chapter number is read by TalkBack | low | `invisibleToUser()` | yes: clearAndSetSemantics (batch 7) |
@@ -162,14 +162,14 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B106 | EnglishScreen.kt:156 | Word topics are called "विषय", the same word as school subjects on Home | low | "टॉपिक"/"समूह" | yes: "टॉपिक" (batch 12) |
 | B107 | EnglishScreen.kt:91 | No talk scenes leaves a "Conversations" heading over nothing | low | Hide the heading when empty | yes: heading hidden when there are no scenes (batch 11) |
 | B108 | WordsScreen.kt:64 | "1 stars"/"1 सितारे" in the label | low | Singular forms | yes: 1 सितारा |
-| B109 | WordsScreen.kt:69 | Hindi alternate title in bodySmall without `.fit()` on the English UI | low | `.fit()` | no |
+| B109 | WordsScreen.kt:69 | Hindi alternate title in bodySmall without `.fit()` on the English UI | low | `.fit()` | yes: .fit() (batch 13) |
 | B110 | WordsScreen.kt:72 | Amber ★☆ on soft purple, about 2:1; empty stars barely visible | med | Darker star colour, or an outline icon | yes: dark amber stars |
 | B111 | WordsScreen.kt:105 | Material LinearProgressIndicator (the end dot LearnUi:137 calls a bug); no "3 of 10" | low | Use FillBar and add a count | yes: FillBar and "Word 3 of 10" (batch 12) |
 | B112 | WordsScreen.kt:120 | Correct option bg hard-coded #E8F5E9, text uses the theme colour, unreadable in dark mode | high | `soft(green)` + `onSurface` | yes: soft() tint |
 | B113 | WordsScreen.kt:133 | Feedback box hard-coded #E8F5E9/#FFF3E0 with theme text, unreadable in dark mode | high | Themed containers | yes: soft() tints |
 | B114 | WordsScreen.kt:124-125 | Right/wrong is a ✓/✗ glyph only; the TalkBack label (`c`) leaves out the result | med | Add stateDescription | yes: label says सही / सही नहीं |
 | B115 | ReadingScreen.kt:84,128 | "■" glyph used as the button emoji and in the instruction (TalkBack: "black square") | low | Stop Icon plus words | yes: ⏹️ and the button named in the tip (batch 12) |
-| B116 | ReadingScreen.kt:99 | Level chips: `maxLines=1`, no overflow, 4 in a row ("कक्षा 4+") | low | Ellipsis, or FlowRow | no |
+| B116 | ReadingScreen.kt:99 | Level chips: `maxLines=1`, no overflow, 4 in a row ("कक्षा 4+") | low | Ellipsis, or FlowRow | yes: ellipsis (batch 13) |
 | B117 | ReadingScreen.kt:96-100 | The selected level is shown by colour only; no selected semantics | med | `semantics { selected = on }` | yes: selected semantics |
 | B118 | ReadingScreen.kt:107,130 | With no passage there is no story, but "Start reading" still shows and does nothing | med | Empty-state message, hide the button | yes: "इस स्तर की कहानी अभी नहीं है", no button |
 | B119 | ReadingScreen.kt:121 | Timer can show "0:60 / 1:00" | low | Format as m:ss | yes: m:ss |

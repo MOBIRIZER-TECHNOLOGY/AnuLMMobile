@@ -65,8 +65,8 @@ fun WordTopicsScreen(vm: ChatViewModel, kid: KidViewModel) {
                         Text(t.emoji, fontSize = 30.sp)
                         Spacer(Modifier.height(6.dp))
                         Text(title, style = MaterialTheme.typography.titleMedium.fit(title), fontWeight = FontWeight.Bold, color = onSoft(WORDS_TONE))
-                        Text(tr(lang, t.titleHi, t.title) + " · " + tr(lang, "${t.words.size} words", "${t.words.size} शब्द"),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        val alt = tr(lang, t.titleHi, t.title) + " · " + tr(lang, "${t.words.size} words", "${t.words.size} शब्द")
+                        Text(alt, style = MaterialTheme.typography.bodySmall.fit(alt), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(4.dp))
                         Text("★".repeat(stars) + "☆".repeat(3 - stars), color = Color(0xFFB26A00), fontSize = 18.sp)   // dark amber: light amber on soft purple was 2:1
                     }

@@ -103,13 +103,13 @@ private fun Banner(s: KidSubject, lang: String, fraction: Float, onBack: () -> U
                     Text(t, style = MaterialTheme.typography.headlineSmall.fit(t), fontWeight = FontWeight.Bold, color = Color.White,
                         modifier = Modifier.semantics { heading() })
                     val sub = tr(lang, "${s.chapters.size} chapters · ${(fraction * 100).toInt()}% done", "${s.chapters.size} अध्याय · ${(fraction * 100).toInt()}% पूरा")
-                    Text(sub, style = MaterialTheme.typography.bodyMedium.fit(sub), color = Color.White.copy(alpha = 0.92f))
+                    Text(sub, style = MaterialTheme.typography.bodyMedium.fit(sub), color = Color.White)
                     Spacer(Modifier.height(6.dp))
                     val cheer = KidProgressMath.cheer(fraction, lang)
                     Text(cheer, style = MaterialTheme.typography.bodyMedium.fit(cheer), color = Color.White, fontWeight = FontWeight.SemiBold)
                 }
                 ProgressRing(fraction, Color.White, 76.dp, 8.dp, track = Color.White.copy(alpha = 0.3f)) {
-                    Text("${(fraction * 100).toInt()}%", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text("${(fraction * 100).toInt()}%", color = Color.White, fontWeight = FontWeight.Bold, fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { 18.dp.toSp() })
                 }
             }
         }
@@ -121,7 +121,8 @@ fun ChapterRow(s: KidSubject, ch: KidChapter, lang: String, fraction: Float, sta
     val st = s.style
     val title = ch.title(lang)
     TapCard(onClick, modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(22.dp),
-        label = tr(lang, "Chapter ${ch.no}: $title, ${(fraction * 100).toInt()}% done", "अध्याय ${ch.no}: $title, ${(fraction * 100).toInt()}% पूरा")) {
+        label = tr(lang, "Chapter ${ch.no}: $title, ${(fraction * 100).toInt()}% done", "अध्याय ${ch.no}: $title, ${(fraction * 100).toInt()}% पूरा") +
+            (if (stars > 0) tr(lang, ", $stars stars", ", $stars सितारे") else "") + (if (moving) tr(lang, ", has moving pictures", ", चलती तस्वीरें हैं") else "")) {
         Row(Modifier.heightIn(min = 76.dp).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             ProgressRing(fraction, Color(st.color), 54.dp, 6.dp, track = Color(st.color).copy(alpha = if (isDark()) 0.32f else 0.18f)) {
                 Text(if (fraction >= 1f) "✓" else "${ch.no}", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = onSoft(st.color))

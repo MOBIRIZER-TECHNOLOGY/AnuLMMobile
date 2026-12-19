@@ -118,7 +118,7 @@ fun AvatarBubble(index: Int, size: Dp = 56.dp, ring: Boolean = false, lang: Stri
     Box(Modifier.size(size).clip(CircleShape).background(Color(a.color))
         .then(if (ring) Modifier.background(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.35f), Color.Transparent))) else Modifier)
         .semantics { contentDescription = tr(lang, a.en, a.hi) }, contentAlignment = Alignment.Center) {
-        Text(a.emoji, fontSize = (size.value * 0.52f).sp)
+        Text(a.emoji, fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { (size * 0.52f).toSp() })
     }
 }
 
@@ -280,7 +280,7 @@ fun soft(c: Long): Color = if (isDark()) Color(c).copy(alpha = 0.28f) else Color
 fun onSoft(c: Long): Color = if (isDark()) lerpWhite(Color(c), 0.55f) else lerpBlack(Color(c), 0.4f)   // 0.25 left orange and cyan text near 4:1
 
 private fun lerpWhite(c: Color, t: Float) = Color(c.red + (1 - c.red) * t, c.green + (1 - c.green) * t, c.blue + (1 - c.blue) * t)
-private fun lerpBlack(c: Color, t: Float) = Color(c.red * (1 - t), c.green * (1 - t), c.blue * (1 - t))
+internal fun lerpBlack(c: Color, t: Float) = Color(c.red * (1 - t), c.green * (1 - t), c.blue * (1 - t))
 
 /** Rows of equal-width cells (a light grid inside a LazyColumn item). */
 @Composable

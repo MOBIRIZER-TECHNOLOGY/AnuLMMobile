@@ -137,7 +137,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                             Text(t, style = MaterialTheme.typography.titleLarge.fit(t), fontWeight = FontWeight.Bold, color = Color.White)
                             val sub = if (mine > 0) tr(lang, "PDF or page photos · $mine in My books", "PDF या पन्नों की फ़ोटो · मेरी किताबें में $mine")
                                 else tr(lang, "PDF or page photos: Anu teaches from it", "PDF या पन्नों की फ़ोटो: अनु उसी से पढ़ाएगा")
-                            Text(sub, style = MaterialTheme.typography.bodySmall.fit(sub), color = Color.White.copy(alpha = 0.92f))
+                            Text(sub, style = MaterialTheme.typography.bodySmall.fit(sub), color = Color.White)
                         }
                     }
                 }
@@ -170,7 +170,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                             Text(tr(lang, "Find my maths level", "मेरा गणित का स्तर जाँचो"), style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold, color = Color.White)
                             Text(tr(lang, "2 minutes · so I teach from where you are", "2 मिनट · ताकि वहीं से पढ़ाऊँ जहाँ तुम हो"),
-                                style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.92f))
+                                style = MaterialTheme.typography.bodySmall, color = Color.White)
                         }
                     }
                 }
@@ -262,7 +262,7 @@ fun SubjectCard(s: KidSubject, lang: String, fraction: Float, stars: Int, modifi
                 val name = s.name(lang)
                 Text(name, style = MaterialTheme.typography.titleLarge.fit(name), fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2)
                 val n = tr(lang, if (s.chapters.size == 1) "1 chapter" else "${s.chapters.size} chapters", "${s.chapters.size} अध्याय") + if (stars > 0) "  ⭐ $stars" else ""
-                Text(n, style = MaterialTheme.typography.bodySmall.fit(n), color = Color.White.copy(alpha = 0.92f))
+                Text(n, style = MaterialTheme.typography.bodySmall.fit(n), color = Color.White)
                 Spacer(Modifier.height(8.dp))
                 FillBar(fraction, Color.White, track = Color.White.copy(alpha = 0.3f), height = 6.dp)
             }
@@ -300,7 +300,7 @@ private fun TodayCard(plan: TodayPlan.Plan, kid: KidViewModel, lang: String, mod
                         Text(if (done) "✓" else "${i + 1}", color = if (done || now) Color(st.color) else white, fontWeight = FontWeight.Bold)
                     }
                     Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f).alpha(if (done) 0.75f else 1f)) {
+                    Column(Modifier.weight(1f)) {   // B29: the tick marks a done step; no fading on the gradient
                         Text(what, style = MaterialTheme.typography.titleSmall.fit(what), color = white,
                             fontWeight = if (now) FontWeight.Bold else FontWeight.Medium)
                         ch?.let { c ->
@@ -316,9 +316,10 @@ private fun TodayCard(plan: TodayPlan.Plan, kid: KidViewModel, lang: String, mod
                 TapCard({ onStep(next) }, Modifier.fillMaxWidth(), color = white, shape = RoundedCornerShape(20.dp), label = go) {
                     Row(Modifier.fillMaxWidth().heightIn(min = 58.dp).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center) {
-                        Icon(Icons.Rounded.PlayArrow, null, tint = Color(st.color), modifier = Modifier.size(30.dp))
+                        // B30: a darker shade of the subject colour on the white button (4.5:1 or more; white in dark mode too)
+                        Icon(Icons.Rounded.PlayArrow, null, tint = lerpBlack(Color(st.color), 0.4f), modifier = Modifier.size(30.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text(go, style = MaterialTheme.typography.titleMedium.fit(go), fontWeight = FontWeight.Bold, color = Color(st.color))
+                        Text(go, style = MaterialTheme.typography.titleMedium.fit(go), fontWeight = FontWeight.Bold, color = lerpBlack(Color(st.color), 0.4f))
                     }
                 }
             } else {

@@ -99,7 +99,7 @@ fun ReadingScreen(vm: ChatViewModel, kid: KidViewModel) {
                             TapCard({ level = lv; passage = ReadingMeter.next(all, lv, null) }, Modifier.weight(1f).semantics { selected = on },
                                 color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(16.dp), label = t) {
                                 Box(Modifier.fillMaxWidth().heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
-                                    Text(t, style = MaterialTheme.typography.labelLarge.fit(t), fontWeight = FontWeight.Bold, maxLines = 1,
+                                    Text(t, style = MaterialTheme.typography.labelLarge.fit(t), fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                         color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface)
                                 }
                             }

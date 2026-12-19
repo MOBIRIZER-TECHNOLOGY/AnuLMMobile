@@ -88,7 +88,7 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             SubjectIcon(st.key, Modifier.size(20.dp), Color.White.copy(alpha = 0.92f))
                             Spacer(Modifier.width(8.dp))
-                            Text(sub, style = MaterialTheme.typography.labelLarge.fit(sub), color = Color.White.copy(alpha = 0.92f))
+                            Text(sub, style = MaterialTheme.typography.labelLarge.fit(sub), color = Color.White)
                         }
                         Text(title, style = MaterialTheme.typography.headlineSmall.fit(title), fontWeight = FontWeight.Bold, color = Color.White,
                             modifier = Modifier.semantics { heading() })
@@ -115,7 +115,7 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
                             Text(t, style = MaterialTheme.typography.titleLarge.fit(t), fontWeight = FontWeight.Bold, color = Color.White)
                             val sub = if (p.stepsTotal > 0) tr(lang, "${p.stepsDone} of ${p.stepsTotal} steps · small steps, with stars", "${p.stepsTotal} में से ${p.stepsDone} कदम · छोटे कदम, सितारों के साथ")
                                       else tr(lang, "Small steps, with stars", "छोटे-छोटे कदम, सितारों के साथ")
-                            Text(sub, style = MaterialTheme.typography.bodySmall.fit(sub), color = Color.White.copy(alpha = 0.92f))
+                            Text(sub, style = MaterialTheme.typography.bodySmall.fit(sub), color = Color.White)
                         }
                         Icon(Icons.Rounded.PlayArrow, null, tint = Color.White, modifier = Modifier.size(34.dp))
                     }
