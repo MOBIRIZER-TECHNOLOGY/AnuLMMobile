@@ -79,6 +79,7 @@ class MainActivity : ComponentActivity() {
         }
         // The Quick Settings tile and the launcher shortcut open the app listening.
         if (savedInstanceState == null && intent.getBooleanExtra("voice", false)) vm.autoListen = true
+        if (savedInstanceState == null) shared(intent)
         // Debug only: --ef fontscale 2.0 draws the app at 200% text, for the accessibility check
         // (some phones do not let adb change the system font size).
         val fontScale = if (dev) intent.getFloatExtra("fontscale", 0f) else 0f
@@ -92,8 +93,23 @@ class MainActivity : ComponentActivity() {
         } }
     }
 
+    /** A PDF or images from "Open with" / "Share" (WhatsApp, Files): becomes a book in मेरी किताबें. */
+    private fun shared(intent: android.content.Intent): Boolean {
+        val type = intent.type ?: return false
+        @Suppress("DEPRECATION") val one = intent.data ?: (intent.getParcelableExtra<android.net.Uri>(android.content.Intent.EXTRA_STREAM))
+        @Suppress("DEPRECATION") val many = intent.getParcelableArrayListExtra<android.net.Uri>(android.content.Intent.EXTRA_STREAM).orEmpty()
+        return when {
+            intent.action == android.content.Intent.ACTION_VIEW && type == "application/pdf" && one != null -> { kid.importShared(one, emptyList(), vm.lang); true }
+            intent.action == android.content.Intent.ACTION_SEND && type == "application/pdf" && one != null -> { kid.importShared(one, emptyList(), vm.lang); true }
+            intent.action == android.content.Intent.ACTION_SEND && type.startsWith("image/") && one != null -> { kid.importShared(null, listOf(one), vm.lang); true }
+            intent.action == android.content.Intent.ACTION_SEND_MULTIPLE && type.startsWith("image/") && many.isNotEmpty() -> { kid.importShared(null, many, vm.lang); true }
+            else -> false
+        }
+    }
+
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
+        if (shared(intent)) return
         if (intent.getBooleanExtra("voice", false)) { vm.autoListen = true; kid.go(Route.Chat) }
         if (intent.getStringExtra(Tutorial.EXTRA_OPEN) == Tutorial.EXTRA_TUTORIAL) { kid.go(Route.Chat); vm.openTutorial() }
         if (BuildConfig.DEBUG && intent.getBooleanExtra("onboarding", false)) kid.redoOnboarding()

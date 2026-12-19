@@ -87,8 +87,8 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                         TapCard({ pickClass = true }, Modifier.padding(top = 2.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             shape = RoundedCornerShape(50), label = tr(lang, "$sub, change class", "$sub, कक्षा बदलो")) {
                             // only the class on the pill, one line on a 360 dp phone too; the board is in the label and in Settings
-                            val pill = tr(lang, "Class ${p.classNo}", "कक्षा ${p.classNo}") + "  ▾"
-                            Text(pill, style = MaterialTheme.typography.labelLarge.fit(pill), fontWeight = FontWeight.SemiBold, maxLines = 1,
+                            val pill = ClassArt.of(p.classNo).emoji + "  " + tr(lang, "Class ${p.classNo}", "कक्षा ${p.classNo}") + "  ▾"
+                            Text(pill, style = MaterialTheme.typography.labelLarge.fit(pill), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
                         }
                     }
@@ -124,6 +124,24 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
             // two screens down). Short labels so all four fit one row in Hindi too.
             item {
                 Spacer(Modifier.height(14.dp))
+                // मेरी किताबें first (Pawan, 19 Dec: the child brings the book; docs/review/AI_FIRST_PLAN.md)
+                val mine = kid.shelf.books.count { it.kind != Book.SAMPLE }
+                TapCard({ kid.go(Route.Books) }, Modifier.depth(RoundedCornerShape(24.dp), Color(0xFF5E35B1), 8.dp).fillMaxWidth().enter(2),
+                    brush = Brush.linearGradient(listOf(Color(0xFF4527A0), Color(0xFF6A1B9A))), shape = RoundedCornerShape(24.dp),
+                    label = tr(lang, "Add your own book", "अपनी किताब जोड़ो")) {
+                    Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("📚", fontSize = 36.sp, modifier = Modifier.floating(2800, 4.dp, 3f))
+                        Spacer(Modifier.width(14.dp))
+                        Column(Modifier.weight(1f)) {
+                            val t = tr(lang, "Add your own book", "अपनी किताब जोड़ो")
+                            Text(t, style = MaterialTheme.typography.titleLarge.fit(t), fontWeight = FontWeight.Bold, color = Color.White)
+                            val sub = if (mine > 0) tr(lang, "PDF or page photos · $mine in My books", "PDF या पन्नों की फ़ोटो · मेरी किताबें में $mine")
+                                else tr(lang, "PDF or page photos: Anu teaches from it", "PDF या पन्नों की फ़ोटो: अनु उसी से पढ़ाएगा")
+                            Text(sub, style = MaterialTheme.typography.bodySmall.fit(sub), color = Color.White.copy(alpha = 0.92f))
+                        }
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
                 // UI point 9: the copy check, the job a child opens the app for most before an exam, is the one big
                 // button; the other three tools stay one tap away under it.
                 HeroButton(Icons.Rounded.PhotoCamera, tr(lang, "Check my copy", "कॉपी जाँचो"),
@@ -133,7 +151,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                 val tools = listOf(
                     Tool(Icons.AutoMirrored.Rounded.Chat, tr(lang, "Ask", "पूछो"), tr(lang, "Ask anything: type or speak", "कुछ भी पूछो: लिखो या बोलो"), 0xFF7C4DFF) { act.askAnything() },
                     Tool(Icons.Rounded.DocumentScanner, tr(lang, "Scan page", "पेज स्कैन"), tr(lang, "Scan a book page", "किताब का पेज स्कैन करो"), 0xFF00ACC1) { act.chatTool("scan") },
-                    Tool(Icons.Rounded.RecordVoiceOver, tr(lang, "Voice", "बोलकर पढ़ो"), tr(lang, "Voice tutor: talk, listen, ask", "बोलकर पढ़ो: बोलो, सुनो, पूछो"), 0xFFFF7043) { act.chatTool("live") },
+                    Tool(Icons.Rounded.RecordVoiceOver, tr(lang, "Talk to me", "बोलकर पूछो"), tr(lang, "Voice tutor: talk, listen, ask", "बोलकर पूछो: बोलो, सुनो, पूछो"), 0xFFFF7043) { act.chatTool("live") },
                 )
                 Row(Modifier.fillMaxWidth().enter(2), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     tools.forEach { t -> ToolTile(t, Modifier.weight(1f)) }
@@ -183,7 +201,9 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
             item {
                 SectionTitle(tr(lang, "Your subjects", "तुम्हारे विषय"), Modifier.enter(3))
                 when {
-                    !kid.loaded -> Box(Modifier.fillMaxWidth().height(120.dp))
+                    !kid.loaded -> Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) {
+                        androidx.compose.material3.CircularProgressIndicator(Modifier.size(36.dp))   // B24: not an empty gap while subjects load
+                    }
                     subjects.isEmpty() -> ComingSoon(p.classNo, lang, onAsk = { act.askAnything() }, onChange = { pickClass = true })
                     else -> Grid(subjects) { s, m ->
                         // The bar is the whole subject (every chapter, as on the progress screen), not only the chapters begun:
@@ -217,7 +237,7 @@ private fun ToolTile(t: Tool, modifier: Modifier) {
             }
             Spacer(Modifier.height(8.dp))
             Text(t.title, style = MaterialTheme.typography.labelLarge.fit(t.title), fontWeight = FontWeight.Bold, color = onSoft(t.color),
-                maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
     }
 }

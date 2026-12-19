@@ -72,7 +72,8 @@ fun ReadingScreen(vm: ChatViewModel, kid: KidViewModel) {
     val score = vm.meterScore
 
     Column(Modifier.fillMaxSize()) {
-        KidTopBar(tr(lang, "Reading speed", "पढ़ने की रफ़्तार"), lang, onBack = { kid.back() }, emoji = "⏱️")
+        KidTopBar(tr(lang, "Reading speed", "पढ़ने की रफ़्तार"), lang, onBack = { kid.back() }, emoji = "⏱️",
+            say = tr(lang, "Read the passage aloud. I will count the words you read right in a minute.", "कहानी ज़ोर से पढ़ो। मैं गिनूँगा कि एक मिनट में कितने शब्द सही पढ़े।"))
         if (score != null) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
             ResultView(score, kid, lang, classNo, onAgain = {
                 vm.meterReset(); passage = ReadingMeter.next(all, level, passage?.id)

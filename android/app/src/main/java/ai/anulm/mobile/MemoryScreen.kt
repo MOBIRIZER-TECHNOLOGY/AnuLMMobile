@@ -65,7 +65,8 @@ fun MemoryScreen(vm: ChatViewModel, kid: KidViewModel) {
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { vm.dropUndo() } }
 
     Column(Modifier.fillMaxSize()) {
-        KidTopBar(tr(lang, "What I remember", "मुझे क्या याद है"), lang, onBack = { kid.back() }, icon = Icons.Rounded.Psychology)
+        KidTopBar(tr(lang, "What I remember", "मुझे क्या याद है"), lang, onBack = { kid.back() }, icon = Icons.Rounded.Psychology,
+            say = tr(lang, "What Anu remembers about you. You can delete anything.", "अनु को तुम्हारे बारे में क्या याद है। कुछ भी हटा सकते हो।"))
         LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 18.dp)) {
             item {
                 Text(tr(lang, "Only on this phone. Nothing is sent anywhere.", "सिर्फ़ इसी फ़ोन में। कहीं नहीं भेजा जाता।"),
@@ -108,8 +109,11 @@ fun MemoryScreen(vm: ChatViewModel, kid: KidViewModel) {
             item { Spacer(Modifier.height(16.dp)) }
         }
         if (facts.isNotEmpty() || diary.isNotEmpty()) Box(Modifier.padding(horizontal = 18.dp, vertical = 10.dp).navigationBarsPadding()) {
-            BigButton("🗑️", tr(lang, "Delete everything", "सब कुछ मिटाओ"), { askAll = true }, bg = soft(0xFFE53935), fg = onSoft(0xFFE53935),
-                sub = tr(lang, "Stars and progress stay.", "सितारे और प्रगति बने रहेंगे।"))
+            // A28: a quiet button, not a big red one always in a child's view (it still asks before deleting)
+            androidx.compose.material3.OutlinedButton({ askAll = true }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text("🗑️  " + tr(lang, "Delete everything (stars and progress stay)", "सब कुछ मिटाओ (सितारे और प्रगति बने रहेंगे)"),
+                    color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelLarge)
+            }
         }
     }
     if (askAll) AlertDialog(onDismissRequest = { askAll = false },

@@ -47,6 +47,10 @@ sealed interface Route {
     data class SheetCheck(val packId: String) : Route
     /** "See it move": the chapter's live animations, starting at scene [index]. */
     data class Scene(val packId: String, val no: Int, val index: Int = 0) : Route
+    /** मेरी किताबें: the books the child added (BooksScreen.kt). */
+    data object Books : Route
+    /** One book the child added, by its id. */
+    data class Book(val id: String) : Route
 }
 
 /** A back stack, immutable, so the moves are tested on the PC; [forward] says which way the last move went (the
@@ -107,6 +111,8 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
                 "level" -> Route.LevelCheck
                 "reading" -> Route.Reading
                 "chat" -> Route.Chat
+                "books" -> Route.Books
+                "book" -> p.getOrNull(1)?.let { Route.Book(it) }
                 "progress" -> Route.Progress(p.getOrNull(1))
                 "subject" -> p.getOrNull(1)?.let { Route.Subject(it) }
                 "chapter" -> p.getOrNull(1)?.let { id -> n(2)?.let { Route.Chapter(id, it) } }
@@ -134,6 +140,8 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
             Route.LevelCheck -> "level"
             Route.Reading -> "reading"
             Route.Chat -> "chat"
+            Route.Books -> "books"
+            is Route.Book -> "book:${r.id}"
             is Route.Progress -> if (r.packId == null) "progress" else "progress:${r.packId}"
             is Route.Subject -> "subject:${r.packId}"
             is Route.Chapter -> "chapter:${r.packId}:${r.no}"
@@ -152,8 +160,8 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
         /** Depth for the slide direction: deeper screens come in from the right. */
         fun depth(r: Route): Int = when (r) {
             Route.Onboarding, Route.Home, Route.Check, Route.Me -> 0
-            is Route.Subject, is Route.Progress, Route.Settings, Route.Chat, Route.English, Route.Todo -> 1
-            is Route.Chapter, Route.Memory, Route.Parents -> 2
+            is Route.Subject, is Route.Progress, Route.Settings, Route.Chat, Route.English, Route.Todo, Route.Books -> 1
+            is Route.Chapter, Route.Memory, Route.Parents, is Route.Book -> 2
             is Route.Words -> if (r.topic == null) 2 else 3
             Route.LevelCheck, Route.Reading -> 2
             else -> 3
@@ -167,6 +175,8 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
  */
 class KidViewModel(app: Application, private val saved: androidx.lifecycle.SavedStateHandle) : AndroidViewModel(app) {
     val store = ProfileStore(PrefsKeyValue.of(app))
+    /** मेरी किताबें (BooksScreen.kt): books stay on this phone; unsaved ones go when a new session starts. */
+    val shelf by lazy { Shelf(app) }
     var profile by mutableStateOf(store.load()); private set
     private val events = DeviceEvents.get(app).log
     var subjects by mutableStateOf<List<KidSubject>>(emptyList()); private set
@@ -205,6 +215,16 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
     }
 
     fun go(r: Route) { nav = nav.go(r) }
+
+    /** A PDF or photos shared to the app, or opened with it: read into a new book, then open it (BooksScreen.kt). */
+    fun importShared(pdf: android.net.Uri?, photos: List<android.net.Uri>, lang: String) {
+        if (!profile.onboarded) return
+        go(Route.Books)
+        viewModelScope.launch {
+            val id = if (pdf != null) shelf.addPdf(pdf, lang) else if (photos.isNotEmpty()) shelf.addPhotos(photos, lang) else null
+            if (id != null) go(Route.Book(id))
+        }
+    }
     fun tab(r: Route) { nav = nav.tab(r) }
     fun back(): Boolean { val b = nav.back() ?: return false; nav = b; return true }
     fun replace(r: Route) { nav = nav.replace(r) }

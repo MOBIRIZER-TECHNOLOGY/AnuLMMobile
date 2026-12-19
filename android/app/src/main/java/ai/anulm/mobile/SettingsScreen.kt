@@ -63,7 +63,8 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
     }
 
     Column(Modifier.fillMaxSize()) {
-        KidTopBar(tr(lang, "Settings", "सेटिंग्स"), lang, onBack = { save(kid.profile.copy(name = name)); kid.back() }, icon = androidx.compose.material.icons.Icons.Rounded.Settings)
+        KidTopBar(tr(lang, "Settings", "सेटिंग्स"), lang, onBack = { save(kid.profile.copy(name = name)); kid.back() }, icon = androidx.compose.material.icons.Icons.Rounded.Settings,
+            say = tr(lang, "Settings: your name, class, language, voice speed and reminders.", "सेटिंग्स: तुम्हारा नाम, कक्षा, भाषा, आवाज़ की रफ़्तार और याद दिलाना।"))
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 AvatarBubble(p.avatar, 72.dp, lang = lang)

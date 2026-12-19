@@ -57,7 +57,8 @@ fun ProgressScreen(vm: ChatViewModel, kid: KidViewModel, packId: String?) {
 
     Column(Modifier.fillMaxSize()) {
         KidTopBar(subject?.let { tr(lang, "${it.name(lang)}: progress", "${it.name(lang)}: प्रगति") } ?: tr(lang, "My progress", "मेरी प्रगति"),
-            lang, onBack = { kid.back() }, icon = androidx.compose.material.icons.Icons.Rounded.Insights, subject = subject?.style)
+            lang, onBack = { kid.back() }, icon = androidx.compose.material.icons.Icons.Rounded.Insights, subject = subject?.style,
+            say = tr(lang, "Your progress: stars, study days and every chapter.", "तुम्हारी प्रगति: सितारे, पढ़ाई के दिन और हर अध्याय।"))
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 28.dp)) {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.enter(0)) {

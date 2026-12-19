@@ -311,7 +311,7 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String, onScene: (() -
                             else -> FilledIconButton(onClick = { vm.learnAnswer(text) }, modifier = Modifier.size(52.dp)) { Icon(Icons.AutoMirrored.Rounded.Send, tr(lang, "Send", "भेजो")) }
                         }
                     }
-                } else Button(onClick = { vm.learnNext() }, modifier = Modifier.fillMaxWidth().height(56.dp), shape = RoundedCornerShape(28.dp)) {
+                } else Button(onClick = { vm.learnNext() }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = RoundedCornerShape(28.dp)) {
                     Text(if (l.i + 1 >= l.steps.size) LS.finish.of(lang) else LS.next.of(lang), style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.width(8.dp))
                     Icon(Icons.AutoMirrored.Rounded.ArrowForward, null)
@@ -396,8 +396,8 @@ private fun LearnSummary(vm: ChatViewModel, l: Lesson, lang: String, onClose: ()
             }
         }
         Spacer(Modifier.height(20.dp))
-        if (onPractice != null) { Button(onClick = onPractice, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(LS.practice.of(lang)) }; Spacer(Modifier.height(8.dp)) }
-        OutlinedButton(onClick = { vm.startLearn(l.packId, l.chapterNo, l.lang) }, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(LS.again.of(lang)) }
+        if (onPractice != null) { Button(onClick = onPractice, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(LS.practice.of(lang)) }; Spacer(Modifier.height(8.dp)) }
+        OutlinedButton(onClick = { vm.startLearn(l.packId, l.chapterNo, l.lang) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(LS.again.of(lang)) }
         Spacer(Modifier.height(8.dp))
         TextButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text(LS.done.of(lang)) }
     }
@@ -466,15 +466,17 @@ private fun PracticeBody(vm: ChatViewModel, s: ChatViewModel.PracticeState, lang
         Surface(color = c.surfaceContainerLow) {
             Column(Modifier.fillMaxWidth().padding(12.dp)) {
                 if (marked == null) {
-                    Text(fmtL(LS.answered, lang, s.answers.count { it.value.isNotBlank() }, s.qs.size), style = Caption, color = c.onSurfaceVariant,
+                    Text(fmtL(LS.answered, lang, s.answers.count { it.value.isNotBlank() }, s.qs.size), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant,   // B69
                         modifier = Modifier.padding(start = 8.dp, bottom = 6.dp))
                     // nothing answered yet: nothing to mark (a page of "wrong" would only discourage)
                     Button(onClick = { vm.submitPractice() }, enabled = s.answers.any { it.value.isNotBlank() },
-                        modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(27.dp)) {
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp), shape = RoundedCornerShape(27.dp),
+                        // A34: the waiting button stays readable on the dark theme too (Material's default fades it to near nothing)
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(disabledContainerColor = c.surfaceContainerHighest, disabledContentColor = c.onSurfaceVariant)) {
                         Icon(Icons.Rounded.FactCheck, null); Spacer(Modifier.width(8.dp)); Text(LS.submit.of(lang), style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                OutlinedButton(onClick = { vm.openSheet(s.packId, s.lang) }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp).height(50.dp), shape = RoundedCornerShape(25.dp)) {
+                OutlinedButton(onClick = { vm.openSheet(s.packId, s.lang) }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 50.dp), shape = RoundedCornerShape(25.dp)) {
                     Icon(Icons.Rounded.DocumentScanner, null); Spacer(Modifier.width(8.dp)); Text(LS.onPaper.of(lang))
                 }
             }
@@ -583,13 +585,16 @@ private fun SheetCheckBody(vm: ChatViewModel, s: ChatViewModel.PracticeState, la
             } else Text(LS.paperHow.of(lang), style = MaterialTheme.typography.bodyLarge)
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = takePhoto, enabled = !vm.busy, modifier = Modifier.weight(1f).height(52.dp)) {
-                    Icon(Icons.Rounded.PhotoCamera, null); Spacer(Modifier.width(6.dp)); Text(LS.takePhoto.of(lang), maxLines = 1) }
+                // B76: two lines allowed, so "फ़ोटो खींचो" / "From gallery" are never cut on a narrow phone or a large font
+                Button(onClick = takePhoto, enabled = !vm.busy, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
+                    Icon(Icons.Rounded.PhotoCamera, null); Spacer(Modifier.width(6.dp))
+                    Text(LS.takePhoto.of(lang), maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
                 OutlinedButton(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, enabled = !vm.busy,
-                    modifier = Modifier.weight(1f).height(52.dp)) { Icon(Icons.Rounded.PhotoLibrary, null); Spacer(Modifier.width(6.dp)); Text(LS.gallery.of(lang), maxLines = 1) }
+                    modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Icon(Icons.Rounded.PhotoLibrary, null); Spacer(Modifier.width(6.dp))
+                    Text(LS.gallery.of(lang), maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
             }
             if (hasExample) FilledTonalButton(onClick = { vm.demoSheet(s.packId, s.lang) }, enabled = !vm.busy,
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(50.dp)) { Icon(Icons.Rounded.Description, null); Spacer(Modifier.width(6.dp)); Text(LS.example.of(lang)) }
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 50.dp)) { Icon(Icons.Rounded.Description, null); Spacer(Modifier.width(6.dp)); Text(LS.example.of(lang)) }
             vm.voiceNote?.let { Surface(shape = RoundedCornerShape(14.dp), color = c.errorContainer, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = c.onErrorContainer, modifier = Modifier.padding(12.dp)) } }
             if (vm.busy) Surface(shape = RoundedCornerShape(14.dp), color = c.secondaryContainer, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
@@ -616,7 +621,7 @@ private fun SheetCheckBody(vm: ChatViewModel, s: ChatViewModel.PracticeState, la
             item {
                 if (s.sheetExample) Text(LS.exampleNote.of(lang), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
                 s.sheetImage?.let { b -> val img = remember(b) { b.asImageBitmap() }
-                    Image(img, null, contentScale = ContentScale.FillWidth, modifier = Modifier.fillMaxWidth().heightIn(max = 260.dp).clip(RoundedCornerShape(16.dp))) }
+                    Image(img, tr(lang, "Your answer sheet", "तुम्हारी उत्तर-पुस्तिका"), contentScale = ContentScale.FillWidth, modifier = Modifier.fillMaxWidth().heightIn(max = 260.dp).clip(RoundedCornerShape(16.dp))) }
                 Spacer(Modifier.height(8.dp))
                 TotalCard(sheet, lang)
             }
@@ -712,7 +717,10 @@ fun ChapterPicker(vm: ChatViewModel, lang: String, practice: Boolean, packIds: L
             StreakLine(vm, lang)
             Spacer(Modifier.height(10.dp))
             for (p in packs) {
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { open = if (open == p.id) null else p.id }
+                // B82: a 48 dp row TalkBack reads as a button that opens or closes the subject's chapters
+                val expanded = open == p.id
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable(role = androidx.compose.ui.semantics.Role.Button) { open = if (open == p.id) null else p.id }
+                    .semantics { stateDescription = if (expanded) tr(lang, "open", "खुला") else tr(lang, "closed", "बंद") }
                     .padding(vertical = 10.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(p.titleIn(lang), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     vm.progress.version.collectAsState().value
