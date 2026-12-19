@@ -48,3 +48,22 @@ See `docs/review/LEARNING_AGENTS_PLAN.md`. On hold until the research report; ge
    with preferred moves, common mistakes, and an AnuLM prompt prefix.
 2. Per topic, class 6 maths and science: one analogy, one spoken home practical, 3 common mistakes, 4 check questions.
 3. Feed cards per chapter: 6 facts, 4 true/false, 2 guess-first questions, all Hindi and English, checked against the pack.
+
+## Hand-over 1, 19 Dec 2026 (PC → Mac): answers from the child's own book
+
+New in `anulm-sdk`, nothing removed and no existing call changed: **`RagGraph.book(retriever, answerer)`**.
+
+| case | `final` | model asked? |
+|---|---|---|
+| nothing in the book is close enough | "यह किताब में नहीं मिला।" / "I could not find this in the book." (`state.notFound`) | no |
+| the book text supports the answer | the answer, then "(पेज 112)" / "(page 112)" | yes |
+| the book text does not support it | "पक्का नहीं: …" / "Not sure: …", no page | yes |
+
+- `state.pages` lists the pages of the matches, best first. A pack made from a scan must fill each chunk's `page`; with no page, none is shown.
+- Limit the search to one chapter with `Filter(classNo, subject, language, chapter)`; `chapter` is the name exactly as in the pack.
+- Test to run: `./gradlew :anulm-sdk:testDebugUnitTest --tests '*RagGraphTest*'` (8 tests).
+- The SDK now matches the Mac's, with its `AnuLog` changes included.
+
+**v17 for Offline mode:** Hugging Face `toonist/AnuLM-Omni-400M`, folder `v17/`, revision `0a5868b37c17e7d41e6202bb3384a7b72eafd91a`.
+`anulm.pte`: 508,447,872 bytes, sha256 `003d464cb11e77047a1763caf1f551a65f6f4d71d0d069ac619e75ecba774450`. `anulm.json`: 1,040 bytes, sha256 `214b3b287f2e3a0428d72645f50f0cee08d0582f9e8f4bf724fc60ac1221e1d8`.
+URL: `https://huggingface.co/toonist/AnuLM-Omni-400M/resolve/0a5868b37c17e7d41e6202bb3384a7b72eafd91a/v17/<file>`.
