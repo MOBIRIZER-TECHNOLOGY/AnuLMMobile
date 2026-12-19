@@ -1,6 +1,6 @@
 # UI issues: list and status (19 Dec 2026)
 
-**232 issues found, 133 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
+**232 issues found, 137 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
 
 After screenshots: batch 6 `screens/batch6/` (class symbols grow with age, class tiles at font 1.4×, home tile names); batch 4 `screens/batch4/` (subject gradients, English cards, test paper tile, to-do opens the lesson); batch 3 `screens/batch3/` (progress ring, Me tab, to-do, level check marks, learn line height); batch 2 `screens/batch2/` (onboarding colours, settings info card, words quiz tints, home). Batch 1 and the class tiles: `screens/` and `before_after.png`.
 
@@ -38,13 +38,13 @@ Severity: high = broken, unreadable or unusable; med = clearly below a world-cla
 | A25 | Scene | Controls explained by a small grey tip | low | no |
 | A26 | Progress | Calendar has no month name | low | no |
 | A27 | Me tab | Large empty area; parents' section only via Settings | low | no |
-| A28 | Memory (child) | Big red "सब कुछ मिटाओ" always on screen for a child | med | no |
+| A28 | Memory (child) | Big red "सब कुछ मिटाओ" always on screen for a child | med | yes: a quiet outlined button, still asks first (batch 8) |
 | A29 | Settings | One long page, no grouping | med | no |
 | A30 | Words quiz / level check | Thin bar, empty lower half, no अनु | low | no |
 | A31 | Onboarding | "नाम छोड़ो" at the very bottom edge | low | no |
 | A32 | Tour | Emoji pictures instead of अनु / tab icons | low | no |
 | A33 | Home | Today card header follows the next step's subject (science while the plan is maths) | low | no (by design) |
-| A34 | Practice (dark) | Disabled "मेरे उत्तर जाँचो" barely visible | med | no |
+| A34 | Practice (dark) | Disabled "मेरे उत्तर जाँचो" barely visible | med | yes: readable disabled colours on dark (batch 8) |
 | A35 | Learn | No "guess first" moment: nothing open to find out | med | yes: पहले अंदाज़ा लगाओ |
 | A36 | Learn | "पहले अंदाज़ा लगाओ" asked again on a chapter already studied | med | yes: only on a chapter never opened |
 
@@ -92,7 +92,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B36 | SubjectScreen.kt:135 | "Moving pictures" here, "See it move" in ChapterScreen:142 and LearnUi:224, for the same feature | low | Use one name | yes: "Moving pictures" / चलती तस्वीर |
 | B37 | ChapterScreen.kt:56 | Blank screen while `!kid.loaded` | low | Show bar and spinner | yes: LoadingScreen spinner (batch 7) |
 | B38 | ChapterScreen.kt:72 | The decorative 140 sp chapter number is read by TalkBack | low | `invisibleToUser()` | yes: clearAndSetSemantics (batch 7) |
-| B39 | ChapterScreen.kt:95-96 | Topic chips: white labelMedium on a white-22% chip over the gradient (lighter than the banner) | med | Darker chip fill | no |
+| B39 | ChapterScreen.kt:95-96 | Topic chips: white labelMedium on a white-22% chip over the gradient (lighter than the banner) | med | Darker chip fill | yes: darker chip under white text (batch 8) |
 | B40 | ChapterScreen.kt:124 | "Check my answers" opens the paper check; LearnUi:73 uses the same words for marking in-app answers | med | "Check my paper answers" vs "Mark my answers" | yes: chapter tile is "टेस्ट पेपर" |
 | B41 | ChapterScreen.kt:129 | Action tile's TalkBack label is the title only; the subtitle is not read | low | Label = title + sub | no |
 | B42 | ChapterScreen.kt:133 | Practice tile title `onSoft(FF7043)` is about 4:1 | med | Darker tone | yes: via onSoft |
@@ -122,7 +122,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B66 | LearnUi.kt:292 | Next button has a fixed `height(56.dp)`; text clips at large font | low | `heightIn(min = 56.dp)` | yes: heightIn(min 56 dp) (batch 7) |
 | B67 | LearnUi.kt:322 | Right answer in green on white, about 3.4:1 | med | Darker green, e.g. #0E7A50 | yes: GoodText #0E7A50 |
 | B68 | LearnUi.kt:327-328 | Summary buttons have fixed heights | low | Use `heightIn` | yes: heightIn on the summary and sheet buttons (batch 7) |
-| B69 | LearnUi.kt:397 | "3 of 8 answered" is in 12 sp Caption | low | Use bodyMedium | no |
+| B69 | LearnUi.kt:397 | "3 of 8 answered" is in 12 sp Caption | low | Use bodyMedium | yes: bodyMedium (batch 8) |
 | B70 | LearnUi.kt:427 | The 3 result stars have null descriptions, so the rating is not announced | med | Row label "2 of 3 stars" | yes: "3 में से 2 सितारे" |
 | B71 | LearnUi.kt:445-446 | Partly right marks in amber #FFB627 on white, about 1.8:1 | high | Darker amber text (#8A5A00) | yes: dark amber #9A6400 |
 | B72 | LearnUi.kt:447 | Result icon contentDescription is null | med | "Right"/"needs fixing" | yes: सही / सुधारना है |

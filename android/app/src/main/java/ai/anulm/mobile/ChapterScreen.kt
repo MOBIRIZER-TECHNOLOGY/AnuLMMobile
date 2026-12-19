@@ -95,7 +95,7 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
                         Spacer(Modifier.height(10.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             for (t in ch.topics(lang)) Text(t, style = MaterialTheme.typography.labelMedium.fit(t), color = Color.White,
-                                modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.22f)).padding(horizontal = 10.dp, vertical = 4.dp))
+                                modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.22f)).padding(horizontal = 10.dp, vertical = 4.dp))   // B39: a darker chip, so white text reads
                         }
                     }
                 }

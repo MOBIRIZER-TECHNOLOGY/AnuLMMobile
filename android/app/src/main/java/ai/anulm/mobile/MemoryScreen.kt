@@ -109,8 +109,11 @@ fun MemoryScreen(vm: ChatViewModel, kid: KidViewModel) {
             item { Spacer(Modifier.height(16.dp)) }
         }
         if (facts.isNotEmpty() || diary.isNotEmpty()) Box(Modifier.padding(horizontal = 18.dp, vertical = 10.dp).navigationBarsPadding()) {
-            BigButton("🗑️", tr(lang, "Delete everything", "सब कुछ मिटाओ"), { askAll = true }, bg = soft(0xFFE53935), fg = onSoft(0xFFE53935),
-                sub = tr(lang, "Stars and progress stay.", "सितारे और प्रगति बने रहेंगे।"))
+            // A28: a quiet button, not a big red one always in a child's view (it still asks before deleting)
+            androidx.compose.material3.OutlinedButton({ askAll = true }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text("🗑️  " + tr(lang, "Delete everything (stars and progress stay)", "सब कुछ मिटाओ (सितारे और प्रगति बने रहेंगे)"),
+                    color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelLarge)
+            }
         }
     }
     if (askAll) AlertDialog(onDismissRequest = { askAll = false },

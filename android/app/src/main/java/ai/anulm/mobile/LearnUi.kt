@@ -466,11 +466,13 @@ private fun PracticeBody(vm: ChatViewModel, s: ChatViewModel.PracticeState, lang
         Surface(color = c.surfaceContainerLow) {
             Column(Modifier.fillMaxWidth().padding(12.dp)) {
                 if (marked == null) {
-                    Text(fmtL(LS.answered, lang, s.answers.count { it.value.isNotBlank() }, s.qs.size), style = Caption, color = c.onSurfaceVariant,
+                    Text(fmtL(LS.answered, lang, s.answers.count { it.value.isNotBlank() }, s.qs.size), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant,   // B69
                         modifier = Modifier.padding(start = 8.dp, bottom = 6.dp))
                     // nothing answered yet: nothing to mark (a page of "wrong" would only discourage)
                     Button(onClick = { vm.submitPractice() }, enabled = s.answers.any { it.value.isNotBlank() },
-                        modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(27.dp)) {
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp), shape = RoundedCornerShape(27.dp),
+                        // A34: the waiting button stays readable on the dark theme too (Material's default fades it to near nothing)
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(disabledContainerColor = c.surfaceContainerHighest, disabledContentColor = c.onSurfaceVariant)) {
                         Icon(Icons.Rounded.FactCheck, null); Spacer(Modifier.width(8.dp)); Text(LS.submit.of(lang), style = MaterialTheme.typography.titleMedium)
                     }
                 }
