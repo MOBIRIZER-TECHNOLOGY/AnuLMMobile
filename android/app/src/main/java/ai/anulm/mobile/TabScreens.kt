@@ -28,7 +28,7 @@ fun KidTabBar(top: Route, lang: String, onTab: (Route) -> Unit) {
     val tabs = listOf(
         Triple(Route.Home, Icons.Rounded.MenuBook, tr(lang, "Learn", "पढ़ो")),
         Triple(Route.Check, Icons.Rounded.FactCheck, tr(lang, "Check", "जाँचो")),
-        Triple(Route.English, Icons.Rounded.RecordVoiceOver, tr(lang, "Language", "भाषा")),
+        Triple(Route.English, Icons.Rounded.RecordVoiceOver, tr(lang, "Speak", "बोलो")),
         Triple(Route.Me, Icons.Rounded.Face, tr(lang, "Me", "मेरा")),
     )
     NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {

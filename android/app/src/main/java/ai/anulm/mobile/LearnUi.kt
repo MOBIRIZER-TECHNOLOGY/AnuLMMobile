@@ -113,8 +113,9 @@ internal object LS {
 
 private fun fmtL(l: L, lang: String, vararg a: Any) = String.format(java.util.Locale.ROOT, l.of(lang), *a)
 
-private val Good = Color(0xFF1E9E6A)
-private val Bad = Color(0xFFC0392B)
+/** Right / wrong colours, shared by every answer screen (B196); white text on them is 5:1 or more (B74). */
+internal val Good = Color(0xFF2E7D32)
+internal val Bad = Color(0xFFC62828)
 private val Star = Color(0xFFFFB627)
 /** Green for text on white (about 5:1); [Good] stays for icons, borders and tints. */
 private val GoodText = Color(0xFF0E7A50)
@@ -293,7 +294,7 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String, onScene: (() -
             Column(Modifier.fillMaxWidth().padding(12.dp)) {
                 vm.voiceNote?.let { NoteBar(it, onClose = { vm.voiceNote = null }) }
                 if (l.waiting) {
-                    if (s.type == "mcq") Text(LS.orSay.of(lang), style = Caption, color = c.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp, bottom = 6.dp))
+                    if (s.type == "mcq") Text(LS.orSay.of(lang), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp, bottom = 6.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (vm.listening || vm.hearing) Text(if (vm.hearing) "…" else LS.listening.of(lang), style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.weight(1f).padding(start = 12.dp))

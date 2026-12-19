@@ -115,7 +115,7 @@ fun WordQuizScreen(vm: ChatViewModel, kid: KidViewModel, topicId: String) {
             }
             q.choices.forEachIndexed { i, c ->
                 val state = when { picked == null -> 0; i == q.answer -> 1; i == picked -> 2; else -> 0 }
-                val border = when (state) { 1 -> Color(0xFF2E7D32); 2 -> Color(0xFFC62828); else -> MaterialTheme.colorScheme.outlineVariant }
+                val border = when (state) { 1 -> Good; 2 -> Bad; else -> MaterialTheme.colorScheme.outlineVariant }
                 TapCard({ if (picked == null) { picked = i; if (i == q.answer) right++; kid.skills.answered("words:${topic.id}", i == q.answer)
                     kid.reviews.answered("words:${topic.id}", Review.grade(i == q.answer), java.time.LocalDate.now().toEpochDay()); say(q.word.en) } }, Modifier.fillMaxWidth().padding(bottom = 10.dp),
                     color = if (state == 1) soft(0xFF2E7D32) else MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(18.dp),

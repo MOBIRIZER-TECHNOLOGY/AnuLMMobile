@@ -127,14 +127,14 @@ private fun StreakCalendar(days: List<Pair<LocalDate, Boolean>>, lang: String, m
         val t = tr(lang, "Last 14 days", "पिछले 14 दिन")
         Text(t, style = MaterialTheme.typography.titleSmall.fit(t), fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(10.dp))
-        val letters = if (lang == "hi") listOf("सो", "मं", "बु", "गु", "शु", "श", "र") else listOf("M", "T", "W", "T", "F", "S", "S")
+        val letters = if (lang == "hi") listOf("सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि", "रवि") else listOf("M", "T", "W", "T", "F", "S", "S")
         for (week in days.chunked(7)) {
             Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for ((d, on) in week) {
                     val today = d == LocalDate.now()
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                         val l = letters[d.dayOfWeek.value - 1]
-                        Text(l, style = MaterialTheme.typography.labelSmall.fit(l), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(l, style = MaterialTheme.typography.labelMedium.fit(l), maxLines = 1, softWrap = false, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(CircleShape)
                             .background(if (on) Brush.linearGradient(listOf(Color(0xFFFF9800), Color(0xFFFF5722))) else Brush.linearGradient(listOf(soft(0xFF9E9E9E), soft(0xFF9E9E9E))))
                             .then(if (today) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape) else Modifier), contentAlignment = Alignment.Center) {   // today: a ring

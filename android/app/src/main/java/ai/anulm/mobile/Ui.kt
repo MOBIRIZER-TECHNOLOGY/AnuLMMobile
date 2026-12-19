@@ -936,9 +936,9 @@ private fun TrustBadge(t: Trust, lang: String) {
     }
     Row(Modifier.clip(RoundedCornerShape(50)).background(bg).padding(horizontal = 10.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, Modifier.size(15.dp), tint = fg)
+        Icon(icon, null, Modifier.size(18.dp), tint = fg)
         Spacer(Modifier.width(6.dp))
-        Text(label.of(lang), style = MaterialTheme.typography.labelMedium, color = fg)
+        Text(label.of(lang), style = MaterialTheme.typography.labelLarge, color = fg)   // B176: 14 sp
     }
 }
 
@@ -1440,8 +1440,8 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
         if (vm.pageLines > 0) Row(Modifier.padding(start = 20.dp, top = 6.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.DocumentScanner, null, tint = c.primary, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text("${S.pageSet.of(lang)} · ${vm.pageLines}", style = Caption, color = c.primary, modifier = Modifier.weight(1f))
-            TextButton(onClick = { vm.clearPage() }) { Text(S.clearPage.of(lang), style = Caption) }
+            Text("${S.pageSet.of(lang)} · ${vm.pageLines}", style = MaterialTheme.typography.labelLarge, color = c.primary, modifier = Modifier.weight(1f))
+            TextButton(onClick = { vm.clearPage() }) { Text(S.clearPage.of(lang), style = MaterialTheme.typography.labelLarge) }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.Bottom) {
@@ -1593,8 +1593,9 @@ private fun LivePanel(vm: ChatViewModel, lang: String) {
             }
         }
         Spacer(Modifier.height(20.dp))
-        Text(if (hi) "बंद करने के लिए नीचे लाल बटन दबाओ" else "Tap the red button below to stop",
-            style = Caption, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
+        // B185: name the button, not just its colour
+        Text(if (hi) "बंद करने के लिए नीचे \"बात खत्म करो\" (लाल 📞) बटन दबाओ" else "To stop, tap \"End talk\" (the red 📞 button) below",
+            style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
     }
 }
 

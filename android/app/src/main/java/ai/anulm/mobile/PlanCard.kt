@@ -45,7 +45,7 @@ fun PlanCard(plan: List<StudyPlan.Day>, lang: String, modifier: Modifier = Modif
             }
         }
         val foot = tr(lang, "Today's part is on the home screen under \"Today's lesson\". To change it, say \"make my plan\" again.",
-            "आज वाला हिस्सा होम पर \"आज का पाठ\" में है। बदलना हो तो फिर से \"प्लान बनाओ\" बोलो।")
+            "आज वाला हिस्सा होम पर \"आज का पाठ\" में है। बदलना हो तो फिर से \"मेरा प्लान बनाओ\" बोलो।")
         Text(foot, style = MaterialTheme.typography.bodySmall.fit(foot), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp))
     }
 }
