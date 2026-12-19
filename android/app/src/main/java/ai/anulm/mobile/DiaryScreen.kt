@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -57,7 +56,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -142,7 +140,7 @@ fun DiaryScreen(vm: ChatViewModel, kid: KidViewModel) {
             }
         }
         removed?.let { gone ->
-            Surface(color = MaterialTheme.colorScheme.inverseSurface, shape = RoundedCornerShape(14.dp),
+            Surface(color = MaterialTheme.colorScheme.inverseSurface, shape = Corner.M,
                 modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 8.dp).semantics { liveRegion = LiveRegionMode.Polite }) {
                 Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(tr(lang, "Page deleted", "पन्ना हटाया"), Modifier.weight(1f), color = MaterialTheme.colorScheme.inverseOnSurface)
@@ -179,12 +177,12 @@ private fun MoodRow(lang: String, mood: Int, onPick: (Int) -> Unit) {
             Diary.MOODS.forEachIndexed { i, (emoji, en, hi) ->
                 val on = mood == i
                 val word = tr(lang, en, hi)
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp))
+                Column(Modifier.weight(1f).clip(Corner.L)
                     .background(if (on) soft(DIARY_TONE) else MaterialTheme.colorScheme.surfaceContainerLow)
-                    .border(if (on) 2.dp else 0.dp, if (on) Color(DIARY_TONE) else Color.Transparent, RoundedCornerShape(18.dp))
+                    .border(if (on) 2.dp else 0.dp, if (on) Color(DIARY_TONE) else Color.Transparent, Corner.L)
                     .selectable(on, role = Role.RadioButton) { onPick(i) }.semantics { contentDescription = word }
                     .padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(emoji, fontSize = 30.sp, modifier = Modifier.clearAndSetSemantics {})
+                    Text(emoji, fontSize = Glyph.XL, modifier = Modifier.clearAndSetSemantics {})
                     Text(word, style = MaterialTheme.typography.labelSmall.fit(word), maxLines = 2, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.clearAndSetSemantics {})
                 }
@@ -213,7 +211,7 @@ private fun DiaryField(lang: String, label: String, part: String, value: String,
         Spacer(Modifier.height(8.dp))
         OutlinedTextField(field, { field = it.copy(text = it.text.take(Diary.MAX_LEN)); onChange(field.text) },
             Modifier.fillMaxWidth().heightIn(min = 96.dp).focusRequester(focus),
-            label = { Text(label) }, shape = RoundedCornerShape(16.dp),
+            label = { Text(label) }, shape = Corner.M,
             textStyle = MaterialTheme.typography.bodyLarge.fit(value + "अ"),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
     }

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -39,7 +38,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.cos
@@ -118,11 +116,11 @@ fun Celebrate(kind: CelebrateKind = CelebrateKind.STAR, message: String? = null,
         }
         if (kind == CelebrateKind.PARTY && message != null) {
             val fade = if (t.value > 0.85f) (1f - t.value) / 0.15f else 1f
-            Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.primaryContainer, shadowElevation = 8.dp,
+            Surface(shape = Corner.XXL, color = MaterialTheme.colorScheme.primaryContainer, shadowElevation = 8.dp,
                 modifier = Modifier.padding(32.dp).graphicsLayer { val s = 0.6f + 0.4f * Confetti.overshoot(pop.value); scaleX = s; scaleY = s; alpha = fade.coerceIn(0f, 1f) }
                     .semantics { liveRegion = LiveRegionMode.Polite }) {
                 Column(Modifier.padding(horizontal = 28.dp, vertical = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("🎉", fontSize = 40.sp)
+                    Text("🎉", fontSize = Glyph.XXL)
                     Text(message, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(top = 6.dp))
                 }

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.Assignment
@@ -141,7 +140,7 @@ fun MeScreen(vm: ChatViewModel, kid: KidViewModel) {
 /** A big full-width button for the one main job of a screen: icon in a circle, a big word, a line under it. */
 @Composable
 fun HeroButton(icon: ImageVector, title: String, sub: String, color: Long, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    TapCard(onClick, modifier.depth(RoundedCornerShape(26.dp), Color(color)).fillMaxWidth(), color = Color(color), shape = RoundedCornerShape(26.dp), label = "$title. $sub") {
+    TapCard(onClick, modifier.depth(Corner.XL, Color(color)).fillMaxWidth(), color = Color(color), shape = Corner.XL, label = "$title. $sub") {
         Row(Modifier.heightIn(min = 112.dp).padding(horizontal = 20.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.floating(2800, 3.dp, 3f).size(68.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
                 Icon(icon, null, tint = Color.White, modifier = Modifier.size(38.dp))
@@ -161,7 +160,7 @@ fun HeroButton(icon: ImageVector, title: String, sub: String, color: Long, modif
 private fun HubRow(icon: ImageVector, title: String, sub: String, color: Long, modifier: Modifier = Modifier, onClick: () -> Unit) {
     TapCard(onClick, modifier.fillMaxWidth(), color = soft(color), shape = ListCardShape, label = title) {
         Row(Modifier.heightIn(min = 72.dp).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(Color(color)), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(46.dp).clip(Corner.M).background(Color(color)), contentAlignment = Alignment.Center) {
                 Icon(icon, null, tint = Color.White, modifier = Modifier.size(26.dp))
             }
             Spacer(Modifier.width(14.dp))

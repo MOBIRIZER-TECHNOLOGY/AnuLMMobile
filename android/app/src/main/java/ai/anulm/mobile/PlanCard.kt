@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,7 +33,7 @@ import androidx.compose.ui.unit.dp
 fun PlanCard(plan: List<StudyPlan.Day>, lang: String, modifier: Modifier = Modifier, onTask: ((StudyPlan.Task) -> Unit)? = null) {
     val hi = lang == "hi"
     val wd = if (hi) listOf("सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि", "रवि") else listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(12.dp),
+    Column(modifier.fillMaxWidth().clip(Corner.XL).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val head = tr(lang, "🗓️ Your plan for 7 days", "🗓️ तुम्हारा 7 दिन का प्लान")
         Text(head, style = MaterialTheme.typography.titleMedium.fit(head), fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp))
@@ -44,7 +43,7 @@ fun PlanCard(plan: List<StudyPlan.Day>, lang: String, modifier: Modifier = Modif
             val label = when (i) { 0 -> tr(lang, "Today · $name", "आज · $name"); 1 -> tr(lang, "Tomorrow · $name", "कल · $name"); else -> name }
             val bg = if (today) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
             val fg = if (today) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(bg).padding(horizontal = 12.dp, vertical = 10.dp),
+            Column(Modifier.fillMaxWidth().clip(Corner.M).background(bg).padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(label, style = MaterialTheme.typography.labelLarge.fit(label), fontWeight = FontWeight.Bold, color = fg.copy(alpha = if (today) 1f else 0.75f))
                 for (t in d.tasks) TaskLine(t, lang, fg, onTask)
@@ -68,7 +67,7 @@ private fun TaskLine(t: StudyPlan.Task, lang: String, fg: Color, onTask: ((Study
     val line = "$verb · $what"
     // B153: a learn or practice task opens its chapter
     val open = onTask != null && t.ch != null && (t.kind == StudyPlan.Kind.LEARN || t.kind == StudyPlan.Kind.PRACTICE)
-    Row(Modifier.fillMaxWidth().then(if (open) Modifier.clip(RoundedCornerShape(10.dp)).heightIn(min = 48.dp)
+    Row(Modifier.fillMaxWidth().then(if (open) Modifier.clip(Corner.S).heightIn(min = 48.dp)
             .clickable(role = Role.Button, onClickLabel = tr(lang, "Start", "शुरू करो")) { onTask!!(t) } else Modifier),
         verticalAlignment = Alignment.CenterVertically) {
         Text(icon, Modifier.width(26.dp))

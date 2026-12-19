@@ -25,7 +25,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -46,7 +45,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 
 /**
@@ -99,7 +97,7 @@ fun ScenePlayer(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int, s
                 androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                     val w = minOf(maxWidth, (screenH - 380.dp).coerceAtLeast(200.dp) * 1.6f)
                     val h = w / 1.6f + 210.dp
-                    SceneView(scenes[i].json(lang), Modifier.width(w).height(h).shadow(6.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp))
+                    SceneView(scenes[i].json(lang), Modifier.width(w).height(h).shadow(6.dp, Corner.XL).clip(Corner.XL)
                         .background(MaterialTheme.colorScheme.surfaceContainerLowest),
                         onStep = { _, _, text -> speakNow(text) }, onDone = { party.fire(CelebrateKind.STAR) })
                 }

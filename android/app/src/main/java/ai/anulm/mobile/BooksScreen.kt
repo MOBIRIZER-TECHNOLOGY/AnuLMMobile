@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Delete
@@ -505,7 +504,7 @@ private fun PagesPart(pages: List<BookPage>, lang: String) {
             style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
         pages.forEach { p ->
             Spacer(Modifier.height(8.dp))
-            androidx.compose.material3.Surface(shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, c.outlineVariant)) {
+            androidx.compose.material3.Surface(shape = Corner.M, border = BorderStroke(1.dp, c.outlineVariant)) {
                 Column(Modifier.fillMaxWidth().padding(12.dp)) {
                     PageTag(p.no, lang)
                     Text(p.text.take(1200), style = MaterialTheme.typography.bodySmall.fit(p.text))
@@ -521,7 +520,7 @@ private fun PagesPart(pages: List<BookPage>, lang: String) {
 private fun SafetyNote(card: ChildSafety.Card) {
     val sp = LocalReplay.current
     LaunchedEffect(card) { sp?.speak(ANU_SPEECH, if (card.lang == "en") card.text else card.textHi, if (card.lang == "en") "en" else "hi") }
-    androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
+    androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = Corner.L, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
         Column(Modifier.padding(14.dp)) {
             Text(card.title, style = MaterialTheme.typography.titleMedium.fit(card.title), fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(4.dp))

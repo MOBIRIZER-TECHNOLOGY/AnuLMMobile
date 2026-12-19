@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -43,7 +42,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -75,7 +73,7 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
                     AvatarBubble(p.avatar, 72.dp, lang = lang)
                     Spacer(Modifier.width(14.dp))
                     OutlinedTextField(name, { name = it.take(Profile.NAME_MAX + 5); save(kid.profile.copy(name = name)) }, Modifier.weight(1f),
-                        label = { Text(tr(lang, "Name", "नाम")) }, singleLine = true, shape = RoundedCornerShape(16.dp),
+                        label = { Text(tr(lang, "Name", "नाम")) }, singleLine = true, shape = Corner.M,
                         textStyle = MaterialTheme.typography.titleMedium.fit(name + "अ"),
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { focus.clearFocus(); save(kid.profile.copy(name = name)) }))
@@ -154,9 +152,9 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
                 sub = tr(lang, "Nothing is deleted: stars and progress stay.", "कुछ नहीं मिटता: सितारे और प्रगति बने रहते हैं।"))
             Spacer(Modifier.height(10.dp))
             // information, not a button: a card that looked tappable but did nothing
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(soft(0xFF43A047)).padding(horizontal = 18.dp, vertical = 12.dp),
+            Row(Modifier.fillMaxWidth().clip(Corner.XL).background(soft(0xFF43A047)).padding(horizontal = 18.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                Text("🔒", fontSize = 26.sp); Spacer(Modifier.width(14.dp))
+                Text("🔒", fontSize = Glyph.L); Spacer(Modifier.width(14.dp))
                 Column {
                     val head = tr(lang, "Everything stays on this phone", "सब कुछ इसी फ़ोन पर रहता है")
                     Text(head, style = MaterialTheme.typography.titleMedium.fit(head), color = onSoft(0xFF43A047), fontWeight = FontWeight.Bold)
@@ -176,7 +174,7 @@ private fun SettingsGroup(emoji: String, title: String, content: @Composable Col
     Column(Modifier.padding(top = 14.dp).fillMaxWidth().clip(ListCardShape).background(MaterialTheme.colorScheme.surfaceContainerLowest)
         .border(1.dp, MaterialTheme.colorScheme.outlineVariant, ListCardShape).padding(16.dp)) {
         Row(Modifier.semantics(mergeDescendants = true) { heading() }, verticalAlignment = Alignment.CenterVertically) {
-            Text(emoji, fontSize = 22.sp, modifier = Modifier.clearAndSetSemantics {}); Spacer(Modifier.width(10.dp))
+            Text(emoji, fontSize = Glyph.M, modifier = Modifier.clearAndSetSemantics {}); Spacer(Modifier.width(10.dp))
             Text(title, style = MaterialTheme.typography.titleLarge.fit(title), fontWeight = FontWeight.Bold)
         }
         content()
@@ -199,9 +197,9 @@ private fun Choice(options: List<Pair<String, String>>, chosen: String, onPick: 
         for ((key, label) in options) {
             val on = key == chosen
             TapCard({ onPick(key) }, Modifier.weight(1f).fillMaxHeight(), color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow,
-                shape = RoundedCornerShape(18.dp), label = label) {
+                shape = Corner.L, label = label) {
                 Box(Modifier.fillMaxSize().heightIn(min = 52.dp).semantics { selected = on }
-                    .then(if (!on) Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp)) else Modifier)
+                    .then(if (!on) Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, Corner.L) else Modifier)
                     .padding(horizontal = 6.dp),
                     contentAlignment = Alignment.Center) {
                     Text(label, style = MaterialTheme.typography.titleMedium.fit(label), fontWeight = FontWeight.Bold,

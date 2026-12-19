@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -87,7 +86,7 @@ fun TodoScreen(vm: ChatViewModel, kid: KidViewModel) {
         if (team) Row(Modifier.padding(horizontal = 18.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             for ((k, label) in listOf(Todo.MINE to tr(lang, "Mine", "मेरे काम"), Todo.TEAM to tr(lang, "AnuLM team", "AnuLM टीम"))) {
                 val on = tab == k
-                Text(label, Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(50)).background(if (on) Color(green) else soft(green))
+                Text(label, Modifier.heightIn(min = 48.dp).clip(Corner.Pill).background(if (on) Color(green) else soft(green))
                     .selectable(on, role = Role.Tab) { tab = k }.padding(horizontal = 18.dp, vertical = 13.dp),
                     color = if (on) Color.White else onSoft(green), fontWeight = FontWeight.Bold)
             }
@@ -128,7 +127,7 @@ fun TodoScreen(vm: ChatViewModel, kid: KidViewModel) {
             }
         }
         removed?.let { (at, gone) ->
-            Surface(color = MaterialTheme.colorScheme.inverseSurface, shape = RoundedCornerShape(14.dp),
+            Surface(color = MaterialTheme.colorScheme.inverseSurface, shape = Corner.M,
                 modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite }) {
                 Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     val t = tr(lang, "Deleted: ${gone.text}", "हटाया: ${gone.text}")
@@ -141,7 +140,7 @@ fun TodoScreen(vm: ChatViewModel, kid: KidViewModel) {
         }
         Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             val addIt = { if (draft.isNotBlank()) { items = store.update { l -> Todo.add(l, tab, draft, System.currentTimeMillis()) }; draft = "" } }
-            OutlinedTextField(draft, { draft = it }, Modifier.weight(1f), singleLine = true, shape = RoundedCornerShape(18.dp),
+            OutlinedTextField(draft, { draft = it }, Modifier.weight(1f), singleLine = true, shape = Corner.L,
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
                 keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { addIt() }),
                 placeholder = { Text(tr(lang, "Add a task…", "नया काम लिखो…")) })
@@ -176,7 +175,7 @@ private fun Task(text: String, sub: String, done: Boolean, tone: Long, onToggle:
 
 @Composable
 private fun Bar(f: Float, color: Color) {
-    Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.18f))) {
-        Box(Modifier.fillMaxWidth(f.coerceIn(0f, 1f)).height(10.dp).clip(RoundedCornerShape(50)).background(color))
+    Box(Modifier.fillMaxWidth().height(10.dp).clip(Corner.Pill).background(color.copy(alpha = 0.18f))) {
+        Box(Modifier.fillMaxWidth(f.coerceIn(0f, 1f)).height(10.dp).clip(Corner.Pill).background(color))
     }
 }

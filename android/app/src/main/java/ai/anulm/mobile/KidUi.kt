@@ -102,7 +102,7 @@ fun Modifier.pressScale(source: MutableInteractionSource): Modifier = composed {
 /** A card that can be tapped: rounded, tilts toward the finger when pressed (Depth.kt), one label for TalkBack. */
 @Composable
 fun TapCard(onClick: () -> Unit, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.surfaceContainerLow,
-            brush: Brush? = null, shape: RoundedCornerShape = RoundedCornerShape(24.dp), label: String? = null,
+            brush: Brush? = null, shape: RoundedCornerShape = Corner.XL, label: String? = null,
             role: Role = Role.Button, content: @Composable () -> Unit) {
     val src = remember { MutableInteractionSource() }
     Box(modifier.pressTilt(src).clip(shape)
@@ -112,7 +112,7 @@ fun TapCard(onClick: () -> Unit, modifier: Modifier = Modifier, color: Color = M
 }
 
 /** B197: one corner radius for every list-row card (it was 22, 20, 18 or 16). */
-val ListCardShape = RoundedCornerShape(20.dp)
+val ListCardShape = Corner.L
 
 fun subjectBrush(st: SubjectStyle) = Brush.linearGradient(listOf(Color(st.color), Color(st.color2)))
 
@@ -131,11 +131,11 @@ fun AvatarBubble(index: Int, size: Dp = 56.dp, ring: Boolean = false, lang: Stri
 @Composable
 fun StatChip(emoji: String, text: String, bg: Color, fg: Color, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     val src = remember { MutableInteractionSource() }
-    Row(modifier.heightIn(min = if (onClick != null) 48.dp else 40.dp).then(if (onClick != null) Modifier.pressScale(src) else Modifier).clip(RoundedCornerShape(50)).background(bg)
+    Row(modifier.heightIn(min = if (onClick != null) 48.dp else 40.dp).then(if (onClick != null) Modifier.pressScale(src) else Modifier).clip(Corner.Pill).background(bg)
         .then(if (onClick != null) Modifier.clickable(src, androidx.compose.material3.ripple(), role = Role.Button, onClick = onClick) else Modifier)
         .semantics(mergeDescendants = true) {}
         .padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(emoji, fontSize = 18.sp, modifier = Modifier.clearAndSetSemantics {})   // TalkBack reads "3 दिन", not "fire 3 दिन"
+        Text(emoji, fontSize = Glyph.S, modifier = Modifier.clearAndSetSemantics {})   // TalkBack reads "3 दिन", not "fire 3 दिन"
         Spacer(Modifier.width(6.dp))
         Text(text, style = MaterialTheme.typography.labelLarge.fit(text), color = fg, fontWeight = FontWeight.Bold, maxLines = 1,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
@@ -182,10 +182,10 @@ fun KidTopBar(title: String, lang: String, onBack: (() -> Unit)?, emoji: String?
             } else Spacer(Modifier.width(12.dp))
             when {
                 // a subject's own drawn picture on its colour, or a plain icon, instead of an emoji
-                subject != null -> { Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(subjectBrush(subject)), contentAlignment = Alignment.Center) {
+                subject != null -> { Box(Modifier.size(34.dp).clip(Corner.S).background(subjectBrush(subject)), contentAlignment = Alignment.Center) {
                     SubjectIcon(subject.key, Modifier.size(22.dp)) }; Spacer(Modifier.width(10.dp)) }
                 icon != null -> { Icon(icon, null, tint = fg, modifier = Modifier.size(26.dp)); Spacer(Modifier.width(10.dp)) }
-                emoji != null -> { Text(emoji, fontSize = 22.sp, modifier = Modifier.clearAndSetSemantics {}); Spacer(Modifier.width(8.dp)) }   // TalkBack reads the title alone
+                emoji != null -> { Text(emoji, fontSize = Glyph.M, modifier = Modifier.clearAndSetSemantics {}); Spacer(Modifier.width(8.dp)) }   // TalkBack reads the title alone
             }
             Text(title, style = MaterialTheme.typography.titleLarge.fit(title), fontWeight = FontWeight.Bold, color = fg, maxLines = 1,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).semantics { heading() })
@@ -262,9 +262,9 @@ fun Modifier.enter(index: Int): Modifier = composed {
 @Composable
 fun BigButton(emoji: String, text: String, onClick: () -> Unit, modifier: Modifier = Modifier, bg: Color = MaterialTheme.colorScheme.primary,
               fg: Color = MaterialTheme.colorScheme.onPrimary, sub: String? = null) {
-    TapCard(onClick, modifier.fillMaxWidth(), color = bg, shape = RoundedCornerShape(22.dp)) {
+    TapCard(onClick, modifier.fillMaxWidth(), color = bg, shape = Corner.XL) {
         Row(Modifier.heightIn(min = 60.dp).padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(emoji, fontSize = 26.sp, modifier = Modifier.clearAndSetSemantics {})
+            Text(emoji, fontSize = Glyph.L, modifier = Modifier.clearAndSetSemantics {})
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(text, style = MaterialTheme.typography.titleMedium.fit(text), fontWeight = FontWeight.Bold, color = fg)

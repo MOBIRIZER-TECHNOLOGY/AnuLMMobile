@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,8 +36,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 
 /**
@@ -70,8 +69,8 @@ fun ProgressScreen(vm: ChatViewModel, kid: KidViewModel, packId: String?) {
             }
             // A class with no chapters yet: say so kindly (the stars above are kept from any class).
             if (kid.loaded && subjects.isEmpty()) item(key = "none") {   // still loading is not "no chapters"
-                Column(Modifier.fillMaxWidth().padding(top = 22.dp).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(18.dp)) {
-                    Text("🚧", fontSize = 34.sp)
+                Column(Modifier.fillMaxWidth().padding(top = 22.dp).clip(Corner.XL).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(18.dp)) {
+                    Text("🚧", fontSize = Glyph.XXL)
                     val t = tr(lang, "Class ${kid.profile.classNo} chapters are coming soon. Your stars are safe!",
                         "कक्षा ${kid.profile.classNo} के अध्याय जल्द आ रहे हैं। तुम्हारे सितारे सुरक्षित हैं!")
                     Text(t, style = MaterialTheme.typography.titleMedium.fit(t), fontWeight = FontWeight.Bold)
@@ -82,7 +81,7 @@ fun ProgressScreen(vm: ChatViewModel, kid: KidViewModel, packId: String?) {
                 val f = KidProgressMath.subject(rows.map { (_, p) -> KidProgressMath.chapter(p.stepsDone, p.stepsTotal, p.bestPracticePct) })
                 item(key = s.packId) {
                     Row(Modifier.padding(top = 22.dp, bottom = 8.dp).enter(2), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(subjectBrush(s.style)), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(40.dp).clip(Corner.S).background(subjectBrush(s.style)), contentAlignment = Alignment.Center) {
                             SubjectIcon(s.style.key, Modifier.size(24.dp))
                         }
                         Spacer(Modifier.width(12.dp))
@@ -92,7 +91,7 @@ fun ProgressScreen(vm: ChatViewModel, kid: KidViewModel, packId: String?) {
                             val c = KidProgressMath.cheer(f, lang)
                             Text(c, style = MaterialTheme.typography.bodySmall.fit(c), color = onSoft(s.style.color))
                         }
-                        Text("${(f * 100).toInt()}%", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = onSoft(s.style.color))
+                        Text("${(f * 100).toInt()}%", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = onSoft(s.style.color))
                     }
                 }
                 // All chapters for one subject; for the overview only the ones started (a short, happy list).
@@ -110,10 +109,10 @@ fun ProgressScreen(vm: ChatViewModel, kid: KidViewModel, packId: String?) {
 
 @Composable
 private fun BigStat(emoji: String, value: String, label: String, color: Long, modifier: Modifier) {
-    Column(modifier.clip(RoundedCornerShape(24.dp)).background(Brush.linearGradient(listOf(soft(color), soft(color).copy(alpha = 0.06f))))
+    Column(modifier.clip(Corner.XL).background(Brush.linearGradient(listOf(soft(color), soft(color).copy(alpha = 0.06f))))
         .semantics(mergeDescendants = true) {}.padding(16.dp)) {
-        Text(emoji, fontSize = 30.sp)
-        Text(value, fontSize = 34.sp, fontWeight = FontWeight.Black, color = onSoft(color))
+        Text(emoji, fontSize = Glyph.XL)
+        Text(value, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Black, color = onSoft(color))
         Text(label, style = MaterialTheme.typography.bodyMedium.fit(label), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -122,7 +121,7 @@ private fun BigStat(emoji: String, value: String, label: String, color: Long, mo
 @Composable
 private fun StreakCalendar(days: List<Pair<LocalDate, Boolean>>, lang: String, modifier: Modifier) {
     val n = days.count { it.second }
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp)
+    Column(modifier.fillMaxWidth().clip(Corner.XL).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp)
         .semantics(mergeDescendants = true) { contentDescription = tr(lang, "Studied on $n of the last 14 days", "पिछले 14 में से $n दिन पढ़ाई की") }) {
         // A26: the month too, so the dates mean something
         val loc = if (lang == "hi") java.util.Locale("hi") else java.util.Locale.ENGLISH
@@ -141,7 +140,7 @@ private fun StreakCalendar(days: List<Pair<LocalDate, Boolean>>, lang: String, m
                         Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(CircleShape)
                             .background(if (on) Brush.linearGradient(listOf(Color(0xFFFF9800), Color(0xFFFF5722))) else Brush.linearGradient(listOf(soft(0xFF9E9E9E), soft(0xFF9E9E9E))))
                             .then(if (today) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape) else Modifier), contentAlignment = Alignment.Center) {   // today: a ring
-                            Text(if (on) "🔥" else "${d.dayOfMonth}", fontSize = if (on) 16.sp else 13.sp,
+                            Text(if (on) "🔥" else "${d.dayOfMonth}", style = MaterialTheme.typography.labelMedium, fontSize = if (on) Glyph.S else TextUnit.Unspecified,
                                 fontWeight = if (today) FontWeight.Black else FontWeight.Normal, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
@@ -166,7 +165,7 @@ private fun ChapterProgressRow(s: KidSubject, ch: KidChapter, p: Progress.Chapte
         label = tr(lang, "Chapter ${ch.no}: $title, ${(f * 100).toInt()}% done, ${p.stars} stars", "अध्याय ${ch.no}: $title, ${(f * 100).toInt()}% पूरा, ${p.stars} सितारे")) {
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                ProgressRing(f, Color(s.style.color), 44.dp, 5.dp) { Text("${ch.no}", fontWeight = FontWeight.Bold, fontSize = 14.sp) }
+                ProgressRing(f, Color(s.style.color), 44.dp, 5.dp) { Text("${ch.no}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold) }
                 Spacer(Modifier.width(12.dp))
                 Text(title, style = MaterialTheme.typography.titleSmall.fit(title), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
                     maxLines = 2, overflow = TextOverflow.Ellipsis)

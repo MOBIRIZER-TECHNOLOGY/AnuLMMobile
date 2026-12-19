@@ -42,7 +42,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 /** A subject: a coloured banner with the whole subject's progress, its tools, then every chapter with a ring. */
 @Composable
@@ -125,7 +124,7 @@ fun ChapterRow(s: KidSubject, ch: KidChapter, lang: String, fraction: Float, sta
             (if (stars > 0) tr(lang, ", $stars stars", ", $stars सितारे") else "") + (if (moving) tr(lang, ", has moving pictures", ", चलती तस्वीरें हैं") else "")) {
         Row(Modifier.heightIn(min = 76.dp).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             ProgressRing(fraction, Color(st.color), 54.dp, 6.dp, track = Color(st.color).copy(alpha = if (isDark()) 0.32f else 0.18f)) {
-                Text(if (fraction >= 1f) "✓" else "${ch.no}", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = onSoft(st.color))
+                Text(if (fraction >= 1f) "✓" else "${ch.no}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = onSoft(st.color))
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {

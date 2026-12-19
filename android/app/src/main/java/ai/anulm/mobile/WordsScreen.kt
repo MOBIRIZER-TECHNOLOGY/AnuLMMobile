@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
@@ -37,7 +36,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 private const val WORDS_TONE = 0xFF7C4DFF
 private const val WORD_SPEECH = -31L
@@ -59,16 +57,16 @@ fun WordTopicsScreen(vm: ChatViewModel, kid: KidViewModel) {
             Grid(topics, columns = 2, gap = 12.dp) { t, m ->
                 val stars = kid.words.stars(t.id)
                 val title = tr(lang, t.title, t.titleHi)
-                TapCard({ kid.go(Route.Words(t.id)) }, m, color = soft(WORDS_TONE), shape = RoundedCornerShape(22.dp),
+                TapCard({ kid.go(Route.Words(t.id)) }, m, color = soft(WORDS_TONE), shape = Corner.XL,
                     label = "$title, ${tr(lang, if (stars == 1) "1 star" else "$stars stars", if (stars == 1) "1 सितारा" else "$stars सितारे")}") {
                     Column(Modifier.fillMaxWidth().heightIn(min = 112.dp).padding(14.dp)) {
-                        Text(t.emoji, fontSize = 30.sp)
+                        Text(t.emoji, fontSize = Glyph.XL)
                         Spacer(Modifier.height(6.dp))
                         Text(title, style = MaterialTheme.typography.titleMedium.fit(title), fontWeight = FontWeight.Bold, color = onSoft(WORDS_TONE))
                         val alt = tr(lang, t.titleHi, t.title) + " · " + tr(lang, "${t.words.size} words", "${t.words.size} शब्द")
                         Text(alt, style = MaterialTheme.typography.bodySmall.fit(alt), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(4.dp))
-                        Text("★".repeat(stars) + "☆".repeat(3 - stars), color = Color(0xFFB26A00), fontSize = 18.sp)   // dark amber: light amber on soft purple was 2:1
+                        Text("★".repeat(stars) + "☆".repeat(3 - stars), color = Color(0xFFB26A00), fontSize = Glyph.S)   // dark amber: light amber on soft purple was 2:1
                     }
                 }
             }
@@ -111,7 +109,7 @@ fun WordQuizScreen(vm: ChatViewModel, kid: KidViewModel, topicId: String) {
             val ask = if (q.toEnglish) tr(lang, "How do you say this in English?", "इसे English में क्या कहते हैं?")
                       else tr(lang, "What does this word mean?", "इस शब्द का मतलब क्या है?")
             Text(ask, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium.fit(ask), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(Modifier.fillMaxWidth().padding(vertical = 16.dp).clip(RoundedCornerShape(24.dp)).background(soft(WORDS_TONE)).padding(20.dp),
+            Row(Modifier.fillMaxWidth().padding(vertical = 16.dp).clip(Corner.XL).background(soft(WORDS_TONE)).padding(20.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Text(q.prompt, Modifier.weight(1f), style = MaterialTheme.typography.displaySmall.fit(q.prompt), fontWeight = FontWeight.Bold,
                     color = onSoft(WORDS_TONE))
@@ -131,7 +129,7 @@ fun WordQuizScreen(vm: ChatViewModel, kid: KidViewModel, topicId: String) {
                 val ok = picked == q.answer
                 val head = if (ok) tr(lang, "Well done! ⭐", "शाबाश! ⭐") else tr(lang, "It is: ${q.word.en} = ${q.word.hi}", "सही जवाब: ${q.word.en} = ${q.word.hi}")
                 // themed tints: the fixed light ones were unreadable in dark mode
-                Column(Modifier.fillMaxWidth().padding(top = 4.dp).clip(RoundedCornerShape(18.dp))
+                Column(Modifier.fillMaxWidth().padding(top = 4.dp).clip(Corner.L)
                     .background(if (ok) soft(0xFF2E7D32) else soft(0xFFEF6C00)).padding(16.dp)) {
                     Text(head, style = MaterialTheme.typography.titleMedium.fit(head), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(6.dp))
@@ -160,7 +158,7 @@ private fun WordsDone(lang: String, kid: KidViewModel, topic: Words.Topic, right
     LaunchedEffect(Unit) { kid.wordsFinished(topic.id, stars); if (stars == 3) party.fire(CelebrateKind.CONFETTI) }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Text("★".repeat(stars) + "☆".repeat(3 - stars), color = Color(0xFFFFA000), fontSize = 56.sp)
+            Text("★".repeat(stars) + "☆".repeat(3 - stars), color = Color(0xFFFFA000), fontSize = Glyph.Hero)
             Spacer(Modifier.height(12.dp))
             val t = tr(lang, "$right of $total right", "$total में से $right सही")
             Text(t, style = MaterialTheme.typography.headlineSmall.fit(t), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)

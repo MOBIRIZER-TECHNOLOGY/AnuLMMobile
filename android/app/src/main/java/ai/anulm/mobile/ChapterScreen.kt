@@ -95,7 +95,7 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
                         Spacer(Modifier.height(10.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             for (t in ch.topics(lang)) Text(t, style = MaterialTheme.typography.labelMedium.fit(t), color = Color.White,
-                                modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.22f)).padding(horizontal = 10.dp, vertical = 4.dp))   // B39: a darker chip, so white text reads
+                                modifier = Modifier.clip(Corner.Pill).background(Color.Black.copy(alpha = 0.22f)).padding(horizontal = 10.dp, vertical = 4.dp))   // B39: a darker chip, so white text reads
                         }
                     }
                 }
@@ -105,7 +105,7 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
             Column(Modifier.padding(horizontal = 18.dp)) {
                 Spacer(Modifier.height(16.dp))
                 // Learn first and biggest: it is where a chapter starts.
-                TapCard({ act.learn(packId, no) }, Modifier.fillMaxWidth().enter(1), brush = subjectBrush(st), shape = RoundedCornerShape(26.dp),
+                TapCard({ act.learn(packId, no) }, Modifier.fillMaxWidth().enter(1), brush = subjectBrush(st), shape = Corner.XL,
                     label = tr(lang, "Learn this chapter", "यह अध्याय सीखो")) {
                     Row(Modifier.heightIn(min = 92.dp).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(58.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.25f)), contentAlignment = Alignment.Center) { Icon(Icons.AutoMirrored.Rounded.MenuBook, null, tint = Color.White, modifier = Modifier.size(32.dp)) }
@@ -128,9 +128,9 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
                     Act(Icons.Rounded.Insights, tr(lang, "My progress", "मेरी प्रगति"), tr(lang, "Stars and scores", "सितारे और अंक"), 0xFF1E88E5) { kid.go(Route.Progress(packId)) },
                 )
                 Grid(acts) { a, m ->
-                    TapCard(a.onClick, m.heightIn(min = 108.dp).enter(2), color = soft(a.color), shape = RoundedCornerShape(22.dp), label = "${a.title}. ${a.sub}") {
+                    TapCard(a.onClick, m.heightIn(min = 108.dp).enter(2), color = soft(a.color), shape = Corner.XL, label = "${a.title}. ${a.sub}") {
                         Column(Modifier.padding(14.dp)) {
-                            Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(Color(a.color)), contentAlignment = Alignment.Center) { Icon(a.icon, null, tint = Color.White, modifier = Modifier.size(24.dp)) }
+                            Box(Modifier.size(44.dp).clip(Corner.M).background(Color(a.color)), contentAlignment = Alignment.Center) { Icon(a.icon, null, tint = Color.White, modifier = Modifier.size(24.dp)) }
                             Spacer(Modifier.height(8.dp))
                             Text(a.title, style = MaterialTheme.typography.titleSmall.fit(a.title), fontWeight = FontWeight.Bold, color = onSoft(a.color))
                             Text(a.sub, style = MaterialTheme.typography.bodySmall.fit(a.sub), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -145,9 +145,9 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
                 for ((i, sc) in scenes.withIndex()) {
                     val t = sc.title(lang)
                     TapCard({ act.scene(packId, no, i) }, Modifier.fillMaxWidth().padding(bottom = 10.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        shape = RoundedCornerShape(22.dp), label = tr(lang, "Play: $t", "चलाओ: $t")) {
+                        shape = Corner.XL, label = tr(lang, "Play: $t", "चलाओ: $t")) {
                         Row(Modifier.heightIn(min = 68.dp).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(soft(st.color)), contentAlignment = Alignment.Center) { Text(sc.emoji, fontSize = 26.sp) }
+                            Box(Modifier.size(48.dp).clip(Corner.M).background(soft(st.color)), contentAlignment = Alignment.Center) { Text(sc.emoji, fontSize = Glyph.L) }
                             Spacer(Modifier.width(14.dp))
                             Text(t, style = MaterialTheme.typography.titleMedium.fit(t), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                             Box(Modifier.size(44.dp).clip(CircleShape).background(Color(st.color)), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.PlayArrow, null, tint = Color.White, modifier = Modifier.size(28.dp)) }
@@ -159,9 +159,9 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
         item {
             Column(Modifier.padding(horizontal = 18.dp).enter(4)) {
                 SectionTitle(tr(lang, "How it is going", "अब तक कैसा रहा"))
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(16.dp),
+                Row(Modifier.fillMaxWidth().clip(Corner.XL).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    ProgressRing(f, Color(st.color), 64.dp, 7.dp) { Text("${(f * 100).toInt()}%", fontWeight = FontWeight.Bold, fontSize = 15.sp) }
+                    ProgressRing(f, Color(st.color), 64.dp, 7.dp) { Text("${(f * 100).toInt()}%", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold) }
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
                         val a = tr(lang, if (p.stars == 1) "⭐ 1 star" else "⭐ ${p.stars} stars", if (p.stars == 1) "⭐ 1 सितारा" else "⭐ ${p.stars} सितारे")
@@ -204,7 +204,7 @@ private class Act(val icon: androidx.compose.ui.graphics.vector.ImageVector, val
 /** Each topic of the chapter with its mastery: पक्का (three right in a row), सीख रहे, फिर देखो, or नया. */
 @Composable
 private fun SkillList(levels: List<Pair<String, Mastery.Level>>, lang: String) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(16.dp),
+    Column(Modifier.fillMaxWidth().clip(Corner.XL).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val h = tr(lang, "What you can do in this chapter", "इस अध्याय में क्या-क्या आता है")
         Text(h, style = MaterialTheme.typography.titleSmall.fit(h), fontWeight = FontWeight.Bold)
@@ -217,7 +217,7 @@ private fun SkillList(levels: List<Pair<String, Mastery.Level>>, lang: String) {
                 Mastery.Level.NEW -> Badge4("✨", "New", "नया", 0xFF757575)
             }
             val t = "$emoji " + tr(lang, en, hi)
-            Text(t, Modifier.clip(RoundedCornerShape(50)).background(soft(tone)).padding(horizontal = 10.dp, vertical = 3.dp),
+            Text(t, Modifier.clip(Corner.Pill).background(soft(tone)).padding(horizontal = 10.dp, vertical = 3.dp),
                 style = MaterialTheme.typography.labelMedium.fit(t), color = onSoft(tone), fontWeight = FontWeight.SemiBold)
         }
     }

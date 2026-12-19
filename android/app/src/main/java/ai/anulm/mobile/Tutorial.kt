@@ -9,7 +9,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -199,9 +198,9 @@ private fun TutorialPageView(p: TutorialPage, index: Int, lang: String, onAsk: (
                 Spacer(Modifier.height(12.dp))
                 for (e in p.examples) {
                     val text = e.text.of(lang)
-                    Surface(shape = RoundedCornerShape(16.dp), color = c.surfaceContainerLowest,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).border(1.dp, c.outlineVariant, RoundedCornerShape(16.dp))
-                            .clip(RoundedCornerShape(16.dp)).clickable { if (e.send) onAsk(text) else onDraft(text) }) {
+                    Surface(shape = Corner.M, color = c.surfaceContainerLowest,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).border(1.dp, c.outlineVariant, Corner.M)
+                            .clip(Corner.M).clickable { if (e.send) onAsk(text) else onDraft(text) }) {
                         Row(Modifier.heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 e.label?.let { Text(it.of(lang), style = Caption, color = c.secondary, fontWeight = FontWeight.SemiBold) }
@@ -229,7 +228,7 @@ private fun Illustration(key: String) {
         Box(Modifier.size(150.dp).clip(CircleShape).background(c.surfaceContainerHigh))
         when (key) {
             "welcome" -> {
-                Box(Modifier.size(76.dp).clip(RoundedCornerShape(24.dp))
+                Box(Modifier.size(76.dp).clip(Corner.XL)
                     .background(Brush.linearGradient(listOf(Brand.Indigo, Brand.Saffron))), contentAlignment = Alignment.Center) {
                     Text("अ", color = Color.White, fontSize = 38.sp, fontWeight = FontWeight.Bold)
                 }
@@ -277,14 +276,14 @@ private fun Badge(icon: ImageVector, bg: Color, fg: Color, modifier: Modifier) {
 @Composable
 private fun Tile(icon: ImageVector) {
     val c = MaterialTheme.colorScheme
-    Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(c.secondaryContainer), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(44.dp).clip(Corner.S).background(c.secondaryContainer), contentAlignment = Alignment.Center) {
         Icon(icon, null, Modifier.size(24.dp), tint = c.onSecondaryContainer)
     }
 }
 
 @Composable
 private fun Bubble(text: String, bg: Color, fg: Color, modifier: Modifier, hi: Boolean = false) {
-    Surface(shape = RoundedCornerShape(14.dp), color = bg, modifier = modifier) {
+    Surface(shape = Corner.M, color = bg, modifier = modifier) {
         LangText(if (hi) "hi" else "en") {
             Text(text, color = fg, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
         }

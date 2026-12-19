@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -65,7 +64,7 @@ fun LevelCheckScreen(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
             if (s.asked.isEmpty()) Text(intro, Modifier.padding(vertical = 6.dp), style = MaterialTheme.typography.bodyLarge.fit(intro),
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             // no shadow here: the soft colour is see-through and a shadow would show through it as a box
-            Column(Modifier.fillMaxWidth().padding(vertical = 14.dp).clip(RoundedCornerShape(26.dp)).background(soft(LEVEL_TONE)).padding(22.dp)) {
+            Column(Modifier.fillMaxWidth().padding(vertical = 14.dp).clip(Corner.XL).background(soft(LEVEL_TONE)).padding(22.dp)) {
                 Text(text, style = MaterialTheme.typography.headlineMedium.fit(text), fontWeight = FontWeight.Bold, color = onSoft(LEVEL_TONE))
             }
             Column(Modifier.selectableGroup()) { q.options.forEachIndexed { k, o ->

@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.material.icons.rounded.RecordVoiceOver
@@ -34,7 +33,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 /**
  * "भाषा सीखो" (the भाषा tab): English for Hindi speakers, offline. Words by topic with a quiz and the word of the
@@ -56,12 +54,12 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
             "बोलो। रोज़ नए शब्द सीखो, और बोलकर English का अभ्यास करो: सुनो और बोलो, हिंदी से English, या बातचीत।"))
     LazyColumn(Modifier.fillMaxWidth().weight(1f), state = ls, contentPadding = PaddingValues(bottom = 28.dp)) {
         item {
-            Box(Modifier.padding(horizontal = 18.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp))
+            Box(Modifier.padding(horizontal = 18.dp).fillMaxWidth().clip(Corner.XL)
                 .background(Brush.linearGradient(listOf(Color(0xFF1565C0), Color(0xFF00897B))))) {
                 Column(Modifier.padding(start = 8.dp, end = 20.dp, bottom = 20.dp)) {
                     Spacer(Modifier.height(18.dp))
                     Row(Modifier.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("🗣️", fontSize = 40.sp, modifier = Modifier.clearAndSetSemantics {})
+                        Text("🗣️", fontSize = Glyph.XXL, modifier = Modifier.clearAndSetSemantics {})
                         Spacer(Modifier.width(14.dp))
                         Column {
                             Text(tr(lang, "Learn English", "भाषा सीखो · English"), style = MaterialTheme.typography.headlineMedium,
@@ -75,7 +73,7 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
                     // nothing yet: an invitation, not "0 sentences"
                     val line = if (done == 0) tr(lang, "Say your first sentence today! 🎤", "आज पहला वाक्य बोलकर देखो! 🎤")
                         else tr(lang, "$done ${if (done == 1) "sentence" else "sentences"} said right so far ⭐", "अब तक $done वाक्य सही बोले ⭐")
-                    Text(line, Modifier.padding(start = 12.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.2f))
+                    Text(line, Modifier.padding(start = 12.dp).clip(Corner.Pill).background(Color.White.copy(alpha = 0.2f))
                         .padding(horizontal = 14.dp, vertical = 6.dp), color = Color.White, fontWeight = FontWeight.SemiBold)
                 }
             }
@@ -98,9 +96,9 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
             Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (row in vm.talkScenes.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for (sc in row) TapCard({ open { vm.startTalk(sc.id) } }, Modifier.weight(1f), color = soft(0xFF00A884),
-                        shape = RoundedCornerShape(20.dp), label = tr(lang, sc.title, sc.titleHi)) {
+                        shape = Corner.L, label = tr(lang, sc.title, sc.titleHi)) {
                         Column(Modifier.fillMaxWidth().heightIn(min = 96.dp).padding(14.dp)) {
-                            Text(sc.emoji, fontSize = 28.sp)
+                            Text(sc.emoji, fontSize = Glyph.XL)
                             Spacer(Modifier.height(6.dp))
                             // the UI's language on top; the other one below as the helper line
                             val (top, under) = if (lang == "hi") sc.titleHi to sc.title else sc.title to sc.titleHi
@@ -124,10 +122,10 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
 
 @Composable
 private fun Mode(emoji: String, title: String, sub: String, tone: Long, onClick: () -> Unit) {
-    TapCard(onClick, Modifier.fillMaxWidth(), color = soft(tone), shape = RoundedCornerShape(22.dp), label = title) {
+    TapCard(onClick, Modifier.fillMaxWidth(), color = soft(tone), shape = Corner.XL, label = title) {
         Row(Modifier.fillMaxWidth().heightIn(min = 76.dp).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(Color(tone)), contentAlignment = Alignment.Center) {
-                Text(emoji, fontSize = 26.sp)
+            Box(Modifier.size(52.dp).clip(Corner.M).background(Color(tone)), contentAlignment = Alignment.Center) {
+                Text(emoji, fontSize = Glyph.L)
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
@@ -148,7 +146,7 @@ private fun WordsEntry(lang: String, kid: KidViewModel, modifier: Modifier) {
     val speaker = LocalReplay.current
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (today != null) TapCard({ speaker?.speak(-32L, today.en + ". " + today.exEn, "en") }, Modifier.fillMaxWidth(), color = soft(0xFFFFB627),
-            shape = RoundedCornerShape(22.dp), label = tr(lang, "Word of the day: ${today.en}. Tap to hear it.", "आज का शब्द: ${today.en}। छूकर सुनो।")) {
+            shape = Corner.XL, label = tr(lang, "Word of the day: ${today.en}. Tap to hear it.", "आज का शब्द: ${today.en}। छूकर सुनो।")) {
             Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(tr(lang, "Word of the day", "आज का शब्द"), style = MaterialTheme.typography.labelLarge, color = onSoft(0xFFB37800))

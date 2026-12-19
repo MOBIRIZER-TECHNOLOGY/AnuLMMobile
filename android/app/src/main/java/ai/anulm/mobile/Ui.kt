@@ -81,7 +81,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.Role
@@ -411,15 +410,15 @@ private fun ChatMenu(lang: String, onInfo: () -> Unit, onHistory: () -> Unit, ha
 @Composable
 internal fun LangToggle(lang: String, onLang: (String) -> Unit) {
     // Each half is a 48 dp touch target around a smaller pill, and TalkBack reads it as a tab.
-    Row(Modifier.selectableGroup().clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(2.dp),
+    Row(Modifier.selectableGroup().clip(Corner.Pill).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(2.dp),
         verticalAlignment = Alignment.CenterVertically) {
         for ((code, label) in listOf("en" to "EN", "hi" to "हिं")) {
             val on = code == lang
-            Box(Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).clip(RoundedCornerShape(50))
+            Box(Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).clip(Corner.Pill)
                 .selectable(selected = on, role = Role.Tab, onClick = { onLang(code) })
                 .semantics { contentDescription = (if (code == "en") S.english else S.hindi).of(lang) },
                 contentAlignment = Alignment.Center) {
-                Box(Modifier.clip(RoundedCornerShape(50))
+                Box(Modifier.clip(Corner.Pill)
                     .background(if (on) MaterialTheme.colorScheme.primary else Color.Transparent)
                     .padding(horizontal = 10.dp, vertical = 5.dp)) {
                     Text(label, style = MaterialTheme.typography.labelLarge,
@@ -453,7 +452,7 @@ private fun LoadingView(lang: String, unpacking: ChatViewModel.Load.Unpacking? =
             var k by remember { mutableStateOf(0) }
             LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(5000); k = (k + 1) % ONBOARD.size } }
             val (icon, slide) = ONBOARD[k]
-            Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.primaryContainer,
+            Surface(shape = Corner.L, color = MaterialTheme.colorScheme.primaryContainer,
                 modifier = Modifier.fillMaxWidth().animateContentSize()) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(icon, null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -468,8 +467,8 @@ private fun LoadingView(lang: String, unpacking: ChatViewModel.Load.Unpacking? =
             Spacer(Modifier.height(24.dp))
         }
         if (unpacking != null && unpacking.totalMb > 0)
-            LinearProgressIndicator({ unpacking.doneMb.toFloat() / unpacking.totalMb }, Modifier.width(180.dp).clip(RoundedCornerShape(50)))
-        else LinearProgressIndicator(Modifier.width(180.dp).clip(RoundedCornerShape(50)))
+            LinearProgressIndicator({ unpacking.doneMb.toFloat() / unpacking.totalMb }, Modifier.width(180.dp).clip(Corner.Pill))
+        else LinearProgressIndicator(Modifier.width(180.dp).clip(Corner.Pill))
     }
 }
 
@@ -603,10 +602,10 @@ private fun KidChatEmpty(vm: ChatViewModel, lang: String, suggest: List<String>)
         // Each idea in its own bright colour (the home's palette), so the list reads as a set of cards, not a form.
         itemsIndexed(suggest) { i, q ->
             val tone = longArrayOf(0xFF7C4DFF, 0xFF00A884, 0xFFFF7043, 0xFFE91E63, 0xFF1E88E5)[i % 5]
-            Surface(shape = RoundedCornerShape(20.dp), color = soft(tone),
-                modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(20.dp)).clickable(enabled = !vm.busy, role = Role.Button) { vm.ask(q) }) {
+            Surface(shape = Corner.L, color = soft(tone),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(Corner.L).clickable(enabled = !vm.busy, role = Role.Button) { vm.ask(q) }) {
                 Row(Modifier.heightIn(min = 60.dp).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(40.dp).clip(CircleShape).background(Color(tone)), contentAlignment = Alignment.Center) { Text("💡", fontSize = 20.sp) }
+                    Box(Modifier.size(40.dp).clip(CircleShape).background(Color(tone)), contentAlignment = Alignment.Center) { Text("💡", fontSize = Glyph.M) }
                     Spacer(Modifier.width(12.dp))
                     Text(q, style = MaterialTheme.typography.bodyLarge.fit(q), modifier = Modifier.weight(1f))
                     Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(20.dp), tint = onSoft(tone))
@@ -620,10 +619,10 @@ private fun KidChatEmpty(vm: ChatViewModel, lang: String, suggest: List<String>)
                 for ((tool, label, req) in listOf(Triple(Icons.Rounded.DocumentScanner to 0xFF00ACC1, if (hi) "पेज स्कैन" else "Scan page", "scan"),
                     Triple(Icons.Rounded.FactCheck to 0xFF43A047, if (hi) "कॉपी जाँचो" else "Check my copy", "copy"),
                     Triple(Icons.Rounded.RecordVoiceOver to 0xFFFF7043, if (hi) "बोलकर पूछो" else "Talk to me", "live")))
-                    Surface(shape = RoundedCornerShape(18.dp), color = c.surfaceContainerLow,
-                        modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 100.dp).clip(RoundedCornerShape(18.dp)).clickable(enabled = !vm.busy, role = Role.Button) { vm.studyRequest = req }) {
+                    Surface(shape = Corner.L, color = c.surfaceContainerLow,
+                        modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 100.dp).clip(Corner.L).clickable(enabled = !vm.busy, role = Role.Button) { vm.studyRequest = req }) {
                         Column(Modifier.padding(horizontal = 8.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                            Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(Color(tool.second)), contentAlignment = Alignment.Center) {
+                            Box(Modifier.size(44.dp).clip(Corner.M).background(Color(tool.second)), contentAlignment = Alignment.Center) {
                                 Icon(tool.first, null, tint = Color.White, modifier = Modifier.size(26.dp))
                             }
                             Spacer(Modifier.height(8.dp))
@@ -648,7 +647,7 @@ private fun StudyHome(vm: ChatViewModel, lang: String, onPicker: (Boolean) -> Un
             Text(S.studyIntro.of(lang), style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
             Spacer(Modifier.height(16.dp))
             // The voice tutor: the main way in.
-            Surface(shape = RoundedCornerShape(24.dp), color = c.primary, modifier = Modifier.fillMaxWidth()
+            Surface(shape = Corner.XL, color = c.primary, modifier = Modifier.fillMaxWidth()
                 .clickable { vm.studyRequest = "live" }) {
                 Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(52.dp).clip(CircleShape).background(c.onPrimary.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
@@ -664,15 +663,15 @@ private fun StudyHome(vm: ChatViewModel, lang: String, onPicker: (Boolean) -> Un
             Spacer(Modifier.height(12.dp))
             // Learn and Practice for any pack, with the streak and stars (kept on this phone)
             if (vm.allPacks.isNotEmpty()) {
-                Surface(shape = RoundedCornerShape(20.dp), color = c.surfaceContainerLowest,
-                    modifier = Modifier.fillMaxWidth().border(1.dp, c.outlineVariant, RoundedCornerShape(20.dp))) {
+                Surface(shape = Corner.L, color = c.surfaceContainerLowest,
+                    modifier = Modifier.fillMaxWidth().border(1.dp, c.outlineVariant, Corner.L)) {
                     Column(Modifier.padding(14.dp)) {
                         StreakLine(vm, lang)
                         Spacer(Modifier.height(10.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             for ((practice, title, sub) in listOf(Triple(false, LS.learn, LS.learnSub), Triple(true, LS.practice, LS.practiceSub)))
-                                Surface(shape = RoundedCornerShape(16.dp), color = if (practice) c.secondaryContainer else c.primaryContainer,
-                                    modifier = Modifier.weight(1f).heightIn(min = 76.dp).clip(RoundedCornerShape(16.dp)).clickable { onPicker(practice) }) {
+                                Surface(shape = Corner.M, color = if (practice) c.secondaryContainer else c.primaryContainer,
+                                    modifier = Modifier.weight(1f).heightIn(min = 76.dp).clip(Corner.M).clickable { onPicker(practice) }) {
                                     Column(Modifier.padding(12.dp)) {
                                         Icon(if (practice) Icons.Rounded.EditNote else Icons.Rounded.AutoStories, null, Modifier.size(24.dp), tint = c.primary)
                                         Spacer(Modifier.height(6.dp))
@@ -690,8 +689,8 @@ private fun StudyHome(vm: ChatViewModel, lang: String, onPicker: (Boolean) -> Un
                 Triple(Icons.Rounded.School, S.practiceQ, "practice"), Triple(Icons.Rounded.RecordVoiceOver, S.readAloud, "read"))
             for (row in tools.chunked(2)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    for ((icon, label, req) in row) Surface(shape = RoundedCornerShape(20.dp), color = c.surfaceContainerLowest,
-                        modifier = Modifier.weight(1f).heightIn(min = 96.dp).border(1.dp, c.outlineVariant, RoundedCornerShape(20.dp))
+                    for ((icon, label, req) in row) Surface(shape = Corner.L, color = c.surfaceContainerLowest,
+                        modifier = Modifier.weight(1f).heightIn(min = 96.dp).border(1.dp, c.outlineVariant, Corner.L)
                             .clickable { when (req) { "practice" -> vm.practiceQuestion(); "read" -> vm.readPractice(); else -> vm.studyRequest = req } }) {
                         Column(Modifier.padding(16.dp)) {
                             Icon(icon, null, Modifier.size(26.dp), tint = c.primary)
@@ -714,7 +713,7 @@ private fun StudyHome(vm: ChatViewModel, lang: String, onPicker: (Boolean) -> Un
         // Meaning search: an optional 193 MB download; keyword search works without it.
         if (vm.packInfo.isNotEmpty() && vm.betterSearch != "on") item {
             val st = vm.betterSearch
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surfaceVariant.copy(alpha = 0.5f))
+            Row(Modifier.fillMaxWidth().clip(Corner.M).background(c.surfaceVariant.copy(alpha = 0.5f))
                 .clickable(enabled = !st.startsWith("downloading")) { vm.getBetterSearch() }
                 .padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -735,7 +734,7 @@ private fun StudyHome(vm: ChatViewModel, lang: String, onPicker: (Boolean) -> Un
                 Spacer(Modifier.height(8.dp))
             }
             items(chapters) { ch ->
-                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp))
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(Corner.M)
                     .clickable { vm.ask("$ch: ${S.explain.of(if (Regex("[\\u0900-\\u097F]").containsMatchIn(ch)) "hi" else lang)}") }
                     .padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.AutoMirrored.Rounded.MenuBook, null, Modifier.size(18.dp), tint = c.primary)
@@ -774,7 +773,7 @@ private fun Welcome(lang: String, onAsk: (String) -> Unit) {
 
 @Composable
 private fun Pill(icon: ImageVector, text: String) {
-    Row(Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primaryContainer)
+    Row(Modifier.clip(Corner.Pill).background(MaterialTheme.colorScheme.primaryContainer)
         .padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
         Spacer(Modifier.width(5.dp))
@@ -784,11 +783,11 @@ private fun Pill(icon: ImageVector, text: String) {
 
 @Composable
 private fun CategoryCard(c: Cat, lang: String, onAsk: (String) -> Unit) {
-    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp))) {
+    Surface(shape = Corner.L, color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, Corner.L)) {
         Column(Modifier.padding(vertical = 6.dp)) {
             Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.secondaryContainer),
+                Box(Modifier.size(32.dp).clip(Corner.S).background(MaterialTheme.colorScheme.secondaryContainer),
                     contentAlignment = Alignment.Center) {
                     Icon(c.icon, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
                 }
@@ -837,7 +836,7 @@ private fun UserBubble(text: String, image: android.graphics.Bitmap? = null, lan
                 if (image != null) {
                     val bmp = remember(image) { image.asImageBitmap() }
                     Image(bmp, if (lang == "hi") "तुम्हारी फ़ोटो" else "Your photo", contentScale = ContentScale.Crop,
-                        modifier = Modifier.padding(4.dp).size(220.dp).clip(RoundedCornerShape(17.dp)))
+                        modifier = Modifier.padding(4.dp).size(220.dp).clip(Corner.M))
                 }
                 Text(text, color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp))
@@ -859,7 +858,7 @@ private fun AnswerView(m: ChatViewModel.Msg, uiLang: String, vm: ChatViewModel) 
             m.image?.let { img ->
                 val bmp = remember(img) { img.asImageBitmap() }
                 Image(bmp, tr(lang, "Your copy with the marks", "तुम्हारी कॉपी, निशानों के साथ"), contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).clip(RoundedCornerShape(18.dp)))
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).clip(Corner.L))
                 Spacer(Modifier.height(8.dp))
             }
             when {
@@ -895,7 +894,7 @@ private fun AnswerView(m: ChatViewModel.Msg, uiLang: String, vm: ChatViewModel) 
 @Composable
 private fun Thinking(lang: String) {
     val t = rememberInfiniteTransition(label = "dots")
-    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest) {
+    Surface(shape = Corner.L, color = MaterialTheme.colorScheme.surfaceContainerLowest) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Anu(AnuMood.THINK, Modifier.size(44.dp), lang)
             Spacer(Modifier.width(8.dp))
@@ -938,7 +937,7 @@ private fun TrustBadge(t: Trust, lang: String) {
         Trust.CALC -> c.secondaryContainer to c.onSecondaryContainer
         Trust.MODEL, Trust.PHOTO -> ex.caution to ex.onCaution
     }
-    Row(Modifier.clip(RoundedCornerShape(50)).background(bg).padding(horizontal = 10.dp, vertical = 5.dp),
+    Row(Modifier.clip(Corner.Pill).background(bg).padding(horizontal = 10.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, Modifier.size(18.dp), tint = fg)
         Spacer(Modifier.width(6.dp))
@@ -952,8 +951,8 @@ private fun TrustBadge(t: Trust, lang: String) {
 @Composable
 private fun AnswerShell(t: Trust, lang: String, content: @Composable ColumnScope.() -> Unit) {
     val c = MaterialTheme.colorScheme
-    Surface(shape = RoundedCornerShape(20.dp), color = c.surfaceContainerLowest, modifier = Modifier.fillMaxWidth()
-        .border(1.dp, if (t == Trust.CHECKED) c.tertiary.copy(alpha = 0.6f) else c.outlineVariant, RoundedCornerShape(20.dp))) {
+    Surface(shape = Corner.L, color = c.surfaceContainerLowest, modifier = Modifier.fillMaxWidth()
+        .border(1.dp, if (t == Trust.CHECKED) c.tertiary.copy(alpha = 0.6f) else c.outlineVariant, Corner.L)) {
         Column(Modifier.padding(16.dp)) {
             // A long Hindi trust label wraps under the mark instead of squeezing it.
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -992,7 +991,7 @@ private fun ReadCard(a: Assistant.Answer, lang: String, glow: Pair<Long, Speaker
                 style = if (a.text.length <= 90) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyLarge)
             Spacer(Modifier.height(12.dp))
         }
-        Surface(shape = RoundedCornerShape(14.dp), color = c.surfaceContainerLow, modifier = Modifier.fillMaxWidth()
+        Surface(shape = Corner.M, color = c.surfaceContainerLow, modifier = Modifier.fillMaxWidth()
             .clickable(enabled = a.grounded, role = Role.Button) { open = !open }
             .semantics { if (a.grounded) stateDescription = if (open) tr(lang, "open", "खुला") else tr(lang, "closed", "बंद") }) {
             Column(Modifier.padding(12.dp)) {
@@ -1087,7 +1086,7 @@ private fun ActionCards(m: ChatViewModel.Msg, lang: String, vm: ChatViewModel) {
     val gone = mapOf("off" to S.toolOff.of(lang), "limit" to S.overLimit.of(lang))
     if (planning) {
         val n = m.actions.count { it.state == "planned" || it.state == "dropped" }
-        Surface(shape = RoundedCornerShape(20.dp), color = c.secondaryContainer, contentColor = c.onSecondaryContainer,
+        Surface(shape = Corner.L, color = c.secondaryContainer, contentColor = c.onSecondaryContainer,
             modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
                 CardHeader(Icons.Rounded.Checklist, if (n == 1) S.planOne.of(lang) else S.planTitle.of(lang).format(n), c.onSecondaryContainer)
@@ -1142,7 +1141,7 @@ private fun ActionCards(m: ChatViewModel.Msg, lang: String, vm: ChatViewModel) {
             val s = act.step
             val bg = when (act.state) { "unsupported", "cancelled", "dropped", "expired", "off", "limit" -> c.surfaceContainerLowest; "failed" -> c.errorContainer; else -> c.secondaryContainer }
             val fg = if (act.state == "failed") c.onErrorContainer else c.onSecondaryContainer
-            Surface(shape = RoundedCornerShape(20.dp), color = bg, contentColor = fg, modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = Corner.L, color = bg, contentColor = fg, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(toolIcon(s.tool), null, Modifier.size(22.dp), tint = fg)
@@ -1213,7 +1212,7 @@ private fun DoneMark(label: String, tint: Color, fresh: Boolean) {
 
 @Composable
 private fun NoteCard(text: String, glow: Pair<Long, Speaker.Spoken?>? = null) {
-    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest) {
+    Surface(shape = Corner.L, color = MaterialTheme.colorScheme.surfaceContainerLowest) {
         Column(Modifier.padding(16.dp)) {
             AnuBadge()
             Spacer(Modifier.height(8.dp))
@@ -1227,9 +1226,9 @@ private fun NoteCard(text: String, glow: Pair<Long, Speaker.Spoken?>? = null) {
 @Composable
 internal fun NoteBar(text: String, onClose: (() -> Unit)? = null, action: String? = null, onAction: (() -> Unit)? = null) {
     val ex = LocalExtra.current
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clip(RoundedCornerShape(16.dp)).background(ex.caution)
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clip(Corner.M).background(ex.caution)
         .padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("💡", fontSize = 18.sp)
+        Text("💡", fontSize = Glyph.S)
         Spacer(Modifier.width(10.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium.fit(text), color = ex.onCaution, modifier = Modifier.weight(1f))
         // UI point 89: one button that does the fix ("take the photo again", "open settings")
@@ -1307,7 +1306,7 @@ private fun CallChips(text: String, lang: String, bg: Color, fg: Color) {
     Spacer(Modifier.height(12.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (n in nums) {
-            Row(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(50)).background(bg)
+            Row(Modifier.heightIn(min = 48.dp).clip(Corner.Pill).background(bg)
                 .clickable { ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + n.replace("-", "")))) }
                 .padding(horizontal = 14.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Call, null, Modifier.size(15.dp), tint = fg)
@@ -1433,7 +1432,7 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
         // Work with no answer bubble yet (reading a photo, making questions): a thin moving line, so it never looks stuck.
         val last = vm.messages.lastOrNull()
         if (vm.busy && last?.pending != true && last?.streaming != true)
-            LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp).clip(RoundedCornerShape(50)))
+            LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp).clip(Corner.Pill))
         if (!vm.live) vm.voiceNote?.let { NoteBar(it, onClose = { vm.voiceNote = null }, action = fixLabel(vm.noteFix, lang),
             onAction = { val f = vm.noteFix; vm.voiceNote = null; when (f) {
                 "copy" -> { copyNext = true; takePhoto() }
@@ -1481,7 +1480,7 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
                     }
                 }) else null,
                 modifier = Modifier.weight(1f).heightIn(min = 52.dp),
-                shape = RoundedCornerShape(26.dp), maxLines = 5,
+                shape = Corner.XL, maxLines = 5,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(onSend = { send() }),
                 colors = TextFieldDefaults.colors(
@@ -1528,7 +1527,7 @@ private fun AnimCard(scene: String, lang: String) {
     val about = if (lang == "hi") "जवाब समझाने वाला चलता चित्र" else "A moving picture that explains the answer"
     val dark = isDark()
     val spec = remember(scene, dark) { runCatching { org.json.JSONObject(scene).put("dark", dark).toString() }.getOrDefault(scene) }
-    Box(Modifier.padding(top = 8.dp).fillMaxWidth().height(380.dp).clip(RoundedCornerShape(16.dp)).semantics { contentDescription = about }) {
+    Box(Modifier.padding(top = 8.dp).fillMaxWidth().height(380.dp).clip(Corner.M).semantics { contentDescription = about }) {
     androidx.compose.ui.viewinterop.AndroidView(factory = { ctx ->
         android.webkit.WebView(ctx).apply {
             // fill the fixed box (wrap-content would make the page's 100% height 0)
@@ -1589,14 +1588,14 @@ private fun LivePanel(vm: ChatViewModel, lang: String) {
         }
         vm.voiceNote?.let { note ->
             Spacer(Modifier.height(16.dp))
-            Surface(shape = RoundedCornerShape(18.dp), color = c.tertiaryContainer, modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = Corner.L, color = c.tertiaryContainer, modifier = Modifier.fillMaxWidth()) {
                 Text(note, style = MaterialTheme.typography.titleMedium, color = c.onTertiaryContainer, textAlign = TextAlign.Center,
                     modifier = Modifier.padding(16.dp))
             }
         }
         if (asked != null) {
             Spacer(Modifier.height(20.dp))
-            Surface(shape = RoundedCornerShape(20.dp), color = c.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = Corner.L, color = c.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
                     Text(if (hi) "तुमने पूछा" else "You asked", style = Caption, color = c.onSurfaceVariant)
                     Text(asked, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -1619,11 +1618,11 @@ private fun VoiceWave(level: Float, label: String, modifier: Modifier, showLabel
     val c = MaterialTheme.colorScheme
     val hist = remember { mutableStateListOf<Float>() }
     LaunchedEffect(level) { hist.add(level); while (hist.size > 24) hist.removeAt(0) }
-    Row(modifier.clip(RoundedCornerShape(26.dp)).background(c.surfaceContainerHigh).padding(horizontal = 16.dp)
+    Row(modifier.clip(Corner.XL).background(c.surfaceContainerHigh).padding(horizontal = 16.dp)
         .semantics { contentDescription = label }, verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.height(32.dp).weight(1f), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            for (v in hist) Box(Modifier.width(4.dp).fillMaxHeight(0.15f + 0.85f * v).clip(RoundedCornerShape(2.dp)).background(c.primary))
+            for (v in hist) Box(Modifier.width(4.dp).fillMaxHeight(0.15f + 0.85f * v).clip(Corner.Pill).background(c.primary))
         }
         if (showLabel) {
             Spacer(Modifier.width(10.dp))
@@ -1697,7 +1696,7 @@ private fun History(vm: ChatViewModel, lang: String, onDismiss: () -> Unit) {
             if (vm.chats.isEmpty()) Text(S.noHistory.of(lang), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(8.dp))
             LazyColumn(Modifier.heightIn(max = 480.dp)) {
                 items(vm.chats, key = { it.id }) { ch ->
-                    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(14.dp))
+                    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(Corner.M)
                         .clickable { vm.openChat(ch.id); onDismiss() }.padding(horizontal = 8.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.ChatBubbleOutline, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
@@ -1755,7 +1754,7 @@ private fun AgentSettings(p: AgentPrefs, lang: String, onDismiss: () -> Unit, on
             Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 for ((key, title, sub) in listOf(Triple("assistant", S.tplAssistant, S.tplAssistantSub), Triple("tutor", S.tplTutor, S.tplTutorSub))) {
                     val on = p.template == key
-                    Column(Modifier.weight(1f).heightIn(min = 72.dp).clip(RoundedCornerShape(16.dp))
+                    Column(Modifier.weight(1f).heightIn(min = 72.dp).clip(Corner.M)
                         .background(if (on) c.primaryContainer else c.surfaceContainerHigh)
                         .selectable(on, role = Role.RadioButton) { p.apply(key) }.padding(12.dp)) {
                         Text(title.of(lang), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
@@ -1795,10 +1794,10 @@ private fun AgentSettings(p: AgentPrefs, lang: String, onDismiss: () -> Unit, on
 @Composable
 private fun ModeSwitch(mode: AgentPrefs.Mode, lang: String, name: String, onPick: (AgentPrefs.Mode) -> Unit) {
     val c = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(c.surfaceContainerHigh).selectableGroup()) {
+    Row(Modifier.fillMaxWidth().clip(Corner.Pill).background(c.surfaceContainerHigh).selectableGroup()) {
         for ((m, label) in listOf(AgentPrefs.Mode.ALLOW to S.allow, AgentPrefs.Mode.ASK to S.askFirst, AgentPrefs.Mode.OFF to S.off)) {
             val on = mode == m
-            Box(Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(50))
+            Box(Modifier.weight(1f).heightIn(min = 48.dp).clip(Corner.Pill)
                 .background(if (on) (if (m == AgentPrefs.Mode.OFF) c.errorContainer else c.primary) else Color.Transparent)
                 .selectable(on, role = Role.RadioButton) { onPick(m) }
                 .semantics { contentDescription = "$name: ${label.of(lang)}" }, contentAlignment = Alignment.Center) {
@@ -1817,8 +1816,8 @@ private val SUBJECT_ICON = mapOf("maths" to "➗", "science" to "🔬", "english
 private fun DemoList(vm: ChatViewModel, lang: String, onPick: () -> Unit = {}) {
     val c = MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (p in vm.demos) Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(16.dp))
-            .border(1.dp, c.outlineVariant, RoundedCornerShape(16.dp)).clickable { onPick(); vm.openDemo(p.id) }
+        for (p in vm.demos) Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(Corner.M)
+            .border(1.dp, c.outlineVariant, Corner.M).clickable { onPick(); vm.openDemo(p.id) }
             .padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(38.dp).clip(CircleShape).background(c.primaryContainer), contentAlignment = Alignment.Center) {
                 Text(SUBJECT_ICON[p.subject] ?: "📘", style = MaterialTheme.typography.titleMedium)

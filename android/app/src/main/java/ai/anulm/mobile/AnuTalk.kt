@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -174,7 +173,7 @@ fun AnuCard(say: String, lang: String, modifier: Modifier = Modifier, auto: Bool
     }
     val c = MaterialTheme.colorScheme
     TapCard({ if (sp == null) return@TapCard; if (speaking) sp.stop() else sp.speak(ANU_SPEECH, say, lang) }, modifier.fillMaxWidth(),
-        color = c.surfaceContainerHigh, shape = RoundedCornerShape(24.dp),
+        color = c.surfaceContainerHigh, shape = Corner.XL,
         label = if (speaking) tr(lang, "Stop Anu", "अनु को रोको") else tr(lang, "Hear Anu: $say", "अनु को सुनो: $say")) {
         Row(Modifier.padding(start = 6.dp, end = 14.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             AnuTalking(speaking, if (speaking) sp?.word else null, Modifier.size(92.dp).clearAndSetSemantics {}, lang = lang)

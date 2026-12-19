@@ -89,9 +89,9 @@ Total 116. Of the TODOs, 94, 114 and 116 are process or docs, not code.
 | 64 | Gentle on wrong answers | PARTLY | S | Learn: yellow 💡 retry, "कोई बात नहीं" (Learn.kt:380). Missing: Practice still uses red Bad #C0392B and ✗ (LearnUi.kt:112, 456). |
 | 65 | Shipped Hindi font | DONE | - | res/font Noto Sans Devanagari; Theme.kt Devanagari. |
 | 66 | 18 sp body, 1.6-1.8 line height | DONE | - | Theme.kt TypeHi bodyLarge 18/32 sp; KidUi.kt fit(). |
-| 67 | Only 5 font sizes | PARTLY | S | Material type roles in Theme.kt; about 41 hard-coded `fontSize =` literals remain. |
-| 68 | Design tokens | PARTLY | M | Colours central (Theme.kt), no dynamic colour. Missing: spacing and corner tokens (dp literals everywhere). |
-| 69 | Contrast 4.5:1 | PARTLY | S | Theme pairs checked (Theme.kt header, docs/BRANDING.md). Missing: audit of white text on subject gradients, tool colours and soft chips. |
+| 67 | Only 5 font sizes | DONE 20 Dec | S | Words and numbers use the Material type roles (Theme.kt); emoji and symbols used as pictures use six `Glyph` sizes (Tokens.kt). Literal sizes are left only on brand art (splash wordmark, tour अ, AnuBadge) and the chapter watermark number. The lesson text is `bodyLarge` (Hindi 18 sp on a 32 sp line), the question `titleLarge`. |
+| 68 | Design tokens | DONE 20 Dec (corners); spacing kept | M | Colours central (Theme.kt), no dynamic colour. Corners: seven `Corner` steps (Tokens.kt: 8, 12, 16, 20, 24, 28 dp and pill) in place of 19 radii. Spacing stays as dp literals on the 4 dp grid: tokens there would touch ~1,450 lines for no visible change. |
+| 69 | Contrast 4.5:1 | DONE | S | Theme pairs checked (Theme.kt header, docs/BRANDING.md); white text on subject gradients, tool colours and soft chips audited and fixed in docs/review/UI_ISSUES.md (B5, B29, B80 and the other B-items). |
 | 70 | Dark mode | DONE | - | Settings "Look" bright/dark/phone; Theme.kt Dark; res/values-night. |
 | 71 | One illustration style | PARTLY | M | [content] Vector subject icons (SubjectArt.kt); emoji elsewhere. |
 | 72 | Mascot with 5 moods | PARTLY | M | [content] Bobbing "अ" mascot (Onboarding.kt Mascot) and AnuBadge; no moods. |

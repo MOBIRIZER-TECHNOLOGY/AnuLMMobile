@@ -113,13 +113,13 @@ fun AppSplash(ready: Boolean, lang: String = "hi", onDone: () -> Unit) {
                 }
                 Spacer(Modifier.height(10.dp))
                 Text(tr(lang, "Read · Ask · Learn", "पढ़ो · पूछो · सीखो"), color = Color.White, fontSize = 18.sp, fontFamily = Devanagari, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.16f)).padding(horizontal = 18.dp, vertical = 6.dp))
+                    modifier = Modifier.clip(Corner.Pill).background(Color.White.copy(alpha = 0.16f)).padding(horizontal = 18.dp, vertical = 6.dp))
             }
         }
         // on a dark pill: the bottom of the gradient is saffron, where white text alone is too faint
         Text(tr(lang, "Your study buddy · works offline", "तुम्हारा पढ़ाई का साथी · बिना इंटरनेट"), color = Color.White, fontSize = 14.sp, fontFamily = Devanagari,
             modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 28.dp).graphicsLayer { alpha = words.value }
-                .clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.22f)).padding(horizontal = 14.dp, vertical = 5.dp))
+                .clip(Corner.Pill).background(Color.Black.copy(alpha = 0.22f)).padding(horizontal = 14.dp, vertical = 5.dp))
     }
 }
 
@@ -177,7 +177,7 @@ fun KidTour(lang: String, onDone: () -> Unit) {
                 horizontalArrangement = Arrangement.Center) {
                 TOUR.indices.forEach { i ->
                     val on = i == pager.currentPage
-                    Box(Modifier.padding(4.dp).height(10.dp).width(if (on) 28.dp else 10.dp).clip(RoundedCornerShape(50))
+                    Box(Modifier.padding(4.dp).height(10.dp).width(if (on) 28.dp else 10.dp).clip(Corner.Pill)
                         .background(if (on) Color(TOUR[i].tone) else MaterialTheme.colorScheme.outlineVariant))
                 }
             }

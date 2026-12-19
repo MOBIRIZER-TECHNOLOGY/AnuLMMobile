@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.EventNote
@@ -72,7 +71,7 @@ fun MemoryScreen(vm: ChatViewModel, kid: KidViewModel) {
         KidTopBar(tr(lang, "What I remember", "मुझे क्या याद है"), lang, onBack = { kid.back() }, icon = Icons.Rounded.Psychology,
             say = tr(lang, "What Anu remembers about you. You can delete anything.", "अनु को तुम्हारे बारे में क्या याद है। कुछ भी हटा सकते हो।"))
         vm.memoryUndo.firstOrNull()?.let { gone ->
-            Surface(color = MaterialTheme.colorScheme.inverseSurface, shape = RoundedCornerShape(14.dp),
+            Surface(color = MaterialTheme.colorScheme.inverseSurface, shape = Corner.M,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp).semantics { liveRegion = LiveRegionMode.Polite }) {
                 Row(Modifier.padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     val what = if (gone.kind == ai.anulm.sdk.memory.MemoryStore.Kind.FACT) gone.text else tr(lang, "a diary line", "डायरी की एक लाइन")
@@ -137,7 +136,7 @@ fun MemoryScreen(vm: ChatViewModel, kid: KidViewModel) {
 private fun MemoryRow(e: StudyMemory.Entry, icon: ImageVector, tint: Long, lang: String, onDelete: () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = ListCardShape, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
         Row(Modifier.heightIn(min = 60.dp).padding(start = 12.dp, end = 2.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(soft(tint)), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(36.dp).clip(Corner.S).background(soft(tint)), contentAlignment = Alignment.Center) {
                 Icon(icon, null, tint = onSoft(tint), modifier = Modifier.size(22.dp))
             }
             Spacer(Modifier.width(12.dp))

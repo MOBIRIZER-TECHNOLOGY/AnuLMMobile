@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
@@ -49,7 +48,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 /**
  * The kid app: onboarding, then the home for the child's class, subjects, chapters, progress, settings and the
@@ -260,7 +258,7 @@ private fun NeedsPack(vm: ChatViewModel, kid: KidViewModel, packId: String, cont
                     Text(t, style = MaterialTheme.typography.titleMedium.fit(t), textAlign = TextAlign.Center)
                     Spacer(Modifier.height(16.dp))
                     // a real button (it was a small text link): this is the only way on from here
-                    Button(onClick = { kid.go(Route.Chat) }, Modifier.heightIn(min = 56.dp).fillMaxWidth(0.8f), shape = RoundedCornerShape(28.dp)) {
+                    Button(onClick = { kid.go(Route.Chat) }, Modifier.heightIn(min = 56.dp).fillMaxWidth(0.8f), shape = Corner.XXL) {
                         Icon(Icons.AutoMirrored.Rounded.Chat, null); Spacer(Modifier.width(10.dp))
                         val b = tr(lang, "Open the chat", "चैट खोलो")
                         Text(b, style = MaterialTheme.typography.titleMedium.fit(b))

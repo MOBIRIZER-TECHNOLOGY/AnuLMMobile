@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -57,7 +56,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -118,7 +116,7 @@ fun GoalsScreen(vm: ChatViewModel, kid: KidViewModel) {
             }
         }
         removed?.let { gone ->
-            Surface(color = MaterialTheme.colorScheme.inverseSurface, shape = RoundedCornerShape(14.dp),
+            Surface(color = MaterialTheme.colorScheme.inverseSurface, shape = Corner.M,
                 modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 8.dp).semantics { liveRegion = LiveRegionMode.Polite }) {
                 Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(tr(lang, "Deleted: ${gone.text}", "हटाया: ${gone.text}"), Modifier.weight(1f), color = MaterialTheme.colorScheme.inverseOnSurface,
@@ -146,7 +144,7 @@ private fun DailyCard(lang: String, goal: Int, mins: Int, time: Map<Long, Int>, 
             for ((m, e) in Goals.DAILY.zip(listOf("🐢", "🚶", "🚀"))) {
                 val on = goal == m
                 val label = "$e " + tr(lang, "$m min", "$m मिनट")
-                Box(Modifier.weight(1f).fillMaxHeight().heightIn(min = 52.dp).clip(RoundedCornerShape(18.dp))
+                Box(Modifier.weight(1f).fillMaxHeight().heightIn(min = 52.dp).clip(Corner.L)
                     .background(if (on) Color(GOAL_TONE) else MaterialTheme.colorScheme.surfaceContainerLowest)
                     .selectable(on, role = Role.RadioButton) { onPick(m) }.padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
                     Text(label, style = MaterialTheme.typography.titleMedium.fit(label), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
@@ -185,7 +183,7 @@ private fun WeekStrip(lang: String, goal: Int, time: Map<Long, Int>, today: Long
         Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for ((d, m) in days) Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceContainerLowest),
+                Box(Modifier.fillMaxWidth().height(44.dp).clip(Corner.XS).background(MaterialTheme.colorScheme.surfaceContainerLowest),
                     contentAlignment = Alignment.BottomCenter) {
                     val f = (m.toFloat() / goal).coerceIn(0f, 1f)
                     if (f > 0f) Box(Modifier.fillMaxWidth().fillMaxHeight(f).background(Color(GOAL_TONE).copy(alpha = if (m >= goal) 1f else 0.55f)))
@@ -214,7 +212,7 @@ private fun GoalRow(g: Goals.Own, lang: String, onToggle: () -> Unit, onDelete: 
         .heightIn(min = 64.dp).padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(30.dp).clip(CircleShape).background(if (g.done) Color(0xFF2E7D32) else Color.Transparent)
             .border(2.dp, if (g.done) Color(0xFF2E7D32) else MaterialTheme.colorScheme.outline, CircleShape), contentAlignment = Alignment.Center) {
-            if (g.done) Text("✓", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            if (g.done) Text("✓", color = Color.White, fontWeight = FontWeight.Bold, fontSize = Glyph.S)
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
@@ -230,7 +228,7 @@ private fun GoalRow(g: Goals.Own, lang: String, onToggle: () -> Unit, onDelete: 
 private fun AddGoal(lang: String, draft: String, onDraft: (String) -> Unit, by: Goals.By, onBy: (Goals.By) -> Unit, onAdd: () -> Unit) {
     Column(Modifier.fillMaxWidth().clip(ListCardShape).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(16.dp)) {
         OutlinedTextField(draft, onDraft, Modifier.fillMaxWidth(), label = { Text(tr(lang, "A new goal", "नया लक्ष्य")) },
-            shape = RoundedCornerShape(16.dp), maxLines = 3,
+            shape = Corner.M, maxLines = 3,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { if (draft.isNotBlank()) onAdd() }))
         Spacer(Modifier.height(8.dp))
@@ -248,7 +246,7 @@ private fun AddGoal(lang: String, draft: String, onDraft: (String) -> Unit, by: 
             for ((b, label) in listOf(Goals.By.WEEK to tr(lang, "This week", "इस हफ़्ते"), Goals.By.MONTH to tr(lang, "This month", "इस महीने"),
                 Goals.By.NONE to tr(lang, "No date", "कोई तारीख नहीं"))) {
                 val on = b == by
-                Box(Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(50))
+                Box(Modifier.weight(1f).heightIn(min = 48.dp).clip(Corner.Pill)
                     .background(if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh)
                     .selectable(on, role = Role.RadioButton) { onBy(b) }.padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
                     Text(label, style = MaterialTheme.typography.labelLarge.fit(label), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,

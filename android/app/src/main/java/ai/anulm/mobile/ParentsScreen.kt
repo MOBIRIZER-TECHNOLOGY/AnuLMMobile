@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -101,7 +100,7 @@ private fun GateView(lang: String, onOpen: () -> Unit) {
         Text(q, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(14.dp))
         OutlinedTextField(typed, { typed = it.filter(Char::isDigit).take(3); wrong = false }, Modifier.widthIn(max = 220.dp),
-            label = { Text(tr(lang, "Answer", "जवाब")) }, singleLine = true, shape = RoundedCornerShape(16.dp), isError = wrong,
+            label = { Text(tr(lang, "Answer", "जवाब")) }, singleLine = true, shape = Corner.M, isError = wrong,
             supportingText = if (wrong) { { Text(tr(lang, "Not right. Try this one.", "सही नहीं। यह वाला करो।")) } } else null,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { tryOpen() }))
@@ -232,7 +231,7 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
         // ---------------------------------------------------------------- downloads
         SectionTitle(tr(lang, "On this phone", "इस फ़ोन पर"))
         val files by produceState<List<Pair<String, String>>?>(null) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { downloads(ctx, lang) } }
-        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = Corner.L, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 // B129: a spinner while the sizes are worked out, not an empty card
                 if (files == null) androidx.compose.material3.CircularProgressIndicator(Modifier.size(24.dp).align(Alignment.CenterHorizontally))
@@ -304,7 +303,7 @@ private fun ContextMap(p: Profile, lang: String, all: List<MapNode>) {
     // B131: up to six round the child (nine overlapped in 300 dp); the rest as the same chips in a row below
     val nodes = all.take(MAP_MAX); val more = all.drop(MAP_MAX)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    BoxWithConstraints(Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(26.dp)).background(bg)
+    BoxWithConstraints(Modifier.fillMaxWidth().height(300.dp).clip(Corner.XL).background(bg)
         .semantics { contentDescription = nodes.joinToString(", ") { it.title + " " + it.sub } }) {
         val w = constraints.maxWidth.toFloat(); val h = constraints.maxHeight.toFloat()
         val pts = nodes.indices.map { i ->
@@ -317,7 +316,7 @@ private fun ContextMap(p: Profile, lang: String, all: List<MapNode>) {
         Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
             AvatarBubble(p.avatar, 64.dp, ring = true, lang = lang)
             Text(p.name.ifBlank { tr(lang, "Child", "बच्चा") }, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
-                modifier = Modifier.clip(RoundedCornerShape(50)).background(bg).padding(horizontal = 8.dp))
+                modifier = Modifier.clip(Corner.Pill).background(bg).padding(horizontal = 8.dp))
         }
         nodes.forEachIndexed { i, n ->
             NodeChip(n, lang, Modifier.layout { m, c ->
@@ -348,7 +347,7 @@ private const val MAP_MAX = 6
 
 @Composable
 private fun NodeChip(n: MapNode, lang: String, modifier: Modifier = Modifier) {
-    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp), shadowElevation = 2.dp, modifier = modifier.widthIn(max = 116.dp)) {
+    Surface(color = MaterialTheme.colorScheme.surface, shape = Corner.M, shadowElevation = 2.dp, modifier = modifier.widthIn(max = 116.dp)) {
         // TalkBack reads the counts in words ("3 पक्का, 2 सीख रहा, 1 दोबारा"), not three emoji
         val spoken = n.sub.replace("✅", tr(lang, " strong ", " पक्का ")).replace("🌱", tr(lang, ", learning ", ", सीख रहा ")).replace("🔁", tr(lang, ", needs help ", ", मदद चाहिए "))
         Column(Modifier.background(soft(n.color)).clearAndSetSemantics { contentDescription = "${n.title}: $spoken" }
@@ -368,13 +367,13 @@ private fun SkillLine(r: ParentView.SkillRow, lang: String, onDelete: () -> Unit
         Mastery.Level.WEAK -> tr(lang, "🔁 Needs help", "🔁 मदद चाहिए") to 0xFFE65100
         Mastery.Level.NEW -> tr(lang, "✨ New", "✨ नया") to 0xFF757575
     }
-    Row(Modifier.fillMaxWidth().padding(bottom = 6.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)
+    Row(Modifier.fillMaxWidth().padding(bottom = 6.dp).clip(Corner.M).background(MaterialTheme.colorScheme.surfaceContainerLow)
         .heightIn(min = 52.dp).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
             Text(r.name, style = MaterialTheme.typography.bodyMedium.fit(r.name), maxLines = 2)
             Text(tr(lang, if (r.tries == 1) "1 answer" else "${r.tries} answers", "${r.tries} जवाब"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Text(badge, Modifier.clip(RoundedCornerShape(50)).background(soft(tone)).padding(horizontal = 10.dp, vertical = 3.dp),
+        Text(badge, Modifier.clip(Corner.Pill).background(soft(tone)).padding(horizontal = 10.dp, vertical = 3.dp),
             style = MaterialTheme.typography.labelMedium.fit(badge), color = onSoft(tone), fontWeight = FontWeight.SemiBold)
         IconButton(onClick = onDelete, Modifier.semantics { contentDescription = tr(lang, "Delete: ", "मिटाओ: ") + r.name }) {
             Icon(Icons.Rounded.DeleteOutline, null, tint = MaterialTheme.colorScheme.error)
@@ -388,7 +387,7 @@ private fun Line(text: String, emoji: String?, tint: Long, lang: String, onEdit:
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = ListCardShape, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
         Row(Modifier.heightIn(min = 56.dp).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             if (emoji != null) {
-                Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(soft(tint)), contentAlignment = Alignment.Center) { Text(emoji) }
+                Box(Modifier.size(34.dp).clip(Corner.S).background(soft(tint)), contentAlignment = Alignment.Center) { Text(emoji) }
                 Spacer(Modifier.width(10.dp))
             }
             Text(text, Modifier.weight(1f).padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium.fit(text))
@@ -421,7 +420,7 @@ private fun NoteDialog(start: String, lang: String, onDone: (String) -> Unit, on
     var t by remember { mutableStateOf(start) }
     AlertDialog(onDismissRequest = onCancel,
         title = { Text(if (start.isEmpty()) tr(lang, "Add a note", "नोट जोड़ो") else tr(lang, "Change note", "नोट बदलो")) },
-        text = { OutlinedTextField(t, { t = it.take(ParentView.NOTE_MAX) }, Modifier.fillMaxWidth(), minLines = 2, shape = RoundedCornerShape(14.dp),
+        text = { OutlinedTextField(t, { t = it.take(ParentView.NOTE_MAX) }, Modifier.fillMaxWidth(), minLines = 2, shape = Corner.M,
             supportingText = { Text("${t.length}/${ParentView.NOTE_MAX}") }) },
         confirmButton = { TextButton(onClick = { onDone(t) }, enabled = ParentView.note(t) != null) { Text(tr(lang, "Save", "सहेजो"), fontWeight = FontWeight.Bold) } },
         dismissButton = { TextButton(onClick = onCancel) { Text(tr(lang, "Cancel", "रहने दो")) } })

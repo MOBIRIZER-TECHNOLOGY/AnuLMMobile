@@ -10,7 +10,6 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -18,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 
@@ -60,7 +58,7 @@ fun rememberExplainedPermission(permission: String, lang: String, text: Explaine
         val blocked = prefs.getBoolean(permission, false) && act != null &&
             !ActivityCompat.shouldShowRequestPermissionRationale(act, permission)
         AlertDialog(onDismissRequest = { show = false },
-            icon = { Text(text.emoji, fontSize = 40.sp) },
+            icon = { Text(text.emoji, fontSize = Glyph.XXL) },
             title = { Text(text.title, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold) },
             text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -79,7 +77,7 @@ fun rememberExplainedPermission(permission: String, lang: String, text: Explaine
                     if (blocked) runCatching { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                         Uri.fromParts("package", ctx.packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                     else launcher.launch(permission)
-                }, Modifier.heightIn(min = 52.dp).fillMaxWidth(), shape = RoundedCornerShape(26.dp)) {
+                }, Modifier.heightIn(min = 52.dp).fillMaxWidth(), shape = Corner.XL) {
                     Text(if (blocked) tr(lang, "Open settings", "सेटिंग खोलो") else tr(lang, "OK, go on", "ठीक है, आगे"),
                         style = MaterialTheme.typography.titleMedium)
                 }

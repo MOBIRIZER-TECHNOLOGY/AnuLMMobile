@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -99,7 +98,7 @@ fun ReadingScreen(vm: ChatViewModel, kid: KidViewModel) {
                             val on = lv == level
                             val t = tr(lang, "Class $lv", "कक्षा $lv") + if (lv == ReadingMeter.LEVELS) "+" else ""
                             TapCard({ level = lv; passage = ReadingMeter.next(all, lv, null) }, Modifier.weight(1f).semantics { selected = on },
-                                color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(16.dp), label = t) {
+                                color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow, shape = Corner.M, label = t) {
                                 Box(Modifier.fillMaxWidth().heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
                                     Text(t, style = MaterialTheme.typography.labelLarge.fit(t), fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                         color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface)
@@ -110,7 +109,7 @@ fun ReadingScreen(vm: ChatViewModel, kid: KidViewModel) {
                 }
                 Spacer(Modifier.height(14.dp))
                 passage?.let { p ->
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(soft(0xFF00897B)).padding(18.dp)) {
+                    Column(Modifier.fillMaxWidth().clip(Corner.XL).background(soft(0xFF00897B)).padding(18.dp)) {
                         Text(p.title, style = MaterialTheme.typography.titleLarge.fit(p.title), fontWeight = FontWeight.Bold, color = onSoft(0xFF00897B))
                         Spacer(Modifier.height(8.dp))
                         Text(p.text, style = MaterialTheme.typography.titleLarge.copy(lineHeight = 40.sp, fontWeight = FontWeight.Normal).fit(p.text))
@@ -127,7 +126,7 @@ fun ReadingScreen(vm: ChatViewModel, kid: KidViewModel) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(c, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.width(12.dp))
-                        LinearProgressIndicator(progress = { secs / 60f }, Modifier.weight(1f).height(8.dp).clip(RoundedCornerShape(50)))
+                        LinearProgressIndicator(progress = { secs / 60f }, Modifier.weight(1f).height(8.dp).clip(Corner.Pill))
                     }
                     Spacer(Modifier.height(8.dp))
                     BigButton("⏹️", tr(lang, "Done reading", "बस, पढ़ लिया"), { vm.meterStop(classNo, onScored) }, bg = soft(0xFFE53935), fg = onSoft(0xFFE53935))
@@ -159,7 +158,7 @@ private fun ResultView(s: ReadingMeter.Score, kid: KidViewModel, lang: String, c
         Text(msg, style = MaterialTheme.typography.titleMedium.fit(msg), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         s.target?.let { t ->
             Spacer(Modifier.height(10.dp))
-            LinearProgressIndicator(progress = { (s.wcpm / t.toFloat()).coerceIn(0f, 1f) }, Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(50)),
+            LinearProgressIndicator(progress = { (s.wcpm / t.toFloat()).coerceIn(0f, 1f) }, Modifier.fillMaxWidth().height(10.dp).clip(Corner.Pill),
                 color = if (s.band == ReadingMeter.Band.MET) Color(0xFF2E7D32) else MaterialTheme.colorScheme.primary)
             val g = tr(lang, "Class ${classNo.coerceAtMost(3)} target (NIPUN Bharat): $t a minute", "कक्षा ${classNo.coerceAtMost(3)} का लक्ष्य (निपुण भारत): $t प्रति मिनट")
             Text(g, style = MaterialTheme.typography.bodyMedium.fit(g), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
@@ -171,7 +170,7 @@ private fun ResultView(s: ReadingMeter.Score, kid: KidViewModel, lang: String, c
     }
     // the words as heard: different ones marked, so the child sees which to practise
     val changed = Color(0xFFE65100)
-    Column(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(16.dp)) {
+    Column(Modifier.fillMaxWidth().padding(top = 12.dp).clip(Corner.L).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(16.dp)) {
         val text = buildAnnotatedString {
             s.words.forEachIndexed { i, w ->
                 val shown = s.shown[i]
@@ -199,7 +198,7 @@ private fun ResultView(s: ReadingMeter.Score, kid: KidViewModel, lang: String, c
             horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Bottom) {
             log.forEachIndexed { i, e -> Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
                 Text("${e.wcpm}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                Box(Modifier.fillMaxWidth().weight(1f, fill = false).fillMaxHeight(0.75f * e.wcpm / top + 0.05f).clip(RoundedCornerShape(8.dp)).background(Color(0xFF00897B)))
+                Box(Modifier.fillMaxWidth().weight(1f, fill = false).fillMaxHeight(0.75f * e.wcpm / top + 0.05f).clip(Corner.XS).background(Color(0xFF00897B)))
                 Text(dates[i], style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             } }
         }
