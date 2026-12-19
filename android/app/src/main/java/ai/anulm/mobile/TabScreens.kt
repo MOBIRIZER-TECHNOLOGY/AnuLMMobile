@@ -55,10 +55,15 @@ fun CheckScreen(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                 HubRow(Icons.Rounded.DocumentScanner, tr(lang, "Scan a book page", "किताब का पेज स्कैन करो"),
                     tr(lang, "Read it aloud, ask about it", "सुनो और उस पर सवाल पूछो"), 0xFF00838F, Modifier.enter(1)) { act.chatTool("scan") }
             }
+            if (subjects.isEmpty()) item {
+                Text(tr(lang, "Test papers come with your class's subjects. They are still opening, or not ready for your class yet.",
+                    "टेस्ट पेपर तुम्हारी कक्षा के विषयों के साथ आते हैं। वे अभी खुल रहे हैं, या तुम्हारी कक्षा के लिए अभी तैयार नहीं हैं।"),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 16.dp))
+            }
             if (subjects.isNotEmpty()) {
                 item { SectionTitle(tr(lang, "Test papers: solve, then get them checked", "टेस्ट पेपर: हल करो, फिर जँचवाओ")) }
                 items(subjects, key = { it.packId }) { s ->
-                    HubRow(Icons.Rounded.Assignment, s.title(lang), tr(lang, "Board-style questions, marks like the exam", "बोर्ड जैसे सवाल, परीक्षा जैसे अंक"),
+                    HubRow(Icons.Rounded.Assignment, s.title(lang), tr(lang, "${s.chapters.size} chapters · questions with marks, like the exam", "${s.chapters.size} अध्याय · परीक्षा जैसे सवाल और अंक"),
                         s.style.color, Modifier.padding(bottom = 10.dp)) { act.sheet(s.packId) }
                 }
             }

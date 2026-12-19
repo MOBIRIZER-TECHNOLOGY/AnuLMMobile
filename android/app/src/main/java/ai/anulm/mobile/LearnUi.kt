@@ -596,8 +596,7 @@ private fun SheetCheckBody(vm: ChatViewModel, s: ChatViewModel.PracticeState, la
             }
             if (hasExample) FilledTonalButton(onClick = { vm.demoSheet(s.packId, s.lang) }, enabled = !vm.busy,
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 50.dp)) { Icon(Icons.Rounded.Description, null); Spacer(Modifier.width(6.dp)); Text(LS.example.of(lang)) }
-            vm.voiceNote?.let { Surface(shape = RoundedCornerShape(14.dp), color = c.errorContainer, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                Text(it, style = MaterialTheme.typography.bodyMedium, color = c.onErrorContainer, modifier = Modifier.padding(12.dp)) } }
+            vm.voiceNote?.let { NoteBar(it, onClose = { vm.voiceNote = null }) }   // B77: the calm caution note, not red
             if (vm.busy) Surface(shape = RoundedCornerShape(14.dp), color = c.secondaryContainer, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 3.dp); Spacer(Modifier.width(12.dp))

@@ -84,6 +84,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 
@@ -602,7 +603,7 @@ private fun KidChatEmpty(vm: ChatViewModel, lang: String, suggest: List<String>)
         itemsIndexed(suggest) { i, q ->
             val tone = longArrayOf(0xFF7C4DFF, 0xFF00A884, 0xFFFF7043, 0xFFE91E63, 0xFF1E88E5)[i % 5]
             Surface(shape = RoundedCornerShape(20.dp), color = soft(tone),
-                modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(20.dp)).clickable(enabled = !vm.busy) { vm.ask(q) }) {
+                modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(20.dp)).clickable(enabled = !vm.busy, role = Role.Button) { vm.ask(q) }) {
                 Row(Modifier.heightIn(min = 60.dp).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(40.dp).clip(CircleShape).background(Color(tone)), contentAlignment = Alignment.Center) { Text("💡", fontSize = 20.sp) }
                     Spacer(Modifier.width(12.dp))
@@ -619,7 +620,7 @@ private fun KidChatEmpty(vm: ChatViewModel, lang: String, suggest: List<String>)
                     Triple(Icons.Rounded.FactCheck to 0xFF43A047, if (hi) "कॉपी जाँचो" else "Check my copy", "copy"),
                     Triple(Icons.Rounded.RecordVoiceOver to 0xFFFF7043, if (hi) "बोलकर पूछो" else "Talk to me", "live")))
                     Surface(shape = RoundedCornerShape(18.dp), color = c.surfaceContainerLow,
-                        modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 100.dp).clip(RoundedCornerShape(18.dp)).clickable(enabled = !vm.busy) { vm.studyRequest = req }) {
+                        modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 100.dp).clip(RoundedCornerShape(18.dp)).clickable(enabled = !vm.busy, role = Role.Button) { vm.studyRequest = req }) {
                         Column(Modifier.padding(horizontal = 8.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                             Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(Color(tool.second)), contentAlignment = Alignment.Center) {
                                 Icon(tool.first, null, tint = Color.White, modifier = Modifier.size(26.dp))
@@ -990,10 +991,11 @@ private fun ReadCard(a: Assistant.Answer, lang: String, glow: Pair<Long, Speaker
             Spacer(Modifier.height(12.dp))
         }
         Surface(shape = RoundedCornerShape(14.dp), color = c.surfaceContainerLow, modifier = Modifier.fillMaxWidth()
-            .clickable(enabled = a.grounded) { open = !open }) {
+            .clickable(enabled = a.grounded, role = Role.Button) { open = !open }
+            .semantics { if (a.grounded) stateDescription = if (open) tr(lang, "open", "खुला") else tr(lang, "closed", "बंद") }) {
             Column(Modifier.padding(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.AutoMirrored.Rounded.MenuBook, null, Modifier.size(16.dp), tint = c.tertiary)
+                    Icon(Icons.AutoMirrored.Rounded.MenuBook, null, Modifier.size(18.dp), tint = c.tertiary)
                     Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f)) {
                         Text(S.source.of(lang), style = Caption, color = c.tertiary, fontWeight = FontWeight.SemiBold)

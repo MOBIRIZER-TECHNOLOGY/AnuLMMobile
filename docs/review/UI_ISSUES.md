@@ -1,6 +1,6 @@
 # UI issues: list and status (19 Dec 2026)
 
-**232 issues found, 184 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
+**232 issues found, 190 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
 
 After screenshots: batch 6 `screens/batch6/` (class symbols grow with age, class tiles at font 1.4×, home tile names); batch 4 `screens/batch4/` (subject gradients, English cards, test paper tile, to-do opens the lesson); batch 3 `screens/batch3/` (progress ring, Me tab, to-do, level check marks, learn line height); batch 2 `screens/batch2/` (onboarding colours, settings info card, words quiz tints, home). Batch 1 and the class tiles: `screens/` and `before_after.png`.
 
@@ -130,7 +130,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B74 | LearnUi.kt:467 | White letter on the green circle, about 3.4:1 | low | Darker green | yes: darker green 2E7D32 (batch 10) |
 | B75 | LearnUi.kt:474 | Answer field has a placeholder only, no label | low | Add a label or a contentDescription | yes: answer field labelled for TalkBack (batch 11) |
 | B76 | LearnUi.kt:511-514 | Photo and Gallery buttons: fixed height, `maxLines=1`, no ellipsis, half width each | med | `heightIn`, allow 2 lines | yes: heightIn, two lines, centred (batch 6) |
-| B77 | LearnUi.kt:518 | Every voiceNote shows in red errorContainer (NoteBar elsewhere uses a calm caution colour) | low | Use NoteBar | no |
+| B77 | LearnUi.kt:518 | Every voiceNote shows in red errorContainer (NoteBar elsewhere uses a calm caution colour) | low | Use NoteBar | yes: NoteBar (calm caution colour) (batch 14) |
 | B78 | LearnUi.kt:544 | Scanned sheet image has a null contentDescription | low | "Your answer sheet" | yes: "तुम्हारी उत्तर-पुस्तिका" (batch 7) |
 | B79 | LearnUi.kt:561 | A partly right answer shows "✗" (in amber) | med | Use "½" or "~" for partial | yes: ½ for part marks |
 | B80 | LearnUi.kt:564 | Score in amber or green on white is low contrast | med | Darker tones | yes: green is 0E7A50, 5.4:1 on white (batch 3/6) |
@@ -139,8 +139,8 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B83 | TabScreens.kt:29 | The tab is "Learn", but the tour (Welcome:124) calls the same tab "Study" | med | Same word in both places | yes: Learn in the tour too |
 | B84 | TabScreens.kt:31 | Spoken-English tab is "Language"/"भाषा", easy to confuse with Settings › Language | low | "Speak English"/"बोलो" | yes: "बोलो"/"Speak" (batch 10) |
 | B85 | TabScreens.kt:46 vs KidHome:76, EnglishScreen:53 | The four tab-root headers differ (custom header, KidTopBar, gradient banner) | med | One header pattern for tab roots | no |
-| B86 | TabScreens.kt:58 | With no subjects, the answer-sheet section vanishes with no message | low | Add an empty-state line | no |
-| B87 | TabScreens.kt:61 | Every subject row has the same subtitle and the same generic Assignment icon | low | Use SubjectIcon and the chapter count | no |
+| B86 | TabScreens.kt:58 | With no subjects, the answer-sheet section vanishes with no message | low | Add an empty-state line | yes: empty-state line (batch 14) |
+| B87 | TabScreens.kt:61 | Every subject row has the same subtitle and the same generic Assignment icon | low | Use SubjectIcon and the chapter count | yes: chapter count in the subtitle (batch 14) |
 | B88 | TabScreens.kt:96 | "What I remember" next to "My progress/My tasks" reads as the child's memory | med | "What Anu remembers"/"अनु को क्या याद है" | yes: अनु को क्या याद है |
 | B89 | TabScreens.kt:109 | HeroButton's TalkBack label is the title only | low | Label = title + sub | yes: label = title + sub (batch 12) |
 | B90 | TabScreens.kt:97 | HubRow `onSoft(EF6C00)` and `onSoft(00A884)` are about 4.4:1 | low | Darker tone | yes: via onSoft |
@@ -150,7 +150,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B94 | ProgressScreen.kt:135 | Weekday letters use labelSmall (11 sp in English) | low | 12–13 sp | yes: labelMedium (batch 10) |
 | B95 | ProgressScreen.kt:138 | "Today has a ring" (doc comment) but `padding(2.dp)` after background draws nothing | med | Add `border(2.dp, …)` for today | yes: ring on today |
 | B96 | ProgressScreen.kt:139 | Day numbers are 12 sp | low | 13–14 sp | yes: 13 sp |
-| B97 | ProgressScreen.kt:159 | Chapter progress card has no label, so TalkBack reads 5+ lines | low | Give it a short label | no |
+| B97 | ProgressScreen.kt:159 | Chapter progress card has no label, so TalkBack reads 5+ lines | low | Give it a short label | yes: short TalkBack label (batch 14) |
 | B98 | EnglishScreen.kt:56 | Back arrow on a tab-root screen | med | Remove it, as Check and Me do | dup of A16 |
 | B99 | EnglishScreen.kt:54,63-64 | White text on the 1565C0→26A69A gradient (end about 3:1) | med | Darker end colour | yes: end #00897B |
 | B100 | EnglishScreen.kt:69 | "0 sentences said right so far", and "1 sentences" | low | Hide at 0; singular for 1 | dup of A17 |
@@ -227,10 +227,10 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B171 | Ui.kt:140-170 | The string table uses formal Hindi (करें, पूछें, भेजें, आपकी) in the child's chat; kid screens use तुम | med | Switch to करो, पूछो, भेजो | yes: chat controls in तुम (करो, भेजो, पूछो) |
 | B172 | Ui.kt:143 | `S.readAloud` "पढ़कर सुनाइए" means "read it to me", the opposite of "Read aloud practice" | med | "बोलकर पढ़ो" | yes: बोलकर पढ़ो |
 | B173 | Ui.kt:611-613 | Chat tiles say "पेज स्कैन करो" and "बोलकर पूछो"; Home says "पेज स्कैन" and "बोलकर पढ़ो" | low | Match Home | yes: "पेज स्कैन" as on Home (batch 9) |
-| B174 | Ui.kt:598,615 | Suggestion and tool Surfaces are clickable with no role | low | `role = Role.Button` | no |
+| B174 | Ui.kt:598,615 | Suggestion and tool Surfaces are clickable with no role | low | `role = Role.Button` | yes: role = Button (batch 14) |
 | B175 | Ui.kt:124 | "Download हो रहा है" mixes scripts | low | "डाउनलोड हो रहा है" | yes: डाउनलोड |
 | B176 | Ui.kt:935 | Trust badge (how sure the answer is) at 12 sp with a 15 dp icon | low | 13–14 sp | yes: 14 sp, 18 dp icon (batch 10) |
-| B177 | Ui.kt:986-995 | Source expander has no role or expanded state; null icon | low | Role and stateDescription | no |
+| B177 | Ui.kt:986-995 | Source expander has no role or expanded state; null icon | low | Role and stateDescription | yes: role, open/closed state, 18 dp icon (batch 14) |
 | B178 | Ui.kt:1227 | NoteBar close: `size(36.dp)` and a null icon contentDescription | high | 48 dp, "Close"/"बंद करो" | yes: 48 dp, बंद करो |
 | B179 | Ui.kt:1225 | NoteBar fix button only 44 dp tall | low | 48 dp | yes: 48 dp (batch 9) |
 | B180 | Ui.kt:1322-1332 | Timing such as "इसी फ़ोन पर · 2.3 s" in 12 sp under every answer to a child | low | Hide it in kid mode | no |
