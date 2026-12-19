@@ -52,3 +52,13 @@ Pronunciation step 2 (the phoneme adapter) runs the next night, if CMUdict is ap
 - v18 training is unchanged and starts when the GPU is free.
 - CMUdict was downloaded with the owner's yes. Pronunciation step 2 data is ready: 81,514 LibriSpeech sentences
   in phonemes.
+
+## 19 Dec, 07:30 update
+
+- Merged `mac/full-app-study` into this branch (no conflicts). The three learning-agents jobs in docs/PC_MAC_SYNC.md
+  stay on hold until the research report.
+- v18 training stopped at step 2,600 of 3,000 when the PC's session closed. It resumed from step 2,500 and is
+  running. Next: v18 vs v17 on the validation sets.
+- Study question sets: every Class 7-10 row was read. 191 of 1,127 rows (17%) were wrong, garbled or above level and
+  were dropped; 936 are left (Class 10: 370, Classes 7-9: 566). Classes 1-5 wait for the quality check on the GPU.
+- StoryWeaver story text needs a sign-in, so nothing was downloaded (docs/OPEN_BOOK_GAPS.md).
