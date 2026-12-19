@@ -120,6 +120,41 @@ private fun fmtL(l: L, lang: String, vararg a: Any) = String.format(java.util.Lo
 /** Right / wrong colours, shared by every answer screen (B196); white text on them is 5:1 or more (B74). */
 internal val Good = Color(0xFF2E7D32)
 internal val Bad = Color(0xFFC62828)
+
+/** What an answer option shows: not picked, picked (not marked yet), marked right, marked wrong. */
+enum class OptionState { IDLE, CHOSEN, RIGHT, WRONG }
+
+/** "A, B, C, D" (or "क, ख, ग, घ"); a fifth option gets a number. */
+fun optionLetter(k: Int, lang: String): String =
+    (if (lang == "hi") listOf("क", "ख", "ग", "घ") else listOf("A", "B", "C", "D")).getOrElse(k) { "${k + 1}" }
+
+/**
+ * B195: the one answer-option design for Learn, practice, words and the level check (there were four): a letter in a
+ * circle, the answer, and once marked a tick or a cross as well as the colour. A radio button for TalkBack, inside
+ * the caller's selectableGroup.
+ */
+@Composable
+fun AnswerOption(text: String, letter: String, state: OptionState, selected: Boolean, enabled: Boolean, lang: String,
+                 modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(18.dp)
+    val tint = when (state) { OptionState.RIGHT -> Good; OptionState.WRONG -> Bad; OptionState.CHOSEN -> c.primary; OptionState.IDLE -> c.outlineVariant }
+    val bg = when (state) { OptionState.RIGHT -> Good.copy(alpha = 0.14f); OptionState.WRONG -> Bad.copy(alpha = 0.10f); OptionState.CHOSEN -> c.primaryContainer; OptionState.IDLE -> c.surfaceContainerLow }
+    val filled = state != OptionState.IDLE
+    Row(modifier.fillMaxWidth().padding(vertical = 5.dp).heightIn(min = 60.dp).clip(shape).background(bg)
+        .border(if (filled) 2.dp else 1.dp, tint, shape)
+        .selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
+        .semantics { when (state) { OptionState.RIGHT -> stateDescription = tr(lang, "right answer", "सही उत्तर"); OptionState.WRONG -> stateDescription = tr(lang, "not right", "सही नहीं"); else -> {} } }
+        .padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(34.dp).clip(CircleShape).background(if (filled) tint else c.surfaceContainerHigh), contentAlignment = Alignment.Center) {
+            Text(letter, fontWeight = FontWeight.Bold, color = if (filled) Color.White else c.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(12.dp))
+        Text(text, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge.fit(text), fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
+        if (state == OptionState.RIGHT) Icon(Icons.Rounded.CheckCircle, null, tint = Good)
+        if (state == OptionState.WRONG) Icon(Icons.Rounded.Cancel, null, tint = Bad)
+    }
+}
 private val Star = Color(0xFFFFB627)
 /** Green for text on white (about 5:1); [Good] stays for icons, borders and tints. */
 private val GoodText = Color(0xFF0E7A50)
@@ -259,22 +294,8 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String, onScene: (() -
             if (s.type == "mcq") Column(Modifier.selectableGroup()) { s.options.forEachIndexed { k, o ->
                 val chosen = f != null && Learn.option(s.options, f.given).let { it is Learn.Pick.One && it.i == k }
                 val showRight = (f?.kind == Lesson.Kind.RIGHT || f?.kind == Lesson.Kind.REVEAL) && o == s.answer
-                val col = when { showRight -> Good; chosen && f?.kind != Lesson.Kind.RIGHT -> Bad; else -> c.outlineVariant }
-                Surface(shape = RoundedCornerShape(18.dp), color = if (showRight) Good.copy(alpha = 0.12f) else c.surfaceContainerLowest,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp).heightIn(min = 56.dp).border(2.dp, col, RoundedCornerShape(18.dp))
-                        .clip(RoundedCornerShape(18.dp)).selectable(selected = chosen, enabled = l.waiting, role = Role.RadioButton) { vm.learnAnswer(o) }
-                        .semantics { if (showRight) stateDescription = tr(lang, "right answer", "सही उत्तर") else if (chosen) stateDescription = tr(lang, "not right", "सही नहीं") }) {
-                    Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(30.dp).clip(CircleShape).background(c.secondaryContainer), contentAlignment = Alignment.Center) {
-                            // a fifth option gets a number instead of crashing on the 4-letter string
-                            Text((if (lang == "hi") "कखगघ" else "ABCD").getOrNull(k)?.toString() ?: "${k + 1}", fontWeight = FontWeight.Bold)
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        Text(o, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                        if (showRight) Icon(Icons.Rounded.CheckCircle, null, tint = Good)
-                        else if (chosen && f?.kind != Lesson.Kind.RIGHT) Icon(Icons.Rounded.Cancel, null, tint = Bad)
-                    }
-                }
+                val st = when { showRight -> OptionState.RIGHT; chosen && f?.kind != Lesson.Kind.RIGHT -> OptionState.WRONG; else -> OptionState.IDLE }
+                AnswerOption(o, optionLetter(k, lang), st, selected = chosen, enabled = l.waiting, lang = lang) { vm.learnAnswer(o) }
             } }
             vm.learnHeard?.let { Spacer(Modifier.height(8.dp)); Text(LS.heard.of(lang) + "\"$it\"", style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant) }
             if (f != null) {
@@ -545,22 +566,8 @@ private fun QuestionCard(q: Practice.Q, lang: String, m: Practice.Marked?, value
                 val sel = value == o
                 val right = m != null && o == q.answer
                 val wrong = m != null && sel && !right
-                val tint = when { right -> Good; wrong -> Bad; sel -> c.primary; else -> c.outlineVariant }
-                val letter = (if (lang == "hi") listOf("क", "ख", "ग", "घ", "ङ") else listOf("A", "B", "C", "D", "E")).getOrElse(k) { "${k + 1}" }
-                Row(Modifier.fillMaxWidth().padding(vertical = 5.dp).heightIn(min = 56.dp).clip(RoundedCornerShape(16.dp))
-                    .background(when { right -> Good.copy(alpha = 0.14f); wrong -> Bad.copy(alpha = 0.10f); sel -> c.primaryContainer; else -> c.surfaceContainerLow })
-                    .border(if (sel || right) 2.dp else 1.dp, tint, RoundedCornerShape(16.dp))
-                    .selectable(sel, enabled = enabled, role = Role.RadioButton) { onAnswer(o) }
-                    .padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(34.dp).clip(CircleShape).background(if (sel || right || wrong) tint else c.surfaceContainerHigh),
-                        contentAlignment = Alignment.Center) {
-                        Text(letter, fontWeight = FontWeight.Bold, color = if (sel || right || wrong) Color.White else c.onSurfaceVariant)
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Text(o, style = MaterialTheme.typography.bodyLarge, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.weight(1f))
-                    if (right) Icon(Icons.Rounded.CheckCircle, null, tint = Good)
-                    if (wrong) Icon(Icons.Rounded.Cancel, null, tint = Bad)
-                }
+                val st = when { right -> OptionState.RIGHT; wrong -> OptionState.WRONG; sel -> OptionState.CHOSEN; else -> OptionState.IDLE }
+                AnswerOption(o, optionLetter(k, lang), st, selected = sel, enabled = enabled, lang = lang) { onAnswer(o) }
             } } else OutlinedTextField(value = value, onValueChange = onAnswer, enabled = enabled, modifier = Modifier.fillMaxWidth().semantics { contentDescription = LS.yourAnswer.of(lang) },
                 placeholder = { Text(LS.yourAnswer.of(lang)) }, singleLine = q.kind != "short", shape = RoundedCornerShape(14.dp))
             if (m != null && !m.ok) {

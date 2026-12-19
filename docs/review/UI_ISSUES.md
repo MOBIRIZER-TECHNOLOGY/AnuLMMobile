@@ -1,8 +1,8 @@
 # UI issues: list and status (19 Dec 2026)
 
-**232 issues found, 223 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
+**232 issues found, 225 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
 
-After screenshots: batch 19 `screens/batch19/` (magnets scene, English and Hindi); batch 18 `screens/batch18/` (Me tab, tour); batch 17 `screens/batch17/` (level check replay in the top bar); batch 16 `screens/batch16/` (class sheet, to-do undo; also fixes a B158 regression: in the class sheet every tile grew to the full sheet height); batch 15 `screens/batch15/` (word of the day, progress month, test papers); batch 6 `screens/batch6/` (class symbols grow with age, class tiles at font 1.4×, home tile names); batch 4 `screens/batch4/` (subject gradients, English cards, test paper tile, to-do opens the lesson); batch 3 `screens/batch3/` (progress ring, Me tab, to-do, level check marks, learn line height); batch 2 `screens/batch2/` (onboarding colours, settings info card, words quiz tints, home). Batch 1 and the class tiles: `screens/` and `before_after.png`.
+After screenshots: batch 21 `screens/batch21/` (words quiz with अनु, shared answer option); batch 19 `screens/batch19/` (magnets scene, English and Hindi); batch 18 `screens/batch18/` (Me tab, tour); batch 17 `screens/batch17/` (level check replay in the top bar); batch 16 `screens/batch16/` (class sheet, to-do undo; also fixes a B158 regression: in the class sheet every tile grew to the full sheet height); batch 15 `screens/batch15/` (word of the day, progress month, test papers); batch 6 `screens/batch6/` (class symbols grow with age, class tiles at font 1.4×, home tile names); batch 4 `screens/batch4/` (subject gradients, English cards, test paper tile, to-do opens the lesson); batch 3 `screens/batch3/` (progress ring, Me tab, to-do, level check marks, learn line height); batch 2 `screens/batch2/` (onboarding colours, settings info card, words quiz tints, home). Batch 1 and the class tiles: `screens/` and `before_after.png`.
 
 Found on the OPPO (screenshots in `screens/`, light and dark) and in a read of every Compose screen.
 Severity: high = broken, unreadable or unusable; med = clearly below a world-class app; low = polish.
@@ -40,7 +40,7 @@ Severity: high = broken, unreadable or unusable; med = clearly below a world-cla
 | A27 | Me tab | Large empty area; parents' section only via Settings | low | yes: "For grown-ups" row on the Me tab (its own maths question still guards it) (batch 18) |
 | A28 | Memory (child) | Big red "सब कुछ मिटाओ" always on screen for a child | med | yes: a quiet outlined button, still asks first (batch 8) |
 | A29 | Settings | One long page, no grouping | med | no |
-| A30 | Words quiz / level check | Thin bar, empty lower half, no अनु | low | no |
+| A30 | Words quiz / level check | Thin bar, empty lower half, no अनु | low | yes: level check: thicker bar (B128) and अनु docked while reading; words quiz: an अनु card under the choices (batch 21) |
 | A31 | Onboarding | "नाम छोड़ो" at the very bottom edge | low | yes: removed; it did what "Let's start!" does and the field says the name can be skipped (batch 18) |
 | A32 | Tour | Emoji pictures instead of अनु / tab icons | low | yes: the tab icons, and page 3 now says "Speak/बोलो" like its tab (was "Language/भाषा") (batch 18) |
 | A33 | Home | Today card header follows the next step's subject (science while the plan is maths) | low | no (by design) |
@@ -248,7 +248,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B192 | AnimPlayer.kt:89 | Scene panel forced to a white background in dark mode; fixed 420 dp | low | Themed background, `heightIn` | yes: height from width, themed panel; engine has a dark theme for text, dots and buttons, the picture keeps its white board (dark not yet seen on screen) (batch 19) |
 | B193 | AnimPlayer.kt:92-94 | A small-print tip has to explain the engine's unlabelled buttons | low | Label the controls in the engine | yes: फिर से / पीछे / रोको-चलाओ / आगे under the buttons, and as their TalkBack labels (batch 19) |
 | B194 | AnimPlayer.kt:57 | Blank while `!kid.loaded` | low | Bar and spinner | yes: LoadingScreen spinner (batch 9) |
-| B195 | LearnUi:237, LearnUi:460, WordsScreen:119, LevelCheckScreen:77 | Four different answer-option designs (letters or none, icon or none, radii 18/16) | med | One shared AnswerOption | no |
+| B195 | LearnUi:237, LearnUi:460, WordsScreen:119, LevelCheckScreen:77 | Four different answer-option designs (letters or none, icon or none, radii 18/16) | med | One shared AnswerOption | yes: one AnswerOption (letter circle, 18 dp, Good/Bad, tick or cross, radio role) in all four (batch 21) |
 | B196 | LearnUi:111-112 vs WordsScreen:118, LevelCheckScreen:76 | Right/wrong colours differ (#1E9E6A/#C0392B vs #2E7D32/#C62828) | low | Shared Good/Bad tokens | yes: shared Good/Bad tokens (batch 10) |
 | B197 | SubjectScreen:121, ProgressScreen:159, TabScreens:127, MemoryScreen:126, TodoScreen:130, ParentsScreen:334 | List-row cards use corner radii 22, 20, 18 and 16 | low | One list-card radius | yes: one ListCardShape (20 dp) in all six (batch 17) |
 | B198 | TabScreens:59 vs SubjectScreen:68, ChapterScreen:124, Ui:1850 | Answer-sheet check names and icons differ (Assignment, FactCheck, Grading) | low | One name and one icon | yes: "टेस्ट पेपर" with the Assignment icon everywhere; FactCheck only for copy check (batch 15) |

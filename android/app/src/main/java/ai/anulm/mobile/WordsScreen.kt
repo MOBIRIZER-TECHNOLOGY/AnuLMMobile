@@ -1,7 +1,7 @@
 package ai.anulm.mobile
 
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -113,21 +113,16 @@ fun WordQuizScreen(vm: ChatViewModel, kid: KidViewModel, topicId: String) {
                     color = onSoft(WORDS_TONE))
                 if (!q.toEnglish) IconButton({ say(q.word.en) }) { Icon(Icons.AutoMirrored.Rounded.VolumeUp, tr(lang, "Hear it", "सुनो"), tint = Color(WORDS_TONE)) }
             }
-            q.choices.forEachIndexed { i, c ->
-                val state = when { picked == null -> 0; i == q.answer -> 1; i == picked -> 2; else -> 0 }
-                val border = when (state) { 1 -> Good; 2 -> Bad; else -> MaterialTheme.colorScheme.outlineVariant }
-                TapCard({ if (picked == null) { picked = i; if (i == q.answer) right++; kid.skills.answered("words:${topic.id}", i == q.answer)
-                    kid.reviews.answered("words:${topic.id}", Review.grade(i == q.answer), java.time.LocalDate.now().toEpochDay()); say(q.word.en) } }, Modifier.fillMaxWidth().padding(bottom = 10.dp),
-                    color = if (state == 1) soft(0xFF2E7D32) else MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(18.dp),
-                    label = c + when (state) { 1 -> tr(lang, ", right", ", सही"); 2 -> tr(lang, ", not right", ", सही नहीं"); else -> "" }) {
-                    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).border(2.dp, border, RoundedCornerShape(18.dp)).padding(horizontal = 18.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Text(c, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge.fit(c))
-                        if (state == 1) Text("✓", color = border, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                        if (state == 2) Text("✗", color = border, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                    }
+            Column(Modifier.selectableGroup()) { q.choices.forEachIndexed { i, c ->
+                val st = when { picked == null -> OptionState.IDLE; i == q.answer -> OptionState.RIGHT; i == picked -> OptionState.WRONG; else -> OptionState.IDLE }
+                AnswerOption(c, optionLetter(i, lang), st, selected = picked == i, enabled = picked == null, lang = lang) {
+                    picked = i; if (i == q.answer) right++; kid.skills.answered("words:${topic.id}", i == q.answer)
+                    kid.reviews.answered("words:${topic.id}", Review.grade(i == q.answer), java.time.LocalDate.now().toEpochDay()); say(q.word.en)
                 }
-            }
+            } }
+            // A30: अनु under the choices while the child thinks, instead of an empty half screen
+            if (picked == null) AnuCard(if (q.toEnglish) tr(lang, "Pick the English word. I'll say it out loud after you choose.", "सही English शब्द चुनो। चुनने के बाद मैं उसे बोलकर सुनाऊँगा।")
+                else tr(lang, "Listen to the word, then pick what it means.", "शब्द सुनो, फिर उसका मतलब चुनो।"), lang, Modifier.padding(top = 12.dp))
             if (picked != null) {
                 val ok = picked == q.answer
                 val head = if (ok) tr(lang, "Well done! ⭐", "शाबाश! ⭐") else tr(lang, "It is: ${q.word.en} = ${q.word.hi}", "सही जवाब: ${q.word.en} = ${q.word.hi}")

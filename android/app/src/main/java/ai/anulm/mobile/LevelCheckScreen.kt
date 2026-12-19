@@ -1,8 +1,7 @@
 package ai.anulm.mobile
 
-import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -70,21 +68,10 @@ fun LevelCheckScreen(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
             Column(Modifier.fillMaxWidth().padding(vertical = 14.dp).clip(RoundedCornerShape(26.dp)).background(soft(LEVEL_TONE)).padding(22.dp)) {
                 Text(text, style = MaterialTheme.typography.headlineMedium.fit(text), fontWeight = FontWeight.Bold, color = onSoft(LEVEL_TONE))
             }
-            for (o in q.options) {
-                val state = when { picked == null -> 0; o == q.answer -> 1; o == picked -> 2; else -> 0 }
-                val border = when (state) { 1 -> Good; 2 -> Bad; else -> MaterialTheme.colorScheme.outlineVariant }
-                TapCard({ if (picked == null) picked = o }, Modifier.fillMaxWidth().padding(bottom = 10.dp),
-                    color = if (state == 1) soft(0xFF2E7D32) else MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(18.dp),
-                    label = o + when (state) { 1 -> tr(lang, ", right", ", सही"); 2 -> tr(lang, ", not right", ", सही नहीं"); else -> "" }) {
-                    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).border(2.dp, border, RoundedCornerShape(18.dp)).padding(horizontal = 20.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Text(o, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-                        // a mark, not the border colour alone
-                        if (state == 1) Text("✓", color = border, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                        if (state == 2) Text("✗", color = border, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
+            Column(Modifier.selectableGroup()) { q.options.forEachIndexed { k, o ->
+                val st = when { picked == null -> OptionState.IDLE; o == q.answer -> OptionState.RIGHT; o == picked -> OptionState.WRONG; else -> OptionState.IDLE }
+                AnswerOption(o, optionLetter(k, lang), st, selected = picked == o, enabled = picked == null, lang = lang) { picked = o }
+            } }
             Spacer(Modifier.navigationBarsPadding())
         }
     }
