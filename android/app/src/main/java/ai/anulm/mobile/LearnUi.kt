@@ -544,10 +544,12 @@ private fun TotalCard(m: List<Practice.Marked>, lang: String) {
 @Composable
 private fun QuestionCard(q: Practice.Q, lang: String, m: Practice.Marked?, value: String, enabled: Boolean, onAnswer: (String) -> Unit) {
     val c = MaterialTheme.colorScheme
-    // part marks in a dark amber: the bright star amber on white was 1.8:1
-    val border = when { m == null -> c.outlineVariant; m.ok -> Good; m.score > 0 -> PartText; else -> Bad }
+    // part marks in a dark amber: the bright star amber on white was 1.8:1. A question left empty is "not tried
+    // yet", as the score card says, so it stays plain: no red, no cross.
+    val skipped = m != null && !m.ok && m.given.isBlank()
+    val border = when { m == null || skipped -> c.outlineVariant; m.ok -> Good; m.score > 0 -> PartText; else -> Bad }
     Surface(shape = Corner.L, color = c.surfaceContainerLowest,
-        modifier = Modifier.fillMaxWidth().border(if (m == null) 1.dp else 2.dp, border, Corner.L)) {
+        modifier = Modifier.fillMaxWidth().border(if (m == null || skipped) 1.dp else 2.dp, border, Corner.L)) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(30.dp).clip(CircleShape).background(c.primary), contentAlignment = Alignment.Center) {
@@ -555,9 +557,10 @@ private fun QuestionCard(q: Practice.Q, lang: String, m: Practice.Marked?, value
                 Spacer(Modifier.width(10.dp))
                 Text(when (q.kind) { "mcq" -> LS.mcq; "blank" -> LS.blank; else -> LS.short }.of(lang), style = MaterialTheme.typography.labelLarge,
                     color = c.primary, modifier = Modifier.weight(1f))
-                Text(if (m != null) "${m.score}/${q.marks}" else fmtL(if (q.marks == 1) LS.marks else LS.marksN, lang, q.marks),
-                    style = MaterialTheme.typography.labelLarge, color = if (m == null) c.onSurfaceVariant else if (m.ok) GoodText else border, fontWeight = FontWeight.Bold)
-                if (m != null) { Spacer(Modifier.width(6.dp)); Icon(if (m.ok) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel,
+                Text(if (m != null && !skipped) "${m.score}/${q.marks}" else if (skipped) tr(lang, "not tried yet", "अभी बाकी")
+                     else fmtL(if (q.marks == 1) LS.marks else LS.marksN, lang, q.marks),
+                    style = MaterialTheme.typography.labelLarge, color = if (m == null || skipped) c.onSurfaceVariant else if (m.ok) GoodText else border, fontWeight = FontWeight.Bold)
+                if (m != null && !skipped) { Spacer(Modifier.width(6.dp)); Icon(if (m.ok) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel,
                     if (m.ok) tr(lang, "right", "सही") else tr(lang, "needs fixing", "सुधारना है"), tint = border) }
             }
             Spacer(Modifier.height(8.dp))
