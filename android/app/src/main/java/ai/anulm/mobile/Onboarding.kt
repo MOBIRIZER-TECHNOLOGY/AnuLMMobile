@@ -163,7 +163,7 @@ private data class Five(val a: String, val b: String, val c: String, val d: Stri
 private fun BoardStep(lang: String, board: String, onPick: (String) -> Unit) {
     Mascot("🏫")
     Question(tr(lang, "Which board is your school?", "तुम्हारा स्कूल किस बोर्ड का है?"))
-    for ((code, en, hi, emoji, color) in listOf(Five(Profile.BOARD_CBSE, "CBSE", "सीबीएसई (CBSE)", "📘", 0xFF5E35B1),
+    for ((code, en, hi, emoji, color) in listOf(Five(Profile.BOARD_CBSE, "CBSE", "CBSE", "📘", 0xFF5E35B1),
         Five(Profile.BOARD_BIHAR, "Bihar Board", "बिहार बोर्ड", "📗", 0xFF00897B))) {
         val t = tr(lang, en, hi)
         PickCard(selected = board == code, color = color, onClick = { onPick(code) }, label = t) {

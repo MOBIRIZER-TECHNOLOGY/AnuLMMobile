@@ -84,7 +84,7 @@ money and pushes to `main` still wait for his yes; pushing `mac/full-app-study` 
 - Any new Gradle dependency (screenshot tests, Rive/Lottie) or permission; Rive vs Lottie needs designer files.
 - Merging `mac/full-app-study` to `main`, any upload, release or deploy.
 
-- Model download to v17: files are on HF (`v17/`, commit 0a5868b, anulm.pte 508,447,872 bytes, sha256 003d464c…). Switching `assets/model_manifest.json` from v11 waits for Pawan's clear yes; v17 has not had its phone checks yet.
+- Model download switched to v17 on 19 Dec (Pawan's yes): `assets/model_manifest.json`, docs/MODEL_VERSIONS.md.
 - Pooled analytics across children (which teaching method works per topic): designed in `docs/review/LEARNING_AGENTS_PLAN.md`, nothing leaves the phone without Pawan's yes and a privacy note.
 - Swipe feed, tutor, subject/test agents, learning profile: on hold until the research report (Pawan, 19 Dec: "सोचो ना, लगो नहीं").
 

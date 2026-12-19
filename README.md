@@ -179,7 +179,7 @@ folder per version (`docs/MODEL_VERSIONS.md` has scores and dates).
    - The manifest is pinned to one Hugging Face commit, so the files cannot change under the checksums.
    - After the download, everything runs offline.
 
-**What the manifest points at today:** `v11` (folder `phone/`, commit `740024a`). v16 and v17 are on Hugging Face. v17 is `v17/`, commit `0a5868b`, with `anulm.pte` sha256 `003d464c…`. **Switching the download to v17 waits for Pawan's yes** (`docs/MAC_TODO.md`, Needs Pawan).
+**What the manifest points at today:** **v17**, folder `v17/` at commit `0a5868b`. `anulm.pte` sha256 is `003d464c…`; the full table is in `docs/MODEL_VERSIONS.md`. It was v11 until 19 Dec 2026.
 
 **To change the model version that phones download:**
 1. Find the version's folder and commit on Hugging Face (`docs/MODEL_VERSIONS.md`).

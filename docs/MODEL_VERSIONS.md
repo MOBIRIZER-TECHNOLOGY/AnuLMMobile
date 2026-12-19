@@ -5,11 +5,40 @@ Copy `anulm.pte` and `anulm.json` to the phone's `Android/data/ai.anulm.mobile/f
 
 | version | HF folder | date | reasoning (val) | tool choice (val) | phone checks | note |
 |---|---|---|---|---|---|---|
-| v17 | `v17/` (commit 0a5868b) | 18 Dec 2026 | 99.1% | 93.6% (Hinglish 88.8%) | waits for the phone | best; export parity 100% |
-| v16 | `v16/` (commit cb223ac) | 18 Dec 2026 | 98.9% (638/645) | 87.0% (Hinglish 71.6%) | all pass on the OPPO | in use until v17 is on the phone |
-| v11 | `phone/` | 16 Dec 2026 | - | - | - | older |
+| v17 | `v17/` (commit 0a5868b) | 18 Dec 2026 | 99.1% | 93.6% (Hinglish 88.8%) | see below | best; export parity 100%; **the app's Offline-mode download since 19 Dec** |
+| v16 | `v16/` (commit cb223ac) | 18 Dec 2026 | 98.9% (638/645) | 87.0% (Hinglish 71.6%) | all pass on the OPPO | previous |
+| v11 | `phone/` | 16 Dec 2026 | - | - | - | older; the Offline-mode download until 19 Dec |
 
 v17 vs v16 on the same validation sets: tool choice 87.0 -> 93.6%, Hinglish 71.6 -> 88.8%, timers 83.3 -> 99.2%,
 reasoning 98.9 -> 99.1%. Still wrong: some study questions answered as "unsupported", and new Hinglish timer
 wordings ("... minute ka countdown") taken as reminders. v17 is on HF in `v17/` (commit 0a5868b, sha256 of anulm.pte 003d464c...ba774450). Every new phone model goes in its own `v<N>/` folder of this repo; older folders stay unchanged.
 Scores are on validation sets, never on test sets.
+
+## What the app downloads (Offline mode)
+
+`android/app/src/main/assets/model_manifest.json` names the files a phone downloads when it has no model. Since
+19 Dec 2026 (Pawan's yes) it is **v17**: `v17/anulm.pte` and `v17/anulm.json` at commit
+`0a5868b37c17e7d41e6202bb3384a7b72eafd91a`.
+
+| file | size | sha256 |
+|---|---|---|
+| anulm.pte | 508,447,872 | 003d464cb11e77047a1763caf1f551a65f6f4d71d0d069ac619e75ecba774450 |
+| anulm.json | 1,040 | 214b3b287f2e3a0428d72645f50f0cee08d0582f9e8f4bf724fc60ac1221e1d8 |
+
+The hashes match the v17 files already on the OPPO, and the Hugging Face URLs answer 200 with this size and etag.
+How to change it again: README §5.
+
+### Download checked on the OPPO (19 Dec 2026)
+
+- **From the Mac:** the Hugging Face URL answers 200, 508,447,872 bytes, etag = the manifest's sha256. The file
+  downloaded from it hashes to `003d464c…ba774450`.
+- **On the phone:** the phone's DNS was down that night (no name resolved, though 8.8.8.8 answered).
+  - The app said "इंटरनेट नहीं मिल रहा…" and kept what it had. That is correct.
+  - To still run the app's own downloader, the same v17 files were served from the Mac through `adb reverse`, using the debug-only developer manifest.
+  - The download finished, both checksums passed, the files landed in `no_backup/model_dl`, and the model loaded.
+- **Questions on the downloaded v17:**
+  - "What is photosynthesis?" was answered from the knowledge pack.
+  - "A shop has 45 mangoes. It sells 18. How many are left?" got **"45 / 18 = 2.5"**. Wrong: it should be 45 − 18 = 27.
+  - "Tell me a short story about a brave girl in a village" got a story that does not hang together.
+  - Both were marked "Not sure · model's guess". For the PC: v17's word-problem operation choice and its free writing need work.
+- Screenshots: `docs/review/screens/model_v17/`.

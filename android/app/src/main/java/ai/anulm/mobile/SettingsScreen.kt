@@ -87,8 +87,8 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
             SectionTitle(tr(lang, "Effects", "चमक-दमक"))
             Choice(listOf(Lite.AUTO to tr(lang, "📱 Auto", "📱 अपने-आप"), Lite.OFF to tr(lang, "✨ Full", "✨ पूरी"),
                 Lite.ON to tr(lang, "🍃 Lite", "🍃 हल्की")), p.effects) { save(kid.profile.copy(effects = it, name = name)) }
-            val en = tr(lang, "Lite: no moving pictures or shadows, for slow phones. Auto picks it on phones under 3 GB.",
-                "हल्की: चलती तस्वीरें और परछाईं बंद, धीमे फ़ोन के लिए। अपने-आप 3 GB से कम वाले फ़ोन पर इसे चुनता है।")
+            val en = tr(lang, "Lite: no moving pictures or shadows, for slow phones. Auto picks it on a slow phone.",
+                "हल्की: चलती तस्वीरें और परछाईं बंद, धीमे फ़ोन के लिए। धीमे फ़ोन पर यह अपने-आप चुना जाता है।")
             Text(en, style = MaterialTheme.typography.bodySmall.fit(en), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
 
             SectionTitle(tr(lang, "Read answers aloud", "जवाब बोलकर सुनाओ"))
@@ -100,7 +100,7 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
                 LearnStyle.STEPS to tr(lang, "🪜 Steps", "🪜 कदम-कदम")), p.learnStyle) { save(kid.profile.copy(learnStyle = it, name = name)) }
 
             SectionTitle(tr(lang, "Voice speed", "आवाज़ की रफ़्तार"))
-            Choice(listOf(Profile.SPEED_SLOW to tr(lang, "🐢 Slow", "🐢 धीमी"), Profile.SPEED_NORMAL to tr(lang, "Normal", "सामान्य"),
+            Choice(listOf(Profile.SPEED_SLOW to tr(lang, "🐢 Slow", "🐢 धीमी"), Profile.SPEED_NORMAL to tr(lang, "🚶 Normal", "🚶 सामान्य"),
                 Profile.SPEED_FAST to tr(lang, "🐇 Fast", "🐇 तेज़")), p.speed()) { sp ->
                 save(kid.profile.copy(voiceSpeed = sp, name = name))
                 // a sample at the new speed, so the child hears the difference at once

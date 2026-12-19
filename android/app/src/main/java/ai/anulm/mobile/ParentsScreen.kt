@@ -201,7 +201,7 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
         // ---------------------------------------------------------------- words
         if (wordStars.isNotEmpty()) {
             SectionTitle(tr(lang, "English words", "अंग्रेज़ी शब्द"))
-            for ((t, s) in wordStars) Line("${t.emoji} ${if (hi) t.titleHi else t.title}  " + "⭐".repeat(s), null, 0xFFE65100, lang,
+            for ((t, s) in wordStars) Line("${t.emoji} ${if (hi) t.titleHi else t.title}  " + "⭐".repeat(s).ifEmpty { "–" }, null, 0xFFE65100, lang,
                 onDelete = { kid.words.reset(t.id); kid.skills.forget("words:${t.id}"); ver++ })
         }
 

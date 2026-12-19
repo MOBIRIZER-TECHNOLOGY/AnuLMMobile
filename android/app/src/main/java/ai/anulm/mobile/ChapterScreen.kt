@@ -164,7 +164,7 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
                     Column(Modifier.weight(1f)) {
                         val a = tr(lang, if (p.stars == 1) "⭐ 1 star" else "⭐ ${p.stars} stars", if (p.stars == 1) "⭐ 1 सितारा" else "⭐ ${p.stars} सितारे")
                         Text(a, style = MaterialTheme.typography.titleMedium.fit(a), fontWeight = FontWeight.Bold)
-                        val b = if (p.bestPracticePct >= 0) tr(lang, "Best practice: ${p.bestPracticePct}%", "सबसे अच्छा अभ्यास: ${p.bestPracticePct}%")
+                        val b = if (p.bestPracticePct >= 0) tr(lang, "Best practice score: ${p.bestPracticePct}%", "सबसे अच्छा अभ्यास: ${p.bestPracticePct}%")
                                 else tr(lang, "No practice yet", "अभी अभ्यास नहीं किया")
                         Text(b, style = MaterialTheme.typography.bodyMedium.fit(b), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         val c = KidProgressMath.cheer(f, lang)

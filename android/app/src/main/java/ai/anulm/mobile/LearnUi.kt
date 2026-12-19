@@ -61,12 +61,12 @@ internal object LS {
     val learn = L("Learn", "सीखो")
     val practice = L("Practice", "अभ्यास")
     val checkAnswers = L("Check my answers", "मेरे उत्तर जाँचो")
-    val step = L("Step %d of %d", "चरण %d / %d")
+    val step = L("Step %d of %d", "कदम %d / %d")   // "कदम", as on the chapter screen
     val listen = L("Read it to me", "पढ़कर सुनाओ")
     val yourAnswer = L("Type your answer…", "अपना उत्तर लिखो…")
     val orSay = L("Tap an answer, or type or say it", "किसी उत्तर पर टैप करो, या लिखो या बोलो")
     val say = L("Say the answer", "उत्तर बोलो")
-    val listening = L("Listening… stop when done", "सुन रहा है… बोलकर रुको")
+    val listening = L("Listening… stop when done", "सुन रहा हूँ… बोलकर रुक जाओ")
     val heard = L("I heard: ", "मैंने सुना: ")
     val next = L("Next", "आगे")
     val finish = L("See my stars", "मेरे सितारे देखो")
@@ -75,7 +75,7 @@ internal object LS {
     val noSteps = L("No lessons for this chapter yet.", "इस अध्याय के पाठ अभी नहीं हैं।")
     val loading = L("Getting ready…", "तैयारी हो रही है…")
     val submit = L("Check my answers", "मेरे उत्तर जाँचो")
-    val answered = L("%d of %d answered", "%d / %d के उत्तर दिए")
+    val answered = L("%d of %d answered", "%2\$d में से %1\$d के उत्तर दिए")
     val total = L("Total: %d / %d", "कुल: %d / %d")
     val rightAns = L("Right answer: ", "सही उत्तर: ")
     val marks = L("%d mark", "%d अंक")
@@ -234,7 +234,7 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String, onScene: (() -
                         if (onScene != null) TextButton(onClick = { vm.speaker.stop(); onScene() }, contentPadding = PaddingValues(horizontal = 8.dp)) {
                             Icon(Icons.Rounded.Movie, null, Modifier.size(20.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(if (lang == "hi") "चलती तस्वीर" else "See it move")
+                            Text(if (lang == "hi") "चलती तस्वीर" else "Moving pictures")
                         }
                     }
                 }
