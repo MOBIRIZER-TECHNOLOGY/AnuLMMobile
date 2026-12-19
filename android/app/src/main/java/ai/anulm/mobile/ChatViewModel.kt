@@ -1,5 +1,6 @@
 package ai.anulm.mobile
 
+import ai.anulm.sdk.ChildSafety
 import ai.anulm.sdk.Mel
 import ai.anulm.study.DeviceEvents
 import ai.anulm.study.EventKey
@@ -555,8 +556,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     fun ask(raw: String) {
         val q = raw.trim()
-        val a = assistant ?: return
         if (q.isEmpty() || busy) return
+        // ChildSafety first, in every mode and before the model is even needed
+        if (safetyCard(q, voiceTurn)) { voiceTurn = false; return }
+        val a = assistant ?: return
         speakTarget = null; talk = null   // a typed question ends spoken-English practice
         busy = true
         stopFlag.set(false)
@@ -1345,8 +1348,17 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     fun look(bitmap: android.graphics.Bitmap, question: String) {
         val a = assistant ?: return
         if (busy || !a.engine.multimodal) return
-        busy = true
         val q = question.trim()
+        // the photo's question is checked like a typed one (hand-over 2); KidSafety covers the phone numbers and the rest
+        if (safetyCard(q, false, bitmap)) return
+        KidSafety.check(q, hi = q.any { it in 'ऀ'..'ॿ' } || Roman.isHinglish(q))?.let { stop ->
+            messages.add(Msg(nextId++, user = true, text = KidSafety.mask(q), image = bitmap))
+            val sl = if (stop.reply.any { it in 'ऀ'..'ॿ' }) "hi" else "en"
+            messages.add(Msg(nextId++, user = false, text = stop.reply, answer = Assistant.Answer(Assistant.Kind.NOTE, sl, stop.reply)))
+            events.log(EventType.SAFETY, EventKey.WHERE to stop.kind.name.lowercase())
+            return
+        }
+        busy = true
         messages.add(Msg(nextId++, user = true, text = q, image = bitmap))
         val id = nextId++
         messages.add(Msg(id, user = false, text = "", pending = true))
@@ -1708,6 +1720,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     fun learnAnswer(text: String) {
         val l = lesson ?: return
         if (!l.waiting) return
+        // a child's typed or spoken answer is checked too (hand-over 2's request): the card is shown, nothing is graded
+        safety(text)?.let { card -> voiceNote = card.title + "\n" + card.text; noteFix = null
+            speaker.speak(GUIDE_SPEECH, if (card.lang == "en") card.text else card.textHi, if (card.lang == "en") "en" else "hi"); return }
         val n = l.answer(text)
         lesson = n
         val f = n.feedback ?: return
@@ -1725,6 +1740,31 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             diary(n.packId, n.chapterNo) { pe, ph, c, ce, chh -> memory.learned(pe, ph, c, ce, chh, finished, n.steps.size, n.stars) }
             keepLesson(if (finished == n.steps.size) null else n)
         }
+    }
+
+    /** Child-safety rules from the SDK (hand-over 2): self-harm, abuse, violence, bullying, weapons, sexual content.
+     *  Needs no model. Null only if the asset cannot be read, which a unit test guards against. */
+    private val childSafety: ChildSafety? by lazy {
+        runCatching { ChildSafety(getApplication<Application>().assets.open(ChildSafety.ASSET).bufferedReader().use { it.readText() }) }.getOrNull()
+    }
+
+    /** The card for [text], or null. Logged on device only (the card's id, never the text). */
+    fun safety(text: String): ChildSafety.Card? =
+        childSafety?.check(text)?.also { events.log(EventType.SAFETY, EventKey.WHERE to it.id) }
+
+    /** Shows the fixed card for an unsafe message in the chat and returns true; the message never reaches the planner,
+     *  the packs or the model. Shown as written; read aloud in Devanagari when the card is Hindi or Hinglish. */
+    private fun safetyCard(q: String, byVoice: Boolean, image: android.graphics.Bitmap? = null): Boolean {
+        val card = safety(q) ?: return false
+        speakTarget = null; talk = null; speaker.stop()
+        messages.add(Msg(nextId++, user = true, text = KidSafety.mask(q), image = image))
+        val sid = nextId++
+        val shown = card.title + "\n\n" + card.text
+        val sl = if (card.lang == "en") "en" else "hi"
+        messages.add(Msg(sid, user = false, text = shown, answer = Assistant.Answer(Assistant.Kind.NOTE, sl, shown)))
+        if (byVoice || readAloud) speaker.speak(sid, if (card.lang == "en") card.text else card.textHi, sl)
+        persist()
+        return true
     }
 
     fun learnNext() {

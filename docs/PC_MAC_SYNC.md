@@ -99,3 +99,19 @@ Request: `learnAnswer()` grades what a child types in a lesson and shows no card
 on the PC (`mobile/knowledge/build_child_safety.py` in AnuLM), so the phone and the server stay the same.
 
 Test: `./gradlew :anulm-sdk:testDebugUnitTest --tests '*ChildSafetyTest*'` (2 tests, 548 messages).
+
+### Hand-over 2 applied on the Mac (19 Dec 2026, mac/full-app-study)
+
+All 4 places, plus the request and two more places a child types:
+
+1. `ChatViewModel.childSafety`: made lazily from the SDK asset (no model needed); `safety(text)` logs `SAFETY` with the card id only, on the phone.
+2. `ask()`: `ChildSafety` runs first, in every mode, before the assistant is even needed; then `KidSafety` as before (study mode).
+   The card shows `title` + `text` as a note (so helplines get dial buttons) and is read aloud from `textHi` unless the card is English.
+3. `look()`: the photo's question is checked by `ChildSafety`, then `KidSafety` (which was not called there before).
+4. `Ui.kt HELPLINES`: `112, 14416, 1098` first.
+- Request done: `learnAnswer()` checks the child's answer; on a card nothing is graded, the card is shown as the lesson's note and read aloud.
+- Also checked: मेरी किताबें's **Ask** box and the **Viva** answer (typed or spoken) show the card instead of searching or grading.
+- Test: `ChildSafetyWiringTest` (app, 4 tests, reads the SDK asset). Phone check: typing "they call me fat" into a book's Ask shows
+  the bullying card and अनु reads it (docs/review/screens/safety/). Note for the wording review: "someone at school is bullying
+  meaning" (the keyboard's autocorrect of "me") gets no card, because a word-meaning question is let through on purpose.
+- Wording unchanged on the Mac; the draft still needs the child-protection review before children use it.

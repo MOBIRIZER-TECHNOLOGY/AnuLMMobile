@@ -1,5 +1,7 @@
 package ai.anulm.mobile
 
+import ai.anulm.sdk.ChildSafety
+
 import android.app.Application
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -302,7 +304,7 @@ fun BookScreen(vm: ChatViewModel, kid: KidViewModel, id: String) {
                     BookTool.SUMMARY -> SummaryPart(pages, bookLang, lang)
                     BookTool.QUIZ -> QuizPart(pages, terms, lang)
                     BookTool.VIVA -> VivaPart(vm, pages, terms, bookLang, lang)
-                    BookTool.ASK -> AskPart(pages, bookLang, lang)
+                    BookTool.ASK -> AskPart(vm, pages, bookLang, lang)
                     BookTool.PAGES -> PagesPart(pages, lang)
                     null -> {}
                 }
@@ -409,6 +411,7 @@ private fun VivaPart(vm: ChatViewModel, pages: List<BookPage>, terms: List<Strin
     var k by remember(qs) { mutableIntStateOf(0) }
     var answer by remember(qs, k) { mutableStateOf("") }
     var judged by remember(qs, k) { mutableStateOf<BookStudy.Judged?>(null) }
+    var safe by remember(qs, k) { mutableStateOf<ChildSafety.Card?>(null) }
     val sp = LocalReplay.current
     val ctx = LocalContext.current
     val c = MaterialTheme.colorScheme
@@ -437,15 +440,16 @@ private fun VivaPart(vm: ChatViewModel, pages: List<BookPage>, terms: List<Strin
             OutlinedTextField(answer, { answer = it }, Modifier.weight(1f), placeholder = { Text(tr(lang, "Say or type your answer", "उत्तर बोलो या लिखो")) }, enabled = judged == null)
             IconButton({
                 if (vm.listening) vm.stopListening()
-                else if (!vm.listenTo(bookLang) { t -> answer = t; judged = BookStudy.judge(t, q.expected) })
+                else if (!vm.listenTo(bookLang) { t -> answer = t; safe = vm.safety(t); if (safe == null) judged = BookStudy.judge(t, q.expected) })
                     android.widget.Toast.makeText(ctx, tr(lang, "The microphone needs Anu's brain: open Ask once to load it.", "बोलने के लिए पहले 'पूछो' एक बार खोलो।"), android.widget.Toast.LENGTH_LONG).show()
             }, Modifier.size(56.dp), enabled = judged == null) {
                 Icon(Icons.Rounded.Mic, if (vm.listening) tr(lang, "Stop", "रोको") else tr(lang, "Speak the answer", "उत्तर बोलो"), tint = if (vm.listening) Color(0xFF2E7D32) else c.primary)
             }
-            IconButton({ if (answer.isNotBlank()) judged = BookStudy.judge(answer, q.expected) }, Modifier.size(56.dp), enabled = judged == null && answer.isNotBlank()) {
+            IconButton({ if (answer.isNotBlank()) { safe = vm.safety(answer); if (safe == null) judged = BookStudy.judge(answer, q.expected) } }, Modifier.size(56.dp), enabled = judged == null && answer.isNotBlank()) {
                 Icon(Icons.AutoMirrored.Rounded.Send, tr(lang, "Check", "जाँचो"))
             }
         }
+        safe?.let { SafetyNote(it) }
         judged?.let { j ->
             Spacer(Modifier.height(10.dp))
             val (t, col) = when (j.verdict) {
@@ -468,17 +472,19 @@ private fun VivaPart(vm: ChatViewModel, pages: List<BookPage>, terms: List<Strin
 }
 
 @Composable
-private fun AskPart(pages: List<BookPage>, bookLang: String, lang: String) {
+private fun AskPart(vm: ChatViewModel, pages: List<BookPage>, bookLang: String, lang: String) {
     var q by remember { mutableStateOf("") }
+    var safe by remember { mutableStateOf<ChildSafety.Card?>(null) }
     var hits by remember { mutableStateOf<List<BookStudy.Line>?>(null) }
     val sp = LocalReplay.current
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(q, { q = it }, Modifier.weight(1f), placeholder = { Text(tr(lang, "Ask about this part", "इस भाग के बारे में पूछो")) })
-            IconButton({ hits = BookStudy.ask(q, pages); hits?.firstOrNull()?.let { sp?.speak(SCREEN_SPEECH, it.text, bookLang) } }, Modifier.size(56.dp), enabled = q.isNotBlank()) {
+            IconButton({ safe = vm.safety(q); hits = if (safe != null) null else BookStudy.ask(q, pages); hits?.firstOrNull()?.let { sp?.speak(SCREEN_SPEECH, it.text, bookLang) } }, Modifier.size(56.dp), enabled = q.isNotBlank()) {
                 Icon(Icons.AutoMirrored.Rounded.Send, tr(lang, "Ask", "पूछो"))
             }
         }
+        safe?.let { SafetyNote(it) }
         hits?.let { h ->
             Spacer(Modifier.height(10.dp))
             if (h.isEmpty()) Text(tr(lang, "I could not find this in your book's pages. Ask in other words, or ask in the chat.",
@@ -505,6 +511,21 @@ private fun PagesPart(pages: List<BookPage>, lang: String) {
                     Text(p.text.take(1200), style = MaterialTheme.typography.bodySmall.fit(p.text))
                 }
             }
+        }
+    }
+}
+
+/** The fixed child-safety card (SDK ChildSafety, hand-over 2) for something a child typed or said here: shown as
+ *  written and read aloud in Devanagari for a Hindi or Hinglish card. Nothing is graded or searched. */
+@Composable
+private fun SafetyNote(card: ChildSafety.Card) {
+    val sp = LocalReplay.current
+    LaunchedEffect(card) { sp?.speak(ANU_SPEECH, if (card.lang == "en") card.text else card.textHi, if (card.lang == "en") "en" else "hi") }
+    androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
+        Column(Modifier.padding(14.dp)) {
+            Text(card.title, style = MaterialTheme.typography.titleMedium.fit(card.title), fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(4.dp))
+            Text(card.text, style = MaterialTheme.typography.bodyLarge.fit(card.text))
         }
     }
 }
