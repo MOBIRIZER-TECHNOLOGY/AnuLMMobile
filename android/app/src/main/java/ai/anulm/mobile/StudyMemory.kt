@@ -182,6 +182,10 @@ class StudyMemory(val store: MemoryStore, private val now: () -> Long = { System
         return facts to diary
     }
 
+    /** The lessons and practice since [fromMs] (not chats), one line each, for the diary page's "today's study". */
+    fun studiedSince(fromMs: Long, hi: Boolean): List<String> =
+        store.all(MemoryStore.Kind.EPISODE).filter { it.at >= fromMs && it.tags["type"] != "chat" }.map { line(it, hi, null) }
+
     private fun sameQuestion(t: String) = Agent.fold(t).filter { it.isLetterOrDigit() }
 
     /** Deletes one saved line; returns it, so the screen can put it back ("undo"). */

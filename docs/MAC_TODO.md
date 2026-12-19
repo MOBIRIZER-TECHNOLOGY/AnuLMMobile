@@ -48,6 +48,7 @@ no model or AAR in the repo; handoffs go in docs/PC_MAC_SYNC.md with a version, 
 | v17 offline download switch | 1 | done, tested on the OPPO (b511622) |
 | 118 remaining UI issues | 1 | **now**: 230 of 232 fixed (batch 23); the two left are not app code (A21 content in the PC packs, A33 by design); child-safety hand-over 2 applied (ebfc70a), all 19 high fixed |
 | 8" and 10" tablet layouts | 3 (asked first) | done 19 Dec: `Adaptive.kt` (width classes 600/840 dp), tabs down the side from 840 dp, content centred at 760 dp (reading) or 960 dp (hubs), grids grow 1.5×/2× without a lone last tile, home in two columns on a wide screen, scene player kept to the screen height. Checked on two emulators (AnuLM_Tab8 1200×1920 @280 dpi = 686 dp, AnuLM_Tab10 @240 dpi = 800 dp), both ways up, and the phone unchanged: `docs/review/screens/tablet/` |
+| Child's goals and daily diary | 3 (asked first) | done 19 Dec: **मेरे लक्ष्य** (`Goals.kt`, `GoalsScreen.kt`): the child picks a daily goal of 10, 20 or 30 minutes (none until picked), today's bar and a 7-day strip; only active time on study screens counts (lessons, practice, a word topic, scene, reading, chat, level check), not after 2 minutes without a touch or Anu talking or listening; up to 3 own goals ("by Sunday", "by month end" or no date) with tick, delete and undo; one confetti a day when the goal is met; no countdowns, no "you missed it". **मेरी डायरी** (`Diary.kt`, `DiaryScreen.kt`): one page a day (how it felt: 5 faces; what I learned; what was hard; tomorrow), sentence starters that put the cursor after them, today's study shown above for something to write; only today's page can change, older pages can be read and deleted. The diary stays on the phone and is the child's own: the grown-ups' page shows only "written on N of the last 7 days", with the daily goal, this week's minutes and the open goals. Home: a 🎯 chip (pick a goal / 3/10 min / done) and, after study, a 📔 "write today's diary" chip until the page is written; both are rows on the मेरा tab too. The grown-ups' "clear everything" also clears both. 11 unit tests (`GoalsDiaryTest`); screens in `docs/review/screens/goals/` |
 | Class symbols (Class 1 बस्ता, Class 5 साइकिल, Class 10 बड़ा विद्यार्थी…) | 1 | done (7c80516): 🎒 🖍️ 🪁 🌻 🚲 🧭 🔬 🧩 🚀 🧑‍🎓 🧬 🎓, also on home's class pill |
 | Splash | 1 | next (splash pill fixed in batch 5; review against the plan) |
 | अनु avatar v1: talking mouth, glow, listening ring, side dock, home greeting | 2 | built early (19011dc), before the plan arrived; stays, no more work until Phase 2 |
@@ -136,7 +137,8 @@ money and pushes to `main` still wait for his yes; pushing `mac/full-app-study` 
 
 - Copy check with a real child's handwriting and the camera; reading meter with a child at the phone's mic.
 - NIPUN Bharat targets (45 / 60 words a minute) to be checked against the official document.
-- Daily goal: which default (minutes or lessons) and whether the child picks it.
+- Daily goal (decided on the Mac, 19 Dec, for Pawan to overrule): minutes, not lessons (a lesson's steps vary in length); the child
+  picks 10/20/30, and there is no goal until they do. The diary is private to the child; the grown-ups see only how many days.
 - Any new Gradle dependency (screenshot tests, Rive/Lottie) or permission; Rive vs Lottie needs designer files.
 - Merging `mac/full-app-study` to `main`, any upload, release or deploy.
 

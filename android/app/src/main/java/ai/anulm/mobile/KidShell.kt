@@ -44,6 +44,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -81,10 +82,26 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
     val actions = remember(vm, kid) { KidActions(vm, kid) { pending = it } }
     // a screen read aloud by "फिर सुनाओ" stops when the child goes to another screen
     LaunchedEffect(nav.top) { if (vm.speaker.speaking == SCREEN_SPEECH) vm.speaker.stop() }
+    // The daily goal's minutes (Goals.kt): on a study screen, with the app in front, while the child touched the
+    // screen in the last two minutes or अनु is speaking or listening; a phone left lying on a lesson does not count.
+    var touched by remember { mutableStateOf(System.currentTimeMillis()) }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    val front by lifecycle.currentStateFlow.collectAsState()
+    val counting = Goals.counts(nav.top) && !kid.devChat && front.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+    LaunchedEffect(counting) {
+        while (counting) {
+            kotlinx.coroutines.delay(STUDY_TICK_S * 1000L)
+            val active = System.currentTimeMillis() - touched < IDLE_MS || vm.speaker.speaking != null || vm.listening || vm.busy
+            if (active) kid.studySeconds(STUDY_TICK_S)
+        }
+    }
     // A Surface, so every text gets the theme's colour on the dark theme too (not black on dark).
     val goHome: (() -> Unit)? = if (NavState.depth(nav.top) >= 2 && !kid.devChat) { { vm.speaker.stop(); kid.go(Route.Home) } } else null
     androidx.compose.runtime.CompositionLocalProvider(LocalReplay provides vm.speaker, LocalGoHome provides goHome) {
-    androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    androidx.compose.material3.Surface(Modifier.fillMaxSize().pointerInput(Unit) {
+        // every touch, seen before the screens get it and not used up (the study clock above)
+        awaitPointerEventScope { while (true) { awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial); touched = System.currentTimeMillis() } }
+    }, color = MaterialTheme.colorScheme.background) {
     // tablets: the window's width class for the screens below; on a wide window the tabs go down the side
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
     val wide = WidthClass.of(maxWidth)
@@ -117,6 +134,8 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
                 Route.Reading -> ReadingScreen(vm, kid)
                 Route.English -> EnglishScreen(vm, kid)
                 Route.Todo -> TodoScreen(vm, kid)
+                Route.MyGoals -> GoalsScreen(vm, kid)
+                Route.MyDiary -> DiaryScreen(vm, kid)
                 Route.LevelCheck -> LevelCheckScreen(vm, kid, actions)
                 is Route.Words -> if (r.topic == null) WordTopicsScreen(vm, kid) else WordQuizScreen(vm, kid, r.topic)
                 Route.Chat -> ChatPlace(vm, kid)
@@ -254,3 +273,7 @@ private fun NeedsPack(vm: ChatViewModel, kid: KidViewModel, packId: String, cont
         }
     }
 }
+
+/** The study clock's step, and how long without a touch before it stops counting. */
+private const val STUDY_TICK_S = 10
+private const val IDLE_MS = 120_000L

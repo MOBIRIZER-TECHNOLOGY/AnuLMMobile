@@ -69,6 +69,15 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
     LaunchedEffect(kid.welcome) { if (kid.welcome) { party.fire(CelebrateKind.CONFETTI); kid.welcome = false } }
     var pickClass by remember { mutableStateOf(false) }
     if (pickClass) ClassSheet(lang, kid) { pickClass = false }
+    // the daily goal reached: one cheer when the child is back home, once a day (Goals.kt)
+    val mins = kid.todayMinutes()
+    val reached = kid.dailyGoal > 0 && mins >= kid.dailyGoal
+    LaunchedEffect(reached) {
+        val d = java.time.LocalDate.now().toEpochDay()
+        if (reached && kid.goals.cheered != d) { kid.goals.cheered = d; party.fire(CelebrateKind.CONFETTI) }
+    }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val wroteToday = remember(kid.nav) { DiaryStore(ctx.filesDir).all().any { it.day == java.time.LocalDate.now().toEpochDay() } }
 
     Box(Modifier.fillMaxSize()) {
         // Tablets (Adaptive.kt): on a wide screen the sections sit side by side, so today's lesson is on the first
@@ -122,6 +131,14 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     onClick = { kid.go(Route.Progress()) })
                 StatChip("⭐", tr(lang, if (stars == 1) "1 star" else "$stars stars", if (stars == 1) "1 सितारा" else "$stars सितारे"), soft(0xFFFFB627), onSoft(0xFFB37800), onClick = { kid.go(Route.Progress()) })
                 // no third "मेरी प्रगति" chip: both chips open it already, and in English it wrapped to a row of its own
+                // the daily goal (Goals.kt): pick one, or today's minutes against it
+                val goal = kid.dailyGoal
+                val goalText = when { goal == 0 -> tr(lang, "Set a goal", "लक्ष्य चुनो"); mins >= goal -> tr(lang, "Goal done!", "लक्ष्य पूरा!")
+                    else -> tr(lang, "$mins/$goal min", "$mins/$goal मिनट") }
+                StatChip("🎯", goalText, soft(GOAL_TONE), onSoft(GOAL_TONE), onClick = { kid.go(Route.MyGoals) })
+                // after some study, an invitation to write the day's page (once it is written, the chip goes)
+                if (!wroteToday && (mins > 0 || java.time.LocalDate.now() in kid.days))
+                    StatChip("📔", tr(lang, "Write today's diary", "आज की डायरी लिखो"), soft(DIARY_TONE), onSoft(DIARY_TONE), onClick = { kid.go(Route.MyDiary) })
             }
         }
         val toolsBlock: @Composable () -> Unit = {

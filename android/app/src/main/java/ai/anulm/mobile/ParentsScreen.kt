@@ -199,6 +199,29 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
             Line(lines, "⏱️", 0xFF00897B, lang, onEdit = { kid.go(Route.Reading) }, onDelete = { kid.readingCleared() })
         }
 
+        // ---------------------------------------------------------------- goals and diary (Goals.kt, Diary.kt)
+        SectionTitle(tr(lang, "Goals and diary", "लक्ष्य और डायरी"))
+        run {
+            val today = java.time.LocalDate.now().toEpochDay()
+            val goal = kid.dailyGoal
+            val week = Goals.lastDays(kid.studyTime, today)
+            val weekMin = week.sumOf { it.second }
+            val met = if (goal > 0) week.count { it.second >= goal } else 0
+            val own = kid.goals.own()
+            val open = Goals.view(own).filter { !it.done }
+            val written = remember(ver) { Diary.daysWritten(DiaryStore(ctx.filesDir).all(), today) }
+            val lines = listOfNotNull(
+                if (goal > 0) tr(lang, "Daily goal: $goal minutes. This week: $weekMin minutes, the goal met on $met ${if (met == 1) "day" else "days"}.",
+                    "रोज़ का लक्ष्य: $goal मिनट। इस हफ़्ते: $weekMin मिनट, $met दिन लक्ष्य पूरा।")
+                else tr(lang, "No daily goal yet. This week: $weekMin minutes of study.", "अभी रोज़ का लक्ष्य नहीं चुना। इस हफ़्ते: $weekMin मिनट पढ़ाई।"),
+                if (own.isEmpty()) null else tr(lang, "Own goals: ", "अपने लक्ष्य: ") + (open.joinToString("; ") { it.text }.ifEmpty { "–" }) +
+                    tr(lang, " (${own.size - open.size} done)", " (${own.size - open.size} पूरे)"),
+                // the diary's words are the child's: only how often it is written
+                tr(lang, "Diary: written on $written of the last 7 days (what it says is the child's own and is not shown here).",
+                    "डायरी: पिछले 7 में से $written दिन लिखी (उसमें क्या लिखा है, वह बच्चे का अपना है, यहाँ नहीं दिखता)।"))
+            InfoCard(lines.joinToString("\n"), tr(lang, "See", "देखो")) { kid.go(Route.MyGoals) }
+        }
+
         // ---------------------------------------------------------------- words
         if (wordStars.isNotEmpty()) {
             SectionTitle(tr(lang, "English words", "अंग्रेज़ी शब्द"))
@@ -222,7 +245,7 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
 
         Spacer(Modifier.height(18.dp))
         BigButton("🗑️", tr(lang, "Clear what the app knows", "ऐप की जानकारी मिटाओ"), { askAll = true }, bg = soft(0xFFE53935), fg = onSoft(0xFFE53935),
-            sub = tr(lang, "Notes, plan, level, skills, diary. Name, class and downloads stay.", "नोट, प्लान, स्तर, कौशल, डायरी। नाम, कक्षा और डाउनलोड बने रहेंगे।"))
+            sub = tr(lang, "Notes, plan, level, skills, goals, diaries. Name, class and downloads stay.", "नोट, प्लान, स्तर, कौशल, लक्ष्य, डायरी। नाम, कक्षा और डाउनलोड बने रहेंगे।"))
         Spacer(Modifier.height(24.dp))
         Spacer(Modifier.navigationBarsPadding())
     }
@@ -232,11 +255,12 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
     }, onCancel = { adding = false; editing = null })
     if (askAll) AlertDialog(onDismissRequest = { askAll = false },
         title = { Text(tr(lang, "Clear everything the app knows?", "ऐप की सारी जानकारी मिटा दें?")) },
-        text = { Text(tr(lang, "Notes, what the child told, the plan, the maths level, the skill map, word stars, reading speeds and the study diary are deleted from this phone. This can't be undone.",
-            "नोट, बच्चे की बताई बातें, प्लान, गणित का स्तर, कौशल, शब्दों के सितारे, पढ़ने की रफ़्तार और पढ़ाई की डायरी इस फ़ोन से मिट जाएँगे। यह वापस नहीं आएगा।")) },
+        text = { Text(tr(lang, "Notes, what the child told, the plan, the maths level, the skill map, word stars, reading speeds, the goals and study minutes, the child's own diary and the study diary are deleted from this phone. This can't be undone.",
+            "नोट, बच्चे की बताई बातें, प्लान, गणित का स्तर, कौशल, शब्दों के सितारे, पढ़ने की रफ़्तार, लक्ष्य और पढ़ाई के मिनट, बच्चे की अपनी डायरी और पढ़ाई की डायरी इस फ़ोन से मिट जाएँगे। यह वापस नहीं आएगा।")) },
         confirmButton = { TextButton(onClick = {
             askAll = false
-            vm.forgetAllMemory(everything = true); kid.planCleared(); kid.skills.forget(null); kid.reviews.forget(null); kid.clearLevel(); topics.forEach { kid.words.reset(it.id) }; kid.readingCleared(); ver++
+            vm.forgetAllMemory(everything = true); kid.planCleared(); kid.skills.forget(null); kid.reviews.forget(null); kid.clearLevel(); topics.forEach { kid.words.reset(it.id) }; kid.readingCleared()
+            kid.goalsCleared(); DiaryStore(ctx.filesDir).clear(); ver++
         }) { Text(tr(lang, "Delete", "मिटाओ"), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) } },
         dismissButton = { TextButton(onClick = { askAll = false }) { Text(tr(lang, "Keep", "रहने दो")) } })
 }

@@ -40,6 +40,10 @@ sealed interface Route {
     data class Words(val topic: String? = null) : Route
     /** "मेरे काम": to-do lists on the phone (TodoScreen.kt). */
     data object Todo : Route
+    /** "मेरे लक्ष्य": the daily goal in minutes and the child's own goals (Goals.kt, GoalsScreen.kt). */
+    data object MyGoals : Route
+    /** "मेरी डायरी": one page a day the child writes (Diary.kt, DiaryScreen.kt). */
+    data object MyDiary : Route
     /** The chat screen (free questions, page scan, copy check, voice tutor, a subject's or chapter's chat). */
     data object Chat : Route
     data class Learn(val packId: String, val no: Int) : Route
@@ -107,6 +111,8 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
                 "parents" -> Route.Parents
                 "english" -> Route.English
                 "todo" -> Route.Todo
+                "goals" -> Route.MyGoals
+                "diary" -> Route.MyDiary
                 "words" -> Route.Words(p.getOrNull(1))
                 "level" -> Route.LevelCheck
                 "reading" -> Route.Reading
@@ -136,6 +142,8 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
             Route.Parents -> "parents"
             Route.English -> "english"
             Route.Todo -> "todo"
+            Route.MyGoals -> "goals"
+            Route.MyDiary -> "diary"
             is Route.Words -> if (r.topic == null) "words" else "words:${r.topic}"
             Route.LevelCheck -> "level"
             Route.Reading -> "reading"
@@ -160,7 +168,8 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
         /** Depth for the slide direction: deeper screens come in from the right. */
         fun depth(r: Route): Int = when (r) {
             Route.Onboarding, Route.Home, Route.Check, Route.Me -> 0
-            is Route.Subject, is Route.Progress, Route.Settings, Route.Chat, Route.English, Route.Todo, Route.Books -> 1
+            is Route.Subject, is Route.Progress, Route.Settings, Route.Chat, Route.English, Route.Todo, Route.Books,
+                Route.MyGoals, Route.MyDiary -> 1
             is Route.Chapter, Route.Memory, Route.Parents, is Route.Book -> 2
             is Route.Words -> if (r.topic == null) 2 else 3
             Route.LevelCheck, Route.Reading -> 2
@@ -283,6 +292,17 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
     fun planCleared() { store.kv.putString(StudyPlan.KEY, null); TodayPlan.replan(store.kv) }
 
     fun readingCleared() { reading.clear(); readingVersion++ }
+
+    /** The child's goals and study minutes (Goals.kt); [studyTime] is re-read after each tick so home's chip moves. */
+    val goals = GoalStore(store.kv)
+    var dailyGoal by mutableStateOf(goals.daily); private set
+    var studyTime by mutableStateOf(goals.time()); private set
+    fun pickDailyGoal(minutes: Int) { goals.daily = minutes; dailyGoal = minutes }
+    /** [secs] more of study today (KidShell's clock, on study screens only). */
+    fun studySeconds(secs: Int) { studyTime = goals.addSeconds(java.time.LocalDate.now().toEpochDay(), secs) }
+    fun todayMinutes(): Int = Goals.minutes(studyTime, java.time.LocalDate.now().toEpochDay())
+    /** The parents' "clear what the app knows". */
+    fun goalsCleared() { goals.clear(); dailyGoal = 0; studyTime = emptyMap() }
     fun wordsOpened(topic: String) = events.log(EventType.LESSON_OPENED, EventKey.LESSON_ID to "words:$topic")
     fun wordsFinished(topic: String, stars: Int) {
         words.finished(topic, stars)

@@ -1,5 +1,7 @@
 package ai.anulm.mobile
 
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -112,6 +114,15 @@ fun MeScreen(vm: ChatViewModel, kid: KidViewModel) {
                 Spacer(Modifier.height(10.dp))
                 HubRow(Icons.Rounded.Checklist, tr(lang, "My tasks", "मेरे काम"), tr(lang, "Homework and reminders", "गृहकार्य और याद दिलाना"),
                     0xFF00A884, Modifier.enter(2)) { kid.go(Route.Todo) }
+                Spacer(Modifier.height(10.dp))
+                // the child's goals and diary (Goals.kt, Diary.kt), next to the tasks
+                HubRow(Icons.Rounded.Flag, tr(lang, "My goals", "मेरे लक्ष्य"),
+                    if (kid.dailyGoal > 0) tr(lang, "${kid.todayMinutes()} of ${kid.dailyGoal} minutes today", "आज ${kid.dailyGoal} में से ${kid.todayMinutes()} मिनट")
+                    else tr(lang, "How long each day, and goals of your own", "रोज़ कितनी देर, और अपने लक्ष्य"),
+                    GOAL_TONE, Modifier.enter(3)) { kid.go(Route.MyGoals) }
+                Spacer(Modifier.height(10.dp))
+                HubRow(Icons.Rounded.AutoStories, tr(lang, "My diary", "मेरी डायरी"), tr(lang, "A page a day: what I learned, how it felt", "रोज़ एक पन्ना: क्या सीखा, कैसा लगा"),
+                    DIARY_TONE, Modifier.enter(3)) { kid.go(Route.MyDiary) }
                 Spacer(Modifier.height(10.dp))
                 HubRow(Icons.Rounded.Psychology, tr(lang, "What Anu remembers", "अनु को क्या याद है"), tr(lang, "See it, delete it", "देखो, मिटाओ"),
                     0xFFEF6C00, Modifier.enter(3)) { kid.go(Route.Memory) }
