@@ -10,7 +10,18 @@ canvas{display:block;width:100%;height:auto;flex:none;touch-action:manipulation}
 #dots i{width:8px;height:8px;border-radius:4px;background:#d6d3e0;display:block;transition:width .25s,background .25s}
 #dots i.done{background:#b39ddb}
 #dots i.on{background:#6c3ce0;width:22px}
-#bar{flex:none;display:flex;align-items:center;justify-content:center;gap:14px;padding:2px 10px 12px}
+#bar{flex:none;display:flex;align-items:flex-start;justify-content:center;gap:10px;padding:2px 8px 10px}
+#bar .b{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:58px}
+#bar .b span{font-size:13px;line-height:1.2;color:#4a4458;text-align:center}
+body.dark{background:#1c1b1f}
+body.dark #say{color:#e6e1e5}
+body.dark #dots i{background:#4a4458}
+body.dark #dots i.done{background:#7e6bb0}
+body.dark #dots i.on{background:#d0bcff}
+body.dark #bar button{background:#3a3150;color:#e8ddff}
+body.dark #bar button#pp{background:#d0bcff;color:#381e72;box-shadow:none}
+body.dark #bar .b span{color:#cac4d0}
+body.dark #err{color:#ffb4ab}
 #bar button{border:0;border-radius:50%;width:48px;height:48px;padding:0;background:#ede7ff;color:#4527a0;display:flex;align-items:center;justify-content:center}
 #bar button svg{width:26px;height:26px;fill:currentColor}
 #bar button#pp{width:60px;height:60px;background:#6c3ce0;color:#fff;box-shadow:0 3px 8px rgba(108,60,224,.35)}
@@ -23,10 +34,10 @@ canvas{display:block;width:100%;height:auto;flex:none;touch-action:manipulation}
 <div id="say" aria-live="polite"></div>
 <div id="dots"></div>
 <div id="bar">
-  <button id="again" aria-label="Play again"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button>
-  <button id="prev" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M6 6h2.2v12H6zm3.6 6L18 18V6z"/></svg></button>
-  <button id="pp" aria-label="Pause"></button>
-  <button id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M15.8 6H18v12h-2.2zM6 18l8.4-6L6 6z"/></svg></button>
+  <div class="b"><button id="again" aria-label="Play again"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button><span id="l-again" aria-hidden="true"></span></div>
+  <div class="b"><button id="prev" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M6 6h2.2v12H6zm3.6 6L18 18V6z"/></svg></button><span id="l-prev" aria-hidden="true"></span></div>
+  <div class="b"><button id="pp" aria-label="Pause"></button><span id="l-pp" aria-hidden="true"></span></div>
+  <div class="b"><button id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M15.8 6H18v12h-2.2zM6 18l8.4-6L6 6z"/></svg></button><span id="l-next" aria-hidden="true"></span></div>
 </div>
 <div id="err"></div>
 <script>
@@ -237,7 +248,7 @@ const P = {
   },
   magnet(it, v, k, tt) {   // a bar magnet; "flip" puts N on the left; "move" slides it, "shake" wobbles it
     const e = ease(k), mv = it.move || [0, 0], jig = it.shake && k >= 1 ? Math.sin(tt * 18) * 0.05 : 0;
-    const x = it.at[0] + mv[0] * e + jig, y = it.at[1] + mv[1] * e, L = it.len || 3, h = 0.9;
+    const x = it.at[0] + mv[0] * e + jig, y = it.at[1] + mv[1] * e, L = it.len || 3, h = it.h || 0.9;
     const left = it.flip ? ["N", "#e53935"] : ["S", "#1e88e5"], right = it.flip ? ["S", "#1e88e5"] : ["N", "#e53935"];
     for (const [i, [t, c]] of [left, right].entries()) {
       g.fillStyle = c; roundRect(v.x(x + i * L / 2), v.y(y + h / 2), L / 2 * v.s, h * v.s, 6); g.fill();
@@ -511,18 +522,18 @@ const T = {
                 `Back to the start! Perimeter of a rectangle = 2 × (length + breadth) = 2 × (${l} + ${b}) = ${2 * (l + b)} cm.`)});
     return {v, steps: st};
   },
-  magnets() {                        // unlike poles attract, like poles repel
+  magnets() {                        // unlike poles attract, like poles repel (A24: bigger bars, 4.2 × 1.2)
     const v = view(-6.5, 6.5, -3.2, 3.4);
     return {v, steps: [
-      {items: [{t: "magnet", at: [-5.6, 1.3], len: 3.6, only: true}, {t: "magnet", at: [2.0, 1.3], len: 3.6, only: true}],
+      {items: [{t: "magnet", at: [-6.2, 1.3], len: 4.2, h: 1.2, only: true}, {t: "magnet", at: [2.0, 1.3], len: 4.2, h: 1.2, only: true}],
         say: both("दो छड़ चुंबक। हर चुंबक में उत्तर (N) और दक्षिण (S) ध्रुव होता है।", "Two bar magnets. Each has a north (N) and a south (S) pole.")},
-      {items: [{t: "magnet", at: [-5.6, 1.3], len: 3.6, move: [2.0, 0]}, {t: "magnet", at: [2.0, 1.3], len: 3.6, move: [-2.0, 0]},
+      {items: [{t: "magnet", at: [-6.2, 1.3], len: 4.2, h: 1.2, move: [2.0, 0]}, {t: "magnet", at: [2.0, 1.3], len: 4.2, h: 1.2, move: [-2.0, 0]},
                {t: "text", text: both("विपरीत ध्रुव: आकर्षण 🤝", "Unlike poles attract 🤝"), at: [0, 2.6], c: "c", size: 22, bold: true, delay: 0.6}],
         say: both("N के सामने S: दोनों एक-दूसरे को खींचते हैं और चिपक जाते हैं। विपरीत ध्रुव आकर्षित करते हैं।", "N faces S: they pull each other and stick. Unlike poles attract.")},
-      {items: [{t: "magnet", at: [-4.4, -1.6], len: 3.6, only: true}, {t: "magnet", at: [0.8, -1.6], len: 3.6, flip: true, only: true}],
+      {items: [{t: "magnet", at: [-5.0, -1.6], len: 4.2, h: 1.2, only: true}, {t: "magnet", at: [0.8, -1.6], len: 4.2, h: 1.2, flip: true, only: true}],
         say: both("अब एक चुंबक को उलट दो: N के सामने N।", "Now turn one magnet round: N faces N.")},
-      {items: [{t: "magnet", at: [-4.4, -1.6], len: 3.6, move: [-1.4, 0], shake: true}, {t: "magnet", at: [0.8, -1.6], len: 3.6, flip: true, move: [1.4, 0], shake: true},
-               {t: "arrow", from: [-0.9, -2.6], to: [-2.6, -2.6], c: "b"}, {t: "arrow", from: [0.9, -2.6], to: [2.6, -2.6], c: "b"},
+      {items: [{t: "magnet", at: [-5.0, -1.6], len: 4.2, h: 1.2, move: [-1.4, 0], shake: true}, {t: "magnet", at: [0.8, -1.6], len: 4.2, h: 1.2, flip: true, move: [1.4, 0], shake: true},
+               {t: "arrow", from: [-0.9, -2.8], to: [-2.8, -2.8], c: "b"}, {t: "arrow", from: [0.9, -2.8], to: [2.8, -2.8], c: "b"},
                {t: "text", text: both("समान ध्रुव: प्रतिकर्षण 🙅", "Like poles repel 🙅"), at: [0, -0.2], c: "b", size: 22, bold: true, delay: 0.6}],
         say: both("वे एक-दूसरे को दूर धकेलते हैं! समान ध्रुव प्रतिकर्षित करते हैं।", "They push each other away! Like poles repel.")},
     ]};
@@ -746,13 +757,24 @@ function go(i, now) {
 }
 function bridge(fn, ...a) { try { if (window.AnuAnim && AnuAnim[fn]) AnuAnim[fn](...a); } catch (e) {} }
 const ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>', ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
-function setPP(on) { const b = document.getElementById("pp"); b.innerHTML = on ? ICON_PAUSE : ICON_PLAY; b.setAttribute("aria-label", on ? "Pause" : "Play"); }
+// The buttons' words, in the scene's language (B193: a tip in small print used to explain them)
+const WORDS = {en: {again: "Again", prev: "Back", next: "Next", pause: "Pause", play: "Play"},
+               hi: {again: "फिर से", prev: "पीछे", next: "आगे", pause: "रोको", play: "चलाओ"}};
+const word = k => (WORDS[LANG] || WORDS.en)[k];
+function setPP(on) {
+  const b = document.getElementById("pp"); b.innerHTML = on ? ICON_PAUSE : ICON_PLAY;
+  const w = word(on ? "pause" : "play"); b.setAttribute("aria-label", w); document.getElementById("l-pp").textContent = w;
+}
+function setWords() {
+  for (const k of ["again", "prev", "next"]) { const w = word(k); document.getElementById(k).setAttribute("aria-label", w); document.getElementById("l-" + k).textContent = w; }
+}
 function kick() { if (!raf) raf = requestAnimationFrame(frame); }
 function play(json) {
   cancelAnimationFrame(raf); raf = 0; document.getElementById("err").textContent = "";
   try {
     const spec = typeof json === "string" ? JSON.parse(json) : json;
     LANG = spec.lang === "hi" ? "hi" : "en";
+    document.body.classList.toggle("dark", !!spec.dark); setWords();
     scene = build(spec); scene.lang = LANG; scene.slow = clamp(Number(spec.slow) || 1, 0.5, 3); steps = scene.steps;
     if (!steps.length) throw new Error("empty scene");
     document.getElementById("say").lang = LANG;
@@ -778,7 +800,7 @@ document.getElementById("again").onclick = replay;
 document.getElementById("next").onclick = next;
 document.getElementById("prev").onclick = prev;
 document.getElementById("pp").onclick = toggle;
-setPP(false);
+setWords(); setPP(false);
 document.addEventListener("visibilitychange", () => { if (document.hidden && !paused && raf) toggle(); });
 window.play = play; window.next = next; window.prev = prev; window.toggle = toggle; window.replay = replay;
 window.templates = Object.keys(T); window.primitives = Object.keys(P);

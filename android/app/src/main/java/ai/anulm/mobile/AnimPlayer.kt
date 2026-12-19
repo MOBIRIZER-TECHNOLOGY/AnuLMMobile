@@ -88,13 +88,16 @@ fun ScenePlayer(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int, s
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                SceneView(scenes[i].json(lang), Modifier.fillMaxWidth().height(420.dp).shadow(6.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(Color.White),
-                    onStep = { _, _, text -> speakNow(text) }, onDone = { party.fire(CelebrateKind.STAR) })
+                // A24/B192: as tall as the picture (480×300) plus its line and labelled buttons, not a fixed 420 dp with a gap;
+                // the panel follows the theme (the picture keeps its white board). A25/B193: the buttons say what they do,
+                // so the small-print tip is gone.
+                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val h = maxWidth / 1.6f + 210.dp
+                    SceneView(scenes[i].json(lang), Modifier.fillMaxWidth().height(h).shadow(6.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerLowest),
+                        onStep = { _, _, text -> speakNow(text) }, onDone = { party.fire(CelebrateKind.STAR) })
+                }
                 Spacer(Modifier.height(14.dp))
-                val tip = tr(lang, "Tip: the big button stops and starts it; the arrows go back and on; the round arrow plays it again.",
-                    "सुझाव: बड़ा बटन रोकता और चलाता है; तीर पीछे-आगे ले जाते हैं; गोल तीर फिर से चलाता है।")
-                Text(tip, style = MaterialTheme.typography.bodySmall.fit(tip), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(12.dp))
                 BigButton("💬", tr(lang, "Ask about this chapter", "इस अध्याय पर पूछो"), {
                     vm.speaker.stop(); kid.go(Route.Chat)
                     if (vm.pack(packId) != null) vm.openChapterChat(packId, no, intro = false)
@@ -123,6 +126,7 @@ object SceneSound {
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun SceneView(scene: String, modifier: Modifier = Modifier, onStep: (Int, Int, String) -> Unit = { _, _, _ -> }, onDone: () -> Unit = {}) {
+    val dark = isDark()
     val step by rememberUpdatedState(onStep)
     val done by rememberUpdatedState(onDone)
     val holder = remember { arrayOfNulls<WebView>(1) }
@@ -135,7 +139,7 @@ fun SceneView(scene: String, modifier: Modifier = Modifier, onStep: (Int, Int, S
             settings.javaScriptEnabled = true
             settings.blockNetworkLoads = true
             settings.allowContentAccess = false
-            setBackgroundColor(android.graphics.Color.WHITE)
+            setBackgroundColor(if (dark) 0xFF1C1B1F.toInt() else android.graphics.Color.WHITE)
             val main = android.os.Handler(android.os.Looper.getMainLooper())
             addJavascriptInterface(object {
                 @JavascriptInterface fun onStep(i: Int, n: Int, text: String) { main.post { step(i, n, text) } }
@@ -148,7 +152,8 @@ fun SceneView(scene: String, modifier: Modifier = Modifier, onStep: (Int, Int, S
             holder[0] = this
         }
     }, modifier = modifier, onRelease = { it.destroy() })
-    LaunchedEffect(scene, ready.value) {
-        if (ready.value) holder[0]?.evaluateJavascript("play(${org.json.JSONObject.quote(scene)})", null)
+    LaunchedEffect(scene, ready.value, dark) {
+        val spec = runCatching { org.json.JSONObject(scene).put("dark", dark).toString() }.getOrDefault(scene)
+        if (ready.value) holder[0]?.evaluateJavascript("play(${org.json.JSONObject.quote(spec)})", null)
     }
 }

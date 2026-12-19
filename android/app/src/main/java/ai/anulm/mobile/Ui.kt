@@ -1526,6 +1526,8 @@ private fun AnimCard(scene: String, lang: String) {
     // B183: a spinner until the engine has drawn, and a description for TalkBack
     var ready by remember(scene) { mutableStateOf(false) }
     val about = if (lang == "hi") "जवाब समझाने वाला चलता चित्र" else "A moving picture that explains the answer"
+    val dark = isDark()
+    val spec = remember(scene, dark) { runCatching { org.json.JSONObject(scene).put("dark", dark).toString() }.getOrDefault(scene) }
     Box(Modifier.padding(top = 8.dp).fillMaxWidth().height(380.dp).clip(RoundedCornerShape(16.dp)).semantics { contentDescription = about }) {
     androidx.compose.ui.viewinterop.AndroidView(factory = { ctx ->
         android.webkit.WebView(ctx).apply {
@@ -1533,9 +1535,10 @@ private fun AnimCard(scene: String, lang: String) {
             layoutParams = android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
             settings.javaScriptEnabled = true
             settings.blockNetworkLoads = true          // the engine is one local file; nothing goes online
+            if (dark) setBackgroundColor(0xFF1C1B1F.toInt())
             webViewClient = object : android.webkit.WebViewClient() {
                 override fun onPageFinished(v: android.webkit.WebView, url: String) {
-                    v.evaluateJavascript("play(${org.json.JSONObject.quote(scene)})") { ready = true }
+                    v.evaluateJavascript("play(${org.json.JSONObject.quote(spec)})") { ready = true }
                 }
             }
             loadUrl("file:///android_asset/anim/engine.html")
