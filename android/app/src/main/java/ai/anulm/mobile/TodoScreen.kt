@@ -99,7 +99,9 @@ fun TodoScreen(vm: ChatViewModel, kid: KidViewModel) {
                         TodayPlan.Kind.QUIZ -> tr(lang, "Questions on the new lesson", "नए पाठ के सवाल")
                     }
                     val ch = kid.subject(st.packId)?.let { s -> s.chapter(st.no)?.let { "${s.name(lang)} · " + it.title(lang) } }.orEmpty()
-                    Task(what, ch, st.kind in plan.done, green, onToggle = null, onDelete = null)
+                    // tap to start it: a row that looks like a task should do something
+                    Task(what, ch, st.kind in plan.done, green, onToggle = null, onDelete = null,
+                        onOpen = { kid.go(if (st.kind == TodayPlan.Kind.QUIZ) Route.Practice(st.packId, st.no) else Route.Learn(st.packId, st.no)) })
                 }
                 item { SectionTitle(tr(lang, "My own tasks", "मेरे अपने काम")) }
             }
@@ -127,11 +129,12 @@ fun TodoScreen(vm: ChatViewModel, kid: KidViewModel) {
 }
 
 @Composable
-private fun Task(text: String, sub: String, done: Boolean, tone: Long, onToggle: (() -> Unit)?, onDelete: (() -> Unit)?) {
+private fun Task(text: String, sub: String, done: Boolean, tone: Long, onToggle: (() -> Unit)?, onDelete: (() -> Unit)?, onOpen: (() -> Unit)? = null) {
     val c = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (done) c.surfaceContainer else c.surfaceContainerLowest)
         .border(1.dp, c.outlineVariant, RoundedCornerShape(18.dp))
-        .then(if (onToggle != null) Modifier.toggleable(value = done, role = Role.Checkbox) { onToggle() } else Modifier)   // TalkBack: "checkbox, ticked"
+        .then(if (onToggle != null) Modifier.toggleable(value = done, role = Role.Checkbox) { onToggle() }
+              else if (onOpen != null) Modifier.clickable(role = Role.Button, onClick = onOpen) else Modifier)   // TalkBack: "checkbox, ticked"
         .heightIn(min = 60.dp).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(30.dp).clip(CircleShape).background(if (done) Color(tone) else Color.Transparent)
             .border(2.dp, Color(tone), CircleShape), contentAlignment = Alignment.Center) {

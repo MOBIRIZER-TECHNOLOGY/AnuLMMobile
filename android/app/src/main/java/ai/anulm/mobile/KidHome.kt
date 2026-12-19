@@ -136,7 +136,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
             if (kid.level == null && subjects.any { it.subject == "maths" }) item {
                 Spacer(Modifier.height(14.dp))
                 TapCard({ kid.go(Route.LevelCheck) }, Modifier.depth(RoundedCornerShape(24.dp), Color(0xFF00897B), 8.dp).fillMaxWidth(),
-                    brush = Brush.linearGradient(listOf(Color(0xFF00897B), Color(0xFF26A69A))), shape = RoundedCornerShape(24.dp),
+                    brush = Brush.linearGradient(listOf(Color(0xFF00796B), Color(0xFF00897B))) /* white small text: 4.5:1 or more */, shape = RoundedCornerShape(24.dp),
                     label = tr(lang, "Find my maths level", "मेरा गणित का स्तर जाँचो")) {
                     Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("🎯", fontSize = 34.sp, modifier = Modifier.floating(2600, 4.dp, 4f))

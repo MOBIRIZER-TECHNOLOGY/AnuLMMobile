@@ -1672,7 +1672,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val ch = chapters(packId).firstOrNull { it.no == chapterNo }
         val kept = if (resume) keptResults(p.id, chapterNo, lang, steps.size) else emptyList()
         if (!resume) keepLesson(null)
-        lesson = Lesson(p.id, p.titleIn(lang), lang, chapterNo, ch?.title(lang) ?: steps.first().chapter, steps, i = kept.size, results = kept)
+        // "guess first" only on a chapter never opened: once it has been studied the child already knows the answer
+        val seen = progress.chapter(p.id, chapterNo).stepsDone > 0
+        lesson = Lesson(p.id, p.titleIn(lang), lang, chapterNo, ch?.title(lang) ?: steps.first().chapter, steps, i = kept.size, results = kept,
+            guess = if (seen) "" else null)
         learnHeard = null
         if (lang == "hi") prepareHindiEar()
         return lesson

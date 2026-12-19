@@ -49,7 +49,7 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
     LazyColumn(Modifier.fillMaxSize(), state = ls, contentPadding = PaddingValues(bottom = 28.dp)) {
         item {
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF1565C0), Color(0xFF26A69A))))) {
+                .background(Brush.linearGradient(listOf(Color(0xFF1565C0), Color(0xFF00897B))))) {
                 Column(Modifier.statusBarsPadding().padding(start = 8.dp, end = 20.dp, bottom = 24.dp)) {
                     // a tab's own page: no back arrow (जाँचो and मेरा have none either)
                     Spacer(Modifier.height(20.dp))
@@ -91,12 +91,14 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
             Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (row in vm.talkScenes.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for (sc in row) TapCard({ open { vm.startTalk(sc.id) } }, Modifier.weight(1f), color = soft(0xFF00A884),
-                        shape = RoundedCornerShape(20.dp), label = sc.titleHi) {
+                        shape = RoundedCornerShape(20.dp), label = tr(lang, sc.title, sc.titleHi)) {
                         Column(Modifier.fillMaxWidth().heightIn(min = 96.dp).padding(14.dp)) {
                             Text(sc.emoji, fontSize = 28.sp)
                             Spacer(Modifier.height(6.dp))
-                            Text(sc.titleHi, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                            Text(sc.title, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            // the UI's language on top; the other one below as the helper line
+                            val (top, under) = if (lang == "hi") sc.titleHi to sc.title else sc.title to sc.titleHi
+                            Text(top, style = MaterialTheme.typography.titleSmall.fit(top), fontWeight = FontWeight.Bold)
+                            Text(under, style = MaterialTheme.typography.bodySmall.fit(under), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     if (row.size == 1) Spacer(Modifier.weight(1f))
@@ -106,7 +108,7 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
         item {
             val how = tr(lang, "How it works: tap a practice; the phone speaks, then the microphone opens by itself. Speak, and you get tips in Hindi. Nothing leaves the phone.",
                 "कैसे चलता है: कोई अभ्यास दबाओ। फ़ोन बोलेगा, फिर माइक अपने-आप खुलेगा। तुम बोलो, सुझाव हिंदी में मिलेंगे। कुछ भी फ़ोन से बाहर नहीं जाता।")
-            Text(how, Modifier.padding(horizontal = 22.dp, vertical = 18.dp), style = Caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(how, Modifier.padding(horizontal = 22.dp, vertical = 18.dp), style = MaterialTheme.typography.bodyMedium.fit(how), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         item { Spacer(Modifier.navigationBarsPadding()) }
     }

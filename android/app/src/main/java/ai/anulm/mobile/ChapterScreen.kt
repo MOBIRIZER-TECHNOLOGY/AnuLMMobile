@@ -121,7 +121,7 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
                 Spacer(Modifier.height(12.dp))
                 val acts = listOf(
                     Act(Icons.Rounded.Edit, tr(lang, "Practice", "अभ्यास"), tr(lang, "Questions with marks", "अंकों वाले सवाल"), 0xFFFF7043) { act.practice(packId, no) },
-                    Act(Icons.Rounded.FactCheck, tr(lang, "Check my answers", "मेरे उत्तर जाँचो"), tr(lang, "Photo of your sheet", "उत्तर पुस्तिका की फ़ोटो"), 0xFF43A047) { act.sheet(packId) },
+                    Act(Icons.Rounded.FactCheck, tr(lang, "Test paper", "टेस्ट पेपर"), tr(lang, "Solve on paper, then a photo", "कागज़ पर हल करो, फिर फ़ोटो"), 0xFF43A047) { act.sheet(packId) },
                     Act(Icons.AutoMirrored.Rounded.Chat, tr(lang, "Ask about it", "इस पर पूछो"), tr(lang, "Only this chapter", "सिर्फ़ यह अध्याय"), 0xFF7C4DFF) { act.chapterChat(packId, no) },
                     Act(Icons.Rounded.Insights, tr(lang, "My progress", "मेरी प्रगति"), tr(lang, "Stars and scores", "सितारे और अंक"), 0xFF1E88E5) { kid.go(Route.Progress(packId)) },
                 )

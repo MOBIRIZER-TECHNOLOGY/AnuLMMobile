@@ -1,5 +1,7 @@
 package ai.anulm.mobile
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import ai.anulm.sdk.memory.MemoryStore
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -297,9 +299,13 @@ private fun ContextMap(p: Profile, lang: String, nodes: List<MapNode>) {
                         pl.place(x.roundToInt(), y.roundToInt())
                     }
                 }.widthIn(max = 116.dp)) {
-                Column(Modifier.background(soft(n.color)).padding(horizontal = 10.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("${n.emoji} ${n.title}", style = MaterialTheme.typography.labelLarge.fit(n.title), fontWeight = FontWeight.Bold, color = onSoft(n.color), maxLines = 1)
-                    Text(n.sub, style = MaterialTheme.typography.labelMedium.fit(n.sub), color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                // TalkBack reads the counts in words ("3 पक्का, 2 सीख रहा, 1 दोबारा"), not three emoji
+                val spoken = n.sub.replace("✅", tr(lang, " strong ", " पक्का ")).replace("🌱", tr(lang, ", learning ", ", सीख रहा ")).replace("🔁", tr(lang, ", again ", ", दोबारा "))
+                Column(Modifier.background(soft(n.color)).clearAndSetSemantics { contentDescription = "${n.title}: $spoken" }
+                    .padding(horizontal = 10.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("${n.emoji} ${n.title}", style = MaterialTheme.typography.labelLarge.fit(n.title), fontWeight = FontWeight.Bold, color = onSoft(n.color),
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(n.sub, style = MaterialTheme.typography.labelMedium.fit(n.sub), color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
