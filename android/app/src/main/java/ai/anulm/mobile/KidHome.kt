@@ -78,14 +78,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         val hi = tr(lang, "Hello 👋", "नमस्ते 👋")
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(hi, style = MaterialTheme.typography.labelLarge.fit(hi), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            // "फिर सुनाओ" (UI point 17) beside the greeting, so the name and class keep their width
-                            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {   // 48 dp: a child's finger
-                                ReplayButton(tr(lang, "Hello ${p.name}. What shall we do? Check your copy, ask, scan a page, or read aloud.",
-                                    "नमस्ते ${p.name}। आज क्या करें? कॉपी जँचवाओ, कुछ पूछो, पेज स्कैन करो, या बोलकर पढ़ो।"), lang)
-                            }
-                        }
+                        Text(hi, style = MaterialTheme.typography.labelLarge.fit(hi), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         val hello = p.name.ifBlank { tr(lang, "Friend", "दोस्त") }
                         Text(hello, style = MaterialTheme.typography.headlineSmall.fit(hello), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         val sub = tr(lang, "Class ${p.classNo} · ${if (p.board == Profile.BOARD_BIHAR) "Bihar Board" else "CBSE"}",
@@ -102,7 +95,21 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     LangToggle(lang) { vm.lang = it }
                     IconButton(onClick = { kid.go(Route.Settings) }) { Icon(Icons.Rounded.Settings, tr(lang, "Settings", "सेटिंग्स")) }
                 }
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(12.dp))
+                // अनु greets by name and says what it remembers (AnuTalk.kt): once a day by itself, any time on a tap
+                val say = remember(ver, subjects, kid.days, lang, p.name) {
+                    val today = java.time.LocalDate.now()
+                    val lastCh = last?.let { l -> kid.subject(l.packId)?.chapter(l.chapterNo)?.title(lang) }
+                    val due = Review.Store(kid.store.kv).dueChapters(today.toEpochDay()).count { d -> subjects.any { it.packId == d.first } }
+                    val step = if (subjects.isEmpty()) null else TodayPlan.today(kid.store.kv, last, subjects).steps.firstOrNull()
+                    val stepTitle = step?.let { st -> kid.subject(st.packId)?.chapter(st.no)?.title(lang) }
+                    AnuLines.greeting(p.name, java.time.LocalTime.now().hour, lang, lastCh, AnuLines.daysSince(kid.days, today), due,
+                        stepTitle, step?.kind == TodayPlan.Kind.REVIEW)
+                }
+                val dayKey = java.time.LocalDate.now().toEpochDay().toString()
+                AnuCard(say, lang, Modifier.enter(1), auto = !kid.showTour && kid.splashDone && kid.store.kv.getString(ANU_HELLO_DAY) != dayKey,
+                    onAutoSaid = { kid.store.kv.putString(ANU_HELLO_DAY, dayKey) })
+                Spacer(Modifier.height(12.dp))
                 // wraps instead of scrolling: a chip cut at the edge ("My progres") does not look like it scrolls
                 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
                 androidx.compose.foundation.layout.FlowRow(Modifier.enter(1), horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -194,6 +201,9 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
         CelebrationHost(party)
     }
 }
+
+/** The day (epoch day) अनु last greeted on its own; once a day is enough. */
+private const val ANU_HELLO_DAY = "anu_hello_day"
 
 private class Tool(val icon: androidx.compose.ui.graphics.vector.ImageVector, val title: String, val sub: String, val color: Long, val onClick: () -> Unit)
 

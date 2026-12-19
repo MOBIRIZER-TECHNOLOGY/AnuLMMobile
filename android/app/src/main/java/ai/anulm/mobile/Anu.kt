@@ -52,7 +52,8 @@ fun Anu(mood: AnuMood, modifier: Modifier = Modifier, lang: String = "hi") {
 }
 
 /** One frame of अनु at loop time [t] (0..1). Every length is a share of the smaller side. */
-fun DrawScope.drawAnu(mood: AnuMood, t: Float, still: Boolean = false) {
+/** [mouth] 0..1: how far the mouth is open while अनु speaks (AnuTalk.kt); below 0, the mood's own mouth. */
+fun DrawScope.drawAnu(mood: AnuMood, t: Float, still: Boolean = false, mouth: Float = -1f) {
     val s = size.minDimension
     val ox = (size.width - s) / 2; val oy = (size.height - s) / 2
     fun p(x: Float, y: Float) = Offset(ox + x * s, oy + y * s)
@@ -115,7 +116,12 @@ fun DrawScope.drawAnu(mood: AnuMood, t: Float, still: Boolean = false) {
 
         // mouth
         val m = p(0.5f, 0.6f + dy)
-        when (mood) {
+        if (mouth >= 0f) {
+            // speaking: an open mouth whose height follows the sound, a little wider for open vowels
+            val h = (0.025f + 0.075f * mouth) * s; val w = (0.09f + 0.03f * mouth) * s
+            drawOval(ink, Offset(m.x - w / 2, m.y - h / 2), Size(w, h))
+            if (mouth > 0.35f) drawOval(Color(0xFFFF7A8A), Offset(m.x - w * 0.28f, m.y + h * 0.05f), Size(w * 0.56f, h * 0.38f))
+        } else when (mood) {
             AnuMood.CHEER -> {
                 val path = Path().apply { moveTo(m.x - 0.07f * s, m.y - 0.01f * s); quadraticTo(m.x, m.y + 0.12f * s, m.x + 0.07f * s, m.y - 0.01f * s); close() }
                 drawPath(path, ink); drawCircle(Color(0xFFFF7A8A), 0.025f * s, Offset(m.x, m.y + 0.04f * s))
