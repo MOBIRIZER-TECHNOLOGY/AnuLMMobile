@@ -63,6 +63,9 @@ private val Type = Typography().run {
         titleLarge = titleLarge.copy(fontWeight = FontWeight.SemiBold),
         headlineMedium = headlineMedium.copy(fontWeight = FontWeight.SemiBold),
         labelLarge = labelLarge.copy(fontWeight = FontWeight.SemiBold),
+        // B10: no label below 12 sp for children
+        labelMedium = labelMedium.copy(fontSize = 13.sp),
+        labelSmall = labelSmall.copy(fontSize = 12.sp),
     ).tabularDigits()
 }
 
@@ -134,10 +137,10 @@ fun LangText(lang: String, content: @Composable () -> Unit) {
     }
 }
 
-/** Small print: 12 sp in English, 13 sp with a taller line in Hindi. */
+/** Small print: 13 sp in both (B9: it also carries instructions), with a taller line in Hindi. */
 val Caption: TextStyle
     @Composable @ReadOnlyComposable get() =
-        if (LocalHindi.current) TextStyle(fontFamily = Devanagari, fontSize = 13.sp, lineHeight = 21.sp) else TextStyle(fontSize = 12.sp, lineHeight = 16.sp)
+        if (LocalHindi.current) TextStyle(fontFamily = Devanagari, fontSize = 13.sp, lineHeight = 21.sp) else TextStyle(fontSize = 13.sp, lineHeight = 18.sp)
 
 /** "ANSWER"-style labels: capitals and spacing suit Latin letters only; Hindi labels stay as written. */
 @Composable @ReadOnlyComposable

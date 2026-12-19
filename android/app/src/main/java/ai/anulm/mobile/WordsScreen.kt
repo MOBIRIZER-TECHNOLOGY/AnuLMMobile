@@ -20,7 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -102,8 +101,9 @@ fun WordQuizScreen(vm: ChatViewModel, kid: KidViewModel, topicId: String) {
         // the English word is heard as soon as it is on screen (English → Hindi), or once answered (Hindi → English)
         LaunchedEffect(q) { if (!q.toEnglish) say(q.word.en) }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-            LinearProgressIndicator(progress = { at / quiz.size.toFloat() }, Modifier.fillMaxWidth().padding(vertical = 8.dp).height(8.dp).clip(RoundedCornerShape(50)),
-                color = Color(WORDS_TONE), trackColor = soft(WORDS_TONE))
+            // B111: the app's own bar (no end dot) and "3 / 10" in words
+            Text(tr(lang, "Word ${at + 1} of ${quiz.size}", "शब्द ${at + 1} / ${quiz.size}"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            FillBar(at / quiz.size.toFloat(), Color(WORDS_TONE), Modifier.fillMaxWidth().padding(vertical = 8.dp), track = soft(WORDS_TONE))
             val ask = if (q.toEnglish) tr(lang, "How do you say this in English?", "इसे English में क्या कहते हैं?")
                       else tr(lang, "What does this word mean?", "इस शब्द का मतलब क्या है?")
             Text(ask, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium.fit(ask), color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -84,7 +84,7 @@ fun ReadingScreen(vm: ChatViewModel, kid: KidViewModel) {
                     Anu(if (vm.meterState == "hearing") AnuMood.THINK else AnuMood.HELLO, Modifier.size(72.dp), lang)
                     Spacer(Modifier.width(10.dp))
                     val how = when (vm.meterState) {
-                        "listening" -> tr(lang, "Reading… tap ■ when you finish.", "पढ़ते जाओ… खत्म हो तो ■ दबाओ।")
+                        "listening" -> tr(lang, "Reading… tap \"Done reading\" when you finish.", "पढ़ते जाओ… खत्म हो तो \"बस, पढ़ लिया\" दबाओ।")
                         "hearing" -> tr(lang, "Listening to your reading…", "तुम्हारी पढ़ाई सुन रहा हूँ…")
                         else -> tr(lang, "Tap the mic and read aloud, for a minute or the whole story.", "माइक दबाओ और ज़ोर से पढ़ो, एक मिनट तक या पूरी कहानी।")
                     }
@@ -128,7 +128,7 @@ fun ReadingScreen(vm: ChatViewModel, kid: KidViewModel) {
                         LinearProgressIndicator(progress = { secs / 60f }, Modifier.weight(1f).height(8.dp).clip(RoundedCornerShape(50)))
                     }
                     Spacer(Modifier.height(8.dp))
-                    BigButton("■", tr(lang, "Done reading", "बस, पढ़ लिया"), { vm.meterStop(classNo, onScored) }, bg = soft(0xFFE53935), fg = onSoft(0xFFE53935))
+                    BigButton("⏹️", tr(lang, "Done reading", "बस, पढ़ लिया"), { vm.meterStop(classNo, onScored) }, bg = soft(0xFFE53935), fg = onSoft(0xFFE53935))
                 } else if (vm.meterState == null) {
                     if (passage == null) Text(tr(lang, "No story for this level yet. Pick another level.", "इस स्तर की कहानी अभी नहीं है। कोई और स्तर चुनो।"),
                         color = MaterialTheme.colorScheme.onSurfaceVariant)   // no button that does nothing

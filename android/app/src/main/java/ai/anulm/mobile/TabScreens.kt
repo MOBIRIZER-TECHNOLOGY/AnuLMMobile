@@ -106,7 +106,7 @@ fun MeScreen(vm: ChatViewModel, kid: KidViewModel) {
 /** A big full-width button for the one main job of a screen: icon in a circle, a big word, a line under it. */
 @Composable
 fun HeroButton(icon: ImageVector, title: String, sub: String, color: Long, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    TapCard(onClick, modifier.depth(RoundedCornerShape(26.dp), Color(color)).fillMaxWidth(), color = Color(color), shape = RoundedCornerShape(26.dp), label = title) {
+    TapCard(onClick, modifier.depth(RoundedCornerShape(26.dp), Color(color)).fillMaxWidth(), color = Color(color), shape = RoundedCornerShape(26.dp), label = "$title. $sub") {
         Row(Modifier.heightIn(min = 112.dp).padding(horizontal = 20.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.floating(2800, 3.dp, 3f).size(68.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
                 Icon(icon, null, tint = Color.White, modifier = Modifier.size(38.dp))

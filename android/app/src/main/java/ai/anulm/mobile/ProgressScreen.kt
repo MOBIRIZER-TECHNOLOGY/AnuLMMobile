@@ -177,7 +177,7 @@ private fun ChapterProgressRow(s: KidSubject, ch: KidChapter, p: Progress.Chapte
             Text(pr, style = MaterialTheme.typography.bodySmall.fit(pr))
             if (p.bestPracticePct >= 0) FillBar(p.bestPracticePct / 100f, Color(0xFFFF7043), Modifier.padding(vertical = 4.dp))
             if (p.weakTopics.isNotEmpty()) {
-                val w = tr(lang, "Try again: ", "फिर से देखो: ") + p.weakTopics.take(3).joinToString(" · ")
+                val w = tr(lang, "Look at these again: ", "इन्हें फिर से देखो: ") + p.weakTopics.take(3).joinToString(" · ")
                 Text(w, style = MaterialTheme.typography.bodySmall.fit(w), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
         }

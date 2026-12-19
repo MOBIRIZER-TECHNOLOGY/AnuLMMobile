@@ -1,6 +1,6 @@
 # UI issues: list and status (19 Dec 2026)
 
-**232 issues found, 164 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
+**232 issues found, 176 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
 
 After screenshots: batch 6 `screens/batch6/` (class symbols grow with age, class tiles at font 1.4×, home tile names); batch 4 `screens/batch4/` (subject gradients, English cards, test paper tile, to-do opens the lesson); batch 3 `screens/batch3/` (progress ring, Me tab, to-do, level check marks, learn line height); batch 2 `screens/batch2/` (onboarding colours, settings info card, words quiz tints, home). Batch 1 and the class tiles: `screens/` and `before_after.png`.
 
@@ -62,8 +62,8 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B6 | KidUi.kt:137,153 | ProgressRing and FillBar have no progress semantics, so TalkBack cannot read progress | med | Add `semantics { progressBarRangeInfo }` | yes: progressBarRangeInfo on ring and bar |
 | B7 | KidUi.kt:117 | Avatar emoji size in sp inside a fixed dp circle overflows at large font scale | low | Size it in dp, not scaled sp | no |
 | B8 | KidUi.kt:257 | BigButton's emoji is read aloud ("rocket, Let's start") | low | Hide the emoji from semantics | yes: emoji hidden from TalkBack |
-| B9 | Theme.kt:140 | English Caption is 12 sp and is used for instructions (rows 64, 74, 109, 197) | low | Use 14 sp or more for instructions to children | no |
-| B10 | Theme.kt:58-66 | The English type scale leaves labelSmall at 11 sp (used in rows 99, 174) | low | Set labelSmall/labelMedium to at least 12–13 sp | no |
+| B9 | Theme.kt:140 | English Caption is 12 sp and is used for instructions (rows 64, 74, 109, 197) | low | Use 14 sp or more for instructions to children | yes: Caption 13 sp in English too (batch 12) |
+| B10 | Theme.kt:58-66 | The English type scale leaves labelSmall at 11 sp (used in rows 99, 174) | low | Set labelSmall/labelMedium to at least 12–13 sp | yes: labelSmall 12 sp, labelMedium 13 sp (batch 12) |
 | B11 | Catalog.kt:22 | `KidSubject.title()` has no fallback when one language's title is blank, so a header can be empty | low | `.ifBlank { other }`, as KidChapter does | yes: falls back to the other language (batch 7) |
 | B12 | KidShell.kt:203 | NeedsPack top-bar title is `""` when the subject is unknown | low | Fall back to "Study"/"पढ़ाई" | yes: "पढ़ाई" when the subject is unknown |
 | B13 | KidShell.kt:213-214 | A failed load shows the same "needs its model, open chat" text as a missing model | med | Separate failed message with a retry | yes: failed vs missing told apart |
@@ -75,7 +75,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B19 | KidHome.kt:110 | Streak chip text `onSoft(FF6D00)` is about 4:1 | med | Use a darker text tone | yes: via onSoft |
 | B20 | KidHome.kt:110-113 | All three stat chips open the same Progress screen | low | Merge them, or deep-link each one | no |
 | B21 | KidHome.kt:129 | Voice tile is "Voice"/"बोलकर पढ़ो", but the chat calls the same tool "Talk to me"/"बोलकर पूछो" (Ui:613) | med | One name for the live tutor | yes: home tile is "बोलकर पूछो" / "Talk to me", as in the chat (batch 6) |
-| B22 | KidHome.kt:85,122 | "कॉपी जँचवाओ" and "कॉपी जाँचो" here; "कॉपी जाँचें" in Ui S.checkCopy | low | Use one verb form | no |
+| B22 | KidHome.kt:85,122 | "कॉपी जँचवाओ" and "कॉपी जाँचो" here; "कॉपी जाँचें" in Ui S.checkCopy | low | Use one verb form | yes: "कॉपी जाँचो" everywhere (batch 12) |
 | B23 | KidHome.kt:145-148 | White bodySmall on the 00897B→26A69A gradient (4.3 to 3.0:1) | med | Darker teal, or a scrim | yes: #00796B→#00897B |
 | B24 | KidHome.kt:179 | While subjects load: an empty 120 dp box with no progress | med | Skeleton cards or a spinner | yes: a spinner while subjects load (batch 6) |
 | B25 | KidHome.kt:209 | Tool tile titles `onSoft()` on cyan and orange are about 4:1 | med | Darker text tone | yes: via onSoft |
@@ -94,14 +94,14 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B38 | ChapterScreen.kt:72 | The decorative 140 sp chapter number is read by TalkBack | low | `invisibleToUser()` | yes: clearAndSetSemantics (batch 7) |
 | B39 | ChapterScreen.kt:95-96 | Topic chips: white labelMedium on a white-22% chip over the gradient (lighter than the banner) | med | Darker chip fill | yes: darker chip under white text (batch 8) |
 | B40 | ChapterScreen.kt:124 | "Check my answers" opens the paper check; LearnUi:73 uses the same words for marking in-app answers | med | "Check my paper answers" vs "Mark my answers" | yes: chapter tile is "टेस्ट पेपर" |
-| B41 | ChapterScreen.kt:129 | Action tile's TalkBack label is the title only; the subtitle is not read | low | Label = title + sub | no |
+| B41 | ChapterScreen.kt:129 | Action tile's TalkBack label is the title only; the subtitle is not read | low | Label = title + sub | yes: label = title + sub (batch 12) |
 | B42 | ChapterScreen.kt:133 | Practice tile title `onSoft(FF7043)` is about 4:1 | med | Darker tone | yes: via onSoft |
-| B43 | ChapterScreen.kt:142 | Emoji inside the section heading is read aloud | low | Keep the emoji out of the heading text | no |
+| B43 | ChapterScreen.kt:142 | Emoji inside the section heading is read aloud | low | Keep the emoji out of the heading text | yes: no emoji in the heading (batch 12) |
 | B44 | ChapterScreen.kt:167 | "Best practice: 72%" is ambiguous; ProgressScreen:173 says "Best practice score" | low | Use "Best practice score" everywhere | yes: "Best practice score" |
-| B45 | ChapterScreen.kt:187 | "Look at these again" here, "Try again:" in ProgressScreen:178, "Again" in SkillList, for the same idea | low | One phrase | no |
+| B45 | ChapterScreen.kt:187 | "Look at these again" here, "Try again:" in ProgressScreen:178, "Again" in SkillList, for the same idea | low | One phrase | yes: "Look at these again" / "इन्हें फिर से देखो" (batch 12) |
 | B46 | ChapterScreen.kt:189,210 | `maxLines=2` with no ellipsis | low | Add ellipsis | yes: ellipsis (batch 7) |
 | B47 | ChapterScreen.kt:213 | "सीख रहे" here, "सीख रहा" in ParentsScreen:313 | low | Use one form | yes: सीख रहा |
-| B48 | ChapterScreen.kt:207 | "कौशल" is a hard word for young children | low | "क्या-क्या आता है" | no |
+| B48 | ChapterScreen.kt:207 | "कौशल" is a hard word for young children | low | "क्या-क्या आता है" | yes: "इस अध्याय में क्या-क्या आता है" (batch 12) |
 | B49 | LearnUi.kt:60 | Step is "चरण" here but "कदम" in ChapterScreen:114 and in LS.learnSub | low | Use one word | yes: कदम |
 | B50 | LearnUi.kt:65 | "सुन रहा है… बोलकर रुको" is unclear | low | "सुन रहा हूँ… बोलकर रुक जाओ" | yes: सुन रहा हूँ… बोलकर रुक जाओ |
 | B51 | LearnUi.kt:74 | "%d / %d के उत्तर दिए" is awkward Hindi | low | "%2$d में से %1$d के उत्तर दिए" | yes: "8 में से 3 के उत्तर दिए" |
@@ -142,7 +142,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B86 | TabScreens.kt:58 | With no subjects, the answer-sheet section vanishes with no message | low | Add an empty-state line | no |
 | B87 | TabScreens.kt:61 | Every subject row has the same subtitle and the same generic Assignment icon | low | Use SubjectIcon and the chapter count | no |
 | B88 | TabScreens.kt:96 | "What I remember" next to "My progress/My tasks" reads as the child's memory | med | "What Anu remembers"/"अनु को क्या याद है" | yes: अनु को क्या याद है |
-| B89 | TabScreens.kt:109 | HeroButton's TalkBack label is the title only | low | Label = title + sub | no |
+| B89 | TabScreens.kt:109 | HeroButton's TalkBack label is the title only | low | Label = title + sub | yes: label = title + sub (batch 12) |
 | B90 | TabScreens.kt:97 | HubRow `onSoft(EF6C00)` and `onSoft(00A884)` are about 4.4:1 | low | Darker tone | yes: via onSoft |
 | B91 | ProgressScreen.kt:64 | "1 stars"/"1 सितारे" | low | Singular forms | yes: 1 सितारा |
 | B92 | ProgressScreen.kt:70 | While loading, `subjects` is empty, so it wrongly shows "chapters coming soon" | med | Check `kid.loaded` first | yes: waits for loaded |
@@ -159,16 +159,16 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B103 | EnglishScreen.kt:106-108 | A 3-sentence "How it works" paragraph in 12 sp Caption | med | bodyMedium, or a short bullet list | yes: bodyMedium |
 | B104 | EnglishScreen.kt:147-149 | Hindi meaning and example shown on the English UI without `.fit()` | low | Use `.fit()` | yes: .fit() on the Hindi lines (batch 11) |
 | B105 | EnglishScreen.kt:151 | The 🔊 emoji is the only sign the card speaks; the label lacks "tap to hear" | low | Speaker Icon plus label | no |
-| B106 | EnglishScreen.kt:156 | Word topics are called "विषय", the same word as school subjects on Home | low | "टॉपिक"/"समूह" | no |
+| B106 | EnglishScreen.kt:156 | Word topics are called "विषय", the same word as school subjects on Home | low | "टॉपिक"/"समूह" | yes: "टॉपिक" (batch 12) |
 | B107 | EnglishScreen.kt:91 | No talk scenes leaves a "Conversations" heading over nothing | low | Hide the heading when empty | yes: heading hidden when there are no scenes (batch 11) |
 | B108 | WordsScreen.kt:64 | "1 stars"/"1 सितारे" in the label | low | Singular forms | yes: 1 सितारा |
 | B109 | WordsScreen.kt:69 | Hindi alternate title in bodySmall without `.fit()` on the English UI | low | `.fit()` | no |
 | B110 | WordsScreen.kt:72 | Amber ★☆ on soft purple, about 2:1; empty stars barely visible | med | Darker star colour, or an outline icon | yes: dark amber stars |
-| B111 | WordsScreen.kt:105 | Material LinearProgressIndicator (the end dot LearnUi:137 calls a bug); no "3 of 10" | low | Use FillBar and add a count | no |
+| B111 | WordsScreen.kt:105 | Material LinearProgressIndicator (the end dot LearnUi:137 calls a bug); no "3 of 10" | low | Use FillBar and add a count | yes: FillBar and "Word 3 of 10" (batch 12) |
 | B112 | WordsScreen.kt:120 | Correct option bg hard-coded #E8F5E9, text uses the theme colour, unreadable in dark mode | high | `soft(green)` + `onSurface` | yes: soft() tint |
 | B113 | WordsScreen.kt:133 | Feedback box hard-coded #E8F5E9/#FFF3E0 with theme text, unreadable in dark mode | high | Themed containers | yes: soft() tints |
 | B114 | WordsScreen.kt:124-125 | Right/wrong is a ✓/✗ glyph only; the TalkBack label (`c`) leaves out the result | med | Add stateDescription | yes: label says सही / सही नहीं |
-| B115 | ReadingScreen.kt:84,128 | "■" glyph used as the button emoji and in the instruction (TalkBack: "black square") | low | Stop Icon plus words | no |
+| B115 | ReadingScreen.kt:84,128 | "■" glyph used as the button emoji and in the instruction (TalkBack: "black square") | low | Stop Icon plus words | yes: ⏹️ and the button named in the tip (batch 12) |
 | B116 | ReadingScreen.kt:99 | Level chips: `maxLines=1`, no overflow, 4 in a row ("कक्षा 4+") | low | Ellipsis, or FlowRow | no |
 | B117 | ReadingScreen.kt:96-100 | The selected level is shown by colour only; no selected semantics | med | `semantics { selected = on }` | yes: selected semantics |
 | B118 | ReadingScreen.kt:107,130 | With no passage there is no story, but "Start reading" still shows and does nothing | med | Empty-state message, hide the button | yes: "इस स्तर की कहानी अभी नहीं है", no button |
@@ -181,7 +181,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B125 | LevelCheckScreen.kt:76-81 | Right/wrong is a border colour only; no icon, nothing for TalkBack | med | ✓/✗ icon plus stateDescription | yes: ✓/✗ mark and label |
 | B126 | LevelCheckScreen.kt:61 | Moves on 700 ms after a wrong answer, too fast to take in | low | About 1.5 s, or a Next button | yes: 1.5 s after a wrong answer (batch 9) |
 | B127 | LevelCheckScreen.kt:72 | Replay button sits inside the card, not in the top bar as on other screens | low | KidTopBar `say` | no |
-| B128 | LevelCheckScreen.kt:63 | Material progress bar (end dot) instead of FillBar | low | FillBar | no |
+| B128 | LevelCheckScreen.kt:63 | Material progress bar (end dot) instead of FillBar | low | FillBar | yes: FillBar (batch 12) |
 | B129 | ParentsScreen.kt:208-216 | The downloads card is empty while sizes are computed | med | Spinner or placeholder rows | yes: spinner while sizes load (batch 9) |
 | B130 | ParentsScreen.kt:260 | Map node counts are emoji only: "✅3 🌱2 🔁1" | med | Words: "3 पक्का · 2 सीख रहा" | part: TalkBack reads words; the emoji stay on screen |
 | B131 | ParentsScreen.kt:275 | Fixed 300 dp map with up to 9 nodes, which overlap | med | Fewer nodes, or a list | no |

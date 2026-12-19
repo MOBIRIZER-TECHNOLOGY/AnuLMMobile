@@ -156,7 +156,7 @@ private fun WordsEntry(lang: String, kid: KidViewModel, modifier: Modifier) {
         }
         val got = kid.words.total(topics)
         Mode("🔤", tr(lang, "Learn words", "शब्द सीखो"),
-            tr(lang, "${topics.size} topics · ${topics.sumOf { it.words.size }} words · $got stars", "${topics.size} विषय · ${topics.sumOf { it.words.size }} शब्द · $got सितारे"),
+            tr(lang, "${topics.size} topics · ${topics.sumOf { it.words.size }} words · $got stars", "${topics.size} टॉपिक · ${topics.sumOf { it.words.size }} शब्द · $got सितारे"),
             0xFF7C4DFF) { kid.go(Route.Words()) }
         val last = kid.reading.last()
         Mode("⏱️", tr(lang, "Reading speed", "पढ़ने की रफ़्तार"),

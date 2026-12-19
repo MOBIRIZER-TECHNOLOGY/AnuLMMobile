@@ -128,7 +128,7 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
                     Act(Icons.Rounded.Insights, tr(lang, "My progress", "मेरी प्रगति"), tr(lang, "Stars and scores", "सितारे और अंक"), 0xFF1E88E5) { kid.go(Route.Progress(packId)) },
                 )
                 Grid(acts) { a, m ->
-                    TapCard(a.onClick, m.heightIn(min = 108.dp).enter(2), color = soft(a.color), shape = RoundedCornerShape(22.dp), label = a.title) {
+                    TapCard(a.onClick, m.heightIn(min = 108.dp).enter(2), color = soft(a.color), shape = RoundedCornerShape(22.dp), label = "${a.title}. ${a.sub}") {
                         Column(Modifier.padding(14.dp)) {
                             Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(Color(a.color)), contentAlignment = Alignment.Center) { Icon(a.icon, null, tint = Color.White, modifier = Modifier.size(24.dp)) }
                             Spacer(Modifier.height(8.dp))
@@ -141,7 +141,7 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
         }
         if (scenes.isNotEmpty()) item {
             Column(Modifier.padding(horizontal = 18.dp).enter(3)) {
-                SectionTitle(tr(lang, "🎬 See it move", "🎬 चलती तस्वीर में देखो"))
+                SectionTitle(tr(lang, "See it move", "चलती तस्वीर में देखो"))
                 for ((i, sc) in scenes.withIndex()) {
                     val t = sc.title(lang)
                     TapCard({ act.scene(packId, no, i) }, Modifier.fillMaxWidth().padding(bottom = 10.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -206,14 +206,14 @@ private class Act(val icon: androidx.compose.ui.graphics.vector.ImageVector, val
 private fun SkillList(levels: List<Pair<String, Mastery.Level>>, lang: String) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        val h = tr(lang, "Skills in this chapter", "इस अध्याय के कौशल")
+        val h = tr(lang, "What you can do in this chapter", "इस अध्याय में क्या-क्या आता है")
         Text(h, style = MaterialTheme.typography.titleSmall.fit(h), fontWeight = FontWeight.Bold)
         for ((name, lv) in levels) Row(verticalAlignment = Alignment.CenterVertically) {
             Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.fit(name), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             val (emoji, en, hi, tone) = when (lv) {
                 Mastery.Level.STRONG -> Badge4("✅", "Strong", "पक्का", 0xFF2E7D32)
                 Mastery.Level.LEARNING -> Badge4("🌱", "Learning", "सीख रहा", 0xFF1E88E5)
-                Mastery.Level.WEAK -> Badge4("🔁", "Again", "फिर देखो", 0xFFE65100)
+                Mastery.Level.WEAK -> Badge4("🔁", "Look again", "फिर देखो", 0xFFE65100)
                 Mastery.Level.NEW -> Badge4("✨", "New", "नया", 0xFF757575)
             }
             val t = "$emoji " + tr(lang, en, hi)

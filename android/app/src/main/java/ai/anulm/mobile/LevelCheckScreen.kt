@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,8 +60,7 @@ fun LevelCheckScreen(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
         LaunchedEffect(q.id) { picked = null; speaker?.speak(LEVEL_SPEECH, text, lang) }
         LaunchedEffect(picked) { if (picked != null) { delay(1500); s = LevelCheck.answer(s, q, picked!!) } }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-            LinearProgressIndicator(progress = { (s.asked.size / 8f).coerceAtMost(1f) }, Modifier.fillMaxWidth().padding(vertical = 8.dp).height(8.dp)
-                .clip(RoundedCornerShape(50)), color = Color(LEVEL_TONE), trackColor = soft(LEVEL_TONE))
+            FillBar((s.asked.size / 8f).coerceAtMost(1f), Color(LEVEL_TONE), Modifier.fillMaxWidth().padding(vertical = 8.dp), track = soft(LEVEL_TONE))   // B128
             val intro = tr(lang, "A few quick questions, so I can teach from where you are. It's not a test!",
                 "कुछ छोटे सवाल, ताकि मैं वहीं से पढ़ाऊँ जहाँ तुम हो। यह परीक्षा नहीं है!")
             if (s.asked.isEmpty()) Text(intro, Modifier.padding(vertical = 6.dp), style = MaterialTheme.typography.bodyLarge.fit(intro),

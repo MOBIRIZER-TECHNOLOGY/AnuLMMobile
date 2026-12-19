@@ -141,7 +141,7 @@ private object S {
     val hearing = L("Writing down what you said…", "तुम्हारी बात लिख रहा हूँ…")
     val live = L("Talk hands-free", "बिना बटन बात करो")
     val scanPage = L("Scan a book page", "किताब का पेज स्कैन करो")
-    val checkCopy = L("Check my copy", "कॉपी जाँचें")
+    val checkCopy = L("Check my copy", "कॉपी जाँचो")
     val practiceQ = L("Practice question", "अभ्यास प्रश्न")
     val readAloud = L("Read aloud practice", "बोलकर पढ़ो")
     val pageSet = L("Questions use your page", "सवाल तुम्हारे पेज से")
