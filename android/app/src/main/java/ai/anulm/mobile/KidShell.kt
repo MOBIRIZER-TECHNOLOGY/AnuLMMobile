@@ -22,6 +22,9 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -82,7 +85,14 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
     val goHome: (() -> Unit)? = if (NavState.depth(nav.top) >= 2 && !kid.devChat) { { vm.speaker.stop(); kid.go(Route.Home) } } else null
     androidx.compose.runtime.CompositionLocalProvider(LocalReplay provides vm.speaker, LocalGoHome provides goHome) {
     androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-      Column(Modifier.fillMaxSize()) {
+    // tablets: the window's width class for the screens below; on a wide window the tabs go down the side
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+    val wide = WidthClass.of(maxWidth)
+    val tabs = nav.top in NavState.TABS && !kid.devChat
+    androidx.compose.runtime.CompositionLocalProvider(LocalWidthClass provides wide) {
+    Row(Modifier.fillMaxSize()) {
+      if (tabs && wide == WidthClass.EXPANDED) KidTabRail(nav.top, lang) { r -> vm.speaker.stop(); kid.tab(r) }
+      Column(Modifier.weight(1f).fillMaxHeight()) {
         AnimatedContent(modifier = Modifier.weight(1f), targetState = nav.top, label = "kid-nav", transitionSpec = {
             val fwd = NavState.depth(targetState) > NavState.depth(initialState) ||
                 (NavState.depth(targetState) == NavState.depth(initialState) && kid.nav.forward)
@@ -90,6 +100,9 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
             (slideInHorizontally(tween(d)) { w -> if (fwd) w / 4 else -w / 4 } + fadeIn(tween(d)))
                 .togetherWith(slideOutHorizontally(tween(d)) { w -> if (fwd) -w / 6 else w / 6 } + fadeOut(tween(d / 2)))
         }) { r ->
+            // a big screen: the content centred at a width that reads well (Adaptive.kt); a phone is narrower than both
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            Box(Modifier.widthIn(max = ContentWidth.of(r)).fillMaxSize()) {
             when (r) {
                 Route.Onboarding -> Onboarding(vm, kid, onDone = { p -> kid.finishOnboarding(p); vm.closeTutorial() })
                 Route.Home -> KidHome(vm, kid, actions)
@@ -117,10 +130,15 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
                 Route.Books -> BooksScreen(vm, kid)
                 is Route.Book -> BookScreen(vm, kid, r.id)
             }
+            }
+            }
         }
         // the four bottom tabs (UI point 8), on the four tab screens only: deeper screens keep the whole height
-        if (nav.top in NavState.TABS && !kid.devChat) KidTabBar(nav.top, lang) { r -> vm.speaker.stop(); kid.tab(r) }
+        if (tabs && wide != WidthClass.EXPANDED) KidTabBar(nav.top, lang) { r -> vm.speaker.stop(); kid.tab(r) }
       }
+    }
+    }
+    }
       // अनु at the side while anything is read aloud (AnuTalk.kt); home shows its own अनु card
       Box(Modifier.fillMaxSize().padding(end = 10.dp, bottom = 120.dp), contentAlignment = Alignment.BottomEnd) {
           AnuDock(vm.speaker, vm.listening, lang, hidden = kid.devChat || nav.top == Route.Home || nav.top == Route.Onboarding)

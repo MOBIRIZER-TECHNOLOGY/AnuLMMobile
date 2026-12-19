@@ -26,17 +26,31 @@ import androidx.compose.ui.unit.dp
  */
 @Composable
 fun KidTabBar(top: Route, lang: String, onTab: (Route) -> Unit) {
-    val tabs = listOf(
-        Triple(Route.Home, Icons.Rounded.MenuBook, tr(lang, "Learn", "पढ़ो")),
-        Triple(Route.Check, Icons.Rounded.FactCheck, tr(lang, "Check", "जाँचो")),
-        Triple(Route.English, Icons.Rounded.RecordVoiceOver, tr(lang, "Speak", "बोलो")),
-        Triple(Route.Me, Icons.Rounded.Face, tr(lang, "Me", "मेरा")),
-    )
     NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-        for ((r, icon, label) in tabs) NavigationBarItem(selected = top == r, onClick = { onTab(r) },
+        for ((r, icon, label) in kidTabs(lang)) NavigationBarItem(selected = top == r, onClick = { onTab(r) },
             icon = { Icon(icon, null) }, label = { Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1) })
     }
 }
+
+/** The same four tabs down the left side on a wide screen (a tablet on its side): a bar along the bottom of a
+ *  1280 dp screen spreads them too far apart for one look. */
+@Composable
+fun KidTabRail(top: Route, lang: String, onTab: (Route) -> Unit) {
+    androidx.compose.material3.NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+        androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+        for ((r, icon, label) in kidTabs(lang)) androidx.compose.material3.NavigationRailItem(selected = top == r, onClick = { onTab(r) },
+            icon = { Icon(icon, null) }, label = { Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1) },
+            modifier = Modifier.padding(vertical = 6.dp))
+        androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+    }
+}
+
+private fun kidTabs(lang: String) = listOf(
+    Triple(Route.Home, Icons.Rounded.MenuBook, tr(lang, "Learn", "पढ़ो")),
+    Triple(Route.Check, Icons.Rounded.FactCheck, tr(lang, "Check", "जाँचो")),
+    Triple(Route.English, Icons.Rounded.RecordVoiceOver, tr(lang, "Speak", "बोलो")),
+    Triple(Route.Me, Icons.Rounded.Face, tr(lang, "Me", "मेरा")),
+)
 
 /** "जाँचो": the checking tools, the copy check first and biggest (UI point 9). */
 @Composable

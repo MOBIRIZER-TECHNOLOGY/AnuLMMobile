@@ -71,94 +71,96 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
     if (pickClass) ClassSheet(lang, kid) { pickClass = false }
 
     Box(Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 28.dp)) {
-            item {
-                Row(Modifier.statusBarsPadding().fillMaxWidth().padding(top = 10.dp).enter(0), verticalAlignment = Alignment.CenterVertically) {
-                    TapCard({ kid.go(Route.Settings) }, shape = CircleShape, label = tr(lang, "My profile and settings", "मेरी प्रोफ़ाइल और सेटिंग")) { AvatarBubble(p.avatar, 58.dp, lang = lang) }
-                    Spacer(Modifier.width(12.dp))
+        // Tablets (Adaptive.kt): on a wide screen the sections sit side by side, so today's lesson is on the first
+        // screen of a tablet on its side and not below the fold; a phone and an upright tablet keep one column.
+        val wide = LocalWidthClass.current == WidthClass.EXPANDED
+        val header: @Composable () -> Unit = {
+            Row(Modifier.statusBarsPadding().fillMaxWidth().padding(top = 10.dp).enter(0), verticalAlignment = Alignment.CenterVertically) {
+                TapCard({ kid.go(Route.Settings) }, shape = CircleShape, label = tr(lang, "My profile and settings", "मेरी प्रोफ़ाइल और सेटिंग")) { AvatarBubble(p.avatar, 58.dp, lang = lang) }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    val hi = tr(lang, "Hello 👋", "नमस्ते 👋")
+                    Text(hi, style = MaterialTheme.typography.labelLarge.fit(hi), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    val hello = p.name.ifBlank { tr(lang, "Friend", "दोस्त") }
+                    Text(hello, style = MaterialTheme.typography.headlineSmall.fit(hello), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    val sub = tr(lang, "Class ${p.classNo} · ${if (p.board == Profile.BOARD_BIHAR) "Bihar Board" else "CBSE"}",
+                        "कक्षा ${p.classNo} · ${if (p.board == Profile.BOARD_BIHAR) "बिहार बोर्ड" else "CBSE"}")
+                    // The class is one tap away, as a course switcher: a pill with ▾ that opens the class grid.
+                    TapCard({ pickClass = true }, Modifier.padding(top = 2.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        shape = RoundedCornerShape(50), label = tr(lang, "$sub, change class", "$sub, कक्षा बदलो")) {
+                        // only the class on the pill, one line on a 360 dp phone too; the board is in the label and in Settings
+                        val pill = ClassArt.of(p.classNo).emoji + "  " + tr(lang, "Class ${p.classNo}", "कक्षा ${p.classNo}") + "  ▾"
+                        Text(pill, style = MaterialTheme.typography.labelLarge.fit(pill), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                    }
+                }
+                LangToggle(lang) { vm.lang = it }
+                IconButton(onClick = { kid.go(Route.Settings) }) { Icon(Icons.Rounded.Settings, tr(lang, "Settings", "सेटिंग्स")) }
+            }
+        }
+        val anuBlock: @Composable () -> Unit = {
+            Spacer(Modifier.height(12.dp))
+            // अनु greets by name and says what it remembers (AnuTalk.kt): once a day by itself, any time on a tap
+            val say = remember(ver, subjects, kid.days, lang, p.name) {
+                val today = java.time.LocalDate.now()
+                val lastCh = last?.let { l -> kid.subject(l.packId)?.chapter(l.chapterNo)?.title(lang) }
+                val due = Review.Store(kid.store.kv).dueChapters(today.toEpochDay()).count { d -> subjects.any { it.packId == d.first } }
+                val step = if (subjects.isEmpty()) null else TodayPlan.today(kid.store.kv, last, subjects).steps.firstOrNull()
+                val stepTitle = step?.let { st -> kid.subject(st.packId)?.chapter(st.no)?.title(lang) }
+                AnuLines.greeting(p.name, java.time.LocalTime.now().hour, lang, lastCh, AnuLines.daysSince(kid.days, today), due,
+                    stepTitle, step?.kind == TodayPlan.Kind.REVIEW)
+            }
+            val dayKey = java.time.LocalDate.now().toEpochDay().toString()
+            AnuCard(say, lang, Modifier.enter(1), auto = !kid.showTour && kid.splashDone && kid.store.kv.getString(ANU_HELLO_DAY) != dayKey,
+                onAutoSaid = { kid.store.kv.putString(ANU_HELLO_DAY, dayKey) })
+            Spacer(Modifier.height(12.dp))
+            // wraps instead of scrolling: a chip cut at the edge ("My progres") does not look like it scrolls
+            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+            androidx.compose.foundation.layout.FlowRow(Modifier.enter(1), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatChip("🔥", tr(lang, if (streak == 1) "1 day" else "$streak days", "$streak दिन"), soft(0xFFFF6D00), onSoft(0xFFFF6D00),
+                    onClick = { kid.go(Route.Progress()) })
+                StatChip("⭐", tr(lang, if (stars == 1) "1 star" else "$stars stars", if (stars == 1) "1 सितारा" else "$stars सितारे"), soft(0xFFFFB627), onSoft(0xFFB37800), onClick = { kid.go(Route.Progress()) })
+                // no third "मेरी प्रगति" chip: both chips open it already, and in English it wrapped to a row of its own
+            }
+        }
+        val toolsBlock: @Composable () -> Unit = {
+            Spacer(Modifier.height(14.dp))
+            // मेरी किताबें first (Pawan, 19 Dec: the child brings the book; docs/review/AI_FIRST_PLAN.md)
+            val mine = kid.shelf.books.count { it.kind != Book.SAMPLE }
+            TapCard({ kid.go(Route.Books) }, Modifier.depth(RoundedCornerShape(24.dp), Color(0xFF5E35B1), 8.dp).fillMaxWidth().enter(2),
+                brush = Brush.linearGradient(listOf(Color(0xFF4527A0), Color(0xFF6A1B9A))), shape = RoundedCornerShape(24.dp),
+                label = tr(lang, "Add your own book", "अपनी किताब जोड़ो")) {
+                Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("📚", fontSize = 36.sp, modifier = Modifier.floating(2800, 4.dp, 3f))
+                    Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        val hi = tr(lang, "Hello 👋", "नमस्ते 👋")
-                        Text(hi, style = MaterialTheme.typography.labelLarge.fit(hi), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        val hello = p.name.ifBlank { tr(lang, "Friend", "दोस्त") }
-                        Text(hello, style = MaterialTheme.typography.headlineSmall.fit(hello), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        val sub = tr(lang, "Class ${p.classNo} · ${if (p.board == Profile.BOARD_BIHAR) "Bihar Board" else "CBSE"}",
-                            "कक्षा ${p.classNo} · ${if (p.board == Profile.BOARD_BIHAR) "बिहार बोर्ड" else "CBSE"}")
-                        // The class is one tap away, as a course switcher: a pill with ▾ that opens the class grid.
-                        TapCard({ pickClass = true }, Modifier.padding(top = 2.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            shape = RoundedCornerShape(50), label = tr(lang, "$sub, change class", "$sub, कक्षा बदलो")) {
-                            // only the class on the pill, one line on a 360 dp phone too; the board is in the label and in Settings
-                            val pill = ClassArt.of(p.classNo).emoji + "  " + tr(lang, "Class ${p.classNo}", "कक्षा ${p.classNo}") + "  ▾"
-                            Text(pill, style = MaterialTheme.typography.labelLarge.fit(pill), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
-                        }
-                    }
-                    LangToggle(lang) { vm.lang = it }
-                    IconButton(onClick = { kid.go(Route.Settings) }) { Icon(Icons.Rounded.Settings, tr(lang, "Settings", "सेटिंग्स")) }
-                }
-                Spacer(Modifier.height(12.dp))
-                // अनु greets by name and says what it remembers (AnuTalk.kt): once a day by itself, any time on a tap
-                val say = remember(ver, subjects, kid.days, lang, p.name) {
-                    val today = java.time.LocalDate.now()
-                    val lastCh = last?.let { l -> kid.subject(l.packId)?.chapter(l.chapterNo)?.title(lang) }
-                    val due = Review.Store(kid.store.kv).dueChapters(today.toEpochDay()).count { d -> subjects.any { it.packId == d.first } }
-                    val step = if (subjects.isEmpty()) null else TodayPlan.today(kid.store.kv, last, subjects).steps.firstOrNull()
-                    val stepTitle = step?.let { st -> kid.subject(st.packId)?.chapter(st.no)?.title(lang) }
-                    AnuLines.greeting(p.name, java.time.LocalTime.now().hour, lang, lastCh, AnuLines.daysSince(kid.days, today), due,
-                        stepTitle, step?.kind == TodayPlan.Kind.REVIEW)
-                }
-                val dayKey = java.time.LocalDate.now().toEpochDay().toString()
-                AnuCard(say, lang, Modifier.enter(1), auto = !kid.showTour && kid.splashDone && kid.store.kv.getString(ANU_HELLO_DAY) != dayKey,
-                    onAutoSaid = { kid.store.kv.putString(ANU_HELLO_DAY, dayKey) })
-                Spacer(Modifier.height(12.dp))
-                // wraps instead of scrolling: a chip cut at the edge ("My progres") does not look like it scrolls
-                @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-                androidx.compose.foundation.layout.FlowRow(Modifier.enter(1), horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatChip("🔥", tr(lang, if (streak == 1) "1 day" else "$streak days", "$streak दिन"), soft(0xFFFF6D00), onSoft(0xFFFF6D00),
-                        onClick = { kid.go(Route.Progress()) })
-                    StatChip("⭐", tr(lang, if (stars == 1) "1 star" else "$stars stars", if (stars == 1) "1 सितारा" else "$stars सितारे"), soft(0xFFFFB627), onSoft(0xFFB37800), onClick = { kid.go(Route.Progress()) })
-                    // no third "मेरी प्रगति" chip: both chips open it already, and in English it wrapped to a row of its own
-                }
-            }
-            // The four tools a child uses most, one tap each, on the first screen (they were below every subject card,
-            // two screens down). Short labels so all four fit one row in Hindi too.
-            item {
-                Spacer(Modifier.height(14.dp))
-                // मेरी किताबें first (Pawan, 19 Dec: the child brings the book; docs/review/AI_FIRST_PLAN.md)
-                val mine = kid.shelf.books.count { it.kind != Book.SAMPLE }
-                TapCard({ kid.go(Route.Books) }, Modifier.depth(RoundedCornerShape(24.dp), Color(0xFF5E35B1), 8.dp).fillMaxWidth().enter(2),
-                    brush = Brush.linearGradient(listOf(Color(0xFF4527A0), Color(0xFF6A1B9A))), shape = RoundedCornerShape(24.dp),
-                    label = tr(lang, "Add your own book", "अपनी किताब जोड़ो")) {
-                    Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("📚", fontSize = 36.sp, modifier = Modifier.floating(2800, 4.dp, 3f))
-                        Spacer(Modifier.width(14.dp))
-                        Column(Modifier.weight(1f)) {
-                            val t = tr(lang, "Add your own book", "अपनी किताब जोड़ो")
-                            Text(t, style = MaterialTheme.typography.titleLarge.fit(t), fontWeight = FontWeight.Bold, color = Color.White)
-                            val sub = if (mine > 0) tr(lang, "PDF or page photos · $mine in My books", "PDF या पन्नों की फ़ोटो · मेरी किताबें में $mine")
-                                else tr(lang, "PDF or page photos: Anu teaches from it", "PDF या पन्नों की फ़ोटो: अनु उसी से पढ़ाएगा")
-                            Text(sub, style = MaterialTheme.typography.bodySmall.fit(sub), color = Color.White)
-                        }
+                        val t = tr(lang, "Add your own book", "अपनी किताब जोड़ो")
+                        Text(t, style = MaterialTheme.typography.titleLarge.fit(t), fontWeight = FontWeight.Bold, color = Color.White)
+                        val sub = if (mine > 0) tr(lang, "PDF or page photos · $mine in My books", "PDF या पन्नों की फ़ोटो · मेरी किताबें में $mine")
+                            else tr(lang, "PDF or page photos: Anu teaches from it", "PDF या पन्नों की फ़ोटो: अनु उसी से पढ़ाएगा")
+                        Text(sub, style = MaterialTheme.typography.bodySmall.fit(sub), color = Color.White)
                     }
                 }
-                Spacer(Modifier.height(10.dp))
-                // UI point 9: the copy check, the job a child opens the app for most before an exam, is the one big
-                // button; the other three tools stay one tap away under it.
-                HeroButton(Icons.Rounded.PhotoCamera, tr(lang, "Check my copy", "कॉपी जाँचो"),
-                    tr(lang, "Photo of your written answer: each line marked", "लिखे उत्तर की फ़ोटो: हर लाइन जँचेगी"),
-                    0xFF2E7D32, Modifier.enter(2)) { act.chatTool("copy") }
-                Spacer(Modifier.height(10.dp))
-                val tools = listOf(
-                    Tool(Icons.AutoMirrored.Rounded.Chat, tr(lang, "Ask", "पूछो"), tr(lang, "Ask anything: type or speak", "कुछ भी पूछो: लिखो या बोलो"), 0xFF7C4DFF) { act.askAnything() },
-                    Tool(Icons.Rounded.DocumentScanner, tr(lang, "Scan page", "पेज स्कैन"), tr(lang, "Scan a book page", "किताब का पेज स्कैन करो"), 0xFF00ACC1) { act.chatTool("scan") },
-                    Tool(Icons.Rounded.RecordVoiceOver, tr(lang, "Talk to me", "बोलकर पूछो"), tr(lang, "Voice tutor: talk, listen, ask", "बोलकर पूछो: बोलो, सुनो, पूछो"), 0xFFFF7043) { act.chatTool("live") },
-                )
-                Row(Modifier.fillMaxWidth().enter(2), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    tools.forEach { t -> ToolTile(t, Modifier.weight(1f)) }
-                }
             }
-            // Teaching at the right level (research point 2): until the short maths check is done, it is offered here.
-            if (kid.level == null && subjects.any { it.subject == "maths" }) item {
+            Spacer(Modifier.height(10.dp))
+            // UI point 9: the copy check, the job a child opens the app for most before an exam, is the one big
+            // button; the other three tools stay one tap away under it.
+            HeroButton(Icons.Rounded.PhotoCamera, tr(lang, "Check my copy", "कॉपी जाँचो"),
+                tr(lang, "Photo of your written answer: each line marked", "लिखे उत्तर की फ़ोटो: हर लाइन जँचेगी"),
+                0xFF2E7D32, Modifier.enter(2)) { act.chatTool("copy") }
+            Spacer(Modifier.height(10.dp))
+            val tools = listOf(
+                Tool(Icons.AutoMirrored.Rounded.Chat, tr(lang, "Ask", "पूछो"), tr(lang, "Ask anything: type or speak", "कुछ भी पूछो: लिखो या बोलो"), 0xFF7C4DFF) { act.askAnything() },
+                Tool(Icons.Rounded.DocumentScanner, tr(lang, "Scan page", "पेज स्कैन"), tr(lang, "Scan a book page", "किताब का पेज स्कैन करो"), 0xFF00ACC1) { act.chatTool("scan") },
+                Tool(Icons.Rounded.RecordVoiceOver, tr(lang, "Talk to me", "बोलकर पूछो"), tr(lang, "Voice tutor: talk, listen, ask", "बोलकर पूछो: बोलो, सुनो, पूछो"), 0xFFFF7043) { act.chatTool("live") },
+            )
+            Row(Modifier.fillMaxWidth().enter(2), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                tools.forEach { t -> ToolTile(t, Modifier.weight(1f)) }
+            }
+        }
+        val levelBlock: @Composable () -> Unit = {
+            if (kid.level == null && subjects.any { it.subject == "maths" }) {
                 Spacer(Modifier.height(14.dp))
                 TapCard({ kid.go(Route.LevelCheck) }, Modifier.depth(RoundedCornerShape(24.dp), Color(0xFF00897B), 8.dp).fillMaxWidth(),
                     brush = Brush.linearGradient(listOf(Color(0xFF00796B), Color(0xFF00897B))) /* white small text: 4.5:1 or more */, shape = RoundedCornerShape(24.dp),
@@ -175,9 +177,9 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     }
                 }
             }
-            // Today's lesson: one big button for the day (review, the next lesson, its questions); it takes the place
-            // of "pick up where you left off", which is its first step anyway.
-            if (subjects.isNotEmpty()) item {
+        }
+        val todayBlock: @Composable () -> Unit = {
+            if (subjects.isNotEmpty()) {
                 var plan by remember(ver, subjects, kid.nav) { mutableStateOf(TodayPlan.today(kid.store.kv, last, subjects)) }
                 if (plan.steps.isNotEmpty()) {
                     SectionTitle(tr(lang, "Today's lesson", "आज का पाठ"), Modifier.enter(2))
@@ -189,7 +191,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                         }
                     }
                 }
-            } else if (last != null) item {
+            } else if (last != null) {
                 val s = kid.subject(last.packId)
                 val ch = s?.chapter(last.chapterNo)
                 if (s != null && ch != null) {
@@ -197,24 +199,44 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     ContinueCard(s, ch, lang, Modifier.enter(2)) { act.chapter(s.packId, ch.no) }
                 }
             }
-            // Spoken English and the to-do list live in the बोलो and मेरा tabs; home keeps to study (UI point 16).
-            item {
-                SectionTitle(tr(lang, "Your subjects", "तुम्हारे विषय"), Modifier.enter(3))
-                when {
-                    !kid.loaded -> Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) {
-                        androidx.compose.material3.CircularProgressIndicator(Modifier.size(36.dp))   // B24: not an empty gap while subjects load
-                    }
-                    subjects.isEmpty() -> ComingSoon(p.classNo, lang, onAsk = { act.askAnything() }, onChange = { pickClass = true })
-                    else -> Grid(subjects) { s, m ->
-                        // The bar is the whole subject (every chapter, as on the progress screen), not only the chapters begun:
-                        // one finished chapter of eight is an eighth, not a full bar.
-                        val sp = remember(ver, s) { vm.progress.let { pr ->
-                            KidProgressMath.subject(s.chapters.map { ch -> pr.chapter(s.packId, ch.no).let { KidProgressMath.chapter(it.stepsDone, it.stepsTotal, it.bestPracticePct) } }) to
-                                pr.subject(s.packId).stars } }
-                        SubjectCard(s, lang, sp.first, sp.second, m.enter(4 + subjects.indexOf(s))) { kid.go(Route.Subject(s.packId)) }
-                    }
+        }
+        val subjectsBlock: @Composable () -> Unit = {
+            SectionTitle(tr(lang, "Your subjects", "तुम्हारे विषय"), Modifier.enter(3))
+            when {
+                !kid.loaded -> Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) {
+                    androidx.compose.material3.CircularProgressIndicator(Modifier.size(36.dp))   // B24: not an empty gap while subjects load
+                }
+                subjects.isEmpty() -> ComingSoon(p.classNo, lang, onAsk = { act.askAnything() }, onChange = { pickClass = true })
+                else -> Grid(subjects) { s, m ->
+                    // The bar is the whole subject (every chapter, as on the progress screen), not only the chapters begun:
+                    // one finished chapter of eight is an eighth, not a full bar.
+                    val sp = remember(ver, s) { vm.progress.let { pr ->
+                        KidProgressMath.subject(s.chapters.map { ch -> pr.chapter(s.packId, ch.no).let { KidProgressMath.chapter(it.stepsDone, it.stepsTotal, it.bestPracticePct) } }) to
+                            pr.subject(s.packId).stars } }
+                    SubjectCard(s, lang, sp.first, sp.second, m.enter(4 + subjects.indexOf(s))) { kid.go(Route.Subject(s.packId)) }
                 }
             }
+        }
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 28.dp)) {
+            item { header() }
+            if (wide) item {
+                Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    Column(Modifier.weight(1f)) { anuBlock(); todayBlock() }
+                    Column(Modifier.weight(1f)) { toolsBlock(); levelBlock() }
+                }
+            } else {
+                item { anuBlock() }
+                // The four tools a child uses most, one tap each, on the first screen (they were below every subject card,
+                // two screens down). Short labels so all four fit one row in Hindi too.
+                item { toolsBlock() }
+                // Teaching at the right level (research point 2): until the short maths check is done, it is offered here.
+                item { levelBlock() }
+                // Today's lesson: one big button for the day (review, the next lesson, its questions); it takes the place
+                // of "pick up where you left off", which is its first step anyway.
+                item { todayBlock() }
+            }
+            // Spoken English and the to-do list live in the बोलो and मेरा tabs; home keeps to study (UI point 16).
+            item { subjectsBlock() }
             item { Spacer(Modifier.navigationBarsPadding()) }
         }
         StatusScrim()

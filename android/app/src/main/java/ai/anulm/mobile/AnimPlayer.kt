@@ -1,5 +1,7 @@
 package ai.anulm.mobile
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -91,9 +93,13 @@ fun ScenePlayer(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int, s
                 // A24/B192: as tall as the picture (480×300) plus its line and labelled buttons, not a fixed 420 dp with a gap;
                 // the panel follows the theme (the picture keeps its white board). A25/B193: the buttons say what they do,
                 // so the small-print tip is gone.
-                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    val h = maxWidth / 1.6f + 210.dp
-                    SceneView(scenes[i].json(lang), Modifier.fillMaxWidth().height(h).shadow(6.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp))
+                // A tablet on its side: sized by the width alone the panel ran past the bottom (1.6:1 of 960 dp is 600 dp,
+                // plus the buttons, on an 800 dp screen), so it is also kept to the screen's height, centred.
+                val screenH = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp
+                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                    val w = minOf(maxWidth, (screenH - 380.dp).coerceAtLeast(200.dp) * 1.6f)
+                    val h = w / 1.6f + 210.dp
+                    SceneView(scenes[i].json(lang), Modifier.width(w).height(h).shadow(6.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainerLowest),
                         onStep = { _, _, text -> speakNow(text) }, onDone = { party.fire(CelebrateKind.STAR) })
                 }

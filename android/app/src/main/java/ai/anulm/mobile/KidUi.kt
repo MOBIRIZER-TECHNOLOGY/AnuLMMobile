@@ -287,13 +287,20 @@ fun onSoft(c: Long): Color = if (isDark()) lerpWhite(Color(c), 0.55f) else lerpB
 private fun lerpWhite(c: Color, t: Float) = Color(c.red + (1 - c.red) * t, c.green + (1 - c.green) * t, c.blue + (1 - c.blue) * t)
 internal fun lerpBlack(c: Color, t: Float) = Color(c.red * (1 - t), c.green * (1 - t), c.blue * (1 - t))
 
-/** Rows of equal-width cells (a light grid inside a LazyColumn item). */
+/** Rows of equal-width cells (a light grid inside a LazyColumn item). [columns] is the phone's count; a tablet gets
+ *  more from the grid's own width ([gridColumns]), unless [adaptive] is off. */
 @Composable
-fun <T> Grid(items: List<T>, columns: Int = 2, gap: Dp = 12.dp, cell: @Composable (T, Modifier) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-        for (row in items.chunked(columns)) Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-            for (it in row) cell(it, Modifier.weight(1f))
-            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+fun <T> Grid(items: List<T>, columns: Int = 2, gap: Dp = 12.dp, adaptive: Boolean = true, cell: @Composable (T, Modifier) -> Unit) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val n = if (!adaptive) columns else gridColumns(columns, maxWidth).let { n ->
+            // no tile alone on a last row when one column more or fewer fills the rows evenly (four tools: 4, not 3 + 1)
+            when { items.size % n == 0 || n == columns -> n; items.size % (n + 1) == 0 -> n + 1; items.size % (n - 1) == 0 && n - 1 >= columns -> n - 1; else -> n }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+            for (row in items.chunked(n)) Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                for (it in row) cell(it, Modifier.weight(1f))
+                repeat(n - row.size) { Spacer(Modifier.weight(1f)) }
+            }
         }
     }
 }

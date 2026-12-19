@@ -36,8 +36,8 @@ no model or AAR in the repo; handoffs go in docs/PC_MAC_SYNC.md with a version, 
 - A symbol per class, LKG–12 generic levels (no CBSE / Bihar Board branding), parents mode (LKG/UKG inside it).
 - Class 11–12 data, then more Indian languages. iOS after Android is solid.
 - Also from Pawan's call (19 Dec, 08:03 IST, relayed): Android phones **and Android tablets** first (tablet layouts), the
-  child's goal setting and a daily diary (on the phone, offline). Fitted into Phase 3; tablet layouts are checked with
-  each UI batch where cheap.
+  child's goal setting and a daily diary (on the phone, offline). Fitted into Phase 3; tablet layouts are done (see the table);
+  each UI batch is checked on a tablet too where cheap.
 - PC → Mac: agent/skill registry API. Mac → PC: sample skill templates.
 - Mac → PC: `assets/anim/engine.html` changed on the Mac (batch 19): words under the buttons (en/hi), a `dark` scene flag, magnet `h`, bigger magnets. Copy it back to the PC engine before the next engine change there.
 
@@ -47,6 +47,7 @@ no model or AAR in the repo; handoffs go in docs/PC_MAC_SYNC.md with a version, 
 |---|---|---|
 | v17 offline download switch | 1 | done, tested on the OPPO (b511622) |
 | 118 remaining UI issues | 1 | **now**: 230 of 232 fixed (batch 23); the two left are not app code (A21 content in the PC packs, A33 by design); child-safety hand-over 2 applied (ebfc70a), all 19 high fixed |
+| 8" and 10" tablet layouts | 3 (asked first) | done 19 Dec: `Adaptive.kt` (width classes 600/840 dp), tabs down the side from 840 dp, content centred at 760 dp (reading) or 960 dp (hubs), grids grow 1.5×/2× without a lone last tile, home in two columns on a wide screen, scene player kept to the screen height. Checked on two emulators (AnuLM_Tab8 1200×1920 @280 dpi = 686 dp, AnuLM_Tab10 @240 dpi = 800 dp), both ways up, and the phone unchanged: `docs/review/screens/tablet/` |
 | Class symbols (Class 1 बस्ता, Class 5 साइकिल, Class 10 बड़ा विद्यार्थी…) | 1 | done (7c80516): 🎒 🖍️ 🪁 🌻 🚲 🧭 🔬 🧩 🚀 🧑‍🎓 🧬 🎓, also on home's class pill |
 | Splash | 1 | next (splash pill fixed in batch 5; review against the plan) |
 | अनु avatar v1: talking mouth, glow, listening ring, side dock, home greeting | 2 | built early (19011dc), before the plan arrived; stays, no more work until Phase 2 |
