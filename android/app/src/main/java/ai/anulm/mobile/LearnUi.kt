@@ -173,6 +173,9 @@ fun LearnScreen(vm: ChatViewModel, packId: String, chapterNo: Int, lang: String,
     val l = vm.lesson?.takeIf { it.packId == packId && it.chapterNo == chapterNo }
     val party = rememberCelebrator()
     LaunchedEffect(l?.i, l?.feedback?.kind) { if (l?.feedback?.kind == Lesson.Kind.RIGHT) party.fire(CelebrateKind.STAR) }
+    // a wrong try: the soft "try again" notes, once per new wrong answer
+    val sounds = LocalSounds.current
+    LaunchedEffect(l?.i, l?.feedback) { if (l?.feedback?.kind == Lesson.Kind.RETRY) sounds?.play(Sound.WRONG) }
     LaunchedEffect(l?.done) { if (l?.done == true) party.fire(CelebrateKind.PARTY, "⭐ ${l.stars} / ${l.steps.size}") }
     androidx.activity.compose.BackHandler { leave() }
     val c = MaterialTheme.colorScheme
@@ -205,7 +208,7 @@ fun LearnScreen(vm: ChatViewModel, packId: String, chapterNo: Int, lang: String,
 private fun WaitOrNote(note: String?, lang: String) {
     Column(Modifier.fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(48.dp))
-        Text(if (note == null) "📚" else "🙈", fontSize = Glyph.Hero)
+        Anu(if (note == null) AnuMood.THINK else AnuMood.OOPS, Modifier.size(120.dp), lang)
         Spacer(Modifier.height(16.dp))
         val t = note ?: LS.loading.of(lang)
         Text(t, style = MaterialTheme.typography.titleMedium.fit(t), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
@@ -405,7 +408,7 @@ private fun LearnSummary(vm: ChatViewModel, l: Lesson, lang: String, onClose: ()
     val c = MaterialTheme.colorScheme
     val hi = lang == "hi"
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Spacer(Modifier.height(12.dp))
+        Anu(AnuMood.CHEER, Modifier.size(120.dp), lang)
         Row { repeat(minOf(l.steps.size, 6)) { k ->
             Icon(Icons.Rounded.Star, null, tint = if (k < l.stars * minOf(l.steps.size, 6) / l.steps.size.coerceAtLeast(1)) Star else c.surfaceVariant,
                 modifier = Modifier.size(40.dp)) } }
@@ -521,7 +524,9 @@ private fun TotalCard(m: List<Practice.Marked>, lang: String) {
     val (sc, of) = Practice.total(m)
     val st = Practice.stars(sc, of)
     Surface(shape = Corner.XL, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(start = 8.dp, top = 12.dp, end = 18.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Anu(when (st) { 3 -> AnuMood.CHEER; 0 -> AnuMood.THINK; else -> AnuMood.HELLO }, Modifier.size(72.dp), lang)
+            Spacer(Modifier.width(6.dp))
             Column(Modifier.weight(1f)) {
                 Text(fmtL(LS.total, lang, sc, of), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 // questions left empty are "not tried yet", not "wrong"

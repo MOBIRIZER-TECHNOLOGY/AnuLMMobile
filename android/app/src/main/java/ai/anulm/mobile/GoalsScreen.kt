@@ -96,7 +96,11 @@ fun GoalsScreen(vm: ChatViewModel, kid: KidViewModel) {
                 if (own.isEmpty()) {
                     val t = tr(lang, "Something you want to get done: a times table, a chapter, five new words a day.",
                         "कुछ जो तुम पूरा करना चाहते हो: कोई पहाड़ा, कोई अध्याय, रोज़ पाँच नए शब्द।")
-                    Text(t, style = MaterialTheme.typography.bodyMedium.fit(t), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Anu(AnuMood.HELLO, Modifier.size(64.dp), lang)
+                        Spacer(Modifier.width(10.dp))
+                        Text(t, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.fit(t), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
             items(Goals.view(own), key = { it.id }) { g ->

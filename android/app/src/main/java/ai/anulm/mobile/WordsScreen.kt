@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -90,6 +91,7 @@ fun WordQuizScreen(vm: ChatViewModel, kid: KidViewModel, topicId: String) {
     var right by remember(quiz) { mutableIntStateOf(0) }
     LaunchedEffect(topicId) { kid.wordsOpened(topicId) }
     fun say(en: String) = vm.speaker.speak(WORD_SPEECH, en, "en")
+    val sounds = LocalSounds.current
     val title = tr(lang, topic.title, topic.titleHi)
 
     Column(Modifier.fillMaxSize()) {
@@ -119,6 +121,7 @@ fun WordQuizScreen(vm: ChatViewModel, kid: KidViewModel, topicId: String) {
                 val st = when { picked == null -> OptionState.IDLE; i == q.answer -> OptionState.RIGHT; i == picked -> OptionState.WRONG; else -> OptionState.IDLE }
                 AnswerOption(c, optionLetter(i, lang), st, selected = picked == i, enabled = picked == null, lang = lang) {
                     picked = i; if (i == q.answer) right++; kid.skills.answered("words:${topic.id}", i == q.answer)
+                    sounds?.play(if (i == q.answer) Sound.RIGHT else Sound.WRONG)
                     kid.reviews.answered("words:${topic.id}", Review.grade(i == q.answer), java.time.LocalDate.now().toEpochDay()); say(q.word.en)
                 }
             } }
@@ -155,9 +158,12 @@ fun WordQuizScreen(vm: ChatViewModel, kid: KidViewModel, topicId: String) {
 private fun WordsDone(lang: String, kid: KidViewModel, topic: Words.Topic, right: Int, total: Int, onAgain: () -> Unit, onMore: () -> Unit) {
     val stars = Words.stars(right, total)
     val party = rememberCelebrator()
-    LaunchedEffect(Unit) { kid.wordsFinished(topic.id, stars); if (stars == 3) party.fire(CelebrateKind.CONFETTI) }
+    val sounds = LocalSounds.current
+    // a finished set always gets the "done" notes; all three stars also the confetti (which brings them)
+    LaunchedEffect(Unit) { kid.wordsFinished(topic.id, stars); if (stars == 3) party.fire(CelebrateKind.CONFETTI) else sounds?.play(Sound.DONE) }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Anu(if (stars == 3) AnuMood.CHEER else AnuMood.HELLO, Modifier.size(120.dp), lang)
             Text("★".repeat(stars) + "☆".repeat(3 - stars), color = Color(0xFFFFA000), fontSize = Glyph.Hero)
             Spacer(Modifier.height(12.dp))
             val t = tr(lang, "$right of $total right", "$total में से $right सही")

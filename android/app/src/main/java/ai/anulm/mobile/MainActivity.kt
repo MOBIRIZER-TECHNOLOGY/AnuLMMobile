@@ -20,6 +20,7 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     private val vm: ChatViewModel by viewModels()
     private val kid: KidViewModel by viewModels()
+    private val sounds by lazy { Sounds(applicationContext) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -91,7 +92,8 @@ class MainActivity : ComponentActivity() {
         // Debug only: `--ez anugallery true` shows every mood of अनु and the effects, for screenshots.
         val gallery = dev && intent.getBooleanExtra("anugallery", false)
         setContent { AnuTheme(vm.lang, if (kid.devChat) Profile.LOOK_PHONE else kid.profile.look) {
-          androidx.compose.runtime.CompositionLocalProvider(LocalLite provides Lite.on(kid.profile.effects, small)) {
+          androidx.compose.runtime.CompositionLocalProvider(LocalLite provides Lite.on(kid.profile.effects, small),
+              LocalSounds provides sounds.takeIf { kid.profile.sounds }) {
             if (gallery) androidx.compose.material3.Surface { AnuGallery(vm.lang) }
             else if (fontScale > 0f) androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides
                 androidx.compose.ui.unit.Density(androidx.compose.ui.platform.LocalDensity.current.density, fontScale)) { KidApp(vm, kid) }
@@ -112,6 +114,11 @@ class MainActivity : ComponentActivity() {
             intent.action == android.content.Intent.ACTION_SEND_MULTIPLE && type.startsWith("image/") && many.isNotEmpty() -> { kid.importShared(null, many, vm.lang); true }
             else -> false
         }
+    }
+
+    override fun onDestroy() {
+        sounds.release()
+        super.onDestroy()
     }
 
     override fun onNewIntent(intent: android.content.Intent) {

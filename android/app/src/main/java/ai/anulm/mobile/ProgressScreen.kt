@@ -70,7 +70,7 @@ fun ProgressScreen(vm: ChatViewModel, kid: KidViewModel, packId: String?) {
             // A class with no chapters yet: say so kindly (the stars above are kept from any class).
             if (kid.loaded && subjects.isEmpty()) item(key = "none") {   // still loading is not "no chapters"
                 Column(Modifier.fillMaxWidth().padding(top = 22.dp).clip(Corner.XL).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(18.dp)) {
-                    Text("🚧", fontSize = Glyph.XXL)
+                    Anu(AnuMood.THINK, Modifier.size(88.dp), lang)
                     val t = tr(lang, "Class ${kid.profile.classNo} chapters are coming soon. Your stars are safe!",
                         "कक्षा ${kid.profile.classNo} के अध्याय जल्द आ रहे हैं। तुम्हारे सितारे सुरक्षित हैं!")
                     Text(t, style = MaterialTheme.typography.titleMedium.fit(t), fontWeight = FontWeight.Bold)

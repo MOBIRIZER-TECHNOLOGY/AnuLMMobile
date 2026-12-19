@@ -12,10 +12,10 @@ in the file and loops on its own; `Anu(mood)` plays that marker, so every screen
 
 | Mood (marker) | Where | What it does |
 | --- | --- | --- |
-| HELLO (`hello`) | onboarding (each step), home card, level result below class | waves, bobs, blinks |
-| THINK (`think`) | chat "सोच रहा है…", hint card before a try, guess-first | looks up, three dots light in turn |
-| OOPS (`oops`) | hint card after a wrong try | leans, scratches its head, small frown |
-| CHEER (`cheer`) | level result at class level, book quiz | jumps (shadow shrinks), eyes shut in a smile, sparks |
+| HELLO (`hello`) | onboarding (each step), home card, level result below class, word set under 3 stars, practice score 1-2 stars, no own goals yet | waves, bobs, blinks |
+| THINK (`think`) | chat "सोच रहा है…", hint card before a try, guess-first, lesson being made, "chapters coming soon" (home, progress), practice score 0 stars | looks up, three dots light in turn |
+| OOPS (`oops`) | hint card after a wrong try, a lesson that could not be made | leans, scratches its head, small frown |
+| CHEER (`cheer`) | level result at class level, book quiz, chapter done, word set with 3 stars, practice score 3 stars | jumps (shadow shrinks), eyes shut in a smile, sparks |
 | LISTEN (`listen`) | the side dock while the microphone is open | hand to the ear, sound arcs come in |
 | SPEAK (`speak`) | the side dock and home card while the voice reads | talks and gestures; the mouth follows the words |
 | IDLE (`idle`) | (spare) | stands, breathes, blinks |
@@ -40,6 +40,24 @@ Made by the same script. The confetti and sparks stay drawn in code.
 | `trophy.json`: a trophy drops in and squashes on landing, a burst of light turns behind it, sparkles (2 s) | a goal met (`TROPHY`: the daily goal, an own goal ticked) and a chapter finished (`PARTY`, above the message card) |
 
 None of it plays with reduced motion or the lite look (as before).
+
+## Sounds (`Sounds.kt`, `res/raw/snd_*.wav`, 20 Dec)
+
+Three short sounds of our own, made by `android/tools/sounds/make_sounds.py` (soft sine notes, no samples, 62 KB in
+all): **right** (two notes up, 0.32 s), **try again** (two low notes down, softer and played quieter, 0.34 s: never a
+telling-off), **done** (three notes up and a held fourth, 0.75 s).
+
+| Sound | When |
+| --- | --- |
+| right | a right answer in a lesson (with the star) and in the word quiz; the first diary page of the day |
+| try again | a wrong try in a lesson (once per new wrong answer; not when the choices are shown) and in the word quiz |
+| done | chapter done, a word set finished, a practice set at 60 %+, a goal met, onboarding finished |
+
+They play as system sounds (`USAGE_ASSISTANCE_SONIFICATION`), so a phone on silent or vibrate stays quiet, and
+they play with reduced motion too (only the picture is skipped). Settings › भाषा और रंग-रूप › सही-गलत की आवाज़
+(on by default) turns them off. No permission. Checked on the emulator by the system's player log: 9 plays for a
+word set of 8 (8 picks + done), 0 with the switch off. Screens: `docs/review/screens/anu/done_*.png`,
+`practice_score_card.png`, `settings_sounds_hi_en.png`.
 
 ## Lite look (`Lite.kt`)
 

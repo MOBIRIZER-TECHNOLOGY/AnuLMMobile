@@ -62,16 +62,25 @@ import kotlin.math.sin
  */
 enum class CelebrateKind(val ms: Int) { STAR(1200), CONFETTI(2200), PARTY(3600), TROPHY(2600) }
 
-/** Holds the celebration on screen now; [fire] starts one (a new one replaces the old). */
+/** Holds the celebration on screen now; [fire] starts one (a new one replaces the old). Each one has its sound
+ *  (Sounds.kt): a star the "right" ping, the others the "done" notes. The sound plays with "Remove animations" on
+ *  too, when the picture is skipped. */
 class Celebrator {
     internal var now by mutableStateOf<Shown?>(null)
+    internal var sounds: Sounds? = null
     private var n = 0
     internal class Shown(val id: Int, val kind: CelebrateKind, val message: String?)
-    fun fire(kind: CelebrateKind = CelebrateKind.STAR, message: String? = null) { now = Shown(++n, kind, message) }
+    fun fire(kind: CelebrateKind = CelebrateKind.STAR, message: String? = null) {
+        now = Shown(++n, kind, message)
+        sounds?.play(if (kind == CelebrateKind.STAR) Sound.RIGHT else Sound.DONE)
+    }
     fun clear() { now = null }
 }
 
-@Composable fun rememberCelebrator(): Celebrator = remember { Celebrator() }
+@Composable fun rememberCelebrator(): Celebrator {
+    val sounds = LocalSounds.current
+    return remember { Celebrator() }.also { it.sounds = sounds }   // follows the Settings switch
+}
 
 /** Draws [c]'s celebration over whatever is under it in the parent Box. */
 @Composable

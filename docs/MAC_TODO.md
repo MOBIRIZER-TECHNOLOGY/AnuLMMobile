@@ -110,8 +110,8 @@ money and pushes to `main` still wait for his yes; pushing `mac/full-app-study` 
 - [x] First-run tour (`Welcome.kt` KidTour): one page per tab, tiles that turn in depth as the page is swiped; once after
       onboarding, again from Settings › ऐप का टूर.
 - [x] Checked on the OPPO (4 GB, debug build): home scroll 2.8 % janky frames, median 9 ms.
-- [ ] Next: UI 116 batch items in order (type roles and tokens, contrast), a moving mascot on empty and done screens,
-      gentle sounds for right/wrong (no new permission).
+- [x] UI 116 batch items in order (type roles and tokens, contrast), a moving mascot on empty and done screens,
+      gentle sounds for right/wrong (no new permission): 20 Dec, `Tokens.kt`, `Sounds.kt`, docs/MASCOT.md.
 
 ## Research order to 1 Jan (research doc "AnuLM स्टडी ऐप को वर्ल्ड-क्लास बनाने की रिसर्च")
 

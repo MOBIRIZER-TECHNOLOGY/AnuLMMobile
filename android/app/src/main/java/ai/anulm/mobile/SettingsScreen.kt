@@ -97,6 +97,9 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
                 val en = tr(lang, "Lite: no moving pictures or shadows, for slow phones. Auto picks it on a slow phone.",
                     "हल्की: चलती तस्वीरें और परछाईं बंद, धीमे फ़ोन के लिए। धीमे फ़ोन पर यह अपने-आप चुना जाता है।")
                 Text(en, style = MaterialTheme.typography.bodySmall.fit(en), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+                GroupLabel(tr(lang, "Sounds for right and wrong", "सही-गलत की आवाज़"))
+                Choice(listOf("on" to tr(lang, "🔔 On", "🔔 चालू"), "off" to tr(lang, "🔕 Off", "🔕 बंद")),
+                    if (p.sounds) "on" else "off") { save(kid.profile.copy(sounds = it == "on", name = name)) }
             }
             SettingsGroup("🔊", tr(lang, "Anu's voice and answers", "अनु की आवाज़ और जवाब")) {
                 GroupLabel(tr(lang, "Read answers aloud", "जवाब बोलकर सुनाओ"))

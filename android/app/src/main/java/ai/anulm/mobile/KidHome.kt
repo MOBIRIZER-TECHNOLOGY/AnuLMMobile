@@ -393,7 +393,7 @@ private fun ContinueCard(s: KidSubject, ch: KidChapter, lang: String, modifier: 
 private fun ComingSoon(cls: Int, lang: String, onAsk: () -> Unit, onChange: () -> Unit) {
     Column(Modifier.fillMaxWidth().clip(Corner.XL)
         .background(Brush.linearGradient(listOf(soft(0xFF7C4DFF), soft(0xFFFFB627)))).padding(20.dp)) {
-        Text("🚧", fontSize = Glyph.XXL)
+        Anu(AnuMood.THINK, Modifier.size(88.dp), lang)
         val t = tr(lang, "Class $cls chapters are coming soon!", "कक्षा $cls के अध्याय जल्द आ रहे हैं!")
         Text(t, style = MaterialTheme.typography.titleLarge.fit(t), fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))

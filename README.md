@@ -210,6 +210,7 @@ folder per version (`docs/MODEL_VERSIONS.md` has scores and dates).
 | `knowledge.json` | Health, money-safety and government-service answers (full assistant mode) | The team |
 | `anim/engine.html` + scenes | The offline animation engine and scenes | The team |
 | `lottie/anu.json`, `star.json`, `trophy.json` | अनु (one marker per mood) and the star and trophy celebrations | The team, from code: `android/tools/lottie/make_lottie.py` (`docs/MASCOT.md`) |
+| `res/raw/snd_right.wav`, `snd_wrong.wav`, `snd_done.wav` | The short sounds for right, try again and done | The team, from code: `android/tools/sounds/make_sounds.py` (`docs/MASCOT.md`) |
 | `licenses/` | Third-party licences | — |
 
 Packs and content come from the PC side; the hand-over format is in `docs/PC_MAC_SYNC.md`.
