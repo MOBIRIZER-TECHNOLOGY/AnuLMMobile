@@ -1342,7 +1342,7 @@ private fun Meta(a: Assistant.Answer, ms: Long, lang: String, speaking: Boolean 
         }
         IconButton(onClick = onSpeak) {
             Icon(if (speaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
-                 if (speaking) (if (lang == "hi") "पढ़ना रोकें" else "Stop reading") else (if (lang == "hi") "सुनें" else "Read aloud"),
+                 if (speaking) (if (lang == "hi") "रोको" else "Stop reading") else (if (lang == "hi") "फिर सुनाओ" else "Read again"),
                  Modifier.size(19.dp), tint = if (speaking) c.primary else c.onSurfaceVariant)
         }
         IconButton(onClick = {

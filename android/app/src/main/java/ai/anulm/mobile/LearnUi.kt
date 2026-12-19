@@ -549,7 +549,7 @@ private fun QuestionCard(q: Practice.Q, lang: String, m: Practice.Marked?, value
                     if (right) Icon(Icons.Rounded.CheckCircle, null, tint = Good)
                     if (wrong) Icon(Icons.Rounded.Cancel, null, tint = Bad)
                 }
-            } else OutlinedTextField(value = value, onValueChange = onAnswer, enabled = enabled, modifier = Modifier.fillMaxWidth(),
+            } else OutlinedTextField(value = value, onValueChange = onAnswer, enabled = enabled, modifier = Modifier.fillMaxWidth().semantics { contentDescription = LS.yourAnswer.of(lang) },
                 placeholder = { Text(LS.yourAnswer.of(lang)) }, singleLine = q.kind != "short", shape = RoundedCornerShape(14.dp))
             if (m != null && !m.ok) {
                 Spacer(Modifier.height(6.dp))

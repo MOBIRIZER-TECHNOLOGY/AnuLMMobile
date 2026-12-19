@@ -86,7 +86,7 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
                     open { vm.startTalk() } }
             }
         }
-        item { SectionTitle(tr(lang, "Conversations", "बातचीत चुनो"), Modifier.padding(horizontal = 18.dp)) }
+        if (vm.talkScenes.isNotEmpty()) item { SectionTitle(tr(lang, "Conversations", "बातचीत चुनो"), Modifier.padding(horizontal = 18.dp)) }
         item {
             Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (row in vm.talkScenes.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -147,9 +147,9 @@ private fun WordsEntry(lang: String, kid: KidViewModel, modifier: Modifier) {
             Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(tr(lang, "Word of the day", "आज का शब्द"), style = MaterialTheme.typography.labelLarge, color = onSoft(0xFFB37800))
-                    Text("${today.en} = ${today.hi}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text("${today.en} = ${today.hi}", style = MaterialTheme.typography.headlineSmall.fit(today.hi), fontWeight = FontWeight.Bold)
                     Text(today.exEn, style = MaterialTheme.typography.bodyMedium)
-                    Text(today.exHi, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(today.exHi, style = MaterialTheme.typography.bodySmall.fit(today.exHi), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Text("🔊", fontSize = 28.sp)
             }

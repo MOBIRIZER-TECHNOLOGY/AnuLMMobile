@@ -1,6 +1,6 @@
 # UI issues: list and status (19 Dec 2026)
 
-**232 issues found, 159 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
+**232 issues found, 164 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
 
 After screenshots: batch 6 `screens/batch6/` (class symbols grow with age, class tiles at font 1.4×, home tile names); batch 4 `screens/batch4/` (subject gradients, English cards, test paper tile, to-do opens the lesson); batch 3 `screens/batch3/` (progress ring, Me tab, to-do, level check marks, learn line height); batch 2 `screens/batch2/` (onboarding colours, settings info card, words quiz tints, home). Batch 1 and the class tiles: `screens/` and `before_after.png`.
 
@@ -128,7 +128,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B72 | LearnUi.kt:447 | Result icon contentDescription is null | med | "Right"/"needs fixing" | yes: सही / सुधारना है |
 | B73 | LearnUi.kt:454-463 | Radio options are not inside a `selectableGroup()` | low | Wrap them in `selectableGroup` | no |
 | B74 | LearnUi.kt:467 | White letter on the green circle, about 3.4:1 | low | Darker green | yes: darker green 2E7D32 (batch 10) |
-| B75 | LearnUi.kt:474 | Answer field has a placeholder only, no label | low | Add a label or a contentDescription | no |
+| B75 | LearnUi.kt:474 | Answer field has a placeholder only, no label | low | Add a label or a contentDescription | yes: answer field labelled for TalkBack (batch 11) |
 | B76 | LearnUi.kt:511-514 | Photo and Gallery buttons: fixed height, `maxLines=1`, no ellipsis, half width each | med | `heightIn`, allow 2 lines | yes: heightIn, two lines, centred (batch 6) |
 | B77 | LearnUi.kt:518 | Every voiceNote shows in red errorContainer (NoteBar elsewhere uses a calm caution colour) | low | Use NoteBar | no |
 | B78 | LearnUi.kt:544 | Scanned sheet image has a null contentDescription | low | "Your answer sheet" | yes: "तुम्हारी उत्तर-पुस्तिका" (batch 7) |
@@ -157,10 +157,10 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B101 | EnglishScreen.kt:93 | Conversation card's TalkBack label is always Hindi (`titleHi`), even in English | med | `tr(lang, sc.title, sc.titleHi)` | yes: label in the UI language |
 | B102 | EnglishScreen.kt:97 | Hindi title is the main line on the English UI, without `.fit()` (matras clipped) | med | Order by language, and use `.fit()` | yes: UI language on top, fit() |
 | B103 | EnglishScreen.kt:106-108 | A 3-sentence "How it works" paragraph in 12 sp Caption | med | bodyMedium, or a short bullet list | yes: bodyMedium |
-| B104 | EnglishScreen.kt:147-149 | Hindi meaning and example shown on the English UI without `.fit()` | low | Use `.fit()` | no |
+| B104 | EnglishScreen.kt:147-149 | Hindi meaning and example shown on the English UI without `.fit()` | low | Use `.fit()` | yes: .fit() on the Hindi lines (batch 11) |
 | B105 | EnglishScreen.kt:151 | The 🔊 emoji is the only sign the card speaks; the label lacks "tap to hear" | low | Speaker Icon plus label | no |
 | B106 | EnglishScreen.kt:156 | Word topics are called "विषय", the same word as school subjects on Home | low | "टॉपिक"/"समूह" | no |
-| B107 | EnglishScreen.kt:91 | No talk scenes leaves a "Conversations" heading over nothing | low | Hide the heading when empty | no |
+| B107 | EnglishScreen.kt:91 | No talk scenes leaves a "Conversations" heading over nothing | low | Hide the heading when empty | yes: heading hidden when there are no scenes (batch 11) |
 | B108 | WordsScreen.kt:64 | "1 stars"/"1 सितारे" in the label | low | Singular forms | yes: 1 सितारा |
 | B109 | WordsScreen.kt:69 | Hindi alternate title in bodySmall without `.fit()` on the English UI | low | `.fit()` | no |
 | B110 | WordsScreen.kt:72 | Amber ★☆ on soft purple, about 2:1; empty stars barely visible | med | Darker star colour, or an outline icon | yes: dark amber stars |
@@ -188,7 +188,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B132 | ParentsScreen.kt:301-302 | Node labels `maxLines=1` with no ellipsis in 116 dp | med | Add ellipsis | yes: ellipsis |
 | B133 | ParentsScreen.kt:265 | Node says "Notes"/"बातें", the section says "Your notes"/"आपके नोट" | low | Same word | yes: "आपके नोट" on both (batch 9) |
 | B134 | ParentsScreen.kt:321 | "1 answers" | low | Singular | yes: 1 answer |
-| B135 | ParentsScreen.kt:325,344 & MemoryScreen:137 | Delete is "भूलो", "हटाओ" and "मिटाओ" | low | One verb | no |
+| B135 | ParentsScreen.kt:325,344 & MemoryScreen:137 | Delete is "भूलो", "हटाओ" and "मिटाओ" | low | One verb | yes: "मिटाओ"/"Delete" everywhere (batch 11) |
 | B136 | ParentsScreen.kt:356 | InfoCard actions "See"/"Check"/"Change" have no context for TalkBack | low | Add the topic to the label | no |
 | B137 | ParentsScreen.kt:369 | Edit dialog title is just "Change" | low | "Change note" | yes: "नोट बदलो" (batch 9) |
 | B138 | ParentsScreen.kt:202 | `"⭐".repeat(s)` is read as "star star star" | low | "3 stars" text | yes: "⭐ 3 सितारे" text (batch 9) |
@@ -234,7 +234,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B178 | Ui.kt:1227 | NoteBar close: `size(36.dp)` and a null icon contentDescription | high | 48 dp, "Close"/"बंद करो" | yes: 48 dp, बंद करो |
 | B179 | Ui.kt:1225 | NoteBar fix button only 44 dp tall | low | 48 dp | yes: 48 dp (batch 9) |
 | B180 | Ui.kt:1322-1332 | Timing such as "इसी फ़ोन पर · 2.3 s" in 12 sp under every answer to a child | low | Hide it in kid mode | no |
-| B181 | Ui.kt:1338 | Speaker says "सुनें"/"पढ़ना रोकें"; ReplayButton says "फिर सुनाओ"/"रोको" | low | One wording | no |
+| B181 | Ui.kt:1338 | Speaker says "सुनें"/"पढ़ना रोकें"; ReplayButton says "फिर सुनाओ"/"रोको" | low | One wording | yes: "फिर सुनाओ"/"रोको" as ReplayButton (batch 11) |
 | B182 | Ui.kt:1320 | Shared text ends in English "— AnuLM (offline)" in Hindi too | low | `tr()` | yes: बिना इंटरनेट in Hindi |
 | B183 | Ui.kt:1527 | Animation WebView fixed at 380 dp, with no loading state or description | low | Spinner and a description | no |
 | B184 | Ui.kt:1563 | Hands-free status changes are not announced (no liveRegion) | med | `liveRegion = Polite` | yes: liveRegion Polite |

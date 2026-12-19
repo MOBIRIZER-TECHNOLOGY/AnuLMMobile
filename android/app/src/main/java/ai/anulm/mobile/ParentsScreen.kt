@@ -331,7 +331,7 @@ private fun SkillLine(r: ParentView.SkillRow, lang: String, onDelete: () -> Unit
         }
         Text(badge, Modifier.clip(RoundedCornerShape(50)).background(soft(tone)).padding(horizontal = 10.dp, vertical = 3.dp),
             style = MaterialTheme.typography.labelMedium.fit(badge), color = onSoft(tone), fontWeight = FontWeight.SemiBold)
-        IconButton(onClick = onDelete, Modifier.semantics { contentDescription = tr(lang, "Forget: ", "भूलो: ") + r.name }) {
+        IconButton(onClick = onDelete, Modifier.semantics { contentDescription = tr(lang, "Delete: ", "मिटाओ: ") + r.name }) {
             Icon(Icons.Rounded.DeleteOutline, null, tint = MaterialTheme.colorScheme.error)
         }
     }
@@ -350,7 +350,7 @@ private fun Line(text: String, emoji: String?, tint: Long, lang: String, onEdit:
             if (onEdit != null) IconButton(onClick = onEdit, Modifier.semantics { contentDescription = tr(lang, "Change: ", "बदलो: ") + text }) {
                 Icon(Icons.Rounded.Edit, null, tint = MaterialTheme.colorScheme.primary)
             }
-            IconButton(onClick = onDelete, Modifier.semantics { contentDescription = tr(lang, "Remove: ", "हटाओ: ") + text }) {
+            IconButton(onClick = onDelete, Modifier.semantics { contentDescription = tr(lang, "Delete: ", "मिटाओ: ") + text }) {
                 Icon(Icons.Rounded.DeleteOutline, null, tint = MaterialTheme.colorScheme.error)
             }
         }
