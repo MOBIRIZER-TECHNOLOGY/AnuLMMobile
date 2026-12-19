@@ -614,7 +614,7 @@ private fun KidChatEmpty(vm: ChatViewModel, lang: String, suggest: List<String>)
             Spacer(Modifier.height(10.dp))
             Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 // the same icons and colours as the home screen's quick-help tiles (they were emoji here); all one height
-                for ((tool, label, req) in listOf(Triple(Icons.Rounded.DocumentScanner to 0xFF00ACC1, if (hi) "पेज स्कैन करो" else "Scan a page", "scan"),
+                for ((tool, label, req) in listOf(Triple(Icons.Rounded.DocumentScanner to 0xFF00ACC1, if (hi) "पेज स्कैन" else "Scan page", "scan"),
                     Triple(Icons.Rounded.FactCheck to 0xFF43A047, if (hi) "कॉपी जाँचो" else "Check my copy", "copy"),
                     Triple(Icons.Rounded.RecordVoiceOver to 0xFFFF7043, if (hi) "बोलकर पूछो" else "Talk to me", "live")))
                     Surface(shape = RoundedCornerShape(18.dp), color = c.surfaceContainerLow,
@@ -833,7 +833,7 @@ private fun UserBubble(text: String, image: android.graphics.Bitmap? = null, lan
             Column {
                 if (image != null) {
                     val bmp = remember(image) { image.asImageBitmap() }
-                    Image(bmp, null, contentScale = ContentScale.Crop,
+                    Image(bmp, if (lang == "hi") "तुम्हारी फ़ोटो" else "Your photo", contentScale = ContentScale.Crop,
                         modifier = Modifier.padding(4.dp).size(220.dp).clip(RoundedCornerShape(17.dp)))
                 }
                 Text(text, color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.bodyLarge,
@@ -1228,7 +1228,7 @@ internal fun NoteBar(text: String, onClose: (() -> Unit)? = null, action: String
         Spacer(Modifier.width(10.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium.fit(text), color = ex.onCaution, modifier = Modifier.weight(1f))
         // UI point 89: one button that does the fix ("take the photo again", "open settings")
-        if (action != null && onAction != null) FilledTonalButton(onClick = onAction, Modifier.padding(start = 6.dp).heightIn(min = 44.dp),
+        if (action != null && onAction != null) FilledTonalButton(onClick = onAction, Modifier.padding(start = 6.dp).heightIn(min = 48.dp),
             contentPadding = PaddingValues(horizontal = 12.dp)) { Text(action, style = MaterialTheme.typography.labelLarge, maxLines = 2) }
         if (onClose != null) IconButton(onClick = onClose, Modifier.size(48.dp)) { Icon(Icons.Rounded.Close, if (text.any { it in 'ऀ'..'ॿ' }) "बंद करो" else "Close", Modifier.size(18.dp), tint = ex.onCaution) }
     }
@@ -1543,7 +1543,7 @@ private fun LivePanel(vm: ChatViewModel, lang: String) {
     val state = vm.liveState
     val (icon, tint, label) = when (state) {
         "hearing" -> Triple(Icons.Rounded.Hearing, Color(0xFF00ACC1), S.liveHearing)
-        "thinking" -> Triple(Icons.Rounded.Lightbulb, Color(0xFFF9A825), S.liveThinking)
+        "thinking" -> Triple(Icons.Rounded.Lightbulb, Color(0xFFB26A00), S.liveThinking)   // B186: 4.5:1 under white
         "speaking" -> Triple(Icons.AutoMirrored.Rounded.VolumeUp, Color(0xFF43A047), S.liveSpeaking)
         else -> Triple(Icons.Rounded.Mic, c.primary, S.liveListening)
     }

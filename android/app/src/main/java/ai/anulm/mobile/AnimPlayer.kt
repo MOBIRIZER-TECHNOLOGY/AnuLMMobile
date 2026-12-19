@@ -55,7 +55,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 @Composable
 fun ScenePlayer(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int, start: Int) {
     val lang = vm.lang
-    if (!kid.loaded) return
+    if (!kid.loaded) { LoadingScreen(); return }   // B194
     val scenes = Anim.forChapter(packId, no)
     val s = kid.subject(packId)
     if (scenes.isEmpty() || s == null) { LaunchedEffect(Unit) { kid.back() }; return }

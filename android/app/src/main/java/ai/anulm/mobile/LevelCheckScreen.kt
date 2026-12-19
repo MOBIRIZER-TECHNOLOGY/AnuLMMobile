@@ -59,7 +59,7 @@ fun LevelCheckScreen(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
         }
         val text = tr(lang, q.q, q.qHi)
         LaunchedEffect(q.id) { picked = null; speaker?.speak(LEVEL_SPEECH, text, lang) }
-        LaunchedEffect(picked) { if (picked != null) { delay(700); s = LevelCheck.answer(s, q, picked!!) } }
+        LaunchedEffect(picked) { if (picked != null) { delay(1500); s = LevelCheck.answer(s, q, picked!!) } }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
             LinearProgressIndicator(progress = { (s.asked.size / 8f).coerceAtMost(1f) }, Modifier.fillMaxWidth().padding(vertical = 8.dp).height(8.dp)
                 .clip(RoundedCornerShape(50)), color = Color(LEVEL_TONE), trackColor = soft(LEVEL_TONE))

@@ -124,9 +124,9 @@ private fun StepDots(at: Int, n: Int, modifier: Modifier, lang: String) {
 
 /** अनु waving (Anu.kt), with the step's emoji beside it. */
 @Composable
-private fun Mascot(emoji: String? = null) {
+private fun Mascot(emoji: String? = null, lang: String = "hi") {
     Box(Modifier.padding(top = 4.dp, bottom = 8.dp)) {
-        Anu(AnuMood.HELLO, Modifier.size(132.dp))
+        Anu(AnuMood.HELLO, Modifier.size(132.dp), lang)
         if (emoji != null) Text(emoji, fontSize = 34.sp, modifier = Modifier.align(Alignment.TopEnd).graphicsLayer { translationX = 24f; translationY = -6f })
     }
 }
@@ -141,7 +141,7 @@ private fun Question(title: String, sub: String? = null) {
 
 @Composable
 private fun LangStep(lang: String, onPick: (String) -> Unit) {
-    Mascot()
+    Mascot(lang = lang)
     Question("नमस्ते! Hello!", "अपनी भाषा चुनो · Choose your language")
     for ((code, big, small, emoji, color) in listOf(
         Five("hi", "हिंदी", "Hindi", "🇮🇳", 0xFFC85A00), Five("en", "English", "अंग्रेज़ी", "🔤", 0xFF1E5FD8))) {
@@ -161,7 +161,7 @@ private data class Five(val a: String, val b: String, val c: String, val d: Stri
 
 @Composable
 private fun BoardStep(lang: String, board: String, onPick: (String) -> Unit) {
-    Mascot("🏫")
+    Mascot("🏫", lang)
     Question(tr(lang, "Which board is your school?", "तुम्हारा स्कूल किस बोर्ड का है?"))
     for ((code, en, hi, emoji, color) in listOf(Five(Profile.BOARD_CBSE, "CBSE", "CBSE", "📘", 0xFF5E35B1),
         Five(Profile.BOARD_BIHAR, "Bihar Board", "बिहार बोर्ड", "📗", 0xFF00897B))) {
@@ -176,7 +176,7 @@ private fun BoardStep(lang: String, board: String, onPick: (String) -> Unit) {
 
 @Composable
 private fun ClassStep(lang: String, cls: Int, ready: Set<Int>, loaded: Boolean, onPick: (Int) -> Unit) {
-    Mascot("🎒")
+    Mascot("🎒", lang)
     Question(tr(lang, "Which class are you in?", "तुम किस कक्षा में हो?"))
     ClassGrid(lang, cls, ready, loaded, onPick)
 }

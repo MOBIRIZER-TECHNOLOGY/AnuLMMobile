@@ -118,8 +118,9 @@ fun MemoryScreen(vm: ChatViewModel, kid: KidViewModel) {
     }
     if (askAll) AlertDialog(onDismissRequest = { askAll = false },
         title = { Text(tr(lang, "Delete everything?", "सब कुछ मिटा दें?")) },
-        text = { Text(tr(lang, "${facts.size} things you told me and ${diary.size} diary lines will be deleted from this phone. This can't be undone. Stars and progress stay.",
-            "तुम्हारी बताई ${facts.size} बातें और डायरी की ${diary.size} लाइनें इस फ़ोन से मिट जाएँगी। यह वापस नहीं आएगा। सितारे और प्रगति बने रहेंगे।")) },
+        // B144: "1 बात", "1 line": singular forms
+        text = { Text(tr(lang, "${facts.size} ${if (facts.size == 1) "thing" else "things"} you told me and ${diary.size} diary ${if (diary.size == 1) "line" else "lines"} will be deleted from this phone. This can't be undone. Stars and progress stay.",
+            "तुम्हारी बताई ${facts.size} ${if (facts.size == 1) "बात" else "बातें"} और डायरी की ${diary.size} ${if (diary.size == 1) "लाइन" else "लाइनें"} इस फ़ोन से मिट जाएँगी। यह वापस नहीं आएगा। सितारे और प्रगति बने रहेंगे।")) },
         confirmButton = { TextButton(onClick = { askAll = false; vm.forgetAllMemory() }) {
             Text(tr(lang, "Delete", "मिटाओ"), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) } },
         dismissButton = { TextButton(onClick = { askAll = false }) { Text(tr(lang, "Keep", "रहने दो")) } })

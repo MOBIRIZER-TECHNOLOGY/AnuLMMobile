@@ -45,7 +45,7 @@ no model or AAR in the repo; handoffs go in docs/PC_MAC_SYNC.md with a version, 
 | Item | Phase | Status |
 |---|---|---|
 | v17 offline download switch | 1 | done, tested on the OPPO (b511622) |
-| 118 remaining UI issues | 1 | **now**: 137 of 232 fixed (batch 8), all 19 high fixed |
+| 118 remaining UI issues | 1 | **now**: 149 of 232 fixed (batch 9), all 19 high fixed |
 | Class symbols (Class 1 बस्ता, Class 5 साइकिल, Class 10 बड़ा विद्यार्थी…) | 1 | done (7c80516): 🎒 🖍️ 🪁 🌻 🚲 🧭 🔬 🧩 🚀 🧑‍🎓 🧬 🎓, also on home's class pill |
 | Splash | 1 | next (splash pill fixed in batch 5; review against the plan) |
 | अनु avatar v1: talking mouth, glow, listening ring, side dock, home greeting | 2 | built early (19011dc), before the plan arrived; stays, no more work until Phase 2 |

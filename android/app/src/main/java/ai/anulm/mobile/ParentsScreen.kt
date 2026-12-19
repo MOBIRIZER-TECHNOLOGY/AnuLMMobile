@@ -202,7 +202,7 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
         // ---------------------------------------------------------------- words
         if (wordStars.isNotEmpty()) {
             SectionTitle(tr(lang, "English words", "अंग्रेज़ी शब्द"))
-            for ((t, s) in wordStars) Line("${t.emoji} ${if (hi) t.titleHi else t.title}  " + "⭐".repeat(s).ifEmpty { "–" }, null, 0xFFE65100, lang,
+            for ((t, s) in wordStars) Line("${t.emoji} ${if (hi) t.titleHi else t.title}  " + (if (s == 0) "–" else "⭐ " + tr(lang, if (s == 1) "1 star" else "$s stars", if (s == 1) "1 सितारा" else "$s सितारे")), null, 0xFFE65100, lang,
                 onDelete = { kid.words.reset(t.id); kid.skills.forget("words:${t.id}"); kid.reviews.forget("words:${t.id}"); ver++ })
         }
 
@@ -211,6 +211,8 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
         val files by produceState<List<Pair<String, String>>?>(null) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { downloads(ctx, lang) } }
         Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                // B129: a spinner while the sizes are worked out, not an empty card
+                if (files == null) androidx.compose.material3.CircularProgressIndicator(Modifier.size(24.dp).align(Alignment.CenterHorizontally))
                 for ((what, size) in files.orEmpty()) Row {
                     Text(what, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.fit(what))
                     Text(size, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
@@ -265,7 +267,7 @@ private fun mapNodes(skills: List<ParentView.SkillRow>, level: Int?, plan: Boole
     out += MapNode("📏", tr(lang, "Level", "स्तर"), level?.let { tr(lang, "class $it", "कक्षा $it") }
         ?: tr(lang, "not checked", "जाँचा नहीं"), 0xFF6C3CE0)
     out += MapNode("🗓️", tr(lang, "Plan", "प्लान"), if (plan) tr(lang, "7 days", "7 दिन") else tr(lang, "none", "नहीं"), 0xFF1E88E5)
-    out += MapNode("📝", tr(lang, "Notes", "बातें"), "$notes", 0xFF00897B)
+    out += MapNode("📝", tr(lang, "Your notes", "आपके नोट"), "$notes", 0xFF00897B)
     if (stars > 0) out += MapNode("⭐", tr(lang, "Words", "शब्द"), "$stars", 0xFFFFA000)
     if (wcpm != null) out += MapNode("⏱️", tr(lang, "Reading", "पढ़ना"), tr(lang, "$wcpm a min", "$wcpm/मिनट"), 0xFF00897B)
     return out
@@ -373,7 +375,7 @@ private fun Quiet(text: String) =
 private fun NoteDialog(start: String, lang: String, onDone: (String) -> Unit, onCancel: () -> Unit) {
     var t by remember { mutableStateOf(start) }
     AlertDialog(onDismissRequest = onCancel,
-        title = { Text(if (start.isEmpty()) tr(lang, "Add a note", "नोट जोड़ो") else tr(lang, "Change", "बदलो")) },
+        title = { Text(if (start.isEmpty()) tr(lang, "Add a note", "नोट जोड़ो") else tr(lang, "Change note", "नोट बदलो")) },
         text = { OutlinedTextField(t, { t = it.take(ParentView.NOTE_MAX) }, Modifier.fillMaxWidth(), minLines = 2, shape = RoundedCornerShape(14.dp),
             supportingText = { Text("${t.length}/${ParentView.NOTE_MAX}") }) },
         confirmButton = { TextButton(onClick = { onDone(t) }, enabled = ParentView.note(t) != null) { Text(tr(lang, "Save", "सहेजो"), fontWeight = FontWeight.Bold) } },
