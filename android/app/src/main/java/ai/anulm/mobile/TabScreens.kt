@@ -79,7 +79,7 @@ fun MeScreen(vm: ChatViewModel, kid: KidViewModel) {
     val p = kid.profile
     Column(Modifier.fillMaxSize()) {
         KidTopBar(tr(lang, "Me", "मेरा"), lang, onBack = null, icon = Icons.Rounded.Face,
-            say = tr(lang, "Me. My progress, my tasks, what I remember, settings.", "मेरा। मेरी प्रगति, मेरे काम, मुझे क्या याद है, सेटिंग।"))
+            say = tr(lang, "Me. My progress, my tasks, what I remember, settings, and a page for grown-ups.", "मेरा। मेरी प्रगति, मेरे काम, मुझे क्या याद है, सेटिंग, और बड़ों का पेज।"))
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 24.dp)) {
             item {
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp).enter(0), verticalAlignment = Alignment.CenterVertically) {
@@ -104,6 +104,10 @@ fun MeScreen(vm: ChatViewModel, kid: KidViewModel) {
                 Spacer(Modifier.height(10.dp))
                 HubRow(Icons.Rounded.Settings, tr(lang, "Settings", "सेटिंग्स"), tr(lang, "Name, class, language, voice", "नाम, कक्षा, भाषा, आवाज़"),
                     0xFF546E7A, Modifier.enter(4)) { kid.go(Route.Settings) }
+                // A27: the grown-ups' page from here too, not only from the bottom of Settings (it asks its own question first)
+                Spacer(Modifier.height(10.dp))
+                HubRow(Icons.Rounded.FamilyRestroom, tr(lang, "For grown-ups", "बड़ों के लिए"), tr(lang, "Progress report and the plan, for parents", "माता-पिता के लिए रिपोर्ट और प्लान"),
+                    0xFF00838F, Modifier.enter(5)) { kid.go(Route.Parents) }
             }
         }
     }

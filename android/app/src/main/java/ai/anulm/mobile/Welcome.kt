@@ -1,5 +1,11 @@
 package ai.anulm.mobile
 
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.rounded.Face
+import androidx.compose.material.icons.rounded.RecordVoiceOver
+import androidx.compose.material.icons.rounded.FactCheck
+import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.Icons
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.animation.core.Animatable
@@ -122,13 +128,14 @@ private const val MIN_MS = 1100L
 private const val MAX_MS = 2200L
 
 /** One page of the first-run tour: a tab, what it is for, in the child's language. */
-private data class TourPage(val emoji: String, val tone: Long, val en: String, val hi: String, val subEn: String, val subHi: String)
+private data class TourPage(val icon: androidx.compose.ui.graphics.vector.ImageVector, val tone: Long, val en: String, val hi: String, val subEn: String, val subHi: String)
 
 private val TOUR = listOf(
-    TourPage("📚", 0xFFC85A00, "Learn", "पढ़ो", "Your class's subjects, today's lesson and your stars.", "अपनी कक्षा के विषय, आज का पाठ और तुम्हारे सितारे।"),
-    TourPage("📷", 0xFF2E7D32, "Check", "जाँचो", "Take a photo of your written answer: every line gets checked.", "लिखे उत्तर की फ़ोटो लो: हर लाइन जँचेगी।"),
-    TourPage("🗣️", 0xFF1565C0, "Language", "भाषा", "A new word every day, and English by speaking.", "रोज़ एक नया शब्द, और बोलकर English।"),
-    TourPage("😊", 0xFF7C4DFF, "Me", "मेरा", "Your progress and settings. Everything stays on this phone.", "तुम्हारी प्रगति और सेटिंग। सब कुछ इसी फ़ोन पर रहता है।"),
+    // A32/B165: the same icons and names as the tabs they explain
+    TourPage(Icons.Rounded.MenuBook, 0xFFC85A00, "Learn", "पढ़ो", "Your class's subjects, today's lesson and your stars.", "अपनी कक्षा के विषय, आज का पाठ और तुम्हारे सितारे।"),
+    TourPage(Icons.Rounded.FactCheck, 0xFF2E7D32, "Check", "जाँचो", "Take a photo of your written answer: every line gets checked.", "लिखे उत्तर की फ़ोटो लो: हर लाइन जँचेगी।"),
+    TourPage(Icons.Rounded.RecordVoiceOver, 0xFF1565C0, "Speak", "बोलो", "A new word every day, and English by speaking.", "रोज़ एक नया शब्द, और बोलकर English।"),
+    TourPage(Icons.Rounded.Face, 0xFF7C4DFF, "Me", "मेरा", "Your progress and settings. Everything stays on this phone.", "तुम्हारी प्रगति और सेटिंग। सब कुछ इसी फ़ोन पर रहता है।"),
 )
 
 /**
@@ -155,7 +162,7 @@ fun KidTour(lang: String, onDone: () -> Unit) {
                             val s = 1f - 0.15f * off.absoluteValue; scaleX = s; scaleY = s; cameraDistance = 12f * density
                         }.floating(2400, 6.dp, 3f).depth(RoundedCornerShape(44.dp), Color(p.tone), 16.dp).size(168.dp)
                         .clip(RoundedCornerShape(44.dp)).background(Brush.linearGradient(listOf(Color(p.tone), Color(p.tone).copy(alpha = 0.7f)))),
-                        contentAlignment = Alignment.Center) { Text(p.emoji, fontSize = 84.sp) }
+                        contentAlignment = Alignment.Center) { Icon(p.icon, null, Modifier.size(88.dp), tint = Color.White) }
                     Spacer(Modifier.height(36.dp))
                     val t = tr(lang, p.en, p.hi)
                     Text(t, style = MaterialTheme.typography.headlineMedium.fit(t), fontWeight = FontWeight.Bold, color = Color(p.tone))

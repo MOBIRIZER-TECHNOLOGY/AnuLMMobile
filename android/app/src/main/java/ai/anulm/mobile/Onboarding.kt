@@ -41,7 +41,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -242,9 +241,7 @@ private fun NameStep(lang: String, p: Profile, onChange: (Profile) -> Unit, onDo
     AvatarPicker(p.avatar, lang) { onChange(p.copy(avatar = it)) }
     Spacer(Modifier.height(24.dp))
     BigButton("🚀", tr(lang, "Let's start!", "चलो शुरू करो!"), { focus.clearFocus(); onDone() }, bg = Color(0xFF13804F), fg = Color.White)   // Leaf with white was 3.4:1
-    if (p.name.isBlank()) TextButton(onClick = { focus.clearFocus(); onDone() }, Modifier.heightIn(min = 48.dp)) {
-        Text(tr(lang, "Skip the name", "नाम छोड़ो"))
-    }
+    // A31: no "Skip the name" at the bottom edge: it did what "Let's start!" does, and the field already says the name can be left out
     Spacer(Modifier.height(16.dp))
 }
 

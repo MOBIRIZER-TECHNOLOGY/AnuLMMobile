@@ -1,8 +1,8 @@
 # UI issues: list and status (19 Dec 2026)
 
-**232 issues found, 210 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
+**232 issues found, 216 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
 
-After screenshots: batch 17 `screens/batch17/` (level check replay in the top bar); batch 16 `screens/batch16/` (class sheet, to-do undo; also fixes a B158 regression: in the class sheet every tile grew to the full sheet height); batch 15 `screens/batch15/` (word of the day, progress month, test papers); batch 6 `screens/batch6/` (class symbols grow with age, class tiles at font 1.4×, home tile names); batch 4 `screens/batch4/` (subject gradients, English cards, test paper tile, to-do opens the lesson); batch 3 `screens/batch3/` (progress ring, Me tab, to-do, level check marks, learn line height); batch 2 `screens/batch2/` (onboarding colours, settings info card, words quiz tints, home). Batch 1 and the class tiles: `screens/` and `before_after.png`.
+After screenshots: batch 18 `screens/batch18/` (Me tab, tour); batch 17 `screens/batch17/` (level check replay in the top bar); batch 16 `screens/batch16/` (class sheet, to-do undo; also fixes a B158 regression: in the class sheet every tile grew to the full sheet height); batch 15 `screens/batch15/` (word of the day, progress month, test papers); batch 6 `screens/batch6/` (class symbols grow with age, class tiles at font 1.4×, home tile names); batch 4 `screens/batch4/` (subject gradients, English cards, test paper tile, to-do opens the lesson); batch 3 `screens/batch3/` (progress ring, Me tab, to-do, level check marks, learn line height); batch 2 `screens/batch2/` (onboarding colours, settings info card, words quiz tints, home). Batch 1 and the class tiles: `screens/` and `before_after.png`.
 
 Found on the OPPO (screenshots in `screens/`, light and dark) and in a read of every Compose screen.
 Severity: high = broken, unreadable or unusable; med = clearly below a world-class app; low = polish.
@@ -37,12 +37,12 @@ Severity: high = broken, unreadable or unusable; med = clearly below a world-cla
 | A24 | Scene | Animation area mostly empty; small magnets at the top | low | no |
 | A25 | Scene | Controls explained by a small grey tip | low | no |
 | A26 | Progress | Calendar has no month name | low | yes: month name after "Last 14 days", both months when the days cross one (batch 15) |
-| A27 | Me tab | Large empty area; parents' section only via Settings | low | no |
+| A27 | Me tab | Large empty area; parents' section only via Settings | low | yes: "For grown-ups" row on the Me tab (its own maths question still guards it) (batch 18) |
 | A28 | Memory (child) | Big red "सब कुछ मिटाओ" always on screen for a child | med | yes: a quiet outlined button, still asks first (batch 8) |
 | A29 | Settings | One long page, no grouping | med | no |
 | A30 | Words quiz / level check | Thin bar, empty lower half, no अनु | low | no |
-| A31 | Onboarding | "नाम छोड़ो" at the very bottom edge | low | no |
-| A32 | Tour | Emoji pictures instead of अनु / tab icons | low | no |
+| A31 | Onboarding | "नाम छोड़ो" at the very bottom edge | low | yes: removed; it did what "Let's start!" does and the field says the name can be skipped (batch 18) |
+| A32 | Tour | Emoji pictures instead of अनु / tab icons | low | yes: the tab icons, and page 3 now says "Speak/बोलो" like its tab (was "Language/भाषा") (batch 18) |
 | A33 | Home | Today card header follows the next step's subject (science while the plan is maths) | low | no (by design) |
 | A34 | Practice (dark) | Disabled "मेरे उत्तर जाँचो" barely visible | med | yes: readable disabled colours on dark (batch 8) |
 | A35 | Learn | No "guess first" moment: nothing open to find out | med | yes: पहले अंदाज़ा लगाओ |
@@ -73,7 +73,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B17 | KidHome.kt:103 | "सेटिंग" here, but "सेटिंग्स" in KidUi:217 and Ui S.agentSettings | low | Use one spelling everywhere | yes: सेटिंग्स everywhere |
 | B18 | KidHome.kt:98 | Class pill text has `maxLines=1` and no overflow | low | Add ellipsis | yes: ellipsis (batch 7) |
 | B19 | KidHome.kt:110 | Streak chip text `onSoft(FF6D00)` is about 4:1 | med | Use a darker text tone | yes: via onSoft |
-| B20 | KidHome.kt:110-113 | All three stat chips open the same Progress screen | low | Merge them, or deep-link each one | no |
+| B20 | KidHome.kt:110-113 | All three stat chips open the same Progress screen | low | Merge them, or deep-link each one | yes: two chips since A9; both numbers head the Progress screen they open (batch 18, checked) |
 | B21 | KidHome.kt:129 | Voice tile is "Voice"/"बोलकर पढ़ो", but the chat calls the same tool "Talk to me"/"बोलकर पूछो" (Ui:613) | med | One name for the live tutor | yes: home tile is "बोलकर पूछो" / "Talk to me", as in the chat (batch 6) |
 | B22 | KidHome.kt:85,122 | "कॉपी जँचवाओ" and "कॉपी जाँचो" here; "कॉपी जाँचें" in Ui S.checkCopy | low | Use one verb form | yes: "कॉपी जाँचो" everywhere (batch 12) |
 | B23 | KidHome.kt:145-148 | White bodySmall on the 00897B→26A69A gradient (4.3 to 3.0:1) | med | Darker teal, or a scrim | yes: #00796B→#00897B |
@@ -218,7 +218,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B162 | Onboarding.kt:129 | Mascot Anu gets no `lang`, so its description is Hindi on the English UI | low | Pass `lang` | yes: mascot gets lang (batch 9) |
 | B163 | Welcome.kt:107,111 | Opening-screen text hard-coded Hindi, not `tr()`, shown to English users | med | Pass `lang` and use `tr()` | yes: tr() on the opening |
 | B164 | Welcome.kt:111 | White at 0.85, 14 sp, over Saffron (Brand.kt:29 says no text on it) | med | Move it up onto the indigo, or a scrim | yes: dark pill under the line |
-| B165 | Welcome.kt:124-127 | Tour pictures 📚📷🗣️😊 differ from the tab icons they explain | low | Use the tab icons | no |
+| B165 | Welcome.kt:124-127 | Tour pictures 📚📷🗣️😊 differ from the tab icons they explain | low | Use the tab icons | yes: same as A32 (batch 18) |
 | B166 | Welcome.kt:157 | Tour title #FF7A00 on cream, about 2.5:1 | med | Darker tone | yes: #C85A00 |
 | B167 | Welcome.kt:172-174 | Next button white on #FF7A00 / #1E88E5 (2.6 and 3.6:1) | med | Darker tones | yes: #C85A00 / #1565C0 |
 | B168 | Welcome.kt:164-169 | Tour dots have no "page x of 4" for TalkBack (Onboarding StepDots does) | low | Add a contentDescription | yes: "4 में से पेज 2" |
@@ -236,7 +236,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B180 | Ui.kt:1322-1332 | Timing such as "इसी फ़ोन पर · 2.3 s" in 12 sp under every answer to a child | low | Hide it in kid mode | yes: says where the answer came from, no seconds (batch 15) |
 | B181 | Ui.kt:1338 | Speaker says "सुनें"/"पढ़ना रोकें"; ReplayButton says "फिर सुनाओ"/"रोको" | low | One wording | yes: "फिर सुनाओ"/"रोको" as ReplayButton (batch 11) |
 | B182 | Ui.kt:1320 | Shared text ends in English "— AnuLM (offline)" in Hindi too | low | `tr()` | yes: बिना इंटरनेट in Hindi |
-| B183 | Ui.kt:1527 | Animation WebView fixed at 380 dp, with no loading state or description | low | Spinner and a description | no |
+| B183 | Ui.kt:1527 | Animation WebView fixed at 380 dp, with no loading state or description | low | Spinner and a description | yes: spinner until the engine has played, and a TalkBack description (batch 18) |
 | B184 | Ui.kt:1563 | Hands-free status changes are not announced (no liveRegion) | med | `liveRegion = Polite` | yes: liveRegion Polite |
 | B185 | Ui.kt:1590 | "Tap the red button" points by colour only, in 12 sp | low | Name the button; bodyMedium | yes: names the "बात खत्म करो" button; bodyMedium (batch 10) |
 | B186 | Ui.kt:1540 | "Thinking" state: white icon on amber #F9A825 (about 1.9:1) | low | Darker amber | yes: darker amber B26A00 (batch 9) |

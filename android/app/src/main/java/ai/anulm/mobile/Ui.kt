@@ -884,7 +884,7 @@ private fun AnswerView(m: ChatViewModel.Msg, uiLang: String, vm: ChatViewModel) 
                 a.kind == Assistant.Kind.ACT -> ActionCards(m, lang, vm)
                 else -> FreeCard(a.text, lang, streaming = false, stopped = a.stopped, glow = m.id to spoken)
             }
-            m.anim?.let { AnimCard(it) }
+            m.anim?.let { AnimCard(it, lang) }
             val again = a?.kind == Assistant.Kind.FREE && !vm.busy && vm.messages.lastOrNull()?.id == m.id
             if (a != null) Meta(a, m.ms, lang, speaking = vm.speaker.speaking == m.id, onSpeak = { vm.speak(m) },
                 onAgain = if (again) ({ vm.regenerate(m.id) }) else null)
@@ -1522,7 +1522,11 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
 
 /** A live animation under an answer: the scene JSON played by the offline JS engine (assets/anim). */
 @Composable
-private fun AnimCard(scene: String) {
+private fun AnimCard(scene: String, lang: String) {
+    // B183: a spinner until the engine has drawn, and a description for TalkBack
+    var ready by remember(scene) { mutableStateOf(false) }
+    val about = if (lang == "hi") "जवाब समझाने वाला चलता चित्र" else "A moving picture that explains the answer"
+    Box(Modifier.padding(top = 8.dp).fillMaxWidth().height(380.dp).clip(RoundedCornerShape(16.dp)).semantics { contentDescription = about }) {
     androidx.compose.ui.viewinterop.AndroidView(factory = { ctx ->
         android.webkit.WebView(ctx).apply {
             // fill the fixed box (wrap-content would make the page's 100% height 0)
@@ -1531,12 +1535,14 @@ private fun AnimCard(scene: String) {
             settings.blockNetworkLoads = true          // the engine is one local file; nothing goes online
             webViewClient = object : android.webkit.WebViewClient() {
                 override fun onPageFinished(v: android.webkit.WebView, url: String) {
-                    v.evaluateJavascript("play(${org.json.JSONObject.quote(scene)})", null)
+                    v.evaluateJavascript("play(${org.json.JSONObject.quote(scene)})") { ready = true }
                 }
             }
             loadUrl("file:///android_asset/anim/engine.html")
         }
-    }, modifier = Modifier.padding(top = 8.dp).fillMaxWidth().height(380.dp).clip(RoundedCornerShape(16.dp)))   // the engine fills its box: picture, line, buttons
+    }, modifier = Modifier.fillMaxSize())   // the engine fills its box: picture, line, buttons
+    if (!ready) CircularProgressIndicator(Modifier.align(Alignment.Center))
+    }
 }
 
 /** While listening: a pill with bars that follow the voice, in place of the text box. */
