@@ -4,6 +4,53 @@ The Mac owns the app; the GPU PC owns the model and the SDK (docs/PC_MAC_SYNC.md
 `mac/full-app-study`, checked on the `AnuLM_Demo` emulator with screenshots. Model files and the Hindi speech
 AAR stay out of git (`android/.gitignore`). Estimates are hours.
 
+## The agreed plan (19 Dec 2026): work in this phase order
+
+Source: Pawan's plan doc "AnuLM Study App — पूरा Plan (19 Dec 2026)" (https://claude.ai/artifact/1e1Ft1CwPVdKvrvZm55UrG).
+It replaces the older lists below where they disagree. A phase starts only when the previous phase's gate passes;
+no Phase 3 work before Phase 2 is done. PC pushes `pc/sdk-model`, Mac pushes `mac/full-app-study`, never main;
+no model or AAR in the repo; handoffs go in docs/PC_MAC_SYNC.md with a version, a commit and a small test.
+
+**Phase 1: fix the base (target ~22 Dec)**
+- PC: v18 training (maths word problems: code/tool does the sums, the model only reads the question and calls the tool), RAG fix
+  (book/chapter filter, score threshold, "किताब में नहीं मिला", page number under the answer), JSON-schema constrained tool calls, eval harness.
+- Mac: the 118 remaining UI issues (docs/review/UI_ISSUES.md), class symbols, splash, v17 offline download switch (done, b511622).
+- PC → Mac: v18 in HF `v18/`, a note on SDK API changes. Mac → PC: the errors found on the OPPO.
+- Gate: v18 passes the maths word-problem eval set; reasoning 90%+ and tool choice 90%+ (Hindi/Hinglish counted apart).
+
+**Phase 2: "किताब दो, अनु पढ़ाए + quiz" (target ~31 Dec)**
+- Class 3–8, Hindi and English.
+- Child scans a chapter or gives a PDF → on-device OCR, auto-tag (class, subject, chapter) → अनु teaches at the child's age →
+  quiz, hint ladder (a wrong answer gets a hint first, never the answer straight away).
+- A 5-minute spoken level check, so a weaker child starts lower.
+- अनु avatar v1 (idle, listening, thinking, speaking) and the first A/B of a better voice.
+- PC: Class 3–8 KB pack (NCERT topics in our own words, Gurukul), Hindi + English teaching data, OCR + chunking in the SDK, level-check questions.
+- Mac: scan/PDF flow, chapter screen, teach + quiz screen, hint ladder, level check UI, avatar v1, voice A/B.
+- PC → Mac: KB pack format, `teach()` / `quiz()` SDK calls, voice samples. Mac → PC: flow logs (test phone only).
+- Gate: the whole flow runs on the OPPO with no internet; on 3 real chapters (Hindi + English) answers come from the right page.
+
+**Phase 3: the rest of the scope (from January)**
+- मेरी किताबें's other utilities: summary, flashcards, mock interview, audio overview.
+- Daily plan "चलो आज इस पे बात करते हैं" + topic-wise progress; open-book and topic search.
+- Agents per subject, quiz and animation agents; the three memories; skills templates; agents and skills on/off in Settings.
+- A symbol per class, LKG–12 generic levels (no CBSE / Bihar Board branding), parents mode (LKG/UKG inside it).
+- Class 11–12 data, then more Indian languages. iOS after Android is solid.
+- PC → Mac: agent/skill registry API. Mac → PC: sample skill templates.
+
+### Where the Mac stands (19 Dec, 08:10 IST)
+
+| Item | Phase | Status |
+|---|---|---|
+| v17 offline download switch | 1 | done, tested on the OPPO (b511622) |
+| 118 remaining UI issues | 1 | **now**: 114 of 232 fixed, all 19 high fixed |
+| Class symbols (Class 1 बस्ता, Class 5 साइकिल, Class 10 बड़ा विद्यार्थी…) | 1 | next |
+| Splash | 1 | next (splash pill fixed in batch 5; review against the plan) |
+| अनु avatar v1: talking mouth, glow, listening ring, side dock, home greeting | 2 | built early (19011dc), before the plan arrived; stays, no more work until Phase 2 |
+| मेरी किताबें: PDF / photos / shared PDF → pages → chapters → tags; quiz; ask with page numbers | 2 | first version built early (this commit); hands-free scanner, hint ladder, teach screen wait for Phase 2 |
+| Summary and viva (mock interview) on a book | 3 | a rules-only first cut came with the books screen before the plan arrived; no further work until Phase 3 |
+| Voice A/B (neural Hindi TTS evaluation) | 2 | evaluation running in the background (docs/VOICE_TTS_EVAL.md when done); wiring waits for Phase 2 |
+| FSRS spaced repetition (Review.kt) | 3 (daily plan) | built 18–19 Dec before the plan (3cd147a) |
+
 ## Done (18 Dec 2026)
 
 - [x] Full app from `main`; builds without the speech AAR (`src/nosherpa`) and with it (`app/libs`, git-ignored).

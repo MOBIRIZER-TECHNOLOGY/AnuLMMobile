@@ -124,6 +124,24 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
             // two screens down). Short labels so all four fit one row in Hindi too.
             item {
                 Spacer(Modifier.height(14.dp))
+                // मेरी किताबें first (Pawan, 19 Dec: the child brings the book; docs/review/AI_FIRST_PLAN.md)
+                val mine = kid.shelf.books.count { it.kind != Book.SAMPLE }
+                TapCard({ kid.go(Route.Books) }, Modifier.depth(RoundedCornerShape(24.dp), Color(0xFF5E35B1), 8.dp).fillMaxWidth().enter(2),
+                    brush = Brush.linearGradient(listOf(Color(0xFF4527A0), Color(0xFF6A1B9A))), shape = RoundedCornerShape(24.dp),
+                    label = tr(lang, "Add your own book", "अपनी किताब जोड़ो")) {
+                    Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("📚", fontSize = 36.sp, modifier = Modifier.floating(2800, 4.dp, 3f))
+                        Spacer(Modifier.width(14.dp))
+                        Column(Modifier.weight(1f)) {
+                            val t = tr(lang, "Add your own book", "अपनी किताब जोड़ो")
+                            Text(t, style = MaterialTheme.typography.titleLarge.fit(t), fontWeight = FontWeight.Bold, color = Color.White)
+                            val sub = if (mine > 0) tr(lang, "PDF or page photos · $mine in My books", "PDF या पन्नों की फ़ोटो · मेरी किताबें में $mine")
+                                else tr(lang, "PDF or page photos: Anu teaches from it", "PDF या पन्नों की फ़ोटो: अनु उसी से पढ़ाएगा")
+                            Text(sub, style = MaterialTheme.typography.bodySmall.fit(sub), color = Color.White.copy(alpha = 0.92f))
+                        }
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
                 // UI point 9: the copy check, the job a child opens the app for most before an exam, is the one big
                 // button; the other three tools stay one tap away under it.
                 HeroButton(Icons.Rounded.PhotoCamera, tr(lang, "Check my copy", "कॉपी जाँचो"),

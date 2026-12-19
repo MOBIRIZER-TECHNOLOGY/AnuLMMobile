@@ -115,6 +115,8 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
                 is Route.Practice -> NeedsPack(vm, kid, r.packId) { PracticeScreen(vm, r.packId, r.no, lang, onClose = { kid.back() }) }
                 is Route.SheetCheck -> NeedsPack(vm, kid, r.packId) { SheetCheckScreen(vm, r.packId, lang, onClose = { kid.back() }) }
                 is Route.Scene -> ScenePlayer(vm, kid, r.packId, r.no, r.index)
+                Route.Books -> BooksScreen(vm, kid)
+                is Route.Book -> BookScreen(vm, kid, r.id)
             }
         }
         // the four bottom tabs (UI point 8), on the four tab screens only: deeper screens keep the whole height

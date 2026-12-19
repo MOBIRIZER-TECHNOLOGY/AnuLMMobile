@@ -907,9 +907,20 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Where the next spoken words go instead of the chat (a book's viva answer, BooksScreen), and their language. */
+    private var voiceTo: ((String) -> Unit)? = null
+    private var voiceToLang = "hi"
+    /** Listens until a pause and hands the words to [onText]; false when the microphone could not start. */
+    fun listenTo(lang: String, onText: (String) -> Unit): Boolean {
+        voiceTo = onText; voiceToLang = lang
+        startListening()
+        if (!listening) voiceTo = null
+        return listening
+    }
+
     fun startListening() {
         if (live || busy || listening || assistant?.engine?.multimodal != true) return
-        if (lang == "hi" || lesson?.lang == "hi") prepareHindiEar()
+        if (lang == "hi" || lesson?.lang == "hi" || (voiceTo != null && voiceToLang == "hi")) prepareHindiEar()
         // Stops by itself after a pause (the person can still tap ■ sooner).
         try {
             recorder.start(onLevel = { v -> viewModelScope.launch(Dispatchers.Main) { level = v } },
@@ -925,7 +936,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         listening = false; level = 0f
         val audio = recorder.stop()
         val a = assistant ?: return
-        if (audio.size < Mel.RATE / 2) { voiceNote = if (lang == "hi") "बहुत छोटा — बटन दबाकर बोलें" else "Too short — hold on and speak"; return }
+        if (audio.size < Mel.RATE / 2) { voiceTo = null; voiceNote = if (lang == "hi") "बहुत छोटा — बटन दबाकर बोलें" else "Too short — hold on and speak"; return }
         busy = true; hearing = true
         val forLearn = learnVoice && lesson?.waiting == true
         val learnLang = lesson?.lang ?: lang
@@ -933,12 +944,14 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             // Hindi goes to the Hindi ear when it is ready (on the OPPO, 18 Dec: WER 23.9% against the model's ear
             // 43.1% on the 25 Hindi clips): a Learn answer in Hindi, and a question spoken while the app is in Hindi
             // (as hands-free voice does). Reading practice keeps the model's ear.
-            val hindiTurn = if (forLearn) learnLang == "hi" else readTarget == null && speakTarget == null && talk == null && lang == "hi"
+            val toCaller = voiceTo; voiceTo = null
+            val hindiTurn = if (toCaller != null) voiceToLang == "hi" else if (forLearn) learnLang == "hi" else readTarget == null && speakTarget == null && talk == null && lang == "hi"
             val hiText = if (hindiTurn) try { withContext(Dispatchers.Default) { hearHindi(audio) } } catch (e: Throwable) { null } else null
             val h = if (hiText != null) Assistant.Heard(hiText, audio.size / 16000f, 0, 0, 0, 0) else try { withContext(worker) { a.hear(audio) } } catch (e: Throwable) { null }
             hearing = false; busy = false
             val target = readTarget
             if (h == null || HeardCheck.junk(h.text)) { learnVoice = false; voiceNote = if (lang == "hi") "समझ नहीं आया, फिर से बोलें" else "Didn't catch that, try again" }
+            else if (toCaller != null) toCaller(h.text.trim())
             else if (forLearn) learnHeardText(h.text.trim())
             else if (target != null) readResult(target, h.text, audio)
             else if (speakTarget != null) {
