@@ -1,6 +1,8 @@
 package ai.anulm.mobile
 
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import android.Manifest
 import androidx.compose.foundation.background
@@ -191,11 +193,17 @@ private fun ResultView(s: ReadingMeter.Score, kid: KidViewModel, lang: String, c
     if (log.size > 1) {
         SectionTitle(tr(lang, "Your last readings", "पिछली पढ़ाई"))
         val top = log.maxOf { it.wcpm }.coerceAtLeast(1)
-        Row(Modifier.fillMaxWidth().height(120.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Bottom) {
-            for (e in log) Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
+        val loc = if (lang == "hi") java.util.Locale("hi") else java.util.Locale.ENGLISH
+        val fmt = java.time.format.DateTimeFormatter.ofPattern("d MMM", loc)
+        val dates = log.map { java.time.LocalDate.ofEpochDay(it.day).format(fmt) }
+        val said = log.indices.joinToString(", ") { i -> tr(lang, "${dates[i]}: ${log[i].wcpm} words a minute", "${dates[i]}: ${log[i].wcpm} शब्द प्रति मिनट") }
+        Row(Modifier.fillMaxWidth().height(140.dp).clearAndSetSemantics { contentDescription = said },
+            horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Bottom) {
+            log.forEachIndexed { i, e -> Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
                 Text("${e.wcpm}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                Box(Modifier.fillMaxWidth().fillMaxHeight(0.75f * e.wcpm / top + 0.05f).clip(RoundedCornerShape(8.dp)).background(Color(0xFF00897B)))
-            }
+                Box(Modifier.fillMaxWidth().weight(1f, fill = false).fillMaxHeight(0.75f * e.wcpm / top + 0.05f).clip(RoundedCornerShape(8.dp)).background(Color(0xFF00897B)))
+                Text(dates[i], style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            } }
         }
     }
     Spacer(Modifier.height(16.dp))

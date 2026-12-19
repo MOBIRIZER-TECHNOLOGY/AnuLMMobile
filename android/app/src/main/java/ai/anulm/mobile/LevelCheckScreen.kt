@@ -49,7 +49,8 @@ fun LevelCheckScreen(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
     val q = LevelCheck.next(items, s)
     val speaker = LocalReplay.current
     Column(Modifier.fillMaxSize()) {
-        KidTopBar(tr(lang, "My maths level", "मेरा गणित का स्तर"), lang, onBack = { kid.back() }, emoji = "🎯")
+        KidTopBar(tr(lang, "My maths level", "मेरा गणित का स्तर"), lang, onBack = { kid.back() }, emoji = "🎯",
+            say = q?.let { tr(lang, it.q, it.qHi) })   // B127: replay in the top bar, as on other screens
         if (q == null) {
             val r = LevelCheck.result(items, s)
             LaunchedEffect(r) { kid.levelFound(r) }
@@ -68,7 +69,6 @@ fun LevelCheckScreen(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
             // no shadow here: the soft colour is see-through and a shadow would show through it as a box
             Column(Modifier.fillMaxWidth().padding(vertical = 14.dp).clip(RoundedCornerShape(26.dp)).background(soft(LEVEL_TONE)).padding(22.dp)) {
                 Text(text, style = MaterialTheme.typography.headlineMedium.fit(text), fontWeight = FontWeight.Bold, color = onSoft(LEVEL_TONE))
-                ReplayButton(text, lang, tint = Color(LEVEL_TONE))
             }
             for (o in q.options) {
                 val state = when { picked == null -> 0; o == q.answer -> 1; o == picked -> 2; else -> 0 }

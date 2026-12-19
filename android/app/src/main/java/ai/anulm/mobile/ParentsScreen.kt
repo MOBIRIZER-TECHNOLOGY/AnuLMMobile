@@ -340,7 +340,7 @@ private fun SkillLine(r: ParentView.SkillRow, lang: String, onDelete: () -> Unit
 /** A saved line with change and remove. */
 @Composable
 private fun Line(text: String, emoji: String?, tint: Long, lang: String, onEdit: (() -> Unit)? = null, onDelete: () -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = ListCardShape, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
         Row(Modifier.heightIn(min = 56.dp).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             if (emoji != null) {
                 Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(soft(tint)), contentAlignment = Alignment.Center) { Text(emoji) }
@@ -359,7 +359,7 @@ private fun Line(text: String, emoji: String?, tint: Long, lang: String, onEdit:
 
 @Composable
 private fun InfoCard(text: String, action: String, onClick: () -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = ListCardShape, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
         Row(Modifier.heightIn(min = 56.dp).padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(text, Modifier.weight(1f).padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium.fit(text))
             TextButton(onClick = onClick, Modifier.semantics { contentDescription = "$action: $text" }) { Text(action, fontWeight = FontWeight.Bold) }

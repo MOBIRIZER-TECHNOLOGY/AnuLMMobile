@@ -130,7 +130,7 @@ fun HeroButton(icon: ImageVector, title: String, sub: String, color: Long, modif
 
 @Composable
 private fun HubRow(icon: ImageVector, title: String, sub: String, color: Long, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    TapCard(onClick, modifier.fillMaxWidth(), color = soft(color), shape = RoundedCornerShape(20.dp), label = title) {
+    TapCard(onClick, modifier.fillMaxWidth(), color = soft(color), shape = ListCardShape, label = title) {
         Row(Modifier.heightIn(min = 72.dp).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(Color(color)), contentAlignment = Alignment.Center) {
                 Icon(icon, null, tint = Color.White, modifier = Modifier.size(26.dp))

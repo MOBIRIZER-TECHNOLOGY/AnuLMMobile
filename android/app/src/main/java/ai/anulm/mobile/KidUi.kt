@@ -109,6 +109,9 @@ fun TapCard(onClick: () -> Unit, modifier: Modifier = Modifier, color: Color = M
         .then(if (label != null) Modifier.semantics(mergeDescendants = true) { contentDescription = label } else Modifier)) { content() }
 }
 
+/** B197: one corner radius for every list-row card (it was 22, 20, 18 or 16). */
+val ListCardShape = RoundedCornerShape(20.dp)
+
 fun subjectBrush(st: SubjectStyle) = Brush.linearGradient(listOf(Color(st.color), Color(st.color2)))
 
 /** The avatar: an emoji on its colour, in a circle. */

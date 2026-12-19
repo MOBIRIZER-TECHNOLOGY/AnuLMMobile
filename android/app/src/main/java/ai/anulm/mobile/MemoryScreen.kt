@@ -40,6 +40,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -55,7 +57,9 @@ fun MemoryScreen(vm: ChatViewModel, kid: KidViewModel) {
     val lang = vm.lang
     val hi = lang == "hi"
     val version = vm.memoryVersion
-    val (facts, diary) = remember(version, lang) { runCatching { vm.memory.entries(hi) }.getOrDefault(emptyList<StudyMemory.Entry>() to emptyList()) }
+    // B146: a failed read says so, instead of looking like "nothing yet"
+    val read = remember(version, lang) { runCatching { vm.memory.entries(hi) } }
+    val (facts, diary) = read.getOrDefault(emptyList<StudyMemory.Entry>() to emptyList())
     // The study diary and past questions apart: 88 chat lines buried the study lines on the OPPO (17 Dec).
     val study = diary.filter { !it.chat }
     val asked = diary.filter { it.chat }
@@ -67,31 +71,34 @@ fun MemoryScreen(vm: ChatViewModel, kid: KidViewModel) {
     Column(Modifier.fillMaxSize()) {
         KidTopBar(tr(lang, "What I remember", "मुझे क्या याद है"), lang, onBack = { kid.back() }, icon = Icons.Rounded.Psychology,
             say = tr(lang, "What Anu remembers about you. You can delete anything.", "अनु को तुम्हारे बारे में क्या याद है। कुछ भी हटा सकते हो।"))
+        vm.memoryUndo.firstOrNull()?.let { gone ->
+            Surface(color = MaterialTheme.colorScheme.inverseSurface, shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp).semantics { liveRegion = LiveRegionMode.Polite }) {
+                Row(Modifier.padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    val what = if (gone.kind == ai.anulm.sdk.memory.MemoryStore.Kind.FACT) gone.text else tr(lang, "a diary line", "डायरी की एक लाइन")
+                    Text(tr(lang, "Deleted: ", "मिटा दिया: ") + what, color = MaterialTheme.colorScheme.inverseOnSurface, maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(vertical = 10.dp))
+                    TextButton(onClick = { vm.undoForget() }, Modifier.heightIn(min = 48.dp)) { Text(tr(lang, "Undo", "वापस लाओ"), color = MaterialTheme.colorScheme.inversePrimary, fontWeight = FontWeight.Bold) }
+                }
+            }
+        }
         LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 18.dp)) {
             item {
                 Text(tr(lang, "Only on this phone. Nothing is sent anywhere.", "सिर्फ़ इसी फ़ोन में। कहीं नहीं भेजा जाता।"),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            vm.memoryUndo.firstOrNull()?.let { gone ->
-                item {
-                    Surface(color = MaterialTheme.colorScheme.inverseSurface, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
-                        Row(Modifier.padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                            val what = if (gone.kind == ai.anulm.sdk.memory.MemoryStore.Kind.FACT) gone.text else tr(lang, "a diary line", "डायरी की एक लाइन")
-                            Text(tr(lang, "Deleted: ", "मिटा दिया: ") + what, color = MaterialTheme.colorScheme.inverseOnSurface, maxLines = 2,
-                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(vertical = 10.dp))
-                            TextButton(onClick = { vm.undoForget() }) { Text(tr(lang, "Undo", "वापस लाओ"), color = MaterialTheme.colorScheme.inversePrimary, fontWeight = FontWeight.Bold) }
-                        }
-                    }
-                }
+            if (read.isFailure) item {
+                Hint(tr(lang, "I could not open my memory just now. Close this page and open it again.",
+                    "अभी मेरी याद नहीं खुल पाई। यह पेज बंद करके फिर खोलो।"))
             }
             item { SectionTitle(tr(lang, "Things you told me", "तुमने जो बताया") + if (facts.isNotEmpty()) " (${facts.size})" else "") }
-            if (facts.isEmpty()) item {
+            if (facts.isEmpty() && read.isSuccess) item {
                 Hint(tr(lang, "Nothing yet. In the chat, say: “remember that my exam is on 20 March”.",
                     "अभी कुछ नहीं। चैट में बोलो: “याद रखना कि मेरी परीक्षा 20 मार्च को है”।"))
             }
             items(facts, key = { "f${it.id}" }) { e -> MemoryRow(e, Icons.Rounded.Lightbulb, 0xFFFFA000, lang) { vm.forgetMemory(e.id) } }
             item { SectionTitle(tr(lang, "Study diary", "पढ़ाई की डायरी") + if (study.isNotEmpty()) " (${study.size})" else "") }
-            if (study.isEmpty()) item {
+            if (study.isEmpty() && read.isSuccess) item {
                 Hint(tr(lang, "Nothing yet. Each Learn or practice session adds a line here.", "अभी कुछ नहीं। हर पढ़ाई या अभ्यास की एक लाइन यहाँ आएगी।"))
             }
             items(study, key = { "d${it.id}" }) { e -> MemoryRow(e, Icons.Rounded.EventNote, 0xFF1E88E5, lang) { vm.forgetMemory(e.id) } }
@@ -128,7 +135,7 @@ fun MemoryScreen(vm: ChatViewModel, kid: KidViewModel) {
 
 @Composable
 private fun MemoryRow(e: StudyMemory.Entry, icon: ImageVector, tint: Long, lang: String, onDelete: () -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = ListCardShape, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
         Row(Modifier.heightIn(min = 60.dp).padding(start = 12.dp, end = 2.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(soft(tint)), contentAlignment = Alignment.Center) {
                 Icon(icon, null, tint = onSoft(tint), modifier = Modifier.size(22.dp))

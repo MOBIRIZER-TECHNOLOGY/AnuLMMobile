@@ -1,8 +1,8 @@
 # UI issues: list and status (19 Dec 2026)
 
-**232 issues found, 204 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
+**232 issues found, 210 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
 
-After screenshots: batch 16 `screens/batch16/` (class sheet, to-do undo; also fixes a B158 regression: in the class sheet every tile grew to the full sheet height); batch 15 `screens/batch15/` (word of the day, progress month, test papers); batch 6 `screens/batch6/` (class symbols grow with age, class tiles at font 1.4×, home tile names); batch 4 `screens/batch4/` (subject gradients, English cards, test paper tile, to-do opens the lesson); batch 3 `screens/batch3/` (progress ring, Me tab, to-do, level check marks, learn line height); batch 2 `screens/batch2/` (onboarding colours, settings info card, words quiz tints, home). Batch 1 and the class tiles: `screens/` and `before_after.png`.
+After screenshots: batch 17 `screens/batch17/` (level check replay in the top bar); batch 16 `screens/batch16/` (class sheet, to-do undo; also fixes a B158 regression: in the class sheet every tile grew to the full sheet height); batch 15 `screens/batch15/` (word of the day, progress month, test papers); batch 6 `screens/batch6/` (class symbols grow with age, class tiles at font 1.4×, home tile names); batch 4 `screens/batch4/` (subject gradients, English cards, test paper tile, to-do opens the lesson); batch 3 `screens/batch3/` (progress ring, Me tab, to-do, level check marks, learn line height); batch 2 `screens/batch2/` (onboarding colours, settings info card, words quiz tints, home). Batch 1 and the class tiles: `screens/` and `before_after.png`.
 
 Found on the OPPO (screenshots in `screens/`, light and dark) and in a read of every Compose screen.
 Severity: high = broken, unreadable or unusable; med = clearly below a world-class app; low = polish.
@@ -176,11 +176,11 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B120 | ReadingScreen.kt:130 | White on #00897B, 4.3:1 | low | Darker teal | yes: #00796B |
 | B121 | ReadingScreen.kt:131 | "Getting the Hindi ear ready…" shows no progress | med | Add a spinner | yes: spinner |
 | B122 | ReadingScreen.kt:145 | "words right a minute" is awkward English | low | "correct words per minute" | yes: correct words per minute |
-| B123 | ReadingScreen.kt:187-190 | Fixed 120 dp chart: bars have no dates, only a number | low | Add day labels | no |
+| B123 | ReadingScreen.kt:187-190 | Fixed 120 dp chart: bars have no dates, only a number | low | Add day labels | yes: a date under each bar; TalkBack reads date and speed (batch 17) |
 | B124 | LevelCheckScreen.kt:78 | Correct option bg hard-coded #E8F5E9 with theme text, unreadable in dark mode | high | Themed soft colour | yes: soft() tint |
 | B125 | LevelCheckScreen.kt:76-81 | Right/wrong is a border colour only; no icon, nothing for TalkBack | med | ✓/✗ icon plus stateDescription | yes: ✓/✗ mark and label |
 | B126 | LevelCheckScreen.kt:61 | Moves on 700 ms after a wrong answer, too fast to take in | low | About 1.5 s, or a Next button | yes: 1.5 s after a wrong answer (batch 9) |
-| B127 | LevelCheckScreen.kt:72 | Replay button sits inside the card, not in the top bar as on other screens | low | KidTopBar `say` | no |
+| B127 | LevelCheckScreen.kt:72 | Replay button sits inside the card, not in the top bar as on other screens | low | KidTopBar `say` | yes: KidTopBar `say`, card button removed (batch 17) |
 | B128 | LevelCheckScreen.kt:63 | Material progress bar (end dot) instead of FillBar | low | FillBar | yes: FillBar (batch 12) |
 | B129 | ParentsScreen.kt:208-216 | The downloads card is empty while sizes are computed | med | Spinner or placeholder rows | yes: spinner while sizes load (batch 9) |
 | B130 | ParentsScreen.kt:260 | Map node counts are emoji only: "✅3 🌱2 🔁1" | med | Words: "3 पक्का · 2 सीख रहा" | part: TalkBack reads words; the emoji stay on screen |
@@ -198,15 +198,15 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B142 | SettingsScreen.kt:99 | "कदम-कदम" here, "कदम-दर-कदम" in ParentsScreen:144 | low | One term | yes: कदम-कदम |
 | B143 | SettingsScreen.kt:89 | "phones under 3 GB" is jargon for a child | low | "धीमे फ़ोन पर अपने-आप" | yes: "धीमे फ़ोन पर" |
 | B144 | MemoryScreen.kt:117 | "1 things"/"1 बातें", "1 diary lines"/"1 लाइनें" | low | Singular forms | yes: singular forms (batch 9) |
-| B145 | MemoryScreen.kt:76 | The Undo banner is inside the list and scrolls away | low | Use a Snackbar | no |
-| B146 | MemoryScreen.kt:58 | A read error quietly shows "Nothing yet" | low | Show an error note | no |
+| B145 | MemoryScreen.kt:76 | The Undo banner is inside the list and scrolls away | low | Use a Snackbar | yes: undo bar above the list, never scrolls away, announced (batch 17) |
+| B146 | MemoryScreen.kt:58 | A read error quietly shows "Nothing yet" | low | Show an error note | yes: "could not open my memory" note instead of "Nothing yet" (batch 17) |
 | B147 | TodoScreen.kt:144 | Delete IconButton: icon contentDescription is null | high | "Delete: task" | yes: हटाओ: <task> |
 | B148 | TodoScreen.kt:132 | Task row toggles with no checkbox role or checked state | med | `toggleable(role = Checkbox)` | yes: toggleable, Checkbox role |
 | B149 | TodoScreen.kt:100 | Today's lesson rows look like tasks but cannot be tapped to start | med | Open Learn or Practice on tap | yes: tap opens the lesson or questions |
 | B150 | TodoScreen.kt:144 | Delete uses a ✕ (Close) icon, a bin elsewhere; no undo | low | DeleteOutline and undo | yes: bin icon; "Deleted … Undo" bar for 6 s, outside the list (batch 16) |
 | B151 | TodoScreen.kt:77-78 | Team tabs are clickable Text about 40 dp tall, with no Tab role (debug build) | low | 48 dp, `Role.Tab` | yes: 48 dp, Role.Tab, selected state, in a selectableGroup (batch 16) |
 | B152 | PlanCard.kt:65 | Task line `maxLines=1` cuts long Hindi chapter names | med | Allow 2 lines | yes: 2 lines |
-| B153 | PlanCard.kt:44 | Tasks cannot be tapped to start | low | Tap opens the chapter | no |
+| B153 | PlanCard.kt:44 | Tasks cannot be tapped to start | low | Tap opens the chapter | yes: learn and practice tasks open their chapter, with a chevron (batch 17) |
 | B154 | PlanCard.kt:48 | Hindi says "प्लान बनाओ" but the command is "मेरा प्लान बनाओ" | low | Match the command | yes: "मेरा प्लान बनाओ" (batch 10) |
 | B155 | Onboarding.kt:147,152-153 | Hindi card: white on #FF7A00 fading to 78% (about 2.6:1), on the first screen | high | Darker saffron (#B35A00) | yes: #C85A00 |
 | B156 | Onboarding.kt:147,153 | English card subtitle: white at 0.9 on #2979FF (about 3.5:1) | med | Darker blue | yes: #1E5FD8 |
@@ -250,5 +250,5 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B194 | AnimPlayer.kt:57 | Blank while `!kid.loaded` | low | Bar and spinner | yes: LoadingScreen spinner (batch 9) |
 | B195 | LearnUi:237, LearnUi:460, WordsScreen:119, LevelCheckScreen:77 | Four different answer-option designs (letters or none, icon or none, radii 18/16) | med | One shared AnswerOption | no |
 | B196 | LearnUi:111-112 vs WordsScreen:118, LevelCheckScreen:76 | Right/wrong colours differ (#1E9E6A/#C0392B vs #2E7D32/#C62828) | low | Shared Good/Bad tokens | yes: shared Good/Bad tokens (batch 10) |
-| B197 | SubjectScreen:121, ProgressScreen:159, TabScreens:127, MemoryScreen:126, TodoScreen:130, ParentsScreen:334 | List-row cards use corner radii 22, 20, 18 and 16 | low | One list-card radius | no |
+| B197 | SubjectScreen:121, ProgressScreen:159, TabScreens:127, MemoryScreen:126, TodoScreen:130, ParentsScreen:334 | List-row cards use corner radii 22, 20, 18 and 16 | low | One list-card radius | yes: one ListCardShape (20 dp) in all six (batch 17) |
 | B198 | TabScreens:59 vs SubjectScreen:68, ChapterScreen:124, Ui:1850 | Answer-sheet check names and icons differ (Assignment, FactCheck, Grading) | low | One name and one icon | yes: "टेस्ट पेपर" with the Assignment icon everywhere; FactCheck only for copy check (batch 15) |

@@ -877,7 +877,8 @@ private fun AnswerView(m: ChatViewModel.Msg, uiLang: String, vm: ChatViewModel) 
                         for ((key, label) in m.choices) androidx.compose.material3.FilledTonalButton({ vm.choose(m.id, key) }) { Text(label) }
                     }
                 }
-                m.plan != null -> PlanCard(m.plan, lang)
+                m.plan != null -> PlanCard(m.plan, lang) { t -> t.ch?.let { c ->
+                    if (t.kind == StudyPlan.Kind.PRACTICE) vm.startPractice(c.packId, c.no, lang) else vm.startLearn(c.packId, c.no, lang, resume = true) } }
                 a.kind == Assistant.Kind.NOTE -> NoteCard(a.text, glow = m.id to spoken)
                 a.kind == Assistant.Kind.LOOK -> FreeCard(a.text, lang, streaming = false, stopped = false, note = S.photoNote.of(lang), trust = Trust.PHOTO)
                 a.kind == Assistant.Kind.ACT -> ActionCards(m, lang, vm)

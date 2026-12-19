@@ -155,8 +155,8 @@ fun TodoScreen(vm: ChatViewModel, kid: KidViewModel) {
 @Composable
 private fun Task(text: String, sub: String, done: Boolean, tone: Long, onToggle: (() -> Unit)?, onDelete: (() -> Unit)?, onOpen: (() -> Unit)? = null) {
     val c = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (done) c.surfaceContainer else c.surfaceContainerLowest)
-        .border(1.dp, c.outlineVariant, RoundedCornerShape(18.dp))
+    Row(Modifier.fillMaxWidth().clip(ListCardShape).background(if (done) c.surfaceContainer else c.surfaceContainerLowest)
+        .border(1.dp, c.outlineVariant, ListCardShape)
         .then(if (onToggle != null) Modifier.toggleable(value = done, role = Role.Checkbox) { onToggle() }
               else if (onOpen != null) Modifier.clickable(role = Role.Button, onClick = onOpen) else Modifier)   // TalkBack: "checkbox, ticked"
         .heightIn(min = 60.dp).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {

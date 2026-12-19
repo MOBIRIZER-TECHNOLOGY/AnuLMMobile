@@ -161,7 +161,7 @@ private fun StreakCalendar(days: List<Pair<LocalDate, Boolean>>, lang: String, m
 private fun ChapterProgressRow(s: KidSubject, ch: KidChapter, p: Progress.ChapterProgress, lang: String, onClick: () -> Unit) {
     val f = KidProgressMath.chapter(p.stepsDone, p.stepsTotal, p.bestPracticePct)
     val title = ch.title(lang)
-    TapCard(onClick, Modifier.fillMaxWidth().padding(vertical = 5.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(20.dp),
+    TapCard(onClick, Modifier.fillMaxWidth().padding(vertical = 5.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, shape = ListCardShape,
         // B97: one short line for TalkBack instead of every line on the card
         label = tr(lang, "Chapter ${ch.no}: $title, ${(f * 100).toInt()}% done, ${p.stars} stars", "अध्याय ${ch.no}: $title, ${(f * 100).toInt()}% पूरा, ${p.stars} सितारे")) {
         Column(Modifier.padding(14.dp)) {

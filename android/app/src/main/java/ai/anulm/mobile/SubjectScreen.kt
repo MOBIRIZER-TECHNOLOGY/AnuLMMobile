@@ -120,7 +120,7 @@ private fun Banner(s: KidSubject, lang: String, fraction: Float, onBack: () -> U
 fun ChapterRow(s: KidSubject, ch: KidChapter, lang: String, fraction: Float, stars: Int, moving: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val st = s.style
     val title = ch.title(lang)
-    TapCard(onClick, modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(22.dp),
+    TapCard(onClick, modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainerLow, shape = ListCardShape,
         label = tr(lang, "Chapter ${ch.no}: $title, ${(fraction * 100).toInt()}% done", "अध्याय ${ch.no}: $title, ${(fraction * 100).toInt()}% पूरा") +
             (if (stars > 0) tr(lang, ", $stars stars", ", $stars सितारे") else "") + (if (moving) tr(lang, ", has moving pictures", ", चलती तस्वीरें हैं") else "")) {
         Row(Modifier.heightIn(min = 76.dp).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
