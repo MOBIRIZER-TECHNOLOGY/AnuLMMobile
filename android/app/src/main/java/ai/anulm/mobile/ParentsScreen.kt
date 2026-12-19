@@ -182,7 +182,7 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
         SectionTitle(tr(lang, "What the child told the app", "बच्चे ने जो बताया") + if (told.isNotEmpty()) " (${told.size})" else "")
         if (told.isEmpty()) Quiet(tr(lang, "Nothing yet.", "अभी कुछ नहीं।"))
         for (f in told) Line(f.text, "💡", 0xFFFFA000, lang, onEdit = { editing = f }, onDelete = { vm.forgetMemory(f.id) })
-        InfoCard(tr(lang, "Study diary and past questions: $diaryCount lines.", "पढ़ाई की डायरी और पूछे सवाल: $diaryCount लाइनें।"),
+        InfoCard(tr(lang, "Study diary and past questions: $diaryCount ${if (diaryCount == 1) "line" else "lines"}.", "पढ़ाई की डायरी और पूछे सवाल: $diaryCount ${if (diaryCount == 1) "लाइन" else "लाइनें"}।"),
             tr(lang, "See", "देखो")) { kid.go(Route.Memory) }
 
         // ---------------------------------------------------------------- reading speed
@@ -275,8 +275,11 @@ private fun mapNodes(skills: List<ParentView.SkillRow>, level: Int?, plan: Boole
 
 /** The context graph: the child in the middle, what the app knows around them, a line to each. */
 @Composable
-private fun ContextMap(p: Profile, lang: String, nodes: List<MapNode>) {
+private fun ContextMap(p: Profile, lang: String, all: List<MapNode>) {
     val bg = MaterialTheme.colorScheme.surfaceContainerLow
+    // B131: up to six round the child (nine overlapped in 300 dp); the rest as the same chips in a row below
+    val nodes = all.take(MAP_MAX); val more = all.drop(MAP_MAX)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
     BoxWithConstraints(Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(26.dp)).background(bg)
         .semantics { contentDescription = nodes.joinToString(", ") { it.title + " " + it.sub } }) {
         val w = constraints.maxWidth.toFloat(); val h = constraints.maxHeight.toFloat()
@@ -293,24 +296,36 @@ private fun ContextMap(p: Profile, lang: String, nodes: List<MapNode>) {
                 modifier = Modifier.clip(RoundedCornerShape(50)).background(bg).padding(horizontal = 8.dp))
         }
         nodes.forEachIndexed { i, n ->
-            Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp), shadowElevation = 2.dp,
-                modifier = Modifier.layout { m, c ->
-                    val pl = m.measure(c.copy(minWidth = 0, minHeight = 0))
-                    layout(0, 0) {
-                        val x = (pts[i].x - pl.width / 2).coerceIn(0f, (w - pl.width).coerceAtLeast(0f))
-                        val y = (pts[i].y - pl.height / 2).coerceIn(0f, (h - pl.height).coerceAtLeast(0f))
-                        pl.place(x.roundToInt(), y.roundToInt())
-                    }
-                }.widthIn(max = 116.dp)) {
-                // TalkBack reads the counts in words ("3 पक्का, 2 सीख रहा, 1 दोबारा"), not three emoji
-                val spoken = n.sub.replace("✅", tr(lang, " strong ", " पक्का ")).replace("🌱", tr(lang, ", learning ", ", सीख रहा ")).replace("🔁", tr(lang, ", again ", ", दोबारा "))
-                Column(Modifier.background(soft(n.color)).clearAndSetSemantics { contentDescription = "${n.title}: $spoken" }
-                    .padding(horizontal = 10.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("${n.emoji} ${n.title}", style = MaterialTheme.typography.labelLarge.fit(n.title), fontWeight = FontWeight.Bold, color = onSoft(n.color),
-                        maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(n.sub, style = MaterialTheme.typography.labelMedium.fit(n.sub), color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            NodeChip(n, lang, Modifier.layout { m, c ->
+                val pl = m.measure(c.copy(minWidth = 0, minHeight = 0))
+                layout(0, 0) {
+                    val x = (pts[i].x - pl.width / 2).coerceIn(0f, (w - pl.width).coerceAtLeast(0f))
+                    val y = (pts[i].y - pl.height / 2).coerceIn(0f, (h - pl.height).coerceAtLeast(0f))
+                    pl.place(x.roundToInt(), y.roundToInt())
                 }
-            }
+            })
+        }
+    }
+    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+    if (more.isNotEmpty()) androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (n in more) NodeChip(n, lang)
+    }
+    }
+}
+
+private const val MAP_MAX = 6
+
+@Composable
+private fun NodeChip(n: MapNode, lang: String, modifier: Modifier = Modifier) {
+    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp), shadowElevation = 2.dp, modifier = modifier.widthIn(max = 116.dp)) {
+        // TalkBack reads the counts in words ("3 पक्का, 2 सीख रहा, 1 दोबारा"), not three emoji
+        val spoken = n.sub.replace("✅", tr(lang, " strong ", " पक्का ")).replace("🌱", tr(lang, ", learning ", ", सीख रहा ")).replace("🔁", tr(lang, ", again ", ", दोबारा "))
+        Column(Modifier.background(soft(n.color)).clearAndSetSemantics { contentDescription = "${n.title}: $spoken" }
+            .padding(horizontal = 10.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("${n.emoji} ${n.title}", style = MaterialTheme.typography.labelLarge.fit(n.title), fontWeight = FontWeight.Bold, color = onSoft(n.color),
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(n.sub, style = MaterialTheme.typography.labelMedium.fit(n.sub), color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

@@ -135,9 +135,7 @@ fun ReadingScreen(vm: ChatViewModel, kid: KidViewModel) {
                     if (passage == null) Text(tr(lang, "No story for this level yet. Pick another level.", "इस स्तर की कहानी अभी नहीं है। कोई और स्तर चुनो।"),
                         color = MaterialTheme.colorScheme.onSurfaceVariant)   // no button that does nothing
                     else if (ready) BigButton("🎤", tr(lang, "Start reading", "पढ़ना शुरू करो"), { mic() }, bg = Color(0xFF00796B), fg = Color.White)
-                    else Row(verticalAlignment = Alignment.CenterVertically) {   // a spinner: 6-10 s of still text looked stuck
-                        androidx.compose.material3.CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp); Spacer(Modifier.width(10.dp))
-                        Text(tr(lang, "Getting the Hindi ear ready…", "हिंदी कान तैयार हो रहा है…"), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    else SlowWait(tr(lang, "Getting the Hindi ear ready…", "हिंदी कान तैयार हो रहा है…"), lang, 10, Modifier.fillMaxWidth())   // A22
                 }
                 vm.meterNote?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 10.dp)) }
             }

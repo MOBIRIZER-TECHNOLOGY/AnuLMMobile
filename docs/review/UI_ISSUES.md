@@ -1,6 +1,6 @@
 # UI issues: list and status (19 Dec 2026)
 
-**232 issues found, 220 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
+**232 issues found, 223 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
 
 After screenshots: batch 19 `screens/batch19/` (magnets scene, English and Hindi); batch 18 `screens/batch18/` (Me tab, tour); batch 17 `screens/batch17/` (level check replay in the top bar); batch 16 `screens/batch16/` (class sheet, to-do undo; also fixes a B158 regression: in the class sheet every tile grew to the full sheet height); batch 15 `screens/batch15/` (word of the day, progress month, test papers); batch 6 `screens/batch6/` (class symbols grow with age, class tiles at font 1.4×, home tile names); batch 4 `screens/batch4/` (subject gradients, English cards, test paper tile, to-do opens the lesson); batch 3 `screens/batch3/` (progress ring, Me tab, to-do, level check marks, learn line height); batch 2 `screens/batch2/` (onboarding colours, settings info card, words quiz tints, home). Batch 1 and the class tiles: `screens/` and `before_after.png`.
 
@@ -32,8 +32,8 @@ Severity: high = broken, unreadable or unusable; med = clearly below a world-cla
 | A19 | Subject / check / sheet | Board-style sheet has three names (उत्तर पुस्तिका, उत्तर-पत्र जाँच, जँचवाओ) | med | yes: टेस्ट पेपर |
 | A20 | Learn | Header "कक्षा 6 विज्ञान · …" took two lines | low | yes: chapter only |
 | A21 | Subject | Chapter numbers skip (science 1, 6; maths 3) in the demo packs | med | no: content (PC packs) |
-| A22 | Reading meter | "हिंदी कान तैयार हो रहा है…" for 6-10 s, no progress | med | no |
-| A23 | Answer sheet | "किताब तैयार हो रही है…" ~10 s on first open | med | no |
+| A22 | Reading meter | "हिंदी कान तैयार हो रहा है…" for 6-10 s, no progress | med | yes: SlowWait: spinner, "the first time takes about 10 seconds", seconds so far (not seen on the emulator: its ear was already loaded) (batch 20) |
+| A23 | Answer sheet | "किताब तैयार हो रही है…" ~10 s on first open | med | yes: the same SlowWait (batch 20) |
 | A24 | Scene | Animation area mostly empty; small magnets at the top | low | yes: panel as tall as picture + line + buttons (no gap); magnets 4.2 × 1.2 instead of 3.6 × 0.9; the lower half is where the second pair appears (batch 19) |
 | A25 | Scene | Controls explained by a small grey tip | low | yes: tip removed; the engine's buttons carry words (batch 19) |
 | A26 | Progress | Calendar has no month name | low | yes: month name after "Last 14 days", both months when the days cross one (batch 15) |
@@ -184,7 +184,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B128 | LevelCheckScreen.kt:63 | Material progress bar (end dot) instead of FillBar | low | FillBar | yes: FillBar (batch 12) |
 | B129 | ParentsScreen.kt:208-216 | The downloads card is empty while sizes are computed | med | Spinner or placeholder rows | yes: spinner while sizes load (batch 9) |
 | B130 | ParentsScreen.kt:260 | Map node counts are emoji only: "✅3 🌱2 🔁1" | med | Words: "3 पक्का · 2 सीख रहा" | part: TalkBack reads words; the emoji stay on screen |
-| B131 | ParentsScreen.kt:275 | Fixed 300 dp map with up to 9 nodes, which overlap | med | Fewer nodes, or a list | no |
+| B131 | ParentsScreen.kt:275 | Fixed 300 dp map with up to 9 nodes, which overlap | med | Fewer nodes, or a list | yes: at most six nodes round the child, the rest as chips below (not seen with nine on screen: the test profile has five) (batch 20) |
 | B132 | ParentsScreen.kt:301-302 | Node labels `maxLines=1` with no ellipsis in 116 dp | med | Add ellipsis | yes: ellipsis |
 | B133 | ParentsScreen.kt:265 | Node says "Notes"/"बातें", the section says "Your notes"/"आपके नोट" | low | Same word | yes: "आपके नोट" on both (batch 9) |
 | B134 | ParentsScreen.kt:321 | "1 answers" | low | Singular | yes: 1 answer |

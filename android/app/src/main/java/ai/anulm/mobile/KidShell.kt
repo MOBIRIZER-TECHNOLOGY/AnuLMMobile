@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -231,10 +230,7 @@ private fun NeedsPack(vm: ChatViewModel, kid: KidViewModel, packId: String, cont
                     }
                 }
                 else -> {
-                    val t = tr(lang, "Getting your book ready…", "तुम्हारी किताब तैयार हो रही है…")
-                    Text(t, style = MaterialTheme.typography.titleMedium.fit(t), textAlign = TextAlign.Center)
-                    Spacer(Modifier.height(20.dp))
-                    LinearProgressIndicator(Modifier.fillMaxWidth(0.6f))
+                    SlowWait(tr(lang, "Getting your book ready…", "तुम्हारी किताब तैयार हो रही है…"), lang, 10)   // A23
                 }
             }
         }

@@ -46,6 +46,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -64,6 +65,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -318,4 +320,26 @@ fun StatusScrim(ls: androidx.compose.foundation.lazy.LazyListState) {
 @Composable
 fun LoadingScreen() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { androidx.compose.material3.CircularProgressIndicator(Modifier.size(40.dp)) }
+}
+
+/**
+ * A wait that can take a while the first time (A22 the Hindi ear, A23 a book): a spinner, the line, how long the first
+ * time takes, and the seconds so far, so 10 s does not look stuck. Only the line is announced, not every second.
+ */
+@Composable
+fun SlowWait(text: String, lang: String, firstTimeSec: Int, modifier: Modifier = Modifier) {
+    var secs by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(1000); secs++ } }
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.material3.CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+            Spacer(Modifier.width(10.dp))
+            Text(text, style = MaterialTheme.typography.titleMedium.fit(text), color = MaterialTheme.colorScheme.onSurface)
+        }
+        Spacer(Modifier.height(6.dp))
+        val first = tr(lang, "The first time takes about $firstTimeSec seconds", "पहली बार लगभग $firstTimeSec सेकंड लगते हैं")
+        Text(first, style = MaterialTheme.typography.bodyMedium.fit(first), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(tr(lang, "$secs s", "$secs सेकंड"), Modifier.clearAndSetSemantics { }, style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }
