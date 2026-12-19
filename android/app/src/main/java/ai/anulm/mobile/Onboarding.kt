@@ -193,7 +193,8 @@ fun ClassGrid(lang: String, cls: Int, ready: Set<Int>, loaded: Boolean, onPick: 
         val words = tr(lang, look.en, look.hi)
         val t = tr(lang, "Class $c", "कक्षा $c")
         // a fixed height, not a ratio: on the narrower onboarding page a ratio cut the bottom line in half
-        TapCard({ onPick(c) }, m.height(128.dp), color = Color(look.color), shape = RoundedCornerShape(22.dp),
+        TapCard({ onPick(c) }, m.heightIn(min = 128.dp),   // B158: grows with a large font instead of clipping
+            color = Color(look.color), shape = RoundedCornerShape(22.dp),
             label = "$t, $words" + if (soon) tr(lang, ", coming soon", ", जल्द आ रही है") else "") {
             Box(Modifier.fillMaxSize().background(look.brush)) {
                 // the class's picture, large and faint behind, as on the subject cards

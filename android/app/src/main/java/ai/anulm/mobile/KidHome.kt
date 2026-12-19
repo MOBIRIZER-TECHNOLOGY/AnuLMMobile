@@ -87,7 +87,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                         TapCard({ pickClass = true }, Modifier.padding(top = 2.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             shape = RoundedCornerShape(50), label = tr(lang, "$sub, change class", "$sub, कक्षा बदलो")) {
                             // only the class on the pill, one line on a 360 dp phone too; the board is in the label and in Settings
-                            val pill = tr(lang, "Class ${p.classNo}", "कक्षा ${p.classNo}") + "  ▾"
+                            val pill = ClassArt.of(p.classNo).emoji + "  " + tr(lang, "Class ${p.classNo}", "कक्षा ${p.classNo}") + "  ▾"
                             Text(pill, style = MaterialTheme.typography.labelLarge.fit(pill), fontWeight = FontWeight.SemiBold, maxLines = 1,
                                 color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
                         }
@@ -151,7 +151,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                 val tools = listOf(
                     Tool(Icons.AutoMirrored.Rounded.Chat, tr(lang, "Ask", "पूछो"), tr(lang, "Ask anything: type or speak", "कुछ भी पूछो: लिखो या बोलो"), 0xFF7C4DFF) { act.askAnything() },
                     Tool(Icons.Rounded.DocumentScanner, tr(lang, "Scan page", "पेज स्कैन"), tr(lang, "Scan a book page", "किताब का पेज स्कैन करो"), 0xFF00ACC1) { act.chatTool("scan") },
-                    Tool(Icons.Rounded.RecordVoiceOver, tr(lang, "Voice", "बोलकर पढ़ो"), tr(lang, "Voice tutor: talk, listen, ask", "बोलकर पढ़ो: बोलो, सुनो, पूछो"), 0xFFFF7043) { act.chatTool("live") },
+                    Tool(Icons.Rounded.RecordVoiceOver, tr(lang, "Talk to me", "बोलकर पूछो"), tr(lang, "Voice tutor: talk, listen, ask", "बोलकर पूछो: बोलो, सुनो, पूछो"), 0xFFFF7043) { act.chatTool("live") },
                 )
                 Row(Modifier.fillMaxWidth().enter(2), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     tools.forEach { t -> ToolTile(t, Modifier.weight(1f)) }
@@ -201,7 +201,9 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
             item {
                 SectionTitle(tr(lang, "Your subjects", "तुम्हारे विषय"), Modifier.enter(3))
                 when {
-                    !kid.loaded -> Box(Modifier.fillMaxWidth().height(120.dp))
+                    !kid.loaded -> Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) {
+                        androidx.compose.material3.CircularProgressIndicator(Modifier.size(36.dp))   // B24: not an empty gap while subjects load
+                    }
                     subjects.isEmpty() -> ComingSoon(p.classNo, lang, onAsk = { act.askAnything() }, onChange = { pickClass = true })
                     else -> Grid(subjects) { s, m ->
                         // The bar is the whole subject (every chapter, as on the progress screen), not only the chapters begun:

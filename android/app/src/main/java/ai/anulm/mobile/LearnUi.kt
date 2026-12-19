@@ -583,10 +583,13 @@ private fun SheetCheckBody(vm: ChatViewModel, s: ChatViewModel.PracticeState, la
             } else Text(LS.paperHow.of(lang), style = MaterialTheme.typography.bodyLarge)
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = takePhoto, enabled = !vm.busy, modifier = Modifier.weight(1f).height(52.dp)) {
-                    Icon(Icons.Rounded.PhotoCamera, null); Spacer(Modifier.width(6.dp)); Text(LS.takePhoto.of(lang), maxLines = 1) }
+                // B76: two lines allowed, so "फ़ोटो खींचो" / "From gallery" are never cut on a narrow phone or a large font
+                Button(onClick = takePhoto, enabled = !vm.busy, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
+                    Icon(Icons.Rounded.PhotoCamera, null); Spacer(Modifier.width(6.dp))
+                    Text(LS.takePhoto.of(lang), maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
                 OutlinedButton(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, enabled = !vm.busy,
-                    modifier = Modifier.weight(1f).height(52.dp)) { Icon(Icons.Rounded.PhotoLibrary, null); Spacer(Modifier.width(6.dp)); Text(LS.gallery.of(lang), maxLines = 1) }
+                    modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Icon(Icons.Rounded.PhotoLibrary, null); Spacer(Modifier.width(6.dp))
+                    Text(LS.gallery.of(lang), maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
             }
             if (hasExample) FilledTonalButton(onClick = { vm.demoSheet(s.packId, s.lang) }, enabled = !vm.busy,
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(50.dp)) { Icon(Icons.Rounded.Description, null); Spacer(Modifier.width(6.dp)); Text(LS.example.of(lang)) }
@@ -712,7 +715,10 @@ fun ChapterPicker(vm: ChatViewModel, lang: String, practice: Boolean, packIds: L
             StreakLine(vm, lang)
             Spacer(Modifier.height(10.dp))
             for (p in packs) {
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { open = if (open == p.id) null else p.id }
+                // B82: a 48 dp row TalkBack reads as a button that opens or closes the subject's chapters
+                val expanded = open == p.id
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable(role = androidx.compose.ui.semantics.Role.Button) { open = if (open == p.id) null else p.id }
+                    .semantics { stateDescription = if (expanded) tr(lang, "open", "खुला") else tr(lang, "closed", "बंद") }
                     .padding(vertical = 10.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(p.titleIn(lang), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     vm.progress.version.collectAsState().value

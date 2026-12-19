@@ -1,5 +1,9 @@
 # AI-first AnuLM: plan and build status
 
+> The agreed plan is now Pawan's plan doc "AnuLM Study App — पूरा Plan (19 Dec 2026)", copied as phases into
+> docs/MAC_TODO.md. Where this page differs, the plan doc wins: work goes Phase 1 → 2 → 3 with gates, and this page's
+> build order (§7) is kept only as the record of what was built on 19 Dec before the plan arrived.
+
 Pawan, on the call on 19 Dec 2026 (07:26–07:41 IST), quoted by the coordinator session:
 "ये प्लेन ऐप की तरह लग रहा है … हमें लगनी चाहिए ये एक फुल्ली एआई ऐप है", "कोई टॉकिंग एवटार टाइप का हो, जो कहीं साइड में कुछ बोले, कुछ इफेक्ट्स दिखे",
 "वॉइस … रोबोटिक … एकदम क्लोज टू ह्यूमन … एक्सप्रेशन भी हो एज ए टीचर",

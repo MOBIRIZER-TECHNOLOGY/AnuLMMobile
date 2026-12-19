@@ -65,7 +65,8 @@ fun MemoryScreen(vm: ChatViewModel, kid: KidViewModel) {
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { vm.dropUndo() } }
 
     Column(Modifier.fillMaxSize()) {
-        KidTopBar(tr(lang, "What I remember", "मुझे क्या याद है"), lang, onBack = { kid.back() }, icon = Icons.Rounded.Psychology)
+        KidTopBar(tr(lang, "What I remember", "मुझे क्या याद है"), lang, onBack = { kid.back() }, icon = Icons.Rounded.Psychology,
+            say = tr(lang, "What Anu remembers about you. You can delete anything.", "अनु को तुम्हारे बारे में क्या याद है। कुछ भी हटा सकते हो।"))
         LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 18.dp)) {
             item {
                 Text(tr(lang, "Only on this phone. Nothing is sent anywhere.", "सिर्फ़ इसी फ़ोन में। कहीं नहीं भेजा जाता।"),

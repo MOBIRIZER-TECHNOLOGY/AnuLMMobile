@@ -309,7 +309,9 @@ fun AnuApp(vm: ChatViewModel, kidBar: (@Composable (@Composable RowScope.() -> U
                 is ChatViewModel.Load.Loading -> LoadingView(lang)
                 is ChatViewModel.Load.Unpacking -> LoadingView(lang, l)
                 is ChatViewModel.Load.Missing -> OfflineMode(vm, lang, l.path)
-                is ChatViewModel.Load.Failed -> Problem(if (lang == "hi") "मॉडल लोड नहीं हुआ" else "Could not load the model", l.error, vm, lang)
+                // B169: a child's words first; the technical reason stays below, small, for a grown-up
+                is ChatViewModel.Load.Failed -> Problem(if (lang == "hi") "अनु इस बार शुरू नहीं हो पाया" else "Anu could not start this time",
+                    (if (lang == "hi") "ऐप बंद करके फिर खोलो। फिर भी न चले तो किसी बड़े को दिखाओ।\n\n" else "Close the app and open it again. If it still fails, show a grown-up.\n\n") + l.error, vm, lang)
                 is ChatViewModel.Load.Ready ->
                     // Hands-free voice: one big, calm screen (a thin bar at the bottom was easy to miss).
                     if (vm.live) LivePanel(vm, lang)
@@ -489,13 +491,14 @@ private fun OfflineMode(vm: ChatViewModel, lang: String, devPath: String) {
         Spacer(Modifier.height(12.dp))
         Text(if (hi) "ऑफ़लाइन मोड" else "Offline mode", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(8.dp))
-        Text(if (hi) "AnuLM इसी फ़ोन पर जवाब देता है, बिना इंटरनेट के। मॉडल एक बार डाउनलोड करें ($total MB); उसके बाद यह ऑफ़लाइन चलता है। आपके सवाल, आवाज़ और फ़ोटो कहीं नहीं भेजे जाते।"
-             else "AnuLM answers on this phone, with no internet. Download the model once ($total MB); after that it works offline. Your questions, voice and photos are never sent anywhere.",
+        // B170: short, in the तुम voice, no jargon
+        Text(if (hi) "अनु इसी फ़ोन पर जवाब देता है, बिना इंटरनेट के। बस एक बार डाउनलोड करो ($total MB), फिर इंटरनेट नहीं चाहिए। तुम्हारे सवाल, आवाज़ और फ़ोटो कहीं नहीं जाते।"
+             else "Anu answers on this phone, with no internet. Download once ($total MB), then no internet is needed. Your questions, voice and photos go nowhere.",
              style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(16.dp))
         when {
             d == null -> {}
-            d.placeholder -> Text(if (hi) "डाउनलोड सर्वर अभी तय नहीं हुआ है। नीचे से मॉडल फ़ाइल चुनें।"
+            d.placeholder -> Text(if (hi) "डाउनलोड अभी तैयार नहीं है। नीचे से फ़ाइल चुनो।"
                                   else "The download server is not set up yet. Choose a model file below instead.",
                                   style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             d.running -> {

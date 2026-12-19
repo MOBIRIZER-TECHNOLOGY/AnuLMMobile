@@ -77,7 +77,8 @@ fun ParentsScreen(vm: ChatViewModel, kid: KidViewModel) {
     // the check is asked on every visit (a child who saw the answer once does not keep the door open)
     var open by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
-        KidTopBar(tr(lang, "For grown-ups", "बड़ों के लिए"), lang, onBack = { kid.back() }, icon = Icons.Rounded.FamilyRestroom)
+        KidTopBar(tr(lang, "For grown-ups", "बड़ों के लिए"), lang, onBack = { kid.back() }, icon = Icons.Rounded.FamilyRestroom,
+            say = tr(lang, "For grown-ups: how your child is doing, chapter by chapter.", "बड़ों के लिए: बच्चा हर अध्याय में कैसा कर रहा है।"))
         if (!open) GateView(lang) { open = true } else ParentsBody(vm, kid)
     }
 }
