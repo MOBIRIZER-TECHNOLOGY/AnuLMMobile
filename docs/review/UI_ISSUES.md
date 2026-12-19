@@ -1,8 +1,8 @@
 # UI issues: list and status (19 Dec 2026)
 
-**232 issues found, 197 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
+**232 issues found, 204 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
 
-After screenshots: batch 15 `screens/batch15/` (word of the day, progress month, test papers); batch 6 `screens/batch6/` (class symbols grow with age, class tiles at font 1.4×, home tile names); batch 4 `screens/batch4/` (subject gradients, English cards, test paper tile, to-do opens the lesson); batch 3 `screens/batch3/` (progress ring, Me tab, to-do, level check marks, learn line height); batch 2 `screens/batch2/` (onboarding colours, settings info card, words quiz tints, home). Batch 1 and the class tiles: `screens/` and `before_after.png`.
+After screenshots: batch 16 `screens/batch16/` (class sheet, to-do undo; also fixes a B158 regression: in the class sheet every tile grew to the full sheet height); batch 15 `screens/batch15/` (word of the day, progress month, test papers); batch 6 `screens/batch6/` (class symbols grow with age, class tiles at font 1.4×, home tile names); batch 4 `screens/batch4/` (subject gradients, English cards, test paper tile, to-do opens the lesson); batch 3 `screens/batch3/` (progress ring, Me tab, to-do, level check marks, learn line height); batch 2 `screens/batch2/` (onboarding colours, settings info card, words quiz tints, home). Batch 1 and the class tiles: `screens/` and `before_after.png`.
 
 Found on the OPPO (screenshots in `screens/`, light and dark) and in a read of every Compose screen.
 Severity: high = broken, unreadable or unusable; med = clearly below a world-class app; low = polish.
@@ -115,10 +115,10 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B59 | LearnUi.kt:246-247 | Right/wrong icons have a null contentDescription, so the result is not announced | med | Add "right"/"wrong" stateDescription | yes: right / not right state |
 | B60 | LearnUi.kt:264 | "Right" feedback text: green #1E9E6A on a 14% green tint, about 2.8:1 | high | Use onSurface text, green only for the icon | yes: text in onSurface |
 | B61 | LearnUi.kt:274 | Instruction "Tap an answer…" is in 12 sp Caption | low | Use bodyMedium | yes: bodyMedium (batch 10) |
-| B62 | LearnUi.kt:276 | Shows only "…" while it writes down speech, with no progress | low | Small spinner and "लिख रहा हूँ…" | no |
+| B62 | LearnUi.kt:276 | Shows only "…" while it writes down speech, with no progress | low | Small spinner and "लिख रहा हूँ…" | yes: spinner and "लिख रहा हूँ…", announced (batch 16) |
 | B63 | LearnUi.kt:286 | Stop-listening FilledIconButton: icon contentDescription is null | high | "Stop"/"रोको" | yes: सुनना रोको |
 | B64 | LearnUi.kt:289 | Send FilledIconButton: icon contentDescription is null | high | "Send"/"भेजो" | yes: भेजो |
-| B65 | LearnUi.kt:287 | Mic is disabled silently when there is no multimodal engine | low | Hide it, or explain why | no |
+| B65 | LearnUi.kt:287 | Mic is disabled silently when there is no multimodal engine | low | Hide it, or explain why | yes: no mic without a speech engine; Send instead, hint says "type it" (batch 16) |
 | B66 | LearnUi.kt:292 | Next button has a fixed `height(56.dp)`; text clips at large font | low | `heightIn(min = 56.dp)` | yes: heightIn(min 56 dp) (batch 7) |
 | B67 | LearnUi.kt:322 | Right answer in green on white, about 3.4:1 | med | Darker green, e.g. #0E7A50 | yes: GoodText #0E7A50 |
 | B68 | LearnUi.kt:327-328 | Summary buttons have fixed heights | low | Use `heightIn` | yes: heightIn on the summary and sheet buttons (batch 7) |
@@ -126,7 +126,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B70 | LearnUi.kt:427 | The 3 result stars have null descriptions, so the rating is not announced | med | Row label "2 of 3 stars" | yes: "3 में से 2 सितारे" |
 | B71 | LearnUi.kt:445-446 | Partly right marks in amber #FFB627 on white, about 1.8:1 | high | Darker amber text (#8A5A00) | yes: dark amber #9A6400 |
 | B72 | LearnUi.kt:447 | Result icon contentDescription is null | med | "Right"/"needs fixing" | yes: सही / सुधारना है |
-| B73 | LearnUi.kt:454-463 | Radio options are not inside a `selectableGroup()` | low | Wrap them in `selectableGroup` | no |
+| B73 | LearnUi.kt:454-463 | Radio options are not inside a `selectableGroup()` | low | Wrap them in `selectableGroup` | yes: both option lists in a selectableGroup (batch 16) |
 | B74 | LearnUi.kt:467 | White letter on the green circle, about 3.4:1 | low | Darker green | yes: darker green 2E7D32 (batch 10) |
 | B75 | LearnUi.kt:474 | Answer field has a placeholder only, no label | low | Add a label or a contentDescription | yes: answer field labelled for TalkBack (batch 11) |
 | B76 | LearnUi.kt:511-514 | Photo and Gallery buttons: fixed height, `maxLines=1`, no ellipsis, half width each | med | `heightIn`, allow 2 lines | yes: heightIn, two lines, centred (batch 6) |
@@ -203,8 +203,8 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B147 | TodoScreen.kt:144 | Delete IconButton: icon contentDescription is null | high | "Delete: task" | yes: हटाओ: <task> |
 | B148 | TodoScreen.kt:132 | Task row toggles with no checkbox role or checked state | med | `toggleable(role = Checkbox)` | yes: toggleable, Checkbox role |
 | B149 | TodoScreen.kt:100 | Today's lesson rows look like tasks but cannot be tapped to start | med | Open Learn or Practice on tap | yes: tap opens the lesson or questions |
-| B150 | TodoScreen.kt:144 | Delete uses a ✕ (Close) icon, a bin elsewhere; no undo | low | DeleteOutline and undo | no |
-| B151 | TodoScreen.kt:77-78 | Team tabs are clickable Text about 40 dp tall, with no Tab role (debug build) | low | 48 dp, `Role.Tab` | no |
+| B150 | TodoScreen.kt:144 | Delete uses a ✕ (Close) icon, a bin elsewhere; no undo | low | DeleteOutline and undo | yes: bin icon; "Deleted … Undo" bar for 6 s, outside the list (batch 16) |
+| B151 | TodoScreen.kt:77-78 | Team tabs are clickable Text about 40 dp tall, with no Tab role (debug build) | low | 48 dp, `Role.Tab` | yes: 48 dp, Role.Tab, selected state, in a selectableGroup (batch 16) |
 | B152 | PlanCard.kt:65 | Task line `maxLines=1` cuts long Hindi chapter names | med | Allow 2 lines | yes: 2 lines |
 | B153 | PlanCard.kt:44 | Tasks cannot be tapped to start | low | Tap opens the chapter | no |
 | B154 | PlanCard.kt:48 | Hindi says "प्लान बनाओ" but the command is "मेरा प्लान बनाओ" | low | Match the command | yes: "मेरा प्लान बनाओ" (batch 10) |
@@ -212,9 +212,9 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B156 | Onboarding.kt:147,153 | English card subtitle: white at 0.9 on #2979FF (about 3.5:1) | med | Darker blue | yes: #1E5FD8 |
 | B157 | Onboarding.kt:166 | "सीबीएसई (CBSE)" here, "CBSE" everywhere else | low | One form | yes: CBSE |
 | B158 | Onboarding.kt:196 | Class tiles fixed at 128 dp with 22, 28 and 11 sp text; clipped at large font | med | `heightIn(min)`, or scale down | yes: heightIn(min 128 dp); checked at font 1.4× on the OPPO, nothing clipped (batch 6) |
-| B159 | Onboarding.kt:207 | Class tagline at 11 sp, `maxLines=1`, ellipsized in a ~70 dp tile | low | Drop it, or use 2 lines | no |
+| B159 | Onboarding.kt:207 | Class tagline at 11 sp, `maxLines=1`, ellipsized in a ~70 dp tile | low | Drop it, or use 2 lines | yes: two lines allowed (batch 16) |
 | B160 | Onboarding.kt:241 | "Let's start" white on Leaf #1E9E6A, 3.4:1 | med | Darker green | yes: #13804F |
-| B161 | Onboarding.kt:256-259 | Avatar: TapCard role Button plus an inner RadioButton role conflict | low | One `selectable(role = RadioButton)` | no |
+| B161 | Onboarding.kt:256-259 | Avatar: TapCard role Button plus an inner RadioButton role conflict | low | One `selectable(role = RadioButton)` | yes: TapCard takes a role; avatars are radio buttons only (batch 16) |
 | B162 | Onboarding.kt:129 | Mascot Anu gets no `lang`, so its description is Hindi on the English UI | low | Pass `lang` | yes: mascot gets lang (batch 9) |
 | B163 | Welcome.kt:107,111 | Opening-screen text hard-coded Hindi, not `tr()`, shown to English users | med | Pass `lang` and use `tr()` | yes: tr() on the opening |
 | B164 | Welcome.kt:111 | White at 0.85, 14 sp, over Saffron (Brand.kt:29 says no text on it) | med | Move it up onto the indigo, or a scrim | yes: dark pill under the line |

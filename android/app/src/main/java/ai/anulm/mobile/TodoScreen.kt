@@ -1,7 +1,15 @@
 package ai.anulm.mobile
 
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,7 +34,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -61,6 +69,9 @@ fun TodoScreen(vm: ChatViewModel, kid: KidViewModel) {
     }
     var tab by remember { mutableStateOf(Todo.MINE) }
     var draft by remember { mutableStateOf("") }
+    // B150: a deleted task can come back for a few seconds (index, item)
+    var removed by remember { mutableStateOf<Pair<Int, Todo.Item>?>(null) }
+    LaunchedEffect(removed) { if (removed != null) { kotlinx.coroutines.delay(6000); removed = null } }
     val subjects = kid.classSubjects
     val plan = remember(subjects) {
         val last = kid.store.last()?.takeIf { l -> subjects.any { it.packId == l.packId } }
@@ -73,11 +84,11 @@ fun TodoScreen(vm: ChatViewModel, kid: KidViewModel) {
     Column(Modifier.fillMaxSize().imePadding()) {
         KidTopBar(tr(lang, "My tasks", "मेरे काम"), lang, { kid.back() }, emoji = "✅",
             say = tr(lang, "My tasks. ", "मेरे काम। ") + view.filter { !it.done }.joinToString(". ") { it.text }.ifEmpty { tr(lang, "Nothing to do.", "कोई काम बाकी नहीं।") })
-        if (team) Row(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (team) Row(Modifier.padding(horizontal = 18.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             for ((k, label) in listOf(Todo.MINE to tr(lang, "Mine", "मेरे काम"), Todo.TEAM to tr(lang, "AnuLM team", "AnuLM टीम"))) {
                 val on = tab == k
-                Text(label, Modifier.clip(RoundedCornerShape(50)).background(if (on) Color(green) else soft(green))
-                    .clickable { tab = k }.padding(horizontal = 18.dp, vertical = 10.dp),
+                Text(label, Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(50)).background(if (on) Color(green) else soft(green))
+                    .selectable(on, role = Role.Tab) { tab = k }.padding(horizontal = 18.dp, vertical = 13.dp),
                     color = if (on) Color.White else onSoft(green), fontWeight = FontWeight.Bold)
             }
         }
@@ -111,7 +122,20 @@ fun TodoScreen(vm: ChatViewModel, kid: KidViewModel) {
                     if (tab == Todo.TEAM && it.area != area && !it.done) { area = it.area; Text(it.area, style = Caption, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     Task(it.text, if (tab == Todo.TEAM && it.done) it.area else "", it.done, green,
                         onToggle = { items = store.update { l -> Todo.toggle(l, it.id, System.currentTimeMillis()) } },
-                        onDelete = { items = store.update { l -> Todo.remove(l, it.id) } })
+                        onDelete = { val at = items.indexOfFirst { x -> x.id == it.id }; removed = at to it
+                            items = store.update { l -> Todo.remove(l, it.id) } })
+                }
+            }
+        }
+        removed?.let { (at, gone) ->
+            Surface(color = MaterialTheme.colorScheme.inverseSurface, shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite }) {
+                Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    val t = tr(lang, "Deleted: ${gone.text}", "हटाया: ${gone.text}")
+                    Text(t, Modifier.weight(1f), color = MaterialTheme.colorScheme.inverseOnSurface, maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    TextButton({ items = store.update { l -> l.toMutableList().apply { add(at.coerceIn(0, size), gone) } }; removed = null },
+                        Modifier.heightIn(min = 48.dp)) { Text(tr(lang, "Undo", "वापस लाओ"), color = MaterialTheme.colorScheme.inversePrimary, fontWeight = FontWeight.Bold) }
                 }
             }
         }
@@ -146,7 +170,7 @@ private fun Task(text: String, sub: String, done: Boolean, tone: Long, onToggle:
                 textDecoration = if (done) TextDecoration.LineThrough else null)
             if (sub.isNotEmpty()) Text(sub, style = Caption, color = c.onSurfaceVariant)
         }
-        if (onDelete != null) IconButton(onDelete) { Icon(Icons.Rounded.Close, (if (text.any { it in 'ऀ'..'ॿ' }) "हटाओ: " else "Delete: ") + text, tint = c.onSurfaceVariant) }
+        if (onDelete != null) IconButton(onDelete) { Icon(Icons.Rounded.DeleteOutline, (if (text.any { it in 'ऀ'..'ॿ' }) "हटाओ: " else "Delete: ") + text, tint = c.onSurfaceVariant) }
     }
 }
 

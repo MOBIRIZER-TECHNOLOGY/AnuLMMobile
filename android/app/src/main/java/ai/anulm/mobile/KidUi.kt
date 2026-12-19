@@ -101,11 +101,11 @@ fun Modifier.pressScale(source: MutableInteractionSource): Modifier = composed {
 @Composable
 fun TapCard(onClick: () -> Unit, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.surfaceContainerLow,
             brush: Brush? = null, shape: RoundedCornerShape = RoundedCornerShape(24.dp), label: String? = null,
-            content: @Composable () -> Unit) {
+            role: Role = Role.Button, content: @Composable () -> Unit) {
     val src = remember { MutableInteractionSource() }
     Box(modifier.pressTilt(src).clip(shape)
         .then(if (brush != null) Modifier.background(brush) else Modifier.background(color))
-        .clickable(src, androidx.compose.material3.ripple(), role = Role.Button, onClick = onClick)
+        .clickable(src, androidx.compose.material3.ripple(), role = role, onClick = onClick)
         .then(if (label != null) Modifier.semantics(mergeDescendants = true) { contentDescription = label } else Modifier)) { content() }
 }
 

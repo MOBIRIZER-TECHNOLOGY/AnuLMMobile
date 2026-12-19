@@ -3,10 +3,13 @@ package ai.anulm.mobile
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.ContentValues
@@ -65,6 +68,7 @@ internal object LS {
     val listen = L("Read it to me", "पढ़कर सुनाओ")
     val yourAnswer = L("Type your answer…", "अपना उत्तर लिखो…")
     val orSay = L("Tap an answer, or type or say it", "किसी उत्तर पर टैप करो, या लिखो या बोलो")
+    val orType = L("Tap an answer, or type it", "किसी उत्तर पर टैप करो, या लिखो")
     val say = L("Say the answer", "उत्तर बोलो")
     val listening = L("Listening… stop when done", "सुन रहा हूँ… बोलकर रुक जाओ")
     val heard = L("I heard: ", "मैंने सुना: ")
@@ -251,7 +255,8 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String, onScene: (() -
             // the question
             Text(s.q, style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp, lineHeight = 30.sp).fit(s.q), fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(12.dp))
-            if (s.type == "mcq") s.options.forEachIndexed { k, o ->
+            // B73: one radio group, so TalkBack says "1 of 4"
+            if (s.type == "mcq") Column(Modifier.selectableGroup()) { s.options.forEachIndexed { k, o ->
                 val chosen = f != null && Learn.option(s.options, f.given).let { it is Learn.Pick.One && it.i == k }
                 val showRight = (f?.kind == Lesson.Kind.RIGHT || f?.kind == Lesson.Kind.REVEAL) && o == s.answer
                 val col = when { showRight -> Good; chosen && f?.kind != Lesson.Kind.RIGHT -> Bad; else -> c.outlineVariant }
@@ -270,7 +275,7 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String, onScene: (() -
                         else if (chosen && f?.kind != Lesson.Kind.RIGHT) Icon(Icons.Rounded.Cancel, null, tint = Bad)
                     }
                 }
-            }
+            } }
             vm.learnHeard?.let { Spacer(Modifier.height(8.dp)); Text(LS.heard.of(lang) + "\"$it\"", style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant) }
             if (f != null) {
                 Spacer(Modifier.height(12.dp))
@@ -294,9 +299,15 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String, onScene: (() -
             Column(Modifier.fillMaxWidth().padding(12.dp)) {
                 vm.voiceNote?.let { NoteBar(it, onClose = { vm.voiceNote = null }) }
                 if (l.waiting) {
-                    if (s.type == "mcq") Text(LS.orSay.of(lang), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp, bottom = 6.dp))
+                    if (s.type == "mcq") Text((if (vm.assistant?.engine?.multimodal == true) LS.orSay else LS.orType).of(lang), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp, bottom = 6.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (vm.listening || vm.hearing) Text(if (vm.hearing) "…" else LS.listening.of(lang), style = MaterialTheme.typography.bodyLarge,
+                        // B62: while speech is written down, a spinner and words, not a bare "…"
+                        if (vm.hearing) Row(Modifier.weight(1f).padding(start = 12.dp).semantics { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically) {
+                            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                            Spacer(Modifier.width(10.dp))
+                            Text(tr(lang, "Writing it down…", "लिख रहा हूँ…"), style = MaterialTheme.typography.bodyLarge)
+                        }
+                        else if (vm.listening) Text(LS.listening.of(lang), style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.weight(1f).padding(start = 12.dp))
                         else TextField(value = text, onValueChange = { text = it }, placeholder = { Text(LS.yourAnswer.of(lang)) },
                             singleLine = true, modifier = Modifier.weight(1f), shape = RoundedCornerShape(26.dp),
@@ -307,9 +318,10 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String, onScene: (() -
                         when {
                             vm.listening -> FilledIconButton(onClick = { vm.stopListening() }, modifier = Modifier.size(52.dp),
                                 colors = IconButtonDefaults.filledIconButtonColors(containerColor = c.error)) { Icon(Icons.Rounded.Stop, tr(lang, "Stop listening", "सुनना रोको")) }
-                            text.isBlank() -> FilledIconButton(onClick = mic, enabled = !vm.busy && vm.assistant?.engine?.multimodal == true,
+                            // B65: no mic without a speech engine (it was shown but silently disabled); Send waits for text instead
+                            text.isBlank() && vm.assistant?.engine?.multimodal == true -> FilledIconButton(onClick = mic, enabled = !vm.busy,
                                 modifier = Modifier.size(52.dp)) { Icon(Icons.Rounded.Mic, LS.say.of(lang)) }
-                            else -> FilledIconButton(onClick = { vm.learnAnswer(text) }, modifier = Modifier.size(52.dp)) { Icon(Icons.AutoMirrored.Rounded.Send, tr(lang, "Send", "भेजो")) }
+                            else -> FilledIconButton(onClick = { vm.learnAnswer(text) }, enabled = text.isNotBlank(), modifier = Modifier.size(52.dp)) { Icon(Icons.AutoMirrored.Rounded.Send, tr(lang, "Send", "भेजो")) }
                         }
                     }
                 } else Button(onClick = { vm.learnNext() }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = RoundedCornerShape(28.dp)) {
@@ -529,7 +541,7 @@ private fun QuestionCard(q: Practice.Q, lang: String, m: Practice.Marked?, value
             Spacer(Modifier.height(8.dp))
             // Each option a big card with a letter (A B C / क ख ग): easy to hit, easy to see which is chosen; once
             // marked, the right one turns green and a wrong choice red.
-            if (q.kind == "mcq") q.options.forEachIndexed { k, o ->
+            if (q.kind == "mcq") Column(Modifier.selectableGroup()) { q.options.forEachIndexed { k, o ->
                 val sel = value == o
                 val right = m != null && o == q.answer
                 val wrong = m != null && sel && !right
@@ -549,7 +561,7 @@ private fun QuestionCard(q: Practice.Q, lang: String, m: Practice.Marked?, value
                     if (right) Icon(Icons.Rounded.CheckCircle, null, tint = Good)
                     if (wrong) Icon(Icons.Rounded.Cancel, null, tint = Bad)
                 }
-            } else OutlinedTextField(value = value, onValueChange = onAnswer, enabled = enabled, modifier = Modifier.fillMaxWidth().semantics { contentDescription = LS.yourAnswer.of(lang) },
+            } } else OutlinedTextField(value = value, onValueChange = onAnswer, enabled = enabled, modifier = Modifier.fillMaxWidth().semantics { contentDescription = LS.yourAnswer.of(lang) },
                 placeholder = { Text(LS.yourAnswer.of(lang)) }, singleLine = q.kind != "short", shape = RoundedCornerShape(14.dp))
             if (m != null && !m.ok) {
                 Spacer(Modifier.height(6.dp))

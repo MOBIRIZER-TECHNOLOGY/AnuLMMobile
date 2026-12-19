@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -193,7 +194,8 @@ fun ClassGrid(lang: String, cls: Int, ready: Set<Int>, loaded: Boolean, onPick: 
         val words = tr(lang, look.en, look.hi)
         val t = tr(lang, "Class $c", "कक्षा $c")
         // a fixed height, not a ratio: on the narrower onboarding page a ratio cut the bottom line in half
-        TapCard({ onPick(c) }, m.heightIn(min = 128.dp),   // B158: grows with a large font instead of clipping
+        // B158: grows with a large font instead of clipping; the intrinsic height keeps fillMaxSize inside from taking the whole sheet
+        TapCard({ onPick(c) }, m.height(IntrinsicSize.Min).heightIn(min = 128.dp),
             color = Color(look.color), shape = RoundedCornerShape(22.dp),
             label = "$t, $words" + if (soon) tr(lang, ", coming soon", ", जल्द आ रही है") else "") {
             Box(Modifier.fillMaxSize().background(look.brush)) {
@@ -206,7 +208,7 @@ fun ClassGrid(lang: String, cls: Int, ready: Set<Int>, loaded: Boolean, onPick: 
                     Text(look.emoji, fontSize = 22.sp, lineHeight = 26.sp)
                     Text("$c", fontSize = 28.sp, lineHeight = 30.sp, fontWeight = FontWeight.Black, color = Color.White)
                     Text(words, style = MaterialTheme.typography.labelSmall.fit(words), color = Color.White, fontWeight = FontWeight.SemiBold,
-                        maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                        maxLines = 2, lineHeight = 14.sp, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, textAlign = TextAlign.Center)   // B159
                 }
                 // "soon" as a band along the bottom, clear of the picture and the number
                 if (soon) Text(tr(lang, "soon", "जल्द"), style = MaterialTheme.typography.labelSmall.fit(tr(lang, "soon", "जल्द")), fontWeight = FontWeight.Bold,
@@ -255,9 +257,9 @@ fun AvatarPicker(selected: Int, lang: String, onPick: (Int) -> Unit) {
         val s by androidx.compose.animation.core.animateFloatAsState(if (on) 1.08f else 1f, label = "av")
         Box(m.aspectRatio(1f), contentAlignment = Alignment.Center) {
             TapCard({ onPick(i) }, Modifier.fillMaxSize().graphicsLayer { scaleX = s; scaleY = s }, color = Color(a.color), shape = CircleShape,
-                label = tr(lang, a.en, a.hi)) {
+                label = tr(lang, a.en, a.hi), role = Role.RadioButton) {
                 Box(Modifier.fillMaxSize().then(if (on) Modifier.border(4.dp, MaterialTheme.colorScheme.onBackground, CircleShape) else Modifier)
-                    .semantics { this.selected = on; role = Role.RadioButton }, contentAlignment = Alignment.Center) { Text(a.emoji, fontSize = 30.sp) }
+                    .semantics { this.selected = on }, contentAlignment = Alignment.Center) { Text(a.emoji, fontSize = 30.sp) }
             }
         }
     }
