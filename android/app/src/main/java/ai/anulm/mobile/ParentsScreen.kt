@@ -268,7 +268,7 @@ private fun mapNodes(skills: List<ParentView.SkillRow>, level: Int?, plan: Boole
         ?: tr(lang, "not checked", "जाँचा नहीं"), 0xFF6C3CE0)
     out += MapNode("🗓️", tr(lang, "Plan", "प्लान"), if (plan) tr(lang, "7 days", "7 दिन") else tr(lang, "none", "नहीं"), 0xFF1E88E5)
     out += MapNode("📝", tr(lang, "Your notes", "आपके नोट"), "$notes", 0xFF00897B)
-    if (stars > 0) out += MapNode("⭐", tr(lang, "Words", "शब्द"), "$stars", 0xFFFFA000)
+    if (stars > 0) out += MapNode("⭐", tr(lang, "Stars", "सितारे"), "$stars", 0xFFFFA000)
     if (wcpm != null) out += MapNode("⏱️", tr(lang, "Reading", "पढ़ना"), tr(lang, "$wcpm a min", "$wcpm/मिनट"), 0xFF00897B)
     return out
 }
@@ -311,6 +311,12 @@ private fun ContextMap(p: Profile, lang: String, all: List<MapNode>) {
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (n in more) NodeChip(n, lang)
     }
+    // B130: the counts on a subject are emoji to fit the node; this line says what each means (TalkBack reads words already)
+    if (all.any { it.sub.contains("✅") }) {
+        val key = tr(lang, "✅ strong · 🌱 learning · 🔁 needs help", "✅ पक्का · 🌱 सीख रहा · 🔁 मदद चाहिए")
+        Text(key, Modifier.padding(start = 6.dp).clearAndSetSemantics {}, style = MaterialTheme.typography.bodySmall.fit(key),
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
     }
 }
 
@@ -320,7 +326,7 @@ private const val MAP_MAX = 6
 private fun NodeChip(n: MapNode, lang: String, modifier: Modifier = Modifier) {
     Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp), shadowElevation = 2.dp, modifier = modifier.widthIn(max = 116.dp)) {
         // TalkBack reads the counts in words ("3 पक्का, 2 सीख रहा, 1 दोबारा"), not three emoji
-        val spoken = n.sub.replace("✅", tr(lang, " strong ", " पक्का ")).replace("🌱", tr(lang, ", learning ", ", सीख रहा ")).replace("🔁", tr(lang, ", again ", ", दोबारा "))
+        val spoken = n.sub.replace("✅", tr(lang, " strong ", " पक्का ")).replace("🌱", tr(lang, ", learning ", ", सीख रहा ")).replace("🔁", tr(lang, ", needs help ", ", मदद चाहिए "))
         Column(Modifier.background(soft(n.color)).clearAndSetSemantics { contentDescription = "${n.title}: $spoken" }
             .padding(horizontal = 10.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("${n.emoji} ${n.title}", style = MaterialTheme.typography.labelLarge.fit(n.title), fontWeight = FontWeight.Bold, color = onSoft(n.color),

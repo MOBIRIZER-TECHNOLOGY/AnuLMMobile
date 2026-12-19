@@ -1,8 +1,8 @@
 # UI issues: list and status (19 Dec 2026)
 
-**232 issues found, 227 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
+**232 issues found, 230 fixed so far.** 19 are high (broken, unreadable or unusable); 0 high still open. The rest are worked through screen by screen, high and medium first.
 
-After screenshots: batch 22 `screens/batch22/` (Learn and practice top bar, Speak tab); batch 21 `screens/batch21/` (words quiz with अनु, shared answer option); batch 19 `screens/batch19/` (magnets scene, English and Hindi); batch 18 `screens/batch18/` (Me tab, tour); batch 17 `screens/batch17/` (level check replay in the top bar); batch 16 `screens/batch16/` (class sheet, to-do undo; also fixes a B158 regression: in the class sheet every tile grew to the full sheet height); batch 15 `screens/batch15/` (word of the day, progress month, test papers); batch 6 `screens/batch6/` (class symbols grow with age, class tiles at font 1.4×, home tile names); batch 4 `screens/batch4/` (subject gradients, English cards, test paper tile, to-do opens the lesson); batch 3 `screens/batch3/` (progress ring, Me tab, to-do, level check marks, learn line height); batch 2 `screens/batch2/` (onboarding colours, settings info card, words quiz tints, home). Batch 1 and the class tiles: `screens/` and `before_after.png`.
+After screenshots: batch 23 `screens/batch23/` (Settings in groups, parents' map key); batch 22 `screens/batch22/` (Learn and practice top bar, Speak tab); batch 21 `screens/batch21/` (words quiz with अनु, shared answer option); batch 19 `screens/batch19/` (magnets scene, English and Hindi); batch 18 `screens/batch18/` (Me tab, tour); batch 17 `screens/batch17/` (level check replay in the top bar); batch 16 `screens/batch16/` (class sheet, to-do undo; also fixes a B158 regression: in the class sheet every tile grew to the full sheet height); batch 15 `screens/batch15/` (word of the day, progress month, test papers); batch 6 `screens/batch6/` (class symbols grow with age, class tiles at font 1.4×, home tile names); batch 4 `screens/batch4/` (subject gradients, English cards, test paper tile, to-do opens the lesson); batch 3 `screens/batch3/` (progress ring, Me tab, to-do, level check marks, learn line height); batch 2 `screens/batch2/` (onboarding colours, settings info card, words quiz tints, home). Batch 1 and the class tiles: `screens/` and `before_after.png`.
 
 Found on the OPPO (screenshots in `screens/`, light and dark) and in a read of every Compose screen.
 Severity: high = broken, unreadable or unusable; med = clearly below a world-class app; low = polish.
@@ -39,7 +39,7 @@ Severity: high = broken, unreadable or unusable; med = clearly below a world-cla
 | A26 | Progress | Calendar has no month name | low | yes: month name after "Last 14 days", both months when the days cross one (batch 15) |
 | A27 | Me tab | Large empty area; parents' section only via Settings | low | yes: "For grown-ups" row on the Me tab (its own maths question still guards it) (batch 18) |
 | A28 | Memory (child) | Big red "सब कुछ मिटाओ" always on screen for a child | med | yes: a quiet outlined button, still asks first (batch 8) |
-| A29 | Settings | One long page, no grouping | med | no |
+| A29 | Settings | One long page, no grouping | med | yes: four cards (me; language and look; Anu's voice and answers; study reminder) and "More", each with a heading (batch 23) |
 | A30 | Words quiz / level check | Thin bar, empty lower half, no अनु | low | yes: level check: thicker bar (B128) and अनु docked while reading; words quiz: an अनु card under the choices (batch 21) |
 | A31 | Onboarding | "नाम छोड़ो" at the very bottom edge | low | yes: removed; it did what "Let's start!" does and the field says the name can be skipped (batch 18) |
 | A32 | Tour | Emoji pictures instead of अनु / tab icons | low | yes: the tab icons, and page 3 now says "Speak/बोलो" like its tab (was "Language/भाषा") (batch 18) |
@@ -183,7 +183,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B127 | LevelCheckScreen.kt:72 | Replay button sits inside the card, not in the top bar as on other screens | low | KidTopBar `say` | yes: KidTopBar `say`, card button removed (batch 17) |
 | B128 | LevelCheckScreen.kt:63 | Material progress bar (end dot) instead of FillBar | low | FillBar | yes: FillBar (batch 12) |
 | B129 | ParentsScreen.kt:208-216 | The downloads card is empty while sizes are computed | med | Spinner or placeholder rows | yes: spinner while sizes load (batch 9) |
-| B130 | ParentsScreen.kt:260 | Map node counts are emoji only: "✅3 🌱2 🔁1" | med | Words: "3 पक्का · 2 सीख रहा" | part: TalkBack reads words; the emoji stay on screen |
+| B130 | ParentsScreen.kt:260 | Map node counts are emoji only: "✅3 🌱2 🔁1" | med | Words: "3 पक्का · 2 सीख रहा" | yes: a key under the map says what ✅ 🌱 🔁 mean, and TalkBack uses the same words; the stars node is "सितारे", not a second "शब्द" (batch 23) |
 | B131 | ParentsScreen.kt:275 | Fixed 300 dp map with up to 9 nodes, which overlap | med | Fewer nodes, or a list | yes: at most six nodes round the child, the rest as chips below (not seen with nine on screen: the test profile has five) (batch 20) |
 | B132 | ParentsScreen.kt:301-302 | Node labels `maxLines=1` with no ellipsis in 116 dp | med | Add ellipsis | yes: ellipsis |
 | B133 | ParentsScreen.kt:265 | Node says "Notes"/"बातें", the section says "Your notes"/"आपके नोट" | low | Same word | yes: "आपके नोट" on both (batch 9) |
@@ -193,7 +193,7 @@ Contrast ratios are computed from the hex values in the code. B-numbers follow t
 | B137 | ParentsScreen.kt:369 | Edit dialog title is just "Change" | low | "Change note" | yes: "नोट बदलो" (batch 9) |
 | B138 | ParentsScreen.kt:202 | `"⭐".repeat(s)` is read as "star star star" | low | "3 stars" text | yes: "⭐ 3 सितारे" text (batch 9) |
 | B139 | SettingsScreen.kt:151 | "Everything stays on this phone" is a BigButton with `onClick = {}`: looks tappable, does nothing | med | Make it a plain info card | yes: plain info card |
-| B140 | SettingsScreen.kt:65 (also ProgressScreen:58, MemoryScreen:68, ParentsScreen:78, ReadingScreen:73, WordsScreen:99) | KidTopBar has no `say`, so no "फिर सुनाओ", though KidUi:201 says every kid screen has it | med | Pass `say` on each | part: Settings, Progress, Memory, Parents, Reading have "फिर सुनाओ" (batch 6); the word quiz not yet |
+| B140 | SettingsScreen.kt:65 (also ProgressScreen:58, MemoryScreen:68, ParentsScreen:78, ReadingScreen:73, WordsScreen:99) | KidTopBar has no `say`, so no "फिर सुनाओ", though KidUi:201 says every kid screen has it | med | Pass `say` on each | yes: Settings, Progress, Memory, Parents, Reading (batch 6), the word quiz reads the question and the word (batch 23) |
 | B141 | SettingsScreen.kt:102 | "Normal" has no emoji; its siblings do | low | Add one | yes: 🚶 |
 | B142 | SettingsScreen.kt:99 | "कदम-कदम" here, "कदम-दर-कदम" in ParentsScreen:144 | low | One term | yes: कदम-कदम |
 | B143 | SettingsScreen.kt:89 | "phones under 3 GB" is jargon for a child | low | "धीमे फ़ोन पर अपने-आप" | yes: "धीमे फ़ोन पर" |

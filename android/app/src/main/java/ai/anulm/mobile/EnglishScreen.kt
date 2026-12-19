@@ -74,7 +74,7 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
                     val done = vm.speakDone
                     // nothing yet: an invitation, not "0 sentences"
                     val line = if (done == 0) tr(lang, "Say your first sentence today! 🎤", "आज पहला वाक्य बोलकर देखो! 🎤")
-                        else tr(lang, "$done sentences said right so far ⭐", "अब तक $done वाक्य सही बोले ⭐")
+                        else tr(lang, "$done ${if (done == 1) "sentence" else "sentences"} said right so far ⭐", "अब तक $done वाक्य सही बोले ⭐")
                     Text(line, Modifier.padding(start = 12.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.2f))
                         .padding(horizontal = 14.dp, vertical = 6.dp), color = Color.White, fontWeight = FontWeight.SemiBold)
                 }

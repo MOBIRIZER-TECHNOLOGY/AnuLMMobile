@@ -95,7 +95,11 @@ fun WordQuizScreen(vm: ChatViewModel, kid: KidViewModel, topicId: String) {
     val title = tr(lang, topic.title, topic.titleHi)
 
     Column(Modifier.fillMaxSize()) {
-        KidTopBar(title, lang, onBack = { vm.speaker.stop(); kid.back() }, emoji = topic.emoji)
+        // B140: "read again" here too: the question and the word
+        val cur = quiz.getOrNull(at)
+        KidTopBar(title, lang, onBack = { vm.speaker.stop(); kid.back() }, emoji = topic.emoji,
+            say = cur?.let { (if (it.toEnglish) tr(lang, "How do you say this in English?", "इसे English में क्या कहते हैं?")
+                else tr(lang, "What does this word mean?", "इस शब्द का मतलब क्या है?")) + " " + it.prompt })
         if (at >= quiz.size) { WordsDone(lang, kid, topic, right, quiz.size, onAgain = { seed = System.currentTimeMillis() }, onMore = { kid.back() }); return@Column }
         val q = quiz[at]
         // the English word is heard as soon as it is on screen (English → Hindi), or once answered (Hindi → English)

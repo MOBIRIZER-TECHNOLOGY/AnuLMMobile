@@ -39,6 +39,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextAlign
@@ -66,68 +69,68 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
         KidTopBar(tr(lang, "Settings", "सेटिंग्स"), lang, onBack = { save(kid.profile.copy(name = name)); kid.back() }, icon = androidx.compose.material.icons.Icons.Rounded.Settings,
             say = tr(lang, "Settings: your name, class, language, voice speed and reminders.", "सेटिंग्स: तुम्हारा नाम, कक्षा, भाषा, आवाज़ की रफ़्तार और याद दिलाना।"))
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
-            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                AvatarBubble(p.avatar, 72.dp, lang = lang)
-                Spacer(Modifier.width(14.dp))
-                OutlinedTextField(name, { name = it.take(Profile.NAME_MAX + 5); save(kid.profile.copy(name = name)) }, Modifier.weight(1f),
-                    label = { Text(tr(lang, "Name", "नाम")) }, singleLine = true, shape = RoundedCornerShape(16.dp),
-                    textStyle = MaterialTheme.typography.titleMedium.fit(name + "अ"),
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { focus.clearFocus(); save(kid.profile.copy(name = name)) }))
+            // A29: the settings in five groups (me, look, voice, reminder, more), each a card, instead of one long list
+            SettingsGroup("👤", tr(lang, "Me", "मैं")) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    AvatarBubble(p.avatar, 72.dp, lang = lang)
+                    Spacer(Modifier.width(14.dp))
+                    OutlinedTextField(name, { name = it.take(Profile.NAME_MAX + 5); save(kid.profile.copy(name = name)) }, Modifier.weight(1f),
+                        label = { Text(tr(lang, "Name", "नाम")) }, singleLine = true, shape = RoundedCornerShape(16.dp),
+                        textStyle = MaterialTheme.typography.titleMedium.fit(name + "अ"),
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { focus.clearFocus(); save(kid.profile.copy(name = name)) }))
+                }
+                GroupLabel(tr(lang, "My buddy", "मेरा साथी"))
+                AvatarPicker(p.avatar, lang) { save(kid.profile.copy(avatar = it, name = name)) }
+                GroupLabel(tr(lang, "Class", "कक्षा"))
+                ClassGrid(lang, p.classNo, KidCatalog.classesWithPacks(kid.subjects), kid.loaded) { save(kid.profile.copy(classNo = it, name = name)) }
+                GroupLabel(tr(lang, "Board", "बोर्ड"))
+                Choice(listOf(Profile.BOARD_CBSE to "CBSE", Profile.BOARD_BIHAR to tr(lang, "Bihar Board", "बिहार बोर्ड")), p.board) { save(kid.profile.copy(board = it, name = name)) }
             }
-            SectionTitle(tr(lang, "My buddy", "मेरा साथी"))
-            AvatarPicker(p.avatar, lang) { save(kid.profile.copy(avatar = it, name = name)) }
-
-            SectionTitle(tr(lang, "Language", "भाषा"))
-            Choice(listOf("hi" to "हिंदी", "en" to "English"), lang) { vm.lang = it }
-
-            SectionTitle(tr(lang, "Look", "रंग-रूप"))
-            Choice(listOf(Profile.LOOK_BRIGHT to tr(lang, "☀️ Bright", "☀️ उजला"), Profile.LOOK_DARK to tr(lang, "🌙 Dark", "🌙 गहरा"),
-                Profile.LOOK_PHONE to tr(lang, "📱 Phone", "📱 फ़ोन जैसा")), p.look) { save(kid.profile.copy(look = it, name = name)) }
-
-            SectionTitle(tr(lang, "Effects", "चमक-दमक"))
-            Choice(listOf(Lite.AUTO to tr(lang, "📱 Auto", "📱 अपने-आप"), Lite.OFF to tr(lang, "✨ Full", "✨ पूरी"),
-                Lite.ON to tr(lang, "🍃 Lite", "🍃 हल्की")), p.effects) { save(kid.profile.copy(effects = it, name = name)) }
-            val en = tr(lang, "Lite: no moving pictures or shadows, for slow phones. Auto picks it on a slow phone.",
-                "हल्की: चलती तस्वीरें और परछाईं बंद, धीमे फ़ोन के लिए। धीमे फ़ोन पर यह अपने-आप चुना जाता है।")
-            Text(en, style = MaterialTheme.typography.bodySmall.fit(en), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
-
-            SectionTitle(tr(lang, "Read answers aloud", "जवाब बोलकर सुनाओ"))
-            Choice(listOf("on" to tr(lang, "🔊 Always", "🔊 हमेशा"), "off" to tr(lang, "Only when I speak", "जब मैं बोलूँ")),
-                if (p.readAloud) "on" else "off") { save(kid.profile.copy(readAloud = it == "on", name = name)) }
-
-            SectionTitle(tr(lang, "How I like answers", "जवाब कैसे चाहिए"))
-            Choice(listOf(LearnStyle.FULL to tr(lang, "📖 Full", "📖 पूरा"), LearnStyle.SHORT to tr(lang, "⚡ Short", "⚡ छोटा"),
-                LearnStyle.STEPS to tr(lang, "🪜 Steps", "🪜 कदम-कदम")), p.learnStyle) { save(kid.profile.copy(learnStyle = it, name = name)) }
-
-            SectionTitle(tr(lang, "Voice speed", "आवाज़ की रफ़्तार"))
-            Choice(listOf(Profile.SPEED_SLOW to tr(lang, "🐢 Slow", "🐢 धीमी"), Profile.SPEED_NORMAL to tr(lang, "🚶 Normal", "🚶 सामान्य"),
-                Profile.SPEED_FAST to tr(lang, "🐇 Fast", "🐇 तेज़")), p.speed()) { sp ->
-                save(kid.profile.copy(voiceSpeed = sp, name = name))
-                // a sample at the new speed, so the child hears the difference at once
-                vm.speaker.rate = kid.profile.copy(voiceSpeed = sp).speechRate()
-                vm.speaker.speak(SCREEN_SPEECH, tr(lang, "I will read like this.", "मैं ऐसे पढ़कर सुनाऊँगा।"), lang)
+            SettingsGroup("🎨", tr(lang, "Language and look", "भाषा और रंग-रूप")) {
+                GroupLabel(tr(lang, "Language", "भाषा"))
+                Choice(listOf("hi" to "हिंदी", "en" to "English"), lang) { vm.lang = it }
+                GroupLabel(tr(lang, "Look", "रंग-रूप"))
+                Choice(listOf(Profile.LOOK_BRIGHT to tr(lang, "☀️ Bright", "☀️ उजला"), Profile.LOOK_DARK to tr(lang, "🌙 Dark", "🌙 गहरा"),
+                    Profile.LOOK_PHONE to tr(lang, "📱 Phone", "📱 फ़ोन जैसा")), p.look) { save(kid.profile.copy(look = it, name = name)) }
+                GroupLabel(tr(lang, "Effects", "चमक-दमक"))
+                Choice(listOf(Lite.AUTO to tr(lang, "📱 Auto", "📱 अपने-आप"), Lite.OFF to tr(lang, "✨ Full", "✨ पूरी"),
+                    Lite.ON to tr(lang, "🍃 Lite", "🍃 हल्की")), p.effects) { save(kid.profile.copy(effects = it, name = name)) }
+                val en = tr(lang, "Lite: no moving pictures or shadows, for slow phones. Auto picks it on a slow phone.",
+                    "हल्की: चलती तस्वीरें और परछाईं बंद, धीमे फ़ोन के लिए। धीमे फ़ोन पर यह अपने-आप चुना जाता है।")
+                Text(en, style = MaterialTheme.typography.bodySmall.fit(en), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             }
-
-            SectionTitle(tr(lang, "Study reminder", "पढ़ाई की याद"))
-            val ctx = androidx.compose.ui.platform.LocalContext.current
-            fun remind(on: Boolean) { save(kid.profile.copy(studyReminder = on, name = name)); StudyReminder.sync(ctx, on) }
-            val ask = androidx.activity.compose.rememberLauncherForActivityResult(
-                androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted -> remind(granted) }
-            Choice(listOf("on" to tr(lang, "🔔 5 pm daily", "🔔 रोज़ शाम 5 बजे"), "off" to tr(lang, "Off", "बंद")),
-                if (p.studyReminder) "on" else "off") { v ->
-                val needsAsk = v == "on" && android.os.Build.VERSION.SDK_INT >= 33 && androidx.core.content.ContextCompat.checkSelfPermission(ctx,
-                    android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
-                if (needsAsk) ask.launch(android.Manifest.permission.POST_NOTIFICATIONS) else remind(v == "on")
+            SettingsGroup("🔊", tr(lang, "Anu's voice and answers", "अनु की आवाज़ और जवाब")) {
+                GroupLabel(tr(lang, "Read answers aloud", "जवाब बोलकर सुनाओ"))
+                Choice(listOf("on" to tr(lang, "🔊 Always", "🔊 हमेशा"), "off" to tr(lang, "Only when I speak", "जब मैं बोलूँ")),
+                    if (p.readAloud) "on" else "off") { save(kid.profile.copy(readAloud = it == "on", name = name)) }
+                GroupLabel(tr(lang, "How I like answers", "जवाब कैसे चाहिए"))
+                Choice(listOf(LearnStyle.FULL to tr(lang, "📖 Full", "📖 पूरा"), LearnStyle.SHORT to tr(lang, "⚡ Short", "⚡ छोटा"),
+                    LearnStyle.STEPS to tr(lang, "🪜 Steps", "🪜 कदम-कदम")), p.learnStyle) { save(kid.profile.copy(learnStyle = it, name = name)) }
+                GroupLabel(tr(lang, "Voice speed", "आवाज़ की रफ़्तार"))
+                Choice(listOf(Profile.SPEED_SLOW to tr(lang, "🐢 Slow", "🐢 धीमी"), Profile.SPEED_NORMAL to tr(lang, "🚶 Normal", "🚶 सामान्य"),
+                    Profile.SPEED_FAST to tr(lang, "🐇 Fast", "🐇 तेज़")), p.speed()) { sp ->
+                    save(kid.profile.copy(voiceSpeed = sp, name = name))
+                    // a sample at the new speed, so the child hears the difference at once
+                    vm.speaker.rate = kid.profile.copy(voiceSpeed = sp).speechRate()
+                    vm.speaker.speak(SCREEN_SPEECH, tr(lang, "I will read like this.", "मैं ऐसे पढ़कर सुनाऊँगा।"), lang)
+                }
             }
-            val rn = tr(lang, "Only on days you have not studied yet.", "सिर्फ़ उन दिनों जब तुमने अभी पढ़ाई नहीं की।")
-            Text(rn, style = MaterialTheme.typography.bodySmall.fit(rn), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
-
-            SectionTitle(tr(lang, "Board", "बोर्ड"))
-            Choice(listOf(Profile.BOARD_CBSE to "CBSE", Profile.BOARD_BIHAR to tr(lang, "Bihar Board", "बिहार बोर्ड")), p.board) { save(kid.profile.copy(board = it, name = name)) }
-
-            SectionTitle(tr(lang, "Class", "कक्षा"))
-            ClassGrid(lang, p.classNo, KidCatalog.classesWithPacks(kid.subjects), kid.loaded) { save(kid.profile.copy(classNo = it, name = name)) }
+            SettingsGroup("🔔", tr(lang, "Study reminder", "पढ़ाई की याद")) {
+                Spacer(Modifier.height(14.dp))   // no label under the heading here: the heading says it
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                fun remind(on: Boolean) { save(kid.profile.copy(studyReminder = on, name = name)); StudyReminder.sync(ctx, on) }
+                val ask = androidx.activity.compose.rememberLauncherForActivityResult(
+                    androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted -> remind(granted) }
+                Choice(listOf("on" to tr(lang, "🔔 5 pm daily", "🔔 रोज़ शाम 5 बजे"), "off" to tr(lang, "Off", "बंद")),
+                    if (p.studyReminder) "on" else "off") { v ->
+                    val needsAsk = v == "on" && android.os.Build.VERSION.SDK_INT >= 33 && androidx.core.content.ContextCompat.checkSelfPermission(ctx,
+                        android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                    if (needsAsk) ask.launch(android.Manifest.permission.POST_NOTIFICATIONS) else remind(v == "on")
+                }
+                val rn = tr(lang, "Only on days you have not studied yet.", "सिर्फ़ उन दिनों जब तुमने अभी पढ़ाई नहीं की।")
+                Text(rn, style = MaterialTheme.typography.bodySmall.fit(rn), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+            }
 
             SectionTitle(tr(lang, "More", "और"))
             BigButton("👪", tr(lang, "For grown-ups", "बड़ों के लिए"), { save(kid.profile.copy(name = name)); kid.go(Route.Parents) },
@@ -165,6 +168,26 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
             Spacer(Modifier.navigationBarsPadding())
         }
     }
+}
+
+/** A29: one group of settings, a card with an emoji and a heading. */
+@Composable
+private fun SettingsGroup(emoji: String, title: String, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.padding(top = 14.dp).fillMaxWidth().clip(ListCardShape).background(MaterialTheme.colorScheme.surfaceContainerLowest)
+        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, ListCardShape).padding(16.dp)) {
+        Row(Modifier.semantics(mergeDescendants = true) { heading() }, verticalAlignment = Alignment.CenterVertically) {
+            Text(emoji, fontSize = 22.sp, modifier = Modifier.clearAndSetSemantics {}); Spacer(Modifier.width(10.dp))
+            Text(title, style = MaterialTheme.typography.titleLarge.fit(title), fontWeight = FontWeight.Bold)
+        }
+        content()
+    }
+}
+
+/** A setting's name inside a [SettingsGroup]. */
+@Composable
+private fun GroupLabel(text: String) {
+    Text(text, style = MaterialTheme.typography.titleSmall.fit(text), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 16.dp, bottom = 8.dp).semantics { heading() })
 }
 
 /** A row of big pills, one chosen. */
