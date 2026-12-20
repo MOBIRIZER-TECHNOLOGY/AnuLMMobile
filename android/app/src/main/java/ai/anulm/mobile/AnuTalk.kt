@@ -217,7 +217,7 @@ fun AnuCard(say: String, lang: String, modifier: Modifier = Modifier, auto: Bool
 
 /** [text] with the spoken word lit (Karaoke.find from just after the last one found, so repeated words go in order). */
 @Composable
-private fun lit(text: String, w: Speaker.Spoken?): AnnotatedString {
+internal fun lit(text: String, w: Speaker.Spoken?): AnnotatedString {
     var from by remember(text) { mutableIntStateOf(0) }
     var at by remember(text) { mutableStateOf<IntRange?>(null) }
     LaunchedEffect(text, w?.n) {

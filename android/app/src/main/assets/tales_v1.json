@@ -1,0 +1,583 @@
+{
+ "src": "anulm_written",
+ "licence": "Old folk fables (public domain), retold in our own words (AnuLM team), see edtech/licences.json",
+ "about": "Stories अनु tells; after each the child answers three questions about it.",
+ "tales": [
+  {
+   "id": "crow",
+   "emoji": "🐦‍⬛",
+   "title": {
+    "hi": "प्यासा कौआ",
+    "en": "The thirsty crow"
+   },
+   "text": {
+    "hi": "गर्मी के दिन थे। एक कौआ बहुत प्यासा था। उसे एक घड़ा दिखा, पर उसमें पानी बहुत नीचे था। कौए की चोंच पानी तक नहीं पहुँची। वह थोड़ी देर सोचता रहा। फिर वह एक एक करके कंकड़ लाया और घड़े में डालता गया। पानी धीरे धीरे ऊपर आ गया। कौए ने पेट भर पानी पिया और खुशी से उड़ गया।",
+    "en": "It was a hot summer day. A crow was very thirsty. He saw a pot, but the water in it was very low. His beak could not reach the water. He thought for a while. Then he brought small stones one by one and dropped them into the pot. Slowly the water came up. The crow drank all he wanted and flew away happily."
+   },
+   "moral": {
+    "hi": "सोचकर मेहनत करने से रास्ता निकल आता है।",
+    "en": "Think and work hard, and you will find a way."
+   },
+   "questions": [
+    {
+     "hi": {
+      "q": "कौए को क्या चाहिए था?",
+      "answer": "पानी",
+      "wrong": [
+       "रोटी",
+       "घोंसला"
+      ]
+     },
+     "en": {
+      "q": "What did the crow want?",
+      "answer": "water",
+      "wrong": [
+       "bread",
+       "a nest"
+      ]
+     }
+    },
+    {
+     "hi": {
+      "q": "कौए ने घड़े में क्या डाला?",
+      "answer": "कंकड़",
+      "wrong": [
+       "पत्ते",
+       "दाने"
+      ]
+     },
+     "en": {
+      "q": "What did the crow drop into the pot?",
+      "answer": "stones",
+      "wrong": [
+       "leaves",
+       "seeds"
+      ]
+     }
+    },
+    {
+     "hi": {
+      "q": "कंकड़ डालने से क्या हुआ?",
+      "answer": "पानी ऊपर आ गया",
+      "wrong": [
+       "घड़ा टूट गया",
+       "पानी सूख गया"
+      ]
+     },
+     "en": {
+      "q": "What happened when he dropped them in?",
+      "answer": "the water came up",
+      "wrong": [
+       "the pot broke",
+       "the water dried up"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "tortoise",
+   "emoji": "🐢",
+   "title": {
+    "hi": "कछुआ और खरगोश",
+    "en": "The tortoise and the hare"
+   },
+   "text": {
+    "hi": "एक खरगोश अपनी तेज़ चाल पर बहुत घमंड करता था। एक दिन कछुए ने कहा, चलो दौड़ लगाते हैं। दौड़ शुरू हुई और खरगोश बहुत आगे निकल गया। उसने सोचा, कछुआ तो अभी दूर है, थोड़ा सो लेता हूँ। वह पेड़ के नीचे सो गया। कछुआ बिना रुके चलता रहा। जब खरगोश जागा, तब तक कछुआ जीत चुका था।",
+    "en": "A hare was very proud of his speed. One day the tortoise said, let us run a race. The race began and the hare was soon far ahead. He thought, the tortoise is still far away, I will sleep a little. He slept under a tree. The tortoise kept walking and never stopped. When the hare woke up, the tortoise had already won."
+   },
+   "moral": {
+    "hi": "धीरे चलो, पर रुको मत।",
+    "en": "Go slowly, but do not stop."
+   },
+   "questions": [
+    {
+     "hi": {
+      "q": "खरगोश को किस बात का घमंड था?",
+      "answer": "अपनी तेज़ चाल का",
+      "wrong": [
+       "अपने लंबे कानों का",
+       "अपने घर का"
+      ]
+     },
+     "en": {
+      "q": "What was the hare proud of?",
+      "answer": "his speed",
+      "wrong": [
+       "his long ears",
+       "his house"
+      ]
+     }
+    },
+    {
+     "hi": {
+      "q": "खरगोश पेड़ के नीचे क्या करने लगा?",
+      "answer": "सोने",
+      "wrong": [
+       "खाने",
+       "खेलने"
+      ]
+     },
+     "en": {
+      "q": "What did the hare do under the tree?",
+      "answer": "he slept",
+      "wrong": [
+       "he ate",
+       "he played"
+      ]
+     }
+    },
+    {
+     "hi": {
+      "q": "दौड़ कौन जीता?",
+      "answer": "कछुआ",
+      "wrong": [
+       "खरगोश",
+       "कोई नहीं"
+      ]
+     },
+     "en": {
+      "q": "Who won the race?",
+      "answer": "the tortoise",
+      "wrong": [
+       "the hare",
+       "nobody"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "lion",
+   "emoji": "🦁",
+   "title": {
+    "hi": "शेर और चूहा",
+    "en": "The lion and the mouse"
+   },
+   "text": {
+    "hi": "एक शेर सो रहा था। एक छोटा चूहा उसके ऊपर कूदने लगा। शेर जाग गया और उसने चूहे को पकड़ लिया। चूहे ने कहा, मुझे छोड़ दो, मैं एक दिन तुम्हारी मदद करूँगा। शेर हँसा, पर उसने चूहे को छोड़ दिया। कुछ दिन बाद शेर शिकारी के जाल में फँस गया। चूहे ने अपने तेज़ दाँतों से जाल काट दिया। शेर आज़ाद हो गया और दोनों दोस्त बन गए।",
+    "en": "A lion was sleeping. A little mouse began to jump on him. The lion woke up and caught the mouse. The mouse said, let me go, I will help you one day. The lion laughed, but he let the mouse go. After some days the lion was caught in a hunter's net. The mouse cut the net with his sharp teeth. The lion was free, and the two became friends."
+   },
+   "moral": {
+    "hi": "छोटा दोस्त भी बड़े काम आता है।",
+    "en": "Even a small friend can be a great help."
+   },
+   "questions": [
+    {
+     "hi": {
+      "q": "शेर ने पहले चूहे के साथ क्या किया?",
+      "answer": "उसे छोड़ दिया",
+      "wrong": [
+       "उसे खा लिया",
+       "उसे जाल में डाला"
+      ]
+     },
+     "en": {
+      "q": "What did the lion do with the mouse at first?",
+      "answer": "he let him go",
+      "wrong": [
+       "he ate him",
+       "he put him in a net"
+      ]
+     }
+    },
+    {
+     "hi": {
+      "q": "शेर कहाँ फँस गया?",
+      "answer": "जाल में",
+      "wrong": [
+       "नदी में",
+       "गुफा में"
+      ]
+     },
+     "en": {
+      "q": "Where was the lion caught?",
+      "answer": "in a net",
+      "wrong": [
+       "in a river",
+       "in a cave"
+      ]
+     }
+    },
+    {
+     "hi": {
+      "q": "चूहे ने जाल कैसे काटा?",
+      "answer": "दाँतों से",
+      "wrong": [
+       "कैंची से",
+       "पंजों से"
+      ]
+     },
+     "en": {
+      "q": "How did the mouse cut the net?",
+      "answer": "with his teeth",
+      "wrong": [
+       "with scissors",
+       "with his claws"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "dog",
+   "emoji": "🐕",
+   "title": {
+    "hi": "लालची कुत्ता",
+    "en": "The greedy dog"
+   },
+   "text": {
+    "hi": "एक कुत्ते को एक रोटी मिली। वह रोटी मुँह में दबाकर घर चला। रास्ते में नदी पर एक पुल था। कुत्ते ने नीचे पानी में देखा। उसे अपनी ही परछाईं दिखी। उसने सोचा, दूसरे कुत्ते के पास भी रोटी है, वह भी ले लूँ। वह भौंका, और उसकी अपनी रोटी पानी में गिर गई।",
+    "en": "A dog found a piece of bread. He held it in his mouth and went home. On the way there was a bridge over a river. The dog looked down into the water. He saw his own reflection. He thought, another dog has bread too, I will take that as well. He barked, and his own bread fell into the water."
+   },
+   "moral": {
+    "hi": "लालच करने से अपना भी चला जाता है।",
+    "en": "Be greedy, and you may lose what you have."
+   },
+   "questions": [
+    {
+     "hi": {
+      "q": "कुत्ते को क्या मिला था?",
+      "answer": "रोटी",
+      "wrong": [
+       "गेंद",
+       "मछली"
+      ]
+     },
+     "en": {
+      "q": "What did the dog find?",
+      "answer": "bread",
+      "wrong": [
+       "a ball",
+       "a fish"
+      ]
+     }
+    },
+    {
+     "hi": {
+      "q": "पानी में कुत्ते ने किसे देखा?",
+      "answer": "अपनी परछाईं को",
+      "wrong": [
+       "दूसरे कुत्ते को",
+       "मछली को"
+      ]
+     },
+     "en": {
+      "q": "What did the dog see in the water?",
+      "answer": "his own reflection",
+      "wrong": [
+       "another dog",
+       "a fish"
+      ]
+     }
+    },
+    {
+     "hi": {
+      "q": "कुत्ते की रोटी कैसे गिरी?",
+      "answer": "भौंकने से",
+      "wrong": [
+       "दौड़ने से",
+       "सोने से"
+      ]
+     },
+     "en": {
+      "q": "How did the dog lose his bread?",
+      "answer": "he barked",
+      "wrong": [
+       "he ran",
+       "he slept"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "sticks",
+   "emoji": "🪵",
+   "title": {
+    "hi": "एकता की ताकत",
+    "en": "Strong together"
+   },
+   "text": {
+    "hi": "एक किसान के चार बेटे थे। वे हमेशा आपस में लड़ते थे। एक दिन किसान ने हर बेटे को एक लकड़ी दी और कहा, इसे तोड़ो। सबने आसानी से तोड़ दी। फिर किसान ने चार लकड़ियाँ एक साथ बाँध दीं और कहा, अब तोड़ो। कोई भी उसे नहीं तोड़ पाया। बेटे समझ गए कि साथ रहने में ताकत है।",
+    "en": "A farmer had four sons. They were always fighting with each other. One day the farmer gave each son a stick and said, break it. They all broke it easily. Then the farmer tied four sticks together and said, now break it. Nobody could break it. The sons understood that they were strong together."
+   },
+   "moral": {
+    "hi": "मिलकर रहने में ताकत है।",
+    "en": "We are strong when we stay together."
+   },
+   "questions": [
+    {
+     "hi": {
+      "q": "किसान के कितने बेटे थे?",
+      "answer": "चार",
+      "wrong": [
+       "दो",
+       "सात"
+      ]
+     },
+     "en": {
+      "q": "How many sons did the farmer have?",
+      "answer": "four",
+      "wrong": [
+       "two",
+       "seven"
+      ]
+     }
+    },
+    {
+     "hi": {
+      "q": "अकेली लकड़ी का क्या हुआ?",
+      "answer": "आसानी से टूट गई",
+      "wrong": [
+       "टूटी ही नहीं",
+       "जल गई"
+      ]
+     },
+     "en": {
+      "q": "What happened to a single stick?",
+      "answer": "it broke easily",
+      "wrong": [
+       "it did not break",
+       "it burned"
+      ]
+     }
+    },
+    {
+     "hi": {
+      "q": "बँधी हुई लकड़ियाँ किसने तोड़ीं?",
+      "answer": "किसी ने नहीं",
+      "wrong": [
+       "बड़े बेटे ने",
+       "किसान ने"
+      ]
+     },
+     "en": {
+      "q": "Who broke the sticks tied together?",
+      "answer": "nobody",
+      "wrong": [
+       "the eldest son",
+       "the farmer"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "wolf",
+   "emoji": "🐺",
+   "title": {
+    "hi": "झूठा चरवाहा",
+    "en": "The boy who cried wolf"
+   },
+   "text": {
+    "hi": "एक लड़का गाँव के पास भेड़ें चराता था। एक दिन उसने मज़ाक में चिल्लाया, भेड़िया आया। गाँव वाले दौड़कर आए, पर वहाँ भेड़िया नहीं था। लड़का हँसने लगा। अगले दिन उसने फिर वही मज़ाक किया। तीसरे दिन सच में भेड़िया आ गया। लड़का बहुत चिल्लाया, पर कोई नहीं आया। भेड़िया एक भेड़ ले गया।",
+    "en": "A boy looked after sheep near a village. One day he shouted for fun, the wolf is here. The people came running, but there was no wolf. The boy laughed. The next day he played the same trick again. On the third day the wolf really came. The boy shouted loudly, but nobody came. The wolf took one sheep away."
+   },
+   "moral": {
+    "hi": "झूठ बोलने वाले के सच पर भी भरोसा नहीं होता।",
+    "en": "Nobody believes a liar, even when he tells the truth."
+   },
+   "questions": [
+    {
+     "hi": {
+      "q": "लड़का क्या काम करता था?",
+      "answer": "भेड़ें चराता था",
+      "wrong": [
+       "खेत जोतता था",
+       "मछली पकड़ता था"
+      ]
+     },
+     "en": {
+      "q": "What was the boy's work?",
+      "answer": "looking after sheep",
+      "wrong": [
+       "ploughing a field",
+       "catching fish"
+      ]
+     }
+    },
+    {
+     "hi": {
+      "q": "पहले दिन भेड़िया आया था?",
+      "answer": "नहीं, लड़के ने मज़ाक किया",
+      "wrong": [
+       "हाँ, एक भेड़िया आया",
+       "हाँ, दो भेड़िए आए"
+      ]
+     },
+     "en": {
+      "q": "Did a wolf come on the first day?",
+      "answer": "no, the boy was joking",
+      "wrong": [
+       "yes, one wolf came",
+       "yes, two wolves came"
+      ]
+     }
+    },
+    {
+     "hi": {
+      "q": "तीसरे दिन गाँव वाले क्यों नहीं आए?",
+      "answer": "उन्हें लगा यह झूठ है",
+      "wrong": [
+       "वे सो रहे थे",
+       "वे गाँव में नहीं थे"
+      ]
+     },
+     "en": {
+      "q": "Why did nobody come on the third day?",
+      "answer": "they thought it was a lie",
+      "wrong": [
+       "they were asleep",
+       "they were away"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "dove",
+   "emoji": "🐜",
+   "title": {
+    "hi": "चींटी और कबूतर",
+    "en": "The ant and the dove"
+   },
+   "text": {
+    "hi": "एक चींटी नदी में गिर गई। पेड़ पर बैठे कबूतर ने उसे देख लिया। उसने एक पत्ता तोड़कर पानी में गिरा दिया। चींटी पत्ते पर चढ़कर किनारे आ गई। कुछ दिन बाद एक शिकारी कबूतर को पकड़ने आया। चींटी ने शिकारी के पैर में काट लिया। शिकारी चिल्लाया, और कबूतर उड़ गया।",
+    "en": "An ant fell into a river. A dove sitting on a tree saw her. He broke off a leaf and dropped it into the water. The ant climbed on the leaf and came to the bank. Some days later a hunter came to catch the dove. The ant bit the hunter on his foot. The hunter cried out, and the dove flew away."
+   },
+   "moral": {
+    "hi": "जो मदद करता है, उसे मदद मिलती है।",
+    "en": "Help others, and they will help you."
+   },
+   "questions": [
+    {
+     "hi": {
+      "q": "चींटी कहाँ गिर गई थी?",
+      "answer": "नदी में",
+      "wrong": [
+       "घड़े में",
+       "आग में"
+      ]
+     },
+     "en": {
+      "q": "Where did the ant fall?",
+      "answer": "into a river",
+      "wrong": [
+       "into a pot",
+       "into a fire"
+      ]
+     }
+    },
+    {
+     "hi": {
+      "q": "कबूतर ने पानी में क्या गिराया?",
+      "answer": "पत्ता",
+      "wrong": [
+       "पत्थर",
+       "दाना"
+      ]
+     },
+     "en": {
+      "q": "What did the dove drop into the water?",
+      "answer": "a leaf",
+      "wrong": [
+       "a stone",
+       "a seed"
+      ]
+     }
+    },
+    {
+     "hi": {
+      "q": "चींटी ने कबूतर को कैसे बचाया?",
+      "answer": "शिकारी को काटकर",
+      "wrong": [
+       "जाल काटकर",
+       "शोर मचाकर"
+      ]
+     },
+     "en": {
+      "q": "How did the ant save the dove?",
+      "answer": "she bit the hunter",
+      "wrong": [
+       "she cut the net",
+       "she made a noise"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "crocodile",
+   "emoji": "🐒",
+   "title": {
+    "hi": "बंदर और मगरमच्छ",
+    "en": "The monkey and the crocodile"
+   },
+   "text": {
+    "hi": "नदी किनारे जामुन के पेड़ पर एक बंदर रहता था। वह अपने दोस्त मगरमच्छ को रोज़ मीठे जामुन देता था। एक दिन मगरमच्छ ने उसे अपनी पीठ पर बैठाया और नदी के बीच ले गया। वहाँ वह बोला, मेरी पत्नी तुम्हारा दिल खाना चाहती है। बंदर डरा नहीं। उसने कहा, अरे, दिल तो मैं पेड़ पर ही छोड़ आया, वापस चलो। मगरमच्छ उसे किनारे ले आया। बंदर झट से पेड़ पर चढ़ गया और बच गया।",
+    "en": "A monkey lived on a berry tree by a river. Every day he gave sweet berries to his friend, the crocodile. One day the crocodile took him on his back to the middle of the river. There he said, my wife wants to eat your heart. The monkey did not panic. He said, oh, I left my heart on the tree, let us go back. The crocodile took him back to the bank. The monkey quickly climbed the tree and was safe."
+   },
+   "moral": {
+    "hi": "मुसीबत में घबराओ मत, दिमाग से काम लो।",
+    "en": "Do not panic in trouble, use your head."
+   },
+   "questions": [
+    {
+     "hi": {
+      "q": "बंदर मगरमच्छ को क्या देता था?",
+      "answer": "जामुन",
+      "wrong": [
+       "केले",
+       "मछली"
+      ]
+     },
+     "en": {
+      "q": "What did the monkey give the crocodile?",
+      "answer": "berries",
+      "wrong": [
+       "bananas",
+       "fish"
+      ]
+     }
+    },
+    {
+     "hi": {
+      "q": "बंदर नदी के बीच कैसे पहुँचा?",
+      "answer": "मगरमच्छ की पीठ पर",
+      "wrong": [
+       "नाव से",
+       "तैरकर"
+      ]
+     },
+     "en": {
+      "q": "How did the monkey get to the middle of the river?",
+      "answer": "on the crocodile's back",
+      "wrong": [
+       "in a boat",
+       "by swimming"
+      ]
+     }
+    },
+    {
+     "hi": {
+      "q": "बंदर ने कहा कि उसका दिल कहाँ है?",
+      "answer": "पेड़ पर",
+      "wrong": [
+       "नदी में",
+       "घर में"
+      ]
+     },
+     "en": {
+      "q": "Where did the monkey say his heart was?",
+      "answer": "on the tree",
+      "wrong": [
+       "in the river",
+       "at home"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

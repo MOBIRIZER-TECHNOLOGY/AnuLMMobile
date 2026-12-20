@@ -72,7 +72,7 @@ fun GamesScreen(vm: ChatViewModel, kid: KidViewModel) {
 }
 
 @Composable
-private fun GameTile(emoji: String, title: String, sub: String, modifier: Modifier, onClick: () -> Unit) = TapCard(onClick, modifier, color = MaterialTheme.colorScheme.surfaceContainerHigh, label = title) {
+internal fun GameTile(emoji: String, title: String, sub: String, modifier: Modifier, onClick: () -> Unit) = TapCard(onClick, modifier, color = MaterialTheme.colorScheme.surfaceContainerHigh, label = title) {
     Column(Modifier.fillMaxWidth().heightIn(min = 128.dp).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Text(emoji, fontSize = Glyph.XL)
         Text(title, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.titleSmall.fit(title), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
