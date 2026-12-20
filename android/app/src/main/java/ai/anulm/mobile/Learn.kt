@@ -333,6 +333,14 @@ object Learn {
             Step(s.id, chapterNo, s.chapter, s.lang, s.step, s.chunk, s.bit, s.type, s.q, s.options, s.answer, s.accept, s.hint, s.explain, true) }
     }
 
+    /** The language chapter [chapterNo] (null: the answer sheet) is taught in: [lang], or the pack's own when it has nothing in [lang]
+     *  (Class 10 maths is in Hindi only). */
+    fun langFor(p: StudyPack, chapterNo: Int?, lang: String): String {
+        fun has(l: String) = if (chapterNo == null) p.demo?.optJSONObject("answer_sheet")?.has(l) == true || p.questions.any { it.lang == l }
+            else p.learn.any { it.chapterNo == chapterNo && it.lang == l } || p.chunks.any { it.chapterNo == chapterNo && it.lang == l }
+        return lang.takeIf(::has) ?: listOf("hi", "en").firstOrNull(::has) ?: lang
+    }
+
     /** The chapters a pack teaches in [lang]: (number, name), in order. */
     fun chapters(p: StudyPack, lang: String): List<Pair<Int, String>> {
         val mine = p.chunks.filter { it.lang == lang }.ifEmpty { p.chunks }

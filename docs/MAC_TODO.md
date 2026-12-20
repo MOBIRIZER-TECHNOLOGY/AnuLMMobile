@@ -21,6 +21,7 @@ The order of the open work is in docs/HANDOVER.md, "Open work".
 - [ ] The same with a real child's handwriting (needs a page and a person)
 - [x] English सीखो: the child's answer said better with the reason in Hindi, stars and sentences to remember, 14 conversations
 - [x] The parent's short daily report, read aloud, on the phone, behind the parent's own PIN
+- [x] Class 10 maths with the app in English: lessons and practice open in Hindi, the test paper is made from the pack's questions (both were dead ends)
 - [x] छूटे हुए सवाल: practice questions got wrong wait on the home page until they are right (`MissedQuestions.kt`)
 - [x] आकृतियाँ: names, sides and corners, the coloured part as a fraction, perimeter and area (`Shapes.kt`)
 - [x] कहानी सुनो: eight old fables told by अनु with the spoken word lit, three questions and the moral (`Tales.kt`)

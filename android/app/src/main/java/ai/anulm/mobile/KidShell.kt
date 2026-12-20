@@ -145,12 +145,15 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
                 Route.Chat -> ChatPlace(vm, kid)
                 is Route.Learn -> NeedsPack(vm, kid, r.packId) {
                     val book = BookLesson.bookId(r.packId) != null   // the child's own book: no practice set or scene
-                    LearnScreen(vm, r.packId, r.no, lang, onClose = { kid.back() }, onPractice = if (book) null else { { kid.replace(Route.Practice(r.packId, r.no)) } },
+                    LearnScreen(vm, r.packId, r.no, if (book) lang else vm.studyLang(r.packId, r.no), onClose = { kid.back() }, onPractice = if (book) null else { { kid.replace(Route.Practice(r.packId, r.no)) } },
                         onScene = if (Anim.forChapter(r.packId, r.no).isNotEmpty()) { { actions.scene(r.packId, r.no) } } else null)
                 }
-                is Route.Practice -> NeedsPack(vm, kid, r.packId) { PracticeScreen(vm, r.packId, r.no, lang, onClose = { kid.back() }) }
-                Route.Missed -> kid.missedQuestions(lang).let { refs -> MissedScreen(vm, refs, kid.loaded && refs.all { vm.pack(it.packId) != null }, lang) { kid.back() } }
-                is Route.SheetCheck -> NeedsPack(vm, kid, r.packId) { SheetCheckScreen(vm, r.packId, lang, onClose = { kid.back() }) }
+                is Route.Practice -> NeedsPack(vm, kid, r.packId) { PracticeScreen(vm, r.packId, r.no, if (r.no == null) lang else vm.studyLang(r.packId, r.no), onClose = { kid.back() }) }
+                Route.Missed -> kid.missedQuestions(lang).let { refs ->
+                    val of = remember(kid.loaded, lang) { refs.firstOrNull()?.lang ?: lang }   // stays when the last one of a language is done
+                    MissedScreen(vm, refs, kid.loaded && refs.all { vm.pack(it.packId) != null }, of) { kid.back() }
+                }
+                is Route.SheetCheck -> NeedsPack(vm, kid, r.packId) { SheetCheckScreen(vm, r.packId, vm.studyLang(r.packId, null), onClose = { kid.back() }) }
                 is Route.Scene -> ScenePlayer(vm, kid, r.packId, r.no, r.index)
                 Route.Books -> BooksScreen(vm, kid)
                 is Route.Book -> BookScreen(vm, kid, r.id)

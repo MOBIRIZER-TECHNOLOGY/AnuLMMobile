@@ -77,6 +77,13 @@ object Practice {
         return chosen.sortedBy { order.indexOf(it.kind).let { i -> if (i < 0) 3 else i } }.mapIndexed { i, q -> q.renumber(i + 1) }
     }
 
+    /** A test paper for a pack without one of its own: its written questions in [lang] that can be marked, one from each chapter in turn. */
+    fun paper(p: StudyPack, lang: String, max: Int = 6): List<Q> {
+        val byChapter = p.questions.filter { it.lang == lang && (it.answers.isNotEmpty() || it.points.isNotEmpty()) }.groupBy { it.chapter }.toSortedMap(compareBy<String> { it.toIntOrNull() ?: Int.MAX_VALUE }.thenBy { it }).values
+        val turns = (0 until (byChapter.maxOfOrNull { it.size } ?: 0)).flatMap { i -> byChapter.mapNotNull { it.getOrNull(i) } }
+        return turns.distinctBy { it.question }.take(max).mapIndexed { i, q -> fromQuestion(q, i + 1) }
+    }
+
     /** The questions named by [ids] (the pack's question ids or learn step ids), in that order: the demo answer sheet's set. */
     fun fromIds(p: StudyPack, ids: List<String>): List<Q> = ids.mapNotNull { id ->
         p.questions.firstOrNull { it.id == id }?.let { fromQuestion(it) } ?: p.learn.firstOrNull { it.id == id }?.let { fromStep(it) }

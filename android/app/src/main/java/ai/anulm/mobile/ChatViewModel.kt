@@ -1954,6 +1954,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     var allPacks by mutableStateOf<List<StudyPack>>(emptyList()); private set
     fun pack(id: String): StudyPack? = allPacks.firstOrNull { it.id == id }
 
+    /** The language to study [chapterNo] of a pack in (Learn.langFor). */
+    fun studyLang(packId: String, chapterNo: Int?): String = pack(packId)?.let { Learn.langFor(it, chapterNo, lang) } ?: lang
+
     /** The chapters of a pack, with names in English and Hindi and their topics. */
     fun chapters(packId: String): List<ChapterInfo> = pack(packId)?.let { ChapterInfo.of(it) }.orEmpty()
 
@@ -2350,13 +2353,12 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     fun closeSheet() { practiceSet = practiceSet?.copy(sheetMode = false) }
 
-    /** The demo answer sheet's question set (demo.json answer_sheet.<lang>.questions), or null. */
+    /** The demo answer sheet's question set (demo.json answer_sheet.<lang>.questions), or one made from the pack's questions. */
     fun sheetSet(packId: String, lang: String = this.lang): PracticeState? {
         val p = pack(packId) ?: return null
-        val sh = p.demo?.optJSONObject("answer_sheet")?.optJSONObject(lang) ?: return null
-        val ids = sh.optJSONArray("questions")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
-        val qs = ai.anulm.mobile.Practice.fromIds(p, ids)
-        if (qs.isEmpty()) return null
+        val ids = p.demo?.optJSONObject("answer_sheet")?.optJSONObject(lang)?.optJSONArray("questions")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
+        val qs = ai.anulm.mobile.Practice.fromIds(p, ids).ifEmpty { ai.anulm.mobile.Practice.paper(p, lang) }
+        if (qs.isEmpty()) { voiceNote = if (lang == "hi") "इस किताब का टेस्ट पेपर अभी नहीं है" else "No test paper for this book yet"; return null }
         return PracticeState(p.id, lang, null, (if (lang == "hi") "टेस्ट पेपर · " else "Test paper · ") + p.titleIn(lang), qs)
     }
 

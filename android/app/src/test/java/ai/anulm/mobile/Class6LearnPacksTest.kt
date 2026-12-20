@@ -64,4 +64,19 @@ class Class6LearnPacksTest {
     @Test fun aPracticeCountsWhenHalfIsAnswered() {
         assertEquals(listOf(false, false, true, true), listOf(1 to 8, 3 to 8, 4 to 8, 5 to 9).map { (n, of) -> Practice.enough(n, of) })
     }
+
+    @Test fun everyPackHasATestPaper() {
+        for (f in File("src/main/assets/packs").listFiles { f -> f.name.endsWith(".pack") }!!) { val p = f.inputStream().use { StudyPack.read(it) }
+            for (lang in listOf("hi", "en")) { val l = Learn.langFor(p, null, lang); val qs = Practice.paper(p, l)
+                assertTrue("${p.id} $lang: ${qs.size}", qs.size >= 4); assertEquals(qs.indices.map { it + 1 }, qs.map { it.no })
+                for (q in qs) assertTrue("${p.id} ${q.q}", q.answer.isNotBlank() && (q.numbers.isNotEmpty() || q.points.isNotEmpty())) } }
+    }
+
+    /** Every chapter of every pack in the app opens a lesson and a practice set, whichever language the app is in. */
+    @Test fun noChapterIsADeadEnd() {
+        for (f in File("src/main/assets/packs").listFiles { f -> f.name.endsWith(".pack") }!!) { val p = f.inputStream().use { StudyPack.read(it) }
+            for (lang in listOf("hi", "en")) for (ch in ChapterInfo.of(p)) { val l = Learn.langFor(p, ch.no, lang)
+                assertTrue("${p.id} $lang ${ch.no}", Learn.steps(p, ch.no, l).isNotEmpty() && Practice.fromChapter(p, ch.no, l).size >= 4)
+                if (p.id.startsWith("class6_")) assertEquals(lang, l) else assertEquals("hi", l) } }
+    }
 }

@@ -392,8 +392,8 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
         dayLog.add(DayLog.Kind.PRACTICE, "copywork", "कॉपी में लिखे हिसाब", "sums in the notebook", lines.count { it.mark == CopyCheck.Mark.RIGHT }, read)
         studied()
     }
-    /** The practice questions missed before in the subjects of the child's class. */
-    fun missedQuestions(lang: String) = MissedQuestions.Store(store.kv).all.filter { r -> r.lang == lang && classSubjects.any { it.packId == r.packId } }
+    /** The practice questions missed before in the subjects of the child's class: those in [lang], or else the ones in the other language. */
+    fun missedQuestions(lang: String) = MissedQuestions.Store(store.kv).all.filter { r -> classSubjects.any { it.packId == r.packId } }.let { a -> a.filter { it.lang == lang }.ifEmpty { a } }
     /** The words missed before in a dictation or a step of a word game (WeakWords.kt). */
     fun missedWords(key: String) = WeakWords.Store(store.kv, key)
     /** The words of a dictation (Dictation.kt), the ones missed before first; then what the child marked. */
