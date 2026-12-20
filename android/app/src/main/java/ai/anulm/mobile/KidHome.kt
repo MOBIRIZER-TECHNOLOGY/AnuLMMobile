@@ -200,11 +200,11 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
         }
         val todayBlock: @Composable () -> Unit = {
             if (subjects.isNotEmpty()) {
-                var plan by remember(ver, subjects, kid.nav) { mutableStateOf(TodayPlan.today(kid.store.kv, last, subjects)) }
+                val plan = remember(ver, subjects, kid.nav) { TodayPlan.today(kid.store.kv, last, subjects) }
                 if (plan.steps.isNotEmpty()) {
                     SectionTitle(tr(lang, "Today's lesson", "आज का पाठ"), Modifier.enter(2))
                     TodayCard(plan, kid, lang, Modifier.enter(2)) { st ->
-                        plan = TodayPlan.mark(kid.store.kv, plan, st.kind)
+                        // the tick comes when the step is finished (TodayPlan.finished), not when it is opened
                         when (st.kind) {
                             TodayPlan.Kind.LEARN -> act.learn(st.packId, st.no)
                             TodayPlan.Kind.REVIEW, TodayPlan.Kind.QUIZ -> act.practice(st.packId, st.no)

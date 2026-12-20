@@ -160,7 +160,9 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
     }
       // अनु at the side while anything is read aloud (AnuTalk.kt); home shows its own अनु card
       Box(Modifier.fillMaxSize().padding(end = 10.dp, bottom = 120.dp), contentAlignment = Alignment.BottomEnd) {
-          AnuDock(vm.speaker, vm.listening, lang, hidden = kid.devChat || nav.top == Route.Home || nav.top == Route.Onboarding)
+          // also hidden where the screen has its own speaker buttons under the dock's corner (UI C5): words, level check, practice
+          val ownSpeakers = nav.top is Route.Words || nav.top == Route.LevelCheck || nav.top is Route.Practice || vm.practiceSet != null
+          AnuDock(vm.speaker, vm.listening, lang, hidden = kid.devChat || nav.top == Route.Home || nav.top == Route.Onboarding || ownSpeakers)
       }
       // first-run tour over the home screen, then the opening over everything on a cold start (Welcome.kt)
       if (kid.showTour && nav.top == Route.Home) KidTour(lang) { kid.tourDone() }

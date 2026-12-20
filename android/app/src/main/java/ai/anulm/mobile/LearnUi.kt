@@ -85,6 +85,11 @@ internal object LS {
     val blank = L("Fill in", "खाली जगह भरो")
     val short = L("Short answer", "छोटा उत्तर")
     val onPaper = L("Check my answers on paper", "कागज़ पर लिखे उत्तर जाँचो")
+    val blanksLeft = L("%d questions are not answered yet. Check anyway?", "अभी %d सवाल बाकी हैं। फिर भी जाँचें?")
+    val doRest = L("Answer the rest", "बाकी करो")
+    val checkAnyway = L("Yes, check", "हाँ, जाँचो")
+    val tryAgain = L("Try again", "फिर से करो")
+    val skipped = L("Skipped", "छोड़ा")
     val paperHow = L("Write the answers on paper, each with its number (1. 2. 3. …), then take a photo of the page.",
         "उत्तर कागज़ पर लिखो, हर उत्तर के आगे उसका नंबर (1. 2. 3. …), फिर पेज की फ़ोटो लो।")
     val takePhoto = L("Take a photo", "फ़ोटो खींचो")
@@ -501,11 +506,28 @@ private fun PracticeBody(vm: ChatViewModel, s: ChatViewModel.PracticeState, lang
         }
         Surface(color = c.surfaceContainerLow) {
             Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                val blanks = s.qs.size - s.answers.count { it.value.isNotBlank() }
+                var askBlanks by remember { mutableStateOf(false) }
+                // C3: checking with questions still blank would mark them all "not tried": ask first
+                if (askBlanks) androidx.compose.material3.AlertDialog(onDismissRequest = { askBlanks = false },
+                    text = { Text(fmtL(LS.blanksLeft, lang, blanks)) },
+                    confirmButton = { TextButton(onClick = { askBlanks = false; vm.submitPractice() }) { Text(LS.checkAnyway.of(lang)) } },
+                    dismissButton = { TextButton(onClick = { askBlanks = false }) { Text(LS.doRest.of(lang), fontWeight = FontWeight.Bold) } })
+                if (marked != null) {
+                    // C4: after the marks, a way on: the blanks, or the whole set again
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (marked.any { it.given.isBlank() }) Button(onClick = { vm.practiceContinue() }, Modifier.weight(1f).heightIn(min = 54.dp),
+                            shape = Corner.Pill) { Text(LS.doRest.of(lang), style = MaterialTheme.typography.titleMedium) }
+                        FilledTonalButton(onClick = { vm.practiceRetry() }, Modifier.weight(1f).heightIn(min = 54.dp), shape = Corner.Pill) {
+                            Icon(Icons.Rounded.Refresh, null); Spacer(Modifier.width(8.dp)); Text(LS.tryAgain.of(lang), style = MaterialTheme.typography.titleMedium)
+                        }
+                    }
+                }
                 if (marked == null) {
                     Text(fmtL(LS.answered, lang, s.answers.count { it.value.isNotBlank() }, s.qs.size), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant,   // B69
                         modifier = Modifier.padding(start = 8.dp, bottom = 6.dp))
                     // nothing answered yet: nothing to mark (a page of "wrong" would only discourage)
-                    Button(onClick = { vm.submitPractice() }, enabled = s.answers.any { it.value.isNotBlank() },
+                    Button(onClick = { if (blanks > 0) askBlanks = true else vm.submitPractice() }, enabled = s.answers.any { it.value.isNotBlank() },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp), shape = Corner.Pill,
                         // A34: the waiting button stays readable on the dark theme too (Material's default fades it to near nothing)
                         colors = androidx.compose.material3.ButtonDefaults.buttonColors(disabledContainerColor = c.surfaceContainerHighest, disabledContentColor = c.onSurfaceVariant)) {
@@ -576,7 +598,7 @@ private fun QuestionCard(q: Practice.Q, lang: String, m: Practice.Marked?, value
                 val st = when { right -> OptionState.RIGHT; wrong -> OptionState.WRONG; sel -> OptionState.CHOSEN; else -> OptionState.IDLE }
                 AnswerOption(o, optionLetter(k, lang), st, selected = sel, enabled = enabled, lang = lang) { onAnswer(o) }
             } } else OutlinedTextField(value = value, onValueChange = onAnswer, enabled = enabled, modifier = Modifier.fillMaxWidth().semantics { contentDescription = LS.yourAnswer.of(lang) },
-                placeholder = { Text(LS.yourAnswer.of(lang)) }, singleLine = q.kind != "short", shape = Corner.M)
+                placeholder = { Text(if (enabled) LS.yourAnswer.of(lang) else LS.skipped.of(lang)) }, singleLine = q.kind != "short", shape = Corner.M)
             if (m != null && !m.ok) {
                 Spacer(Modifier.height(6.dp))
                 Text(m.note.ifEmpty { LS.rightAns.of(lang) + q.answer }, style = MaterialTheme.typography.bodyMedium, color = c.onSurface)

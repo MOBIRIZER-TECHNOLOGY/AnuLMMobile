@@ -70,8 +70,16 @@ object TodayPlan {
     /** A new study plan was made: today's card is made again from it (ticks of the old card are dropped). */
     fun replan(kv: KeyValue) = kv.putString(KEY, null)
 
-    /** [kind] opened from the card today. */
+    /** [kind] done today. */
     fun mark(kv: KeyValue, plan: Plan, kind: Kind): Plan = plan.copy(done = plan.done + kind).also { kv.putString(KEY, write(it)) }
+
+    /** Work on [packId] chapter [no] was finished (a whole lesson, or a practice set checked): the steps of today's
+     *  card on that chapter with one of [kinds] get their tick. Opening a step is not enough (UI C2). */
+    fun finished(kv: KeyValue, packId: String, no: Int, kinds: Set<Kind>, today: Long = java.time.LocalDate.now().toEpochDay()) {
+        val p = read(kv.getString(KEY))?.takeIf { it.day == today } ?: return
+        val hit = p.steps.filter { it.packId == packId && it.no == no && it.kind in kinds }.map { it.kind }
+        if (hit.isNotEmpty()) kv.putString(KEY, write(p.copy(done = p.done + hit)))
+    }
 
     private const val KEY = "today_plan"
 

@@ -65,7 +65,10 @@ fun ReadingScreen(vm: ChatViewModel, kid: KidViewModel) {
     LaunchedEffect(Unit) { vm.meterPrepare() }
     DisposableEffect(Unit) { onDispose { if (vm.meterState == "listening") vm.meterStop(classNo) {}; vm.meterReset() } }
     // the Hindi ear is not observable state: look every half second until it is ready
-    val ready by produceState(vm.meterEarReady) { while (!value) { delay(500); value = vm.meterEarReady } }
+    var tries by remember { mutableIntStateOf(0) }
+    val ready by produceState(vm.meterEarReady, tries) { while (!value) { delay(500); value = vm.meterEarReady } }
+    // the ear gave up (no download, or it would not load): a note with a retry instead of a wait for ever (UI C1)
+    val failed by produceState(false, tries) { delay(1500); while (!vm.meterEarReady) { value = vm.meterEarFailed; delay(500) }; value = false }
     val onScored: (ReadingMeter.Score) -> Unit = { s -> kid.readingFinished(level, s) }
     val mic = rememberExplainedPermission(Manifest.permission.RECORD_AUDIO, lang, PermissionText.mic(lang)) {
         passage?.let { vm.meterStart(it.text, classNo, onScored) }
@@ -134,6 +137,13 @@ fun ReadingScreen(vm: ChatViewModel, kid: KidViewModel) {
                     if (passage == null) Text(tr(lang, "No story for this level yet. Pick another level.", "इस स्तर की कहानी अभी नहीं है। कोई और स्तर चुनो।"),
                         color = MaterialTheme.colorScheme.onSurfaceVariant)   // no button that does nothing
                     else if (ready) BigButton("🎤", tr(lang, "Start reading", "पढ़ना शुरू करो"), { mic() }, bg = Color(0xFF00796B), fg = Color.White)
+                    else if (failed) Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(tr(lang, "The Hindi ear could not be got ready on this phone. It needs the internet once to download (about 28 MB).",
+                            "हिंदी कान इस फ़ोन पर तैयार नहीं हो पाया। पहली बार इसे डाउनलोड करने के लिए इंटरनेट चाहिए (लगभग 28 MB)।"),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                        Spacer(Modifier.height(10.dp))
+                        BigButton("🔄", tr(lang, "Try again", "फिर कोशिश करो"), { vm.meterPrepare(); tries++ })
+                    }
                     else SlowWait(tr(lang, "Getting the Hindi ear ready…", "हिंदी कान तैयार हो रहा है…"), lang, 10, Modifier.fillMaxWidth())   // A22
                 }
                 vm.meterNote?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 10.dp)) }

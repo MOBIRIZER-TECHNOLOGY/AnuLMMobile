@@ -46,6 +46,22 @@ class TodayPlanTest {
         assertEquals(Step(Kind.LEARN, "class6_science", 3), tomorrow.steps[1]); assertTrue(tomorrow.done.isEmpty())
     }
 
+    @Test fun aStepIsTickedWhenItsWorkIsFinishedNotWhenOpened() {
+        val kv = MapKeyValue()
+        val day = LocalDate.of(2026, 12, 20)
+        val today = TodayPlan.today(kv, ProfileStore.Last("class6_science", 1, "practice"), listOf(sci), day)
+        // practice on another chapter, or a finished lesson when only the quiz matches, ticks nothing
+        TodayPlan.finished(kv, "class6_science", 5, setOf(Kind.QUIZ, Kind.REVIEW), day.toEpochDay())
+        TodayPlan.finished(kv, "class6_science", 1, setOf(Kind.LEARN), day.toEpochDay())
+        assertEquals(today, TodayPlan.today(kv, null, listOf(sci), day))
+        // the review of chapter 1 checked: its step is ticked
+        TodayPlan.finished(kv, "class6_science", 1, setOf(Kind.QUIZ, Kind.REVIEW), day.toEpochDay())
+        assertEquals(setOf(Kind.REVIEW), TodayPlan.today(kv, null, listOf(sci), day).done)
+        // yesterday's card is not touched
+        TodayPlan.finished(kv, "class6_science", 2, setOf(Kind.LEARN), day.toEpochDay() + 1)
+        assertEquals(setOf(Kind.REVIEW), TodayPlan.today(kv, null, listOf(sci), day).done)
+    }
+
     @Test fun theChildsPlanLeadsTheCard() {
         val kv = MapKeyValue()
         val day = LocalDate.of(2026, 12, 19)

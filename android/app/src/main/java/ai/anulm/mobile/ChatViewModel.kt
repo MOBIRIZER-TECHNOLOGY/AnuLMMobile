@@ -1172,6 +1172,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     /** Gets the Hindi ear ready (downloading it the first time) before the child starts. */
     fun meterPrepare() = prepareHindiEar()
     val meterEarReady: Boolean get() = hindiEar != null
+    /** The Hindi ear is neither ready nor on its way (no download, a failed load, or an emulator): the reading
+     *  screen says so with a retry instead of waiting for ever (UI C1). */
+    val meterEarFailed: Boolean get() = hindiEar == null && !hindiEarLoading
 
     /** Starts a one-minute reading of [passage]; it ends after 3 s of quiet, at 60 s, or with [meterStop]. */
     fun meterStart(passage: String, classNo: Int, onScored: (ReadingMeter.Score) -> Unit) {
@@ -1990,6 +1993,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             progress.learned(n.packId, n.chapterNo, finished, n.steps.size, n.stars, n.revisit.map { it.q })
             diary(n.packId, n.chapterNo) { pe, ph, c, ce, chh -> memory.learned(pe, ph, c, ce, chh, finished, n.steps.size, n.stars) }
             keepLesson(if (finished == n.steps.size) null else n)
+            if (finished == n.steps.size) TodayPlan.finished(PrefsKeyValue.of(getApplication()), n.packId, n.chapterNo, setOf(TodayPlan.Kind.LEARN))
         }
     }
 
@@ -2122,10 +2126,17 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         practiceSet = s.copy(marked = m)
         val (sc, of) = ai.anulm.mobile.Practice.total(m)
         progress.practised(s.packId, s.chapterNo, sc, of, m.filter { !it.ok }.map { it.q.topic.ifEmpty { it.q.q } }.distinct())
+        s.chapterNo?.let { TodayPlan.finished(PrefsKeyValue.of(getApplication()), s.packId, it, setOf(TodayPlan.Kind.QUIZ, TodayPlan.Kind.REVIEW)) }
         diary(s.packId, s.chapterNo) { pe, ph, c, ce, chh -> memory.practised(pe, ph, c, ce, chh, sc, of) }
     }
 
     fun closePractice() { practiceSet = null }
+
+    /** After the marks: the blank questions open again, the given answers kept (UI C4). */
+    fun practiceContinue() { practiceSet = practiceSet?.copy(marked = null) }
+
+    /** After the marks: the same set from the start (UI C4). */
+    fun practiceRetry() { practiceSet = practiceSet?.copy(marked = null, answers = emptyMap()) }
 
     /** The answer-sheet check for the set on screen, or for the demo sheet's set of [packId] when none is open. */
     fun openSheet(packId: String, lang: String = this.lang) {
