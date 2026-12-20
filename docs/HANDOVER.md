@@ -90,4 +90,3 @@ grown-ups' page; tablets.
 - Facts outside the books are often invented ("Who invented the telephone?" got a wrong name on v23 and on v24). They are marked "पक्का नहीं".
 - A question can find a nearby passage instead of its own ("When do we use an instead of a?" finds pronouns, not articles). The answer then
   says it is only the nearest thing in the book (`AnswerBank.covers`).
-- A practice handed in mostly blank still ticks today's step.

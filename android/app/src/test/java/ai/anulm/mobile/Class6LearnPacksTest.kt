@@ -60,4 +60,8 @@ class Class6LearnPacksTest {
             assertTrue(p.extra("sheet_$l.jpg") != null)
         }
     }
+
+    @Test fun aPracticeCountsWhenHalfIsAnswered() {
+        assertEquals(listOf(false, false, true, true), listOf(1 to 8, 3 to 8, 4 to 8, 5 to 9).map { (n, of) -> Practice.enough(n, of) })
+    }
 }

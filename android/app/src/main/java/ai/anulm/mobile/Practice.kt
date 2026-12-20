@@ -126,6 +126,9 @@ object Practice {
     }
 
     // ------------------------------------------------------------------ marking
+    /** Half the questions: fewer answers do not finish the practice step of today's lesson. */
+    fun enough(answered: Int, of: Int) = answered * 2 >= of
+
     /** Marks one answer. mcq: by the option it names (a letter, the option's words, the same number); blank and
      *  short: `accept` (numbers by value, sign kept); key points: one mark each; maths with working (lines with "="):
      *  CopyCheck, step marks included. */

@@ -2255,7 +2255,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                              val sheet: List<ai.anulm.mobile.Practice.Marked>? = null, val sheetLines: List<String> = emptyList(),
                              val sheetImage: android.graphics.Bitmap? = null, val sheetExample: Boolean = false, val ms: Long = 0,
                              /** Showing the answer-sheet check (write on paper, photo, marks) rather than the in-app answers. */
-                             val sheetMode: Boolean = false)
+                             val sheetMode: Boolean = false) {
+        /** Enough was answered to count as today's practice. */
+        val enough: Boolean get() = ai.anulm.mobile.Practice.enough(answers.count { it.value.isNotBlank() }, qs.size)
+    }
     var practiceSet by mutableStateOf<PracticeState?>(null); private set
     /** The OCR lines of the last scanned page (for a practice set from it). */
     var pageRaw: List<String> = emptyList(); private set
@@ -2310,7 +2313,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         practiceSet = s.copy(marked = m)
         val (sc, of) = ai.anulm.mobile.Practice.total(m)
         progress.practised(s.packId, s.chapterNo, sc, of, m.filter { !it.ok }.map { it.q.topic.ifEmpty { it.q.q } }.distinct())
-        s.chapterNo?.let { TodayPlan.finished(PrefsKeyValue.of(getApplication()), s.packId, it, setOf(TodayPlan.Kind.QUIZ, TodayPlan.Kind.REVIEW)) }
+        if (s.enough) s.chapterNo?.let { TodayPlan.finished(PrefsKeyValue.of(getApplication()), s.packId, it, setOf(TodayPlan.Kind.QUIZ, TodayPlan.Kind.REVIEW)) }
         diary(s.packId, s.chapterNo) { pe, ph, c, ce, chh -> memory.practised(pe, ph, c, ce, chh, sc, of) }
         dayWork(DayLog.Kind.PRACTICE, s.packId, s.chapterNo, sc, of)
     }

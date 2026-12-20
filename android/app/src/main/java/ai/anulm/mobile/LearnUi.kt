@@ -533,6 +533,8 @@ private fun PracticeBody(vm: ChatViewModel, s: ChatViewModel.PracticeState, lang
                     confirmButton = { TextButton(onClick = { askBlanks = false; vm.submitPractice() }) { Text(LS.checkAnyway.of(lang)) } },
                     dismissButton = { TextButton(onClick = { askBlanks = false }) { Text(LS.doRest.of(lang), fontWeight = FontWeight.Bold) } })
                 if (marked != null) {
+                    if (!s.enough && s.chapterNo != null) Text(tr(lang, "Answer at least half of them, then today's practice is done.", "कम से कम आधे सवाल करो, तब आज का अभ्यास पूरा होगा।"),
+                        Modifier.padding(start = 8.dp, bottom = 8.dp), style = MaterialTheme.typography.bodyMedium)
                     // C4: after the marks, a way on: the blanks, or the whole set again
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (marked.any { it.given.isBlank() }) Button(onClick = { vm.practiceContinue() }, Modifier.weight(1f).heightIn(min = 54.dp),
