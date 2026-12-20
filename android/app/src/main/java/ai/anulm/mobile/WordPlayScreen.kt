@@ -24,34 +24,32 @@ import androidx.compose.ui.unit.dp
 private const val WORD_PLAY_TONE = 0xFF6A1B9A
 private const val WORD_PLAY_SPEECH = -53L
 
-/** "शब्दों का खेल" (WordPlay.kt): the five steps for Hindi or English words ([of]) with their stars, or a round of the one named [id]. */
+/** A game of [pack] (WordPlay.kt): its steps with their stars, or a round of the one named [id]. */
 @Composable
-fun WordPlayScreen(vm: ChatViewModel, kid: KidViewModel, id: String?, of: String) {
-    val lang = vm.lang; val ctx = LocalContext.current
-    val steps = remember(of) { WordPlay.load(ctx, of) }
+fun WordPlayScreen(vm: ChatViewModel, kid: KidViewModel, id: String?, pack: WordPlay.Pack) {
+    val lang = vm.lang; val ctx = LocalContext.current; val of = pack.own ?: lang
+    val steps = remember(of) { WordPlay.load(ctx, pack, of) }
     val step = steps.firstOrNull { it.id == id }
     Column(Modifier.fillMaxSize()) {
-        KidTopBar(step?.name(lang) ?: if (of == "hi") tr(lang, "Word play", "शब्दों का खेल") else tr(lang, "English words", "अंग्रेज़ी शब्दों का खेल"), lang, onBack = { vm.speaker.stop(); kid.back() }, emoji = "🔠")
+        KidTopBar(step?.name(lang) ?: tr(lang, pack.en, pack.hi), lang, onBack = { vm.speaker.stop(); kid.back() }, emoji = pack.emoji)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            if (step != null) Round(vm, kid, steps, step, of) else {
+            if (step != null) Round(vm, kid, pack, steps, step, of) else {
                 val t = tr(lang, "Six questions in each game. Pick any.", "हर खेल में छह सवाल। जो चाहो चुनो।")
                 Text(t, Modifier.fillMaxWidth().padding(vertical = 10.dp), style = MaterialTheme.typography.bodyLarge.fit(t), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                StepList(kid, game(of), steps, WORD_PLAY_TONE, lang)
+                StepList(kid, pack.game, steps, WORD_PLAY_TONE, lang)
             }
             Spacer(Modifier.height(16.dp).navigationBarsPadding())
         }
     }
 }
 
-private fun game(of: String) = if (of == "hi") "wordplay" else "enwords"
-
 @Composable
-private fun Round(vm: ChatViewModel, kid: KidViewModel, steps: List<GameStep>, s: WordPlay.Step, of: String) {
+private fun Round(vm: ChatViewModel, kid: KidViewModel, pack: WordPlay.Pack, steps: List<GameStep>, s: WordPlay.Step, of: String) {
     val lang = vm.lang
     var round by remember(s.id) { mutableIntStateOf(0) }
-    val words = remember(s.id, round) { WordPlay.round(s) }
+    val words = remember(s, round) { WordPlay.round(s) }
     val items = remember(words) { words.map { WordPlay.item(s, it) } }
     Drill(vm, items, WORD_PLAY_TONE, WORD_PLAY_SPEECH, why = { s.why(words[it]) }, prompt = { if (of == "hi" && s.id != "idiom") ANSWER_IS else null }, of = of) { missed ->
-        StepDone(kid, lang, game(of), if (of == "hi") "शब्दों का खेल" to "Hindi word play" else "अंग्रेज़ी शब्दों का खेल" to "English word play", steps, s, missed.size, items.size, WORD_PLAY_TONE) { round++ }
+        StepDone(kid, lang, pack.game, pack.hi to pack.en, steps, s, missed.size, items.size, WORD_PLAY_TONE) { round++ }
     }
 }

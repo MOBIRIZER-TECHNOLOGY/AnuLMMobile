@@ -61,7 +61,7 @@ fun GamesScreen(vm: ChatViewModel, kid: KidViewModel) {
             BigButton(today.emoji, tr(lang, "Today's game: ", "आज का खेल: ") + today.name(lang), { kid.go(today.route) }, Modifier.padding(vertical = 8.dp), bg = Color(GAMES_TONE), fg = Color.White,
                 sub = if (played) tr(lang, "✅ Played today", "✅ आज खेल लिया") else today.sub(lang))
             for (maths in listOf(true, false)) {
-                SectionTitle(if (maths) tr(lang, "Maths games", "गणित के खेल") else tr(lang, "Word games", "भाषा के खेल"))
+                SectionTitle(if (maths) tr(lang, "Maths games", "गणित के खेल") else tr(lang, "Words and the world", "भाषा और दुनिया"))
                 Grid(GameList.ALL.filter { it.maths == maths }) { g, m -> GameTile(g.emoji, g.name(lang), g.sub(lang), m) { kid.go(g.route) } }
             }
             SectionTitle(tr(lang, "Mystery stories", "रहस्य कहानी"))

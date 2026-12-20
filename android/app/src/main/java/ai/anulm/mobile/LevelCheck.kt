@@ -79,7 +79,7 @@ object LevelCheck {
             if (a != null && b != null) "${Learn.fmt(a)}/${Learn.fmt(b)}" else null
         }
         (frac?.let { f -> item.options.firstOrNull { it == f } })?.let { return it }
-        return (Learn.option(item.options, t) as? Learn.Pick.One)?.let { item.options[it.i] } ?: nearNumber(t)?.let { n -> item.options.firstOrNull { it.removePrefix("₹") == "$n" } }
+        return (Learn.option(item.options, t) as? Learn.Pick.One)?.let { item.options[it.i] } ?: spelled(item.options, t) ?: nearNumber(t)?.let { n -> item.options.firstOrNull { it.removePrefix("₹") == "$n" } }
     }
 
     /** The ear often writes a lone number nearly right ("पैतीस", "चवालस"): the one number word a single letter away from the last
@@ -90,6 +90,12 @@ object LevelCheck {
         val far = BARE.map { Learn.edits(w, it) }; val best = far.min()
         return far.indices.filter { far[it] == best }.singleOrNull()?.takeIf { best == 0 || best == 1 && BARE[it][0] == w[0] }
     }
+    /** The one option that is all that was said but for "उत्तर … है", written apart or with another spelling: "जवाहर लाल", "आम्बेडकर", "छता". */
+    private fun spelled(options: List<String>, said: String): String? {
+        fun key(t: String) = bare(t.split(' ').filter { it !in SAID_WITH }.joinToString("").replace(Regex("म्(?=[पफबभ])"), "ं"))
+        val k = key(said); return if (k.length < 3) null else options.filter { key(it) == k }.singleOrNull()
+    }
+    private val SAID_WITH = setOf("", "उत्तर", "जवाब", "है", "हैं")
     /** Without the nasal signs and the halant, a doubled letter once, and छः as छह: where the ear's spelling wavers. */
     fun bare(w: String) = Answers.soft(w).replace("ं", "").replace("्", "").replace('ः', 'ह').replace(DOUBLE, "$1")
     private val DOUBLE = Regex("([क-ह])\\1")

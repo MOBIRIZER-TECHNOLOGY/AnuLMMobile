@@ -40,4 +40,12 @@ class LevelCheckTest {
         assertEquals("गुणा|Multiplying", r.missedSkill)
         assertNull(run(6, knows = 6).first.missedSkill)
     }
+
+    /** As the ear wrote अनु's voice (20 Dec 2026): another spelling of one choice is that choice, a likeness is not. */
+    @Test fun anotherSpellingIsTheSameChoice() {
+        fun heard(said: String, vararg o: String) = LevelCheck.heard(LevelCheck.Item("s", 0, "", "", "", "", o.toList(), ""), said)
+        for ((said, want) in listOf("उत्तर जवाहर लाल नेहरू है" to "जवाहरलाल नेहरू", "उत्तर भीमराव आम्बेडकर है" to "भीमराव आंबेडकर", "उत्तर सावित्री बाई फुले हैं" to "सावित्रीबाई फुले", "उत्तर छता है" to "छत्ता", "उत्तर बर्गद है" to "बरगद", "उत्तर कुत्ता घर है" to "कुत्ताघर"))
+            assertEquals(said, want, heard(said, want, "सरदार पटेल", "घोंसला"))
+        for (said in listOf("उत्तर बल हैं", "उत्तर जला है", "उत्तर है", "उत्तर बाग है")) assertNull(said, heard(said, "बिल", "जाला", "बाघ"))
+    }
 }

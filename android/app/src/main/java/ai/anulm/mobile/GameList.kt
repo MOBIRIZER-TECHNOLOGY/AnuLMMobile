@@ -7,6 +7,7 @@ object GameList {
         fun name(lang: String) = tr(lang, en, hi)
         fun sub(lang: String) = tr(lang, subEn, subHi)
     }
+    private fun pack(p: WordPlay.Pack, subHi: String, subEn: String) = Game(Route.Games(p.game), "${p.game}_", false, p.emoji, p.hi, p.en, subHi, subEn)
     val ALL = listOf(
         Game(Route.Games("tables"), "table_", true, "✖️", "पहाड़े", "Times tables", "सुनो, बोलो, बताओ", "Hear, say, answer"),
         Game(Route.Games("clock"), "clock_", true, "🕒", "घड़ी देखो", "Read the clock", "सवा, साढ़े, पौने", "Full, half, quarter"),
@@ -14,8 +15,9 @@ object GameList {
         Game(Route.Games("measure"), "measure_", true, "⚖️", "नाप-तौल", "Measuring", "मीटर, किलो, लीटर", "Metres, kilos, litres"),
         Game(Route.Games("shop"), "shop", true, "🛒", "दुकान", "The shop", "पैसे दो, बाकी गिनो", "Pay, count the change"),
         Game(Route.Games("teach"), "teach:", false, "🧑‍🏫", "सिखाओ गुरुजी को", "Teach Anu", "तुम गुरुजी, अनु विद्यार्थी", "You are the teacher"),
-        Game(Route.Games("wordplay"), "wordplay_", false, "🔠", "शब्दों का खेल", "Word play", "उल्टे शब्द, मुहावरे", "Opposites, idioms"),
-        Game(Route.Games("enwords"), "enwords_", false, "🆎", "अंग्रेज़ी शब्दों का खेल", "English words", "a या an, he या she", "a or an, he or she"),
+        pack(WordPlay.Pack.HINDI, "उल्टे शब्द, मुहावरे", "Opposites, idioms"),
+        pack(WordPlay.Pack.ENGLISH, "a या an, he या she", "a or an, he or she"),
+        pack(WordPlay.Pack.INDIA, "राजधानी, प्रतीक, लोग", "Capitals, symbols, people"),
         Game(Route.Games("build", "hi"), "build:hi", false, "🧩", "शब्द बनाओ: हिंदी", "Build Hindi words", "टुकड़ों से शब्द", "A word from tiles"),
         Game(Route.Games("build", "en"), "build:en", false, "🔤", "शब्द बनाओ: अंग्रेज़ी", "Build English words", "टुकड़ों से शब्द", "A word from tiles"))
 
