@@ -105,8 +105,9 @@ fun WordBuildScreen(vm: ChatViewModel, kid: KidViewModel, of: String) {
     }
 }
 
+/** A piece to tap: a letter of a word, a note or a coin of the shop. */
 @Composable
-private fun Tile(text: String, bg: Color, fg: Color, modifier: Modifier = Modifier, enabled: Boolean, label: String, onClick: () -> Unit) {
+internal fun Tile(text: String, bg: Color, fg: Color, modifier: Modifier = Modifier, enabled: Boolean, label: String, onClick: () -> Unit) {
     val body: @Composable () -> Unit = { Box(Modifier.widthIn(min = 60.dp).heightIn(min = 64.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
         Text(text, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = fg) } }
     if (enabled) TapCard(onClick, modifier, color = bg, shape = Corner.L, label = label) { body() }
