@@ -74,7 +74,7 @@ fun TodoScreen(vm: ChatViewModel, kid: KidViewModel) {
     val subjects = kid.classSubjects
     val plan = remember(subjects) {
         val last = kid.store.last()?.takeIf { l -> subjects.any { it.packId == l.packId } }
-        if (subjects.isEmpty()) null else TodayPlan.today(kid.store.kv, last, subjects)
+        if (subjects.isEmpty()) null else TodayPlan.today(kid.store.kv, last, subjects, hard = kid.profile.hardSubject)
     }
     val green = 0xFF00A884
     val view = Todo.view(items, tab)

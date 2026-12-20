@@ -13,6 +13,12 @@ class TodayPlanTest {
     private val sci = KidSubject("class6_science", 6, "science", "Science", "विज्ञान", listOf(ch(1), ch(2), ch(3)), true)
     private val maths = KidSubject("class6_maths", 6, "maths", "Maths", "गणित", listOf(ch(1), ch(2)), true)
 
+    @Test fun aNewChildStartsWithTheSubjectTheyFindHardest() {
+        assertEquals(listOf(Step(Kind.LEARN, "class6_science", 1), Step(Kind.QUIZ, "class6_science", 1)), TodayPlan.make(null, listOf(maths, sci), hard = "science"))
+        // no such subject on the phone: the first as before
+        assertEquals(Kind.LEARN to "class6_maths", TodayPlan.make(null, listOf(maths, sci), hard = "social").first().let { it.kind to it.packId })
+    }
+
     @Test fun aNewChildLearnsTheFirstChapterThenItsQuestions() {
         assertEquals(listOf(Step(Kind.LEARN, "class6_maths", 1), Step(Kind.QUIZ, "class6_maths", 1)), TodayPlan.make(null, listOf(maths, sci)))
     }

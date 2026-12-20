@@ -1052,6 +1052,47 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Onboarding by voice (VoiceOnboarding): listens until a pause and gives the words to [onText] (null: nothing
+     *  understood). Needs only an ear, not the model, which a first start may not have yet: the Hindi ear, or for
+     *  English the model's ear when it is loaded (else the Hindi ear, which writes English words in Devanagari, and
+     *  OnboardHear knows those spellings). Only an ear already on the phone is used: a first start never downloads
+     *  140 MB unasked. False when there is no ear or the microphone could not start (the screen then asks by taps). */
+    fun earOnce(lang: String, onText: (String?) -> Unit): Boolean {
+        if (listening || live) return false
+        val modelEar = lang == "en" && assistant != null
+        if (!modelEar && hindiEar == null && !hindiEarLoading && conformerDir() == null && hindiDir() == null) return false
+        if (!modelEar) prepareHindiEar()
+        try {
+            recorder.start(onLevel = { v -> viewModelScope.launch(Dispatchers.Main) { level = v } },
+                onEnd = { viewModelScope.launch(Dispatchers.Main) { earOnceEnd(lang, onText) } }, maxSeconds = 8)
+        } catch (e: Throwable) { android.util.Log.w("AnuLM", "onboarding mic", e); return false }
+        listening = true
+        return true
+    }
+
+    /** Stops [earOnce] early without hearing (the child tapped a choice instead). */
+    fun earOnceCancel() { if (listening) { listening = false; level = 0f; recorder.stop() } }
+
+    private fun earOnceEnd(lang: String, onText: (String?) -> Unit) {
+        if (!listening) return
+        listening = false; level = 0f
+        val audio = recorder.stop()
+        if (audio.size < Mel.RATE / 3) { onText(null); return }
+        hearing = true
+        viewModelScope.launch {
+            val t0 = System.currentTimeMillis()
+            while (hindiEar == null && hindiEarLoading && System.currentTimeMillis() - t0 < 15_000) kotlinx.coroutines.delay(200)
+            val a = assistant
+            val text = try {
+                if (lang == "en" && a != null) withContext(worker) { a.hear(audio).text }
+                else withContext(Dispatchers.Default) { hearHindi(audio) }
+            } catch (e: Throwable) { null }
+            hearing = false
+            android.util.Log.i("AnuLM", "ONBOARD heard=\"$text\" ear=${if (lang == "en" && a != null) "model" else hindiEarName}")
+            onText(text?.trim()?.takeIf { it.isNotEmpty() })   // one word ("हाँ", a name) is a whole answer here
+        }
+    }
+
     /** Where the next spoken words go instead of the chat (a book's viva answer, BooksScreen), and their language. */
     private var voiceTo: ((String) -> Unit)? = null
     private var voiceToLang = "hi"

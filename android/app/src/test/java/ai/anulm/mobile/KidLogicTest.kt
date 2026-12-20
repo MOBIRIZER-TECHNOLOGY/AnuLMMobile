@@ -147,13 +147,6 @@ class NavTest {
         assertNull(NavState.route("chapter:class6_maths"))
         assertNull(NavState.route("rm -rf"))
     }
-
-    @Test fun onboardingSteps() {
-        assertEquals(OnboardStep.LANG, OnboardStep.entries.first())
-        assertEquals(OnboardStep.BOARD, OnboardStep.LANG.next())
-        assertNull(OnboardStep.NAME.next()); assertNull(OnboardStep.LANG.back())
-        assertEquals(OnboardStep.CLASS, OnboardStep.NAME.back())
-    }
 }
 
 class KidCatalogTest {

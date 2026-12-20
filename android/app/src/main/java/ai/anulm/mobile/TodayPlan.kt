@@ -23,10 +23,11 @@ object TodayPlan {
     }
 
     /** The day's steps from where the child stopped ([last]) in their class's [subjects]. */
-    fun make(last: ProfileStore.Last?, subjects: List<KidSubject>, due: List<Pair<String, Int>> = emptyList()): List<Step> {
+    fun make(last: ProfileStore.Last?, subjects: List<KidSubject>, due: List<Pair<String, Int>> = emptyList(), hard: String = ""): List<Step> {
         val s = last?.let { l -> subjects.firstOrNull { it.packId == l.packId } }
         if (last == null || s == null) {
-            val first = subjects.firstOrNull { it.chapters.isNotEmpty() } ?: return emptyList()
+            // nothing studied yet: start with the subject the child called hardest in onboarding
+            val first = subjects.sortedBy { if (it.subject == hard) 0 else 1 }.firstOrNull { it.chapters.isNotEmpty() } ?: return emptyList()
             val no = first.chapters.first().no
             return listOf(Step(Kind.LEARN, first.packId, no), Step(Kind.QUIZ, first.packId, no))
         }
@@ -55,11 +56,11 @@ object TodayPlan {
     }
 
     /** Today's plan: the stored one when it is from [today], else a new one (stored), from the child's plan when it has today. */
-    fun today(kv: KeyValue, last: ProfileStore.Last?, subjects: List<KidSubject>, today: LocalDate = LocalDate.now()): Plan {
+    fun today(kv: KeyValue, last: ProfileStore.Last?, subjects: List<KidSubject>, today: LocalDate = LocalDate.now(), hard: String = ""): Plan {
         val day = today.toEpochDay()
         read(kv.getString(KEY))?.takeIf { it.day == day && it.steps.all { st -> subjects.any { s -> s.packId == st.packId } } }?.let { return it }
         val due = Review.Store(kv).dueChapters(day)
-        val steps = fromPlan(StudyPlan.tasksOn(kv.getString(StudyPlan.KEY), today), last, subjects, due) ?: make(last, subjects, due)
+        val steps = fromPlan(StudyPlan.tasksOn(kv.getString(StudyPlan.KEY), today), last, subjects, due) ?: make(last, subjects, due, hard)
         return Plan(day, steps, emptySet()).also { kv.putString(KEY, write(it)) }
     }
 

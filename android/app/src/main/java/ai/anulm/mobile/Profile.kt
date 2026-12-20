@@ -37,6 +37,9 @@ data class Profile(
     val voice: String = VOICE_ANU,
     /** C57: [GENDER_M], [GENDER_F] or "" (not told, the default); only for the Hindi words that speak to the child. */
     val gender: String = "",
+    /** The subject the child finds hardest (a SubjectStyle key, "" for none), from onboarding: today's first lesson
+     *  starts there until the child has studied something. */
+    val hardSubject: String = "",
 ) {
     /** C57: the Hindi form for this child: [f] for a girl, [m] for a boy or when not told ("पढ़ोगे" / "पढ़ोगी"). */
     fun g(m: String, f: String): String = if (gender == GENDER_F) f else m
@@ -129,6 +132,7 @@ class ProfileStore(val kv: KeyValue) {
         sounds = kv.getBool(SOUNDS, true),
         voice = kv.getString(VOICE)?.takeIf { it in Profile.VOICES } ?: Profile.VOICE_ANU,
         gender = kv.getString(GENDER)?.takeIf { it in Profile.GENDERS }.orEmpty(),
+        hardSubject = kv.getString(HARD).orEmpty(),
     )
 
     fun save(p: Profile) {
@@ -147,6 +151,7 @@ class ProfileStore(val kv: KeyValue) {
         kv.putBool(SOUNDS, p.sounds)
         kv.putString(VOICE, p.voice.takeIf { it in Profile.VOICES } ?: Profile.VOICE_ANU)
         kv.putString(GENDER, p.gender.takeIf { it in Profile.GENDERS }.orEmpty())
+        kv.putString(HARD, p.hardSubject)
     }
 
     /** Shows onboarding again on the next start; keeps the answers (they are the defaults), the days and stars. */
@@ -184,7 +189,7 @@ class ProfileStore(val kv: KeyValue) {
         private const val VOICE_SPEED = "voice_speed"; private const val STUDY_REMINDER = "study_reminder"
         private const val LEARN_STYLE = "learn_style"; private const val REMINDER_HOUR = "reminder_hour"
         private const val EFFECTS = "effects"; private const val SOUNDS = "sounds"; private const val VOICE = "voice"
-        private const val GENDER = "gender"
+        private const val GENDER = "gender"; private const val HARD = "hard_subject"
         const val KEEP_DAYS = 60
     }
 }
@@ -224,10 +229,4 @@ object ClassEvent {
         after.onboarded && after.classNo != before.classNo -> EventType.CLASS_CHANGED
         else -> null
     }
-}
-
-/** The onboarding steps, in order (language first, so the rest is read in it); [next] and [back] are pure so the flow is tested without a screen. */
-enum class OnboardStep { LANG, BOARD, CLASS, NAME;
-    fun next(): OnboardStep? = entries.getOrNull(ordinal + 1)
-    fun back(): OnboardStep? = entries.getOrNull(ordinal - 1)
 }

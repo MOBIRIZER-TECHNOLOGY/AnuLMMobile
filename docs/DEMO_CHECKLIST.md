@@ -20,6 +20,7 @@ Each step: what to tap, what should happen, and where it was last checked.
 
 | # | step | what to show | checked |
 |---|---|---|---|
+| 0 | First start, by voice (optional: open with `adb shell am start -n ai.anulm.mobile/.MainActivity --es kid onboarding`) | अनु asks aloud and the mic opens by itself: language, name (said back: "तो तुम्हारा नाम … है, सही?"), लड़का/लड़की, class, board, hardest subject; the child only speaks. Big buttons if the ear doesn't get it. Then a buddy and home | |
 | 1 | Open the app | अनु waves on home; today's lesson card near the top; streak and goals | |
 | 2 | Today's lesson › "आज का पाठ शुरू करो" | Learn: guess first, then short steps with the moving picture, read aloud in अनु's voice | |
 | 3 | Answer a step right, then one wrong | star, "शाबाश!" and the sound; a hint and the soft "try again" | |

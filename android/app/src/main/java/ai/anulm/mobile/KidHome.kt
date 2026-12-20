@@ -127,7 +127,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     .filter { it.second > 0 }.maxByOrNull { it.second }
                 val doneToday = studied != null && Progress.day(studied.second) == today.toEpochDay()
                 val due = Review.Store(kid.store.kv).dueChapters(today.toEpochDay()).count { d -> subjects.any { it.packId == d.first } }
-                val step = if (subjects.isEmpty()) null else TodayPlan.today(kid.store.kv, last, subjects).steps.firstOrNull()
+                val step = if (subjects.isEmpty()) null else TodayPlan.today(kid.store.kv, last, subjects, hard = kid.profile.hardSubject).steps.firstOrNull()
                 val stepTitle = step?.let { st -> kid.subject(st.packId)?.chapter(st.no)?.title(lang) }
                 AnuLines.greeting(p.name, java.time.LocalTime.now().hour, lang,
                     if (doneToday) studied?.first?.title(lang) else lastCh ?: studied?.first?.title(lang),
@@ -217,7 +217,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
         }
         val todayBlock: @Composable () -> Unit = {
             if (subjects.isNotEmpty()) {
-                val plan = remember(ver, subjects, kid.nav) { TodayPlan.today(kid.store.kv, last, subjects) }
+                val plan = remember(ver, subjects, kid.nav) { TodayPlan.today(kid.store.kv, last, subjects, hard = kid.profile.hardSubject) }
                 if (plan.steps.isNotEmpty()) {
                     SectionTitle(tr(lang, "Today's lesson", "आज का पाठ"), Modifier.enter(2))
                     TodayCard(plan, kid, lang, Modifier.enter(2)) { st ->

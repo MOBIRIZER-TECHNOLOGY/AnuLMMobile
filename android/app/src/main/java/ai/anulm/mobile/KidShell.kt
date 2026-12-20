@@ -120,7 +120,7 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             Box(Modifier.widthIn(max = ContentWidth.of(r)).fillMaxSize()) {
             when (r) {
-                Route.Onboarding -> Onboarding(vm, kid, onDone = { p -> kid.finishOnboarding(p); vm.closeTutorial() })
+                Route.Onboarding -> VoiceOnboarding(vm, kid, onDone = { p -> kid.finishOnboarding(p); vm.closeTutorial() })
                 Route.Home -> KidHome(vm, kid, actions)
                 Route.Check -> CheckScreen(vm, kid, actions)
                 Route.Me -> MeScreen(vm, kid)
