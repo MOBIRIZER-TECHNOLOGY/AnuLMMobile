@@ -247,6 +247,48 @@ object DevTools {
         Log.i(TAG, "LOOK DONE")
     }
 
+    /** `--es ttsbench <threads,threads>`: अनु's own voice (Kokoro, files in tts/kokoro) on this phone. Per thread
+     *  count: load time, then per sentence (Hindi and English, textbook style) the time to make it, its length and
+     *  the ratio (below 1 is faster than it plays), and the app's memory. The audio goes to files/ttsbench_*.wav. */
+    fun ttsBench(ctx: Context, threadList: String) {
+        val dir = KokoroFiles.dir(ctx)
+        val lex = KokoroLexicon(File(dir, KokoroFiles.LEXICON))
+        val hi = listOf("पौधे अपना भोजन ख़ुद बनाते हैं।", "इसे प्रकाश संश्लेषण कहते हैं, और इसके लिए सूरज की रोशनी चाहिए।",
+            "शाबाश! बिल्कुल सही। अब अगला सवाल करते हैं।", "3/4 का मतलब है चार में से तीन हिस्से।")
+        val en = listOf("Plants make their own food.", "This process is called photosynthesis, and it needs sunlight.",
+            "Well done! That is exactly right. Let us try the next question.", "Three quarters means three parts out of four.")
+        for (th in threadList.split(',').mapNotNull { it.trim().toIntOrNull() }) {
+            val t0 = System.nanoTime()
+            val eng = openKokoro(dir, th)
+            Log.i(TAG, "TTS threads=$th load_ms=${(System.nanoTime() - t0) / 1_000_000} pss_mb=${android.os.Debug.getPss() / 1024}")
+            for ((lang, list) in listOf("hi" to hi, "en" to en)) for ((i, s) in list.withIndex()) {
+                val sent = VoiceText.sentences(s, lang) { lex[it] }
+                var made = 0L; var secs = 0.0
+                val all = ArrayList<Float>()
+                for (x in sent) {
+                    val t = System.nanoTime()
+                    val a = eng.generate(x.text, x.phonemes, 31, 1f) { false } ?: continue
+                    made += System.nanoTime() - t; secs += a.size.toDouble() / eng.sampleRate; a.forEach { all.add(it) }
+                }
+                Log.i(TAG, "TTS threads=$th $lang$i ms=${made / 1_000_000} audio_s=${"%.2f".format(secs)} rtf=${"%.2f".format(made / 1e9 / secs)} " +
+                    "pss_mb=${android.os.Debug.getPss() / 1024} ph=${sent.joinToString(" | ") { it.phonemes }}")
+                if (th == threadList.split(',').first().trim().toIntOrNull()) wav(File(ctx.getExternalFilesDir(null), "ttsbench_${lang}$i.wav"), all.toFloatArray(), eng.sampleRate)
+            }
+            eng.close()
+        }
+        Log.i(TAG, "TTS DONE")
+    }
+
+    /** 16-bit mono WAV. */
+    fun wav(f: File, x: FloatArray, rate: Int) {
+        val n = x.size
+        val b = java.nio.ByteBuffer.allocate(44 + n * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        b.put("RIFF".toByteArray()).putInt(36 + n * 2).put("WAVEfmt ".toByteArray()).putInt(16).putShort(1).putShort(1)
+            .putInt(rate).putInt(rate * 2).putShort(2).putShort(16).put("data".toByteArray()).putInt(n * 2)
+        for (v in x) b.putShort((v.coerceIn(-1f, 1f) * 32767).toInt().toShort())
+        f.writeBytes(b.array())
+    }
+
     fun runScript(ctx: Context, a: Assistant, name: String) {
         val dir = ctx.getExternalFilesDir(null)!!
         val outF = File(dir, "$name.out.jsonl")

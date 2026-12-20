@@ -108,6 +108,19 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
                 GroupLabel(tr(lang, "How I like answers", "जवाब कैसे चाहिए"))
                 Choice(listOf(LearnStyle.FULL to tr(lang, "📖 Full", "📖 पूरा"), LearnStyle.SHORT to tr(lang, "⚡ Short", "⚡ छोटा"),
                     LearnStyle.STEPS to tr(lang, "🪜 Steps", "🪜 कदम-कदम")), p.learnStyle) { save(kid.profile.copy(learnStyle = it, name = name)) }
+                GroupLabel(tr(lang, "Whose voice", "किसकी आवाज़"))
+                Choice(listOf(Profile.VOICE_ANU to tr(lang, "🌸 Anu", "🌸 अनु"), Profile.VOICE_ANU2 to tr(lang, "🌼 Anu 2", "🌼 अनु 2"),
+                    Profile.VOICE_PHONE to tr(lang, "📱 Phone's", "📱 फ़ोन की")), p.voice) { v ->
+                    save(kid.profile.copy(voice = v, name = name))
+                    vm.speaker.voice = v
+                    // a sample in the new voice (the phone's says it while अनु's is still loading)
+                    vm.speaker.speak(SCREEN_SPEECH, tr(lang, "Hello! This is how I sound.", "नमस्ते! मेरी आवाज़ ऐसी है।"), lang)
+                }
+                if (p.voice != Profile.VOICE_PHONE && !vm.speaker.anuVoiceHere()) {
+                    val vn = tr(lang, "Anu's own voice is not on this phone yet, so the phone's voice reads for now.",
+                        "अनु की अपनी आवाज़ अभी इस फ़ोन पर नहीं है, इसलिए अभी फ़ोन की आवाज़ पढ़ती है।")
+                    Text(vn, style = MaterialTheme.typography.bodySmall.fit(vn), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+                }
                 GroupLabel(tr(lang, "Voice speed", "आवाज़ की रफ़्तार"))
                 Choice(listOf(Profile.SPEED_SLOW to tr(lang, "🐢 Slow", "🐢 धीमी"), Profile.SPEED_NORMAL to tr(lang, "🚶 Normal", "🚶 सामान्य"),
                     Profile.SPEED_FAST to tr(lang, "🐇 Fast", "🐇 तेज़")), p.speed()) { sp ->

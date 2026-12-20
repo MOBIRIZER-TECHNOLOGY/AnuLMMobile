@@ -70,6 +70,7 @@ class MainActivity : ComponentActivity() {
             bench != null -> Executors.newSingleThreadExecutor().execute {
                 DevTools.benchmark(this, bench, intent.getIntExtra("threads", 0)) }
             !dev -> {}
+            intent.hasExtra("ttsbench") -> Executors.newSingleThreadExecutor().execute { DevTools.ttsBench(this, intent.getStringExtra("ttsbench") ?: "2") }
             intent.hasExtra("remindcheck") -> Executors.newSingleThreadExecutor().execute { DevTools.reminderCheck(this) }
             intent.hasExtra("dump") -> Executors.newSingleThreadExecutor().execute {
                 DevTools.dumpLogits(this, intent.getStringExtra("file") ?: "anulm.pte") }

@@ -12,7 +12,8 @@ import androidx.compose.runtime.setValue
 import java.util.Locale
 
 /**
- * Reads answers aloud with the phone's own text-to-speech engine (Google's, or the maker's). Only
+ * Reads answers aloud: in अनु's own voice ([NeuralSpeech], Kokoro) once it is on the phone and loaded, else with
+ * the phone's own text-to-speech engine (Google's, or the maker's). For the phone's engine only
  * voices installed on the phone are used: an engine may otherwise choose a "server" voice, which
  * sends the text to the internet (Google's does for Hindi when the Hindi voice is not downloaded).
  * Hindi answers use a hi-IN voice and English ones en-IN, then any English voice.
@@ -20,6 +21,19 @@ import java.util.Locale
 class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var ready = false
+    /** अनु's own voice; [voice] picks it ([Profile.VOICE_ANU], [Profile.VOICE_ANU2]) or the phone's. */
+    private val neural = NeuralSpeech(ctx.applicationContext, main,
+        onWord = { id, w -> if (speaking == id) word = Spoken(id, w, ++wordN) },
+        onDone = { id -> if (speaking == id && neuralId == id) { speaking = null; word = null; neuralId = null } })
+    /** The message अनु's own voice is reading now, if it is that voice. */
+    @Volatile private var neuralId: Long? = null
+    @Volatile var voice: String = Profile.VOICE_ANU
+        set(v) { field = v; if (v == Profile.VOICE_PHONE) neural.unload() else neural.load() }
+    /** अनु's own voice is on this phone (its files were downloaded or copied). */
+    fun anuVoiceHere() = neural.filesHere()
+    /** It is loaded and will be used. */
+    val anuVoiceOn: Boolean get() = voice != Profile.VOICE_PHONE && neural.ready
+    private fun sid() = if (voice == Profile.VOICE_ANU2) 32 else 31   // Kokoro v1.0: hf_beta, hf_alpha
     @Volatile private var speakingLang = "en"
     /** The message being read now, for the stop button. */
     var speaking by mutableStateOf<Long?>(null); private set
@@ -128,6 +142,17 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
 
     /** Reads [text] for message [id]; false when there is no voice for the language. */
     fun speak(id: Long, text: String, lang: String): Boolean {
+        if (voice != Profile.VOICE_PHONE) {
+            if (neural.ready) {
+                if (ready) tts.stop()
+                if (neural.speak(id, clean(text), lang, sid(), rate, more = false)) {
+                    outstanding.clear(); said.clear()
+                    speaking = id; word = null; speakingLang = lang; neuralId = id
+                    return true
+                }
+            } else neural.load()   // not yet: the phone's voice says this one
+        }
+        neural.stop(); neuralId = null
         if (!ready) return false
         val voice = voiceFor(lang) ?: return false
         tts.voice = voice
@@ -152,6 +177,7 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
      *  was read while the model was still writing); starts it fresh when nothing of [id] is playing. */
     fun speakMore(id: Long, text: String, lang: String): Boolean {
         if (speaking != id) return speak(id, text, lang)
+        if (neuralId == id) return neural.speak(id, clean(text), lang, sid(), rate, more = true)
         val say = clean(text).take(TextToSpeech.getMaxSpeechInputLength() - 1)
         if (say.isEmpty()) return false
         val uid = "$id.${++part}"
@@ -168,7 +194,7 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
     private val outstanding = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
     private var part = 0
 
-    fun stop() { outstanding.clear(); said.clear(); tts.stop(); speaking = null; word = null }
+    fun stop() { outstanding.clear(); said.clear(); tts.stop(); neural.stop(); neuralId = null; speaking = null; word = null }
 
-    fun shutdown() { tts.stop(); tts.shutdown() }
+    fun shutdown() { tts.stop(); tts.shutdown(); neural.unload() }
 }

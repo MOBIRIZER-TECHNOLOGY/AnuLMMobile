@@ -1,0 +1,157 @@
+package ai.anulm.mobile
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioTrack
+import android.os.Handler
+import java.io.File
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
+
+/**
+ * अनु's own voice (Pawan, 20 Dec 2026: Kokoro v1.0, the female voice hf_alpha, Hindi and English), used by
+ * [Speaker] instead of the phone's voice once its files ([KokoroFiles]) are on the phone and loaded.
+ *
+ * An answer is said a sentence at a time ([VoiceText]): one thread makes the sentences in order, another plays
+ * them, so the next is made while one plays. On the OPPO (MT6835) Kokoro takes about 2.5–3.5 s per second of
+ * speech (docs/VOICE_KOKORO.md), so the first sentence comes late and long answers pause between sentences;
+ * every sentence made is kept ([cache]), so the app's repeated lines ("शाबाश! बिल्कुल सही।") play at once the
+ * next time. The word being said is estimated from each word's share of the sentence (no timings from the model).
+ */
+class NeuralSpeech(private val ctx: Context, private val main: Handler,
+                   private val onWord: (id: Long, word: String) -> Unit, private val onDone: (id: Long) -> Unit) {
+    @Volatile private var engine: TtsEngine? = null
+    @Volatile private var lexicon: KokoroLexicon? = null
+    @Volatile var loading = false; private set
+    @Volatile var failed = false; private set
+    val ready: Boolean get() = engine != null && lexicon != null
+
+    private val synth = Executors.newSingleThreadExecutor { Thread(it, "anu-voice-make").apply { priority = Thread.NORM_PRIORITY - 1 } }
+    private val player = Executors.newSingleThreadExecutor { Thread(it, "anu-voice-play") }
+    /** Bumped by every new answer and by [stop]: work for an older one is dropped. */
+    private val turn = AtomicInteger()
+    private val pending = AtomicInteger()
+    @Volatile private var track: AudioTrack? = null
+    private val cache = VoiceCache(File(ctx.cacheDir, "anu_voice"))
+
+    fun filesHere() = KokoroFiles.missing(KokoroFiles.dir(ctx)).isEmpty()
+
+    /** Loads the voice in the background (about 3 s, about 300 MB), once. */
+    fun load() {
+        if (engine != null || loading || failed || !filesHere()) return
+        loading = true
+        synth.execute {
+            try {
+                val dir = KokoroFiles.dir(ctx)
+                lexicon = KokoroLexicon(File(dir, KokoroFiles.LEXICON))
+                engine = openKokoro(dir, 2)
+            } catch (e: Throwable) {
+                failed = true
+                android.util.Log.w("AnuVoice", "Kokoro did not load: $e")
+            } finally { loading = false }
+        }
+    }
+
+    /** Frees the voice's memory (the phone is short of it, or the phone's voice was chosen). */
+    fun unload() { stop(); synth.execute { engine?.close(); engine = null; lexicon = null } }
+
+    /** Says [text] for message [id]; [more]: after what [id] is saying now, else instead of anything playing. */
+    fun speak(id: Long, text: String, lang: String, sid: Int, speed: Float, more: Boolean): Boolean {
+        val lex = lexicon ?: return false
+        val eng = engine ?: return false
+        val parts = VoiceText.sentences(text, lang) { lex[it] }
+        if (parts.isEmpty()) return false
+        val t = if (more) turn.get() else { stopTrack(); turn.incrementAndGet() }
+        if (more) pending.addAndGet(parts.size) else pending.set(parts.size)
+        for (s in parts) synth.execute {
+            if (turn.get() != t) return@execute
+            val key = "$sid|$speed|${s.phonemes}"
+            val t0 = System.nanoTime()
+            val kept = cache[key]
+            val pcm = kept ?: try {
+                eng.generate(s.text, s.phonemes, sid, speed) { turn.get() != t }?.also { cache[key] = it }
+            } catch (e: Throwable) { null }
+            if (pcm != null) android.util.Log.i("AnuVoice", "sentence ${if (kept != null) "kept" else "made"} in " +
+                "${(System.nanoTime() - t0) / 1_000_000} ms, ${pcm.size * 1000L / eng.sampleRate} ms of speech")
+            if (pcm == null || turn.get() != t) { finished(id, t); return@execute }
+            player.execute { if (turn.get() == t) play(id, t, s, pcm, eng.sampleRate); finished(id, t) }
+        }
+        return true
+    }
+
+    private fun finished(id: Long, t: Int) {
+        if (pending.decrementAndGet() <= 0 && turn.get() == t) main.post { if (turn.get() == t) onDone(id) }
+    }
+
+    private fun play(id: Long, t: Int, s: VoiceText.Sentence, pcm: FloatArray, rate: Int) {
+        val tr = trackFor(rate) ?: return
+        // where each word starts, by its share of the sentence
+        val total = s.weights.sum().coerceAtLeast(1)
+        var acc = 0
+        val starts = s.weights.map { w -> (acc.toLong() * pcm.size / total).toInt().also { acc += w } }
+        val head0 = tr.playbackHeadPosition
+        var shown = -1
+        var off = 0
+        val step = rate / 10
+        if (tr.playState != AudioTrack.PLAYSTATE_PLAYING) tr.play()
+        while (off < pcm.size && turn.get() == t) {
+            val n = minOf(step, pcm.size - off)
+            tr.write(pcm, off, n, AudioTrack.WRITE_BLOCKING)
+            off += n
+            val heard = tr.playbackHeadPosition - head0
+            val w = starts.indexOfLast { it <= heard }
+            if (w >= 0 && w != shown) { shown = w; val word = s.words[w]; main.post { if (turn.get() == t) onWord(id, word) } }
+        }
+        // let the words keep up with the sound until the sentence has played
+        while (turn.get() == t && tr.playbackHeadPosition - head0 < pcm.size - rate / 20) {
+            Thread.sleep(40)
+            val w = starts.indexOfLast { it <= tr.playbackHeadPosition - head0 }
+            if (w >= 0 && w != shown) { shown = w; val word = s.words[w]; main.post { if (turn.get() == t) onWord(id, word) } }
+        }
+    }
+
+    private fun trackFor(rate: Int): AudioTrack? {
+        track?.let { if (it.sampleRate == rate) return it; it.release() }
+        return try {
+            val min = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT)
+            AudioTrack.Builder()
+                .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                .setAudioFormat(AudioFormat.Builder().setSampleRate(rate).setEncoding(AudioFormat.ENCODING_PCM_FLOAT)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+                .setBufferSizeInBytes(maxOf(min, rate / 5 * 4))
+                .setTransferMode(AudioTrack.MODE_STREAM).build().also { track = it }
+        } catch (e: Throwable) { null }
+    }
+
+    private fun stopTrack() { track?.let { runCatching { it.pause(); it.flush() } } }
+
+    fun stop() { turn.incrementAndGet(); pending.set(0); stopTrack() }
+}
+
+/** Sentences already made, as raw float samples, kept up to [maxBytes]; the oldest go first. */
+class VoiceCache(private val dir: File, private val maxBytes: Long = 40L shl 20) {
+    private fun file(key: String) = File(dir, java.security.MessageDigest.getInstance("SHA-1")
+        .digest(key.toByteArray()).joinToString("") { "%02x".format(it) } + ".f32")
+
+    operator fun get(key: String): FloatArray? = file(key).takeIf { it.isFile }?.let { f ->
+        runCatching {
+            f.setLastModified(System.currentTimeMillis())
+            val b = java.nio.ByteBuffer.wrap(f.readBytes()).order(java.nio.ByteOrder.LITTLE_ENDIAN).asFloatBuffer()
+            FloatArray(b.remaining()).also { b.get(it) }
+        }.getOrNull()
+    }
+
+    operator fun set(key: String, pcm: FloatArray) {
+        runCatching {
+            dir.mkdirs()
+            val b = java.nio.ByteBuffer.allocate(pcm.size * 4).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+            b.asFloatBuffer().put(pcm)
+            file(key).writeBytes(b.array())
+            val all = dir.listFiles().orEmpty().sortedBy { it.lastModified() }
+            var size = all.sumOf { it.length() }
+            for (f in all) { if (size <= maxBytes) break; size -= f.length(); f.delete() }
+        }
+    }
+}

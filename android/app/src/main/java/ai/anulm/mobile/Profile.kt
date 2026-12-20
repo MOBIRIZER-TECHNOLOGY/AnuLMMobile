@@ -31,6 +31,8 @@ data class Profile(
     val effects: String = Lite.AUTO,
     /** Short sounds for right, try again and done (Sounds.kt); on unless turned off. */
     val sounds: Boolean = true,
+    /** Whose voice reads aloud (NeuralSpeech): [VOICE_ANU] (default), [VOICE_ANU2], or [VOICE_PHONE]. */
+    val voice: String = VOICE_ANU,
 ) {
     /** The chosen speed, or the class's default when none was chosen. */
     fun speed(): String = voiceSpeed.takeIf { it in SPEEDS } ?: if (classNo <= 7) SPEED_SLOW else SPEED_NORMAL
@@ -44,6 +46,9 @@ data class Profile(
         val LOOKS = listOf(LOOK_BRIGHT, LOOK_DARK, LOOK_PHONE)
         const val SPEED_SLOW = "slow"; const val SPEED_NORMAL = "normal"; const val SPEED_FAST = "fast"
         val SPEEDS = listOf(SPEED_SLOW, SPEED_NORMAL, SPEED_FAST)
+        /** अनु's own voice, Kokoro hf_alpha (Pawan, 20 Dec 2026); a second, Kokoro hf_beta; or the phone's voice. */
+        const val VOICE_ANU = "anu"; const val VOICE_ANU2 = "anu2"; const val VOICE_PHONE = "phone"
+        val VOICES = listOf(VOICE_ANU, VOICE_ANU2, VOICE_PHONE)
         val BOARDS = listOf(BOARD_CBSE, BOARD_BIHAR)
         /** Every school class. One without packs on the phone shows "coming soon" (free chat still works). */
         val CLASSES = 1..12
@@ -112,6 +117,7 @@ class ProfileStore(val kv: KeyValue) {
         learnStyle = kv.getString(LEARN_STYLE)?.takeIf { it in LearnStyle.ALL }.orEmpty(),
         effects = kv.getString(EFFECTS)?.takeIf { it in Lite.ALL } ?: Lite.AUTO,
         sounds = kv.getBool(SOUNDS, true),
+        voice = kv.getString(VOICE)?.takeIf { it in Profile.VOICES } ?: Profile.VOICE_ANU,
     )
 
     fun save(p: Profile) {
@@ -127,6 +133,7 @@ class ProfileStore(val kv: KeyValue) {
         kv.putString(LEARN_STYLE, p.learnStyle.takeIf { it in LearnStyle.ALL }.orEmpty())
         kv.putString(EFFECTS, p.effects.takeIf { it in Lite.ALL } ?: Lite.AUTO)
         kv.putBool(SOUNDS, p.sounds)
+        kv.putString(VOICE, p.voice.takeIf { it in Profile.VOICES } ?: Profile.VOICE_ANU)
     }
 
     /** Shows onboarding again on the next start; keeps the answers (they are the defaults), the days and stars. */
@@ -163,7 +170,7 @@ class ProfileStore(val kv: KeyValue) {
         private const val LAST = "last"; private const val READ_ALOUD = "read_aloud"; private const val LOOK = "look"
         private const val VOICE_SPEED = "voice_speed"; private const val STUDY_REMINDER = "study_reminder"
         private const val LEARN_STYLE = "learn_style"
-        private const val EFFECTS = "effects"; private const val SOUNDS = "sounds"
+        private const val EFFECTS = "effects"; private const val SOUNDS = "sounds"; private const val VOICE = "voice"
         const val KEEP_DAYS = 60
     }
 }

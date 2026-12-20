@@ -1,0 +1,52 @@
+# अनु's own voice: Kokoro v1.0 (hf_alpha)
+
+20 Dec 2026. Pawan picked Kokoro v1.0 from the samples ("कोकोरो V1 मुझे सही लग रहा है"), the female voice, for Hindi
+and English ("अभी लगा दो ना दोनों में, बाद में देख लेंगे"). The phone's voice stays as the fallback and as a choice.
+
+## What the app does
+
+- **Settings → अनु की आवाज़ और जवाब → किसकी आवाज़:** 🌸 अनु (Kokoro `hf_alpha`, speaker 31, the default),
+  🌼 अनु 2 (`hf_beta`, 32), 📱 फ़ोन की (the phone's own voice, as before). Tapping one says a short line in it.
+- `Speaker.kt` uses अनु's voice (`NeuralSpeech.kt`) once its files are on the phone and loaded (about 3 s, in the
+  background); until then, if loading fails, or with "फ़ोन की", the phone's voice reads, as before.
+- Text → sound: `VoiceText.kt` splits an answer into sentences, says numbers as words (35 → पैंतीस, 3/4 → तीन बटा
+  चार, 2.5 → दो दशमलव पाँच), and turns each word into phonemes: Hindi by `HindiG2p.kt` (rules: schwa deletion,
+  nukta, anusvara by place, ज्ञ, stress), English by Kokoro's own lexicon (`lexicon-us-en.txt`), unknown English words
+  letter by letter. sherpa-onnx 2.x has no espeak, so the app gives Kokoro the phonemes itself.
+- `HindiG2p` agrees with espeak's Hindi (what Kokoro was trained on) on **422 of the 500** most common words in the
+  class 6 packs; most of the rest are espeak's own oddities (कहते → kʌhəteː) or stress marks.
+- One thread makes the sentences in order, another plays them, so the next is made while one plays. Every sentence
+  made is kept (40 MB, oldest dropped first), so repeated lines ("शाबाश! बिल्कुल सही।") play at once next time.
+- The highlighted word is estimated from each word's length (Kokoro gives no timings).
+
+## Speed on the OPPO CPH2681 (MT6835, 2×A76 + 6×A55, sold as 4 GB)
+
+Measured with `adb shell am start … --es ttsbench 2,4` (DevTools.ttsBench) and in the app (`adb logcat -s AnuVoice`).
+RTF = time to make the sound ÷ length of the sound; below 1 is faster than speech.
+
+| | int8 model (114 MB) |
+|---|---|
+| RTF, 1 / 2 / 4 / 6 threads | 2.7–3.4 / 2.4–3.5 / 2.5–3.4 / 2.7–3.9 |
+| In the app, 2 threads | 4.8 s for 1.4 s of speech, 6.2 s for 2.4 s |
+| Load | about 3 s |
+| Memory (app without the LLM) | 420–540 MB |
+
+**So Kokoro is about 3× slower than speech on this phone.** An answer starts 4–6 s after it is asked to speak, and a
+long answer pauses between sentences. Kept sentences play at once. More threads do not help (the two fast cores are
+the limit). This matches the estimate in `VOICE_TTS_EVAL.md` (2.7–5.3).
+
+## Size and licence
+
+- Files, not in the APK: model.int8.onnx 114.2 MB, voices.bin 28.2 MB, lexicon-us-en.txt 6.0 MB, tokens.txt 1 KB:
+  **148 MB** on the phone (the download, `kokoro-int8-multi-lang-v1_0.tar.bz2`, is 132 MB).
+- Where: `/sdcard/Android/data/ai.anulm.mobile/files/tts/kokoro/`. Today they are copied with adb; an in-app download
+  needs the files hosted (for example next to the model on Hugging Face), which needs Pawan's yes.
+- Licence: **Apache-2.0** (Kokoro-82M weights and the sherpa-onnx export; the lexicon comes with the export).
+  Commercial use and redistribution are allowed; keep the licence text and the notice.
+
+## Open points
+
+1. Speed: try the fp32 model (faster than int8 on the Mac), then other engines. Supertonic (estimated RTF 0.5–1.0)
+   is the other choice that could stream sentence by sentence on this phone.
+2. Memory with the LLM loaded: the voice adds 300–400 MB on a 3.5 GB phone; not yet measured together.
+3. Host the voice files and download them from the app, like the model (needs Pawan's yes to upload).
