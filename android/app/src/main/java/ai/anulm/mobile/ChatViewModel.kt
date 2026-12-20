@@ -301,6 +301,15 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     /** The kid app's "read every answer aloud" (Profile.readAloud); off in the plain chat. */
     @Volatile var readAloud = false
     var studyMode by mutableStateOf(prefs.getBoolean("study_mode", true)); private set
+
+    /** How this chat answers (Pawan, 20 Dec): false = from the books, and Anu's own answer when they have nothing
+     *  (the default); true = book only, "not in the book" otherwise. The child picks it on the empty chat, before the
+     *  first question; the last pick is kept for the next chat. */
+    var bookOnly by mutableStateOf(prefs.getBoolean("book_only", false)); private set
+    fun pickBookOnly(on: Boolean) {
+        bookOnly = on; prefs.edit().putBoolean("book_only", on).apply()
+        assistant?.bookOnly = on
+    }
     fun setStudy(on: Boolean) { studyMode = on; prefs.edit().putBoolean("study_mode", on).apply() }
     /** The study packs' titles and chapters, for the study home (set when the model has loaded). */
     var packInfo by mutableStateOf<List<Pair<String, List<String>>>>(emptyList()); private set
@@ -531,6 +540,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val ms = System.currentTimeMillis() - t0
             assistant = a
             a.uiLang = lang
+            a.bookOnly = bookOnly
             a.only = onlyWanted
             a.allow = allowWanted
             // the class may have changed while the model loaded
@@ -658,6 +668,42 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun stop() = stopFlag.set(true)
+
+    /** "अनु से अपनी तरफ़ से पूछो" under a book-only "not in the book": that one question, answered by the model from
+     *  its own knowledge, in place of the note (the chat stays book only). */
+    fun askOwn(msgId: Long) {
+        val a = assistant ?: return
+        if (busy) return
+        val i = messages.indexOfFirst { it.id == msgId }.takeIf { it > 0 } ?: return
+        val q = messages.subList(0, i).lastOrNull { it.user }?.text ?: return
+        busy = true
+        stopFlag.set(false)
+        speaker.stop()
+        update(msgId) { it.copy(text = "", answer = null, pending = true) }
+        events.log(EventType.QUESTION_ASKED, EventKey.LENGTH to q.length, EventKey.SOURCE to "own_after_book")
+        viewModelScope.launch {
+            val t0 = System.currentTimeMillis()
+            val res = try {
+                withContext(worker) {
+                    a.answer(q, own = true, stop = { stopFlag.get() }, onPartial = { partial ->
+                        viewModelScope.launch(Dispatchers.Main) {
+                            update(msgId) { if (it.answer == null) it.copy(text = partial, pending = false, streaming = true) else it }
+                        }
+                    })
+                }
+            } catch (e: Throwable) {
+                events.error("answer", e)
+                val t = if (lang == "hi") "माफ़ करना, अभी जवाब नहीं बन पाया। फिर से पूछकर देखो।" else "Sorry, I could not make an answer just now. Please ask again."
+                Assistant.Answer(Assistant.Kind.NOTE, lang, t)
+            }
+            val styled = if (res.kind == Assistant.Kind.FREE || res.kind == Assistant.Kind.READ) res.copy(text = LearnStyle.apply(res.text, learnStyle)) else res
+            update(msgId) { it.copy(text = styled.text, answer = styled, pending = false, streaming = false, ms = System.currentTimeMillis() - t0) }
+            events.log(EventType.ANSWER_SHOWN, EventKey.SOURCE to res.kind.name, EventKey.DURATION_MS to System.currentTimeMillis() - t0)
+            busy = false
+            persist()
+            if (!res.stopped) speakIfVoice(msgId, false)
+        }
+    }
 
     // ---------------------------------------------------------------- agent actions
     /** Local steps run at once, in order; a step that "uses" another gets its value (a sum, a time). */

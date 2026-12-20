@@ -31,6 +31,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         val stats: AnuLMEngine.Stats? = null,
         val stopped: Boolean = false,
         val roman: Boolean = false,             // a Hinglish question: Hindi text, shown in Roman letters
+        val notInBook: Boolean = false,         // "book only": the books had nothing, so no answer of our own
     )
 
     fun langOf(q: String) = kb.langOf(q)
@@ -87,6 +88,12 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     }
 
     companion object {
+        const val NOT_IN_BOOK_HI = "यह किताब में नहीं मिला।"
+        const val NOT_IN_BOOK_EN = "I could not find this in the book."
+
+        /** The "book only" reply when the books have nothing (the SDK's RagGraph.book words), in the question's language. */
+        fun notInBook(lang: String): Answer =
+            if (lang == "hi") Answer(Kind.NOTE, "hi", NOT_IN_BOOK_HI, notInBook = true) else Answer(Kind.NOTE, "en", NOT_IN_BOOK_EN, notInBook = true)
         private val LABELS = setOf("unsupported", "answer", "tool")
         private val SNAKE = Regex("""[a-z]+(?:_[a-z]+)+""")
 
@@ -181,7 +188,12 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     /** A scanned book page (PageText pieces): while set, questions are first read against it. */
     @Volatile var page: List<String>? = null
 
-    fun answer(raw: String, onPartial: (String) -> Unit = {}, stop: () -> Boolean = { false }): Answer {
+    /** The chat's "book only" mode (Pawan, 20 Dec; the child picks it before a chat): answers come only from the
+     *  class books, the child's page and our sums; anything else is "not in the book" instead of the model's own. */
+    @Volatile var bookOnly = false
+
+    /** [own]: may the model answer from its own knowledge when the books have nothing (off in "book only"). */
+    fun answer(raw: String, onPartial: (String) -> Unit = {}, stop: () -> Boolean = { false }, own: Boolean = !bookOnly): Answer {
         val q = sentenceCase(raw.trim())
         val lang = kb.langOf(q)
         if (q.none { it.isLetterOrDigit() }) {
@@ -211,6 +223,8 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         // Our own course material on the phone (study packs): the book's lines before the model's guess. A story
         // or poem to write is not looked up ("a short story about a farmer" found a passage on farming).
         if (!kb.wantsWriting(q)) fromPack(q)?.let { return it }
+        // Book only: our general knowledge cards and the model are "our own", so the child hears the books had nothing.
+        if (!own) return notInBook(lang)
         val plan = kb.plan(q)
         return when (plan.mode) {
             "card" -> Answer(Kind.CARD, plan.lang, plan.hits.joinToString("\n\n") { it.text }, cards = plan.hits)

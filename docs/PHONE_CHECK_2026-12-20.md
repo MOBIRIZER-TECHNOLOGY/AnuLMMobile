@@ -32,6 +32,18 @@ was changed. Screens in `docs/review/screens/oppo_20dec/` (status bar cut off).
 - Today's lesson card on home: the three step rows do not respond to a tap; only "आज का पाठ शुरू करो" starts the
   lesson. A child may tap a row first.
 
+## Chat answer mode (Pawan's decision on the call, 20 Dec)
+
+"किताब में ना मिले तो अपने तरफ से बता दे"; "सेशन स्टार्ट करने से पहले पूछना पड़ेगा". The empty chat now asks
+"मैं कैसे जवाब दूँ?" with two cards: **किताब + मेरी जानकारी** (the default: the books first, the model's own answer
+when they have nothing, with its amber "पक्का नहीं · मॉडल का अनुमान" badge) and **सिर्फ़ किताब से** (the books, the
+child's page and sums only; otherwise "यह किताब में नहीं मिला।" with a button "अनु, अपनी तरफ़ से बताओ" for that one
+question). The last pick is kept for the next chat. Checked on the OPPO: book only gave "I could not find this in
+the book." for a cricket question in 5 s; the button gave the model's answer in 5 s (a wrong one, "The Dhoni League
+…": a model point for the PC); a new chat kept "सिर्फ़ किताब से"; a Class 6 science question in book only was
+answered from the pack (14 s). The phone was set back to the default afterwards. Screens:
+`docs/review/screens/oppo_20dec/chat_answer_mode.png`.
+
 ## Needs a person
 
 - Hindi voice input (the mic in Learn and chat, "बोलकर पूछो"), hands-free voice.

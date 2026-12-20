@@ -569,6 +569,28 @@ private fun Problem(title: String, body: String, vm: ChatViewModel, lang: String
     }
 }
 
+/** One of the two ways a chat answers (book only, or book and Anu's own), as a big card with a tick when chosen. */
+@Composable
+private fun AnswerModeCard(icon: ImageVector, title: String, sub: String, selected: Boolean, enabled: Boolean, modifier: Modifier, onPick: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Surface(shape = Corner.L, color = if (selected) c.primaryContainer else c.surfaceContainerLow,
+        modifier = modifier.clip(Corner.L).border(if (selected) 2.dp else 1.dp, if (selected) c.primary else c.outlineVariant, Corner.L)
+            .selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onPick)) {
+        Column(Modifier.padding(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(icon, null, Modifier.size(24.dp), tint = if (selected) c.onPrimaryContainer else c.onSurfaceVariant)
+                Spacer(Modifier.weight(1f))
+                if (selected) Icon(Icons.Rounded.CheckCircle, null, Modifier.size(22.dp), tint = c.primary)
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(title, style = MaterialTheme.typography.titleSmall.fit(title), fontWeight = FontWeight.Bold,
+                color = if (selected) c.onPrimaryContainer else c.onSurface)
+            Spacer(Modifier.height(2.dp))
+            Text(sub, style = MaterialTheme.typography.bodySmall.fit(sub), color = if (selected) c.onPrimaryContainer else c.onSurfaceVariant)
+        }
+    }
+}
+
 // ------------------------------------------------------------------ kid chat, empty
 /** An empty chat inside the kid app: a friendly hello for the open chapter or subject, questions to tap (asked at
  *  once), and the photo and voice ways in. */
@@ -591,6 +613,19 @@ private fun KidChatEmpty(vm: ChatViewModel, lang: String, suggest: List<String>)
                     }
                     Text(sub, style = MaterialTheme.typography.bodyMedium.fit(sub), color = c.onSurfaceVariant)
                 }
+            }
+            Spacer(Modifier.height(18.dp))
+            // Pawan, 20 Dec: the child picks how this chat answers before asking; the last pick is ready
+            val h = tr(lang, "How should I answer?", "मैं कैसे जवाब दूँ?")
+            Text(h, style = MaterialTheme.typography.titleSmall.fit(h), fontWeight = FontWeight.Bold, color = c.onSurfaceVariant)
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.height(IntrinsicSize.Max).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                AnswerModeCard(Icons.Rounded.AutoAwesome, tr(lang, "Book + my own", "किताब + मेरी जानकारी"),
+                    tr(lang, "Not in the book? I'll answer on my own", "किताब में न हो तो अपनी तरफ़ से"), !vm.bookOnly, enabled = !vm.busy,
+                    Modifier.weight(1f).fillMaxHeight()) { vm.pickBookOnly(false) }
+                AnswerModeCard(Icons.AutoMirrored.Rounded.MenuBook, tr(lang, "Book only", "सिर्फ़ किताब से"),
+                    tr(lang, "Not in the book? I'll say so", "किताब में न हो तो बता दूँगा"), vm.bookOnly, enabled = !vm.busy,
+                    Modifier.weight(1f).fillMaxHeight()) { vm.pickBookOnly(true) }
             }
             Spacer(Modifier.height(20.dp))
             if (suggest.isNotEmpty()) {
@@ -878,6 +913,15 @@ private fun AnswerView(m: ChatViewModel.Msg, uiLang: String, vm: ChatViewModel) 
                 }
                 m.plan != null -> PlanCard(m.plan, lang) { t -> t.ch?.let { c ->
                     if (t.kind == StudyPlan.Kind.PRACTICE) vm.startPractice(c.packId, c.no, lang) else vm.startLearn(c.packId, c.no, lang, resume = true) } }
+                // book only, and the books had nothing: the child may ask Anu's own answer for this one question
+                a.kind == Assistant.Kind.NOTE && a.notInBook -> Column {
+                    NoteCard(a.text, glow = m.id to spoken)
+                    Spacer(Modifier.height(8.dp))
+                    androidx.compose.material3.FilledTonalButton({ vm.askOwn(m.id) }, enabled = !vm.busy) {
+                        Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
+                        Text(tr(lang, "Anu, tell me anyway", "अनु, अपनी तरफ़ से बताओ"))
+                    }
+                }
                 a.kind == Assistant.Kind.NOTE -> NoteCard(a.text, glow = m.id to spoken)
                 a.kind == Assistant.Kind.LOOK -> FreeCard(a.text, lang, streaming = false, stopped = false, note = S.photoNote.of(lang), trust = Trust.PHOTO)
                 a.kind == Assistant.Kind.ACT -> ActionCards(m, lang, vm)

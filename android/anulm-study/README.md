@@ -20,7 +20,7 @@ Nothing is sent off the phone.
 | `LESSON_OPENED` | a chapter or a word topic is opened | class, lesson (`<pack>:<chapter>` or `words:<topic>`) | `KidViewModel.markOpened`, `wordsOpened` |
 | `LESSON_FINISHED` | a word topic is finished | lesson (`words:<topic>`), stars | `KidViewModel.wordsFinished` |
 | `MODEL_LOADED` | the model is ready | size, duration | `ChatViewModel.loadModel` |
-| `QUESTION_ASKED` | a question is sent | length, source (typed or voice) | `ChatViewModel.ask` |
+| `QUESTION_ASKED` | a question is sent | length, source (typed, voice, or `own_after_book`: "अनु, अपनी तरफ़ से बताओ" after a book-only "not in the book") | `ChatViewModel.ask`, `ChatViewModel.askOwn` |
 | `ANSWER_SHOWN` | an answer is complete | source (answer kind), duration | `ChatViewModel.ask` |
 | `VOICE_USED` | the microphone or hands-free voice starts | where (`mic`, `live`) | `ChatViewModel` |
 | `SAFETY` | a question stopped by the guardrails (KidSafety.kt) | where (the category only, never the question) | `ChatViewModel.ask` |

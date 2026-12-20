@@ -154,6 +154,7 @@ guest CPU reports SME, and the emulator faults on it (SIGILL in `AnuLMEngine.<in
 
 - [x] Install the debug APK, push v17 (was v16) `anulm.pte` + `anulm.json`, check the model loads and answers (Class 6 questions in Hindi and English).
 - [x] Change class with the model loaded: logcat `study packs for class N` shows only that class's packs, answers come from them.
+- [x] Chat answer mode (Pawan, 20 Dec): the child picks "किताब + मेरी जानकारी" (default) or "सिर्फ़ किताब से" on the empty chat; book only says "यह किताब में नहीं मिला।" with a one-question "अनु, अपनी तरफ़ से बताओ" (docs/PHONE_CHECK_2026-12-20.md). The SDK's page numbers wait for packs with pages.
 - [x] 20 Dec OPPO run of the new look, goals and diary, अनु in Lottie, sounds and the Class 6 demo path: passed, one practice bug fixed (docs/PHONE_CHECK_2026-12-20.md).
 - [x] Hindi ear (sherpa) works, 0.25 s a clip (docs/PHONE_CHECK_2026-12-18.md). Still to do with a person: hands-free voice; copy check with the camera; read-aloud karaoke; voice speed.
 - [ ] Start-up time and memory of a release build; compare with the PC's phone checks in docs/MODEL_VERSIONS.md.
