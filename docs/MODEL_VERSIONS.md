@@ -5,7 +5,8 @@ Copy `anulm.pte` and `anulm.json` to the phone's `Android/data/ai.anulm.mobile/f
 
 | version | HF folder | date | reasoning (val) | tool choice (val) | phone checks | note |
 |---|---|---|---|---|---|---|
-| v17 | `v17/` (commit 0a5868b) | 18 Dec 2026 | 99.1% | 93.6% (Hinglish 88.8%) | see below | best; export parity 100%; **the app's Offline-mode download since 19 Dec** |
+| v23 | `v23/` (commit 6ec85e8) | 20 Dec 2026 | 99.5% (calculator) | 94.1% | by voice on the OPPO: docs/PHONE_CHECK_V23_VOICE_2026-12-20.md | word problems 91.3%, unseen verbs 85.3%; weak: timers, school answers without the book; **the app's Offline-mode download since 20 Dec** |
+| v17 | `v17/` (commit 0a5868b) | 18 Dec 2026 | 99.1% | 93.6% (Hinglish 88.8%) | see below | export parity 100%; the download 19–20 Dec |
 | v16 | `v16/` (commit cb223ac) | 18 Dec 2026 | 98.9% (638/645) | 87.0% (Hinglish 71.6%) | all pass on the OPPO | previous |
 | v11 | `phone/` | 16 Dec 2026 | - | - | - | older; the Offline-mode download until 19 Dec |
 
@@ -17,15 +18,16 @@ Scores are on validation sets, never on test sets.
 ## What the app downloads (Offline mode)
 
 `android/app/src/main/assets/model_manifest.json` names the files a phone downloads when it has no model. Since
-19 Dec 2026 (Pawan's yes) it is **v17**: `v17/anulm.pte` and `v17/anulm.json` at commit
-`0a5868b37c17e7d41e6202bb3384a7b72eafd91a`.
+20 Dec 2026 (Pawan: "B23 डाल दो") it is **v23**: `v23/anulm.pte` and `v23/anulm.json` at commit
+`6ec85e8507c27360f5239821dff0c69f50b63b6b`. (v17 from 19 Dec: commit `0a5868b`, anulm.pte `003d464c…ba774450`.)
 
 | file | size | sha256 |
 |---|---|---|
-| anulm.pte | 508,447,872 | 003d464cb11e77047a1763caf1f551a65f6f4d71d0d069ac619e75ecba774450 |
-| anulm.json | 1,040 | 214b3b287f2e3a0428d72645f50f0cee08d0582f9e8f4bf724fc60ac1221e1d8 |
+| anulm.pte | 508,447,872 | 393dc5bf62ab63a9fa4a2645642dd2b814c2ad7add0f08b91ff908d2092b7d3c |
+| anulm.json | 1,040 | 89bb55c6263f9733729c0e249535ac11fced755bb65505e329041266bba0a719 |
 
-The hashes match the v17 files already on the OPPO, and the Hugging Face URLs answer 200 with this size and etag.
+The hashes match the v23 files on the OPPO, and the Hugging Face URLs answer 200 with this size and etag.
+A phone that already has v17 is offered v23 only through `latest.json` (not on HF yet) or by deleting the model.
 How to change it again: README §5.
 
 ### A newer model on phones that already have one (20 Dec 2026, Pawan: "नया मॉडल आ गया … अपग्रेड")
