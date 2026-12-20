@@ -57,3 +57,8 @@ How to change it again: README §5.
   - "Tell me a short story about a brave girl in a village" got a story that does not hang together.
   - Both were marked "Not sure · model's guess". For the PC: v17's word-problem operation choice and its free writing need work.
 - Screenshots: `docs/review/screens/model_v17/`.
+
+## Voice and automatic uploads (20 December 2026)
+
+- **Kokoro v1.0 voice** is in the same repository, folder `voices/kokoro-v1/`, commit `a6f0ea7`: `model.int8.onnx`, `voices.bin`, `tokens.txt`, `lexicon-us-en.txt`, `LICENSE` (Apache 2.0), README. The four files have the checksums of the app's `kokoro_manifest.json`, so only the addresses in it need to change. There is no `latest.json` for the voice.
+- **v25 to v28** are published by the training PC itself, each in its own folder, if they pass every mark and no tool-choice set is lower than in the newest public version. The folder's README has the scores. Such a version has not been on a phone: try it on the OPPO before the app uses it.
