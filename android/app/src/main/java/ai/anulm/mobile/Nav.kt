@@ -40,7 +40,7 @@ sealed interface Route {
     data object CopyWork : Route
     /** "पढ़ना सीखो" in Hindi or English ([of]): the steps, the "check", or one step by its [id] (ReadBasicsScreen.kt). */
     data class ReadBasics(val of: String = "hi", val id: String? = null) : Route
-    /** "खेल": the games, or one of them: "teach", "build" with the language as [id], or "mystery" with the story's (GamesScreen.kt). */
+    /** "खेल": the games, or one of them: "teach", "build" with the language as [id], "tables" with the table as [id] or all of them, or "mystery" with the story's (GamesScreen.kt). */
     data class Games(val game: String? = null, val id: String? = null) : Route
     /** "पढ़ने की रफ़्तार": a minute of reading aloud, words right per minute (ReadingScreen.kt). */
     data object Reading : Route
@@ -395,6 +395,13 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
         dayLog.add(DayLog.Kind.GAME, "build:$of", if (of == "hi") "हिंदी शब्द बनाओ" else "अंग्रेज़ी शब्द बनाओ", if (of == "hi") "building Hindi words" else "building English words", right, total)
         studied()
         events.log(EventType.LESSON_FINISHED, EventKey.LESSON_ID to "build:$of", EventKey.STARS to right)
+    }
+    fun tableStars(n: Int): Int = gameStars("table_$n")
+    fun tableDone(n: Int, right: Int, total: Int, stars: Int) {
+        if (stars > tableStars(n)) store.kv.putInt("game_stars_table_$n", stars)
+        dayLog.add(DayLog.Kind.GAME, "table:$n", "$n का पहाड़ा", "the table of $n", right, total)
+        studied()
+        events.log(EventType.LESSON_FINISHED, EventKey.LESSON_ID to "table:$n", EventKey.STARS to stars)
     }
     fun taught(r: Games.Round) {
         dayLog.add(DayLog.Kind.GAME, "teach:${r.q.id}", "अनु को सिखाया, ${r.q.chapter}", "taught Anu, ${r.q.chapter}", r.found.size, r.q.points.size)
