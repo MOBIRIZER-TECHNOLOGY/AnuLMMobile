@@ -1067,6 +1067,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 onEnd = { viewModelScope.launch(Dispatchers.Main) { earOnceEnd(lang, onText) } }, maxSeconds = 8)
         } catch (e: Throwable) { android.util.Log.w("AnuLM", "onboarding mic", e); return false }
         listening = true
+        android.util.Log.i("AnuLM", "ONBOARD listening")
         return true
     }
 

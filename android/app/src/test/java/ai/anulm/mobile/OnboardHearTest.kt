@@ -1,6 +1,8 @@
 package ai.anulm.mobile
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -66,5 +68,11 @@ class OnboardHearTest {
         assertEquals("english", OnboardHear.subject("इंग्लिश"))
         assertEquals("", OnboardHear.subject("कोई नहीं"))
         assertNull(OnboardHear.subject("खेलना"))
+        assertEquals("maths", OnboardHear.subject("मुझे गलित मुश्किल लगता है"))   // the ear's "गणित" on the OPPO
+    }
+
+    @Test fun roomTalkIsNotAnAnswer() {
+        assertFalse(OnboardHear.roomTalk("मुझे गणित सबसे मुश्किल लगता है"))
+        assertTrue(OnboardHear.roomTalk("एक दो तीन चार पाँच छह सात आठ नौ दस"))
     }
 }

@@ -19,8 +19,11 @@ object HeardCheck {
 
     fun words(text: String): List<String> = WORD.findAll(text.lowercase()).map { it.value }.toList()
 
-    /** No letters or digits at all ("*", "...", ""). */
-    fun junk(text: String): Boolean = words(text).isEmpty()
+    /** An intent label ("datetime_query") the model's ear writes for a noise, not words (OPPO, 20 Dec). */
+    private val LABEL = Regex("""[a-z]+(_[a-z]+)+""")
+
+    /** No letters or digits at all ("*", "...", ""), or only a label. */
+    fun junk(text: String): Boolean = words(text).isEmpty() || LABEL.matches(text.trim())
 
     /** Lines a speech model writes for a short burst of sound or silence (it learned them from video
      *  captions). On the OPPO (17 Dec) an English "this" came back as "इस tutorial में हम सीखेंगे कि:". */
@@ -39,7 +42,7 @@ object HeardCheck {
      *  real word ("magnet", "चुंबक", "photosynthesis") still goes through: the student may want it explained. */
     fun tooLittle(text: String): Boolean {
         val w = words(text)
-        if (w.isEmpty()) return true
+        if (junk(text)) return true
         if (phantom(text)) return true
         if (w.size > 1) return false
         val only = w[0]

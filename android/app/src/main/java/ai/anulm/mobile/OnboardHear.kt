@@ -71,8 +71,18 @@ object OnboardHear {
         has(t, "विज्ञान", "साइंस", "science") -> "science"
         has(t, "अंग्रेज़ी", "अंग्रेजी", "इंग्लिश", "english") -> "english"
         has(t, "हिंदी", "हिन्दी", "hindi") -> "hindi"
-        else -> null
+        // one letter off: the ear wrote "गलित" for "गणित" (OPPO, 20 Dec)
+        else -> NEAR.firstOrNull { (w, _) -> HeardCheck.words(t).any { near(it, w) } }?.second
     }
+
+    private val NEAR = listOf("गणित" to "maths", "मैथ्स" to "maths", "विज्ञान" to "science", "साइंस" to "science",
+        "अंग्रेजी" to "english", "इंग्लिश" to "english")
+
+    /** Same length, one letter different (words of four letters or more). */
+    private fun near(a: String, b: String) = a.length >= 4 && a.length == b.length && a.indices.count { a[it] != b[it] } <= 1
+
+    /** An answer here is a few words; more is people talking in the room (OPPO, 20 Dec). */
+    fun roomTalk(t: String): Boolean = HeardCheck.words(t).size > 8
 
     private val NAME_FILLER = setOf("मेरा", "मेरी", "नाम", "है", "हैं", "हूं", "हूँ", "मैं", "my", "name", "is", "i", "am", "im", "its",
         "it", "जी", "तो", "बस", "का", "the", "called", "मुझे", "कहते", "बुलाते", "लोग", "सब").map { Answers.soft(it) }.toSet()

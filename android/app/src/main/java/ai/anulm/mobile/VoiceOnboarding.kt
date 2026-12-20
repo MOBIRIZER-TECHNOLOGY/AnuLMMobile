@@ -118,12 +118,15 @@ fun VoiceOnboarding(vm: ChatViewModel, kid: KidViewModel, onDone: (Profile) -> U
     fun answer(s: Ask, heard: String?, tapped: Boolean) {
         if (s != step) return
         if (heard == null && !tapped) { misses = 2; return }   // nothing said: no "sorry", the mic waits for a tap
-        if (!tapped) childSays(heard!!)
+        // a label or a long run of words is the room, not the child: not shown, asked once more
+        val noise = !tapped && (HeardCheck.junk(heard!!) || OnboardHear.roomTalk(heard))
+        if (!tapped && !noise) childSays(heard!!)
         fun missed() {
             misses++
             anuSays(if (misses >= 2) tr(lang, "Tap your answer below.", "नीचे से चुन लो।") else tr(lang, "Sorry, say it once more?", "माफ़ करना, एक बार फिर बोलो?"))
             said++
         }
+        if (noise) { missed(); return }
         when (s) {
             Ask.LANG -> OnboardHear.lang(heard.orEmpty())?.let { lang = it; vm.lang = it; next(Ask.NAME) } ?: missed()
             Ask.NAME -> OnboardHear.name(heard.orEmpty())?.let { heardName = it; next(Ask.CHECK) } ?: missed()
@@ -160,9 +163,11 @@ fun VoiceOnboarding(vm: ChatViewModel, kid: KidViewModel, onDone: (Profile) -> U
         // a new step adds its question; a "say it again" speaks only that short line
         if (asked != step) { anuSays(question(step)); asked = step }
         val id = -9_000L - talk.size
-        if (vm.speaker.speak(id, talk.last().text, if (step == Ask.LANG) "hi" else lang)) {
-            withTimeoutOrNull(20_000) { snapshotFlow { vm.speaker.speaking }.first { it != id } }
-        }
+        // At the first start the voice is still loading: wait for it (up to 8 s) so अनु is heard before the mic
+        // opens; else the mic opened at once and took the room's talk for an answer (OPPO, 20 Dec).
+        var spoke = false
+        for (i in 0 until 27) { if (vm.speaker.speak(id, talk.last().text, if (step == Ask.LANG) "hi" else lang)) { spoke = true; break }; delay(300) }
+        if (spoke) withTimeoutOrNull(25_000) { snapshotFlow { vm.speaker.speaking }.first { it != id } }
         if (step == Ask.DONE) { delay(400); onDone(p.copy(onboarded = true)); return@LaunchedEffect }
         if (step == Ask.BUDDY || misses >= 2 || !micOk || typing) return@LaunchedEffect
         if (!hasMic(vm)) { mic(); return@LaunchedEffect }

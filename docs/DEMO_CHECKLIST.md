@@ -20,22 +20,22 @@ Each step: what to tap, what should happen, and where it was last checked.
 
 | # | step | what to show | checked |
 |---|---|---|---|
-| 0 | First start, by voice (optional: open with `adb shell am start -n ai.anulm.mobile/.MainActivity --es kid onboarding`) | अनु asks aloud and the mic opens by itself: language, name (said back: "तो तुम्हारा नाम … है, सही?"), लड़का/लड़की, class, board, hardest subject; the child only speaks. Big buttons if the ear doesn't get it. Then a buddy and home | |
-| 1 | Open the app | अनु waves on home; today's lesson card near the top; streak and goals | |
-| 2 | Today's lesson › "आज का पाठ शुरू करो" | Learn: guess first, then short steps with the moving picture, read aloud in अनु's voice | |
-| 3 | Answer a step right, then one wrong | star, "शाबाश!" and the sound; a hint and the soft "try again" | |
-| 4 | Finish the chapter | confetti, trophy, stars; today's card ticks the step | |
-| 5 | Practice on the chapter | answer a few; "मेरे उत्तर जाँचो" asks about the blanks; marks, "बाकी करो" / "फिर से करो" | |
-| 6 | Chat (typed, Hindi) | a suggested class 6 question: the answer from the book with its source, read aloud | |
-| 7 | Chat by voice (hands-free) | ask "पौधे अपना भोजन कैसे बनाते हैं?": the Hindi ear writes it, v23 answers, अनु speaks | |
-| 8 | Chat: a question not in the book | "किताब + मेरी जानकारी": the model's own answer with the amber "पक्का नहीं" badge | |
-| 9 | English › Words | pick a word, hear it; Family topic | |
-| 10 | English › Speak | say a sentence, get the pronunciation check | |
-| 11 | Reading speed | read a Hindi story for a minute: words per minute | |
-| 12 | Me › Goals and Diary | a daily goal; today's diary filled in by itself | |
-| 13 | Parents (gate) | the child's map: what is strong, what needs work | |
-| 14 | Settings › किसकी आवाज़ | अनु / अनु 2 / फ़ोन की, each says "नमस्ते!" | |
-| 15 | Airplane mode (Pawan) | everything above still works: the model, ear and voice are on the phone | |
+| 0 | First start, by voice (optional: open with `adb shell am start -n ai.anulm.mobile/.MainActivity --es kid onboarding`) | अनु asks aloud and the mic opens by itself: language, name (said back: "तो तुम्हारा नाम … है, सही?"), लड़का/लड़की, class, board, hardest subject; the child only speaks. Big buttons if the ear doesn't get it. Then a buddy and home |  20 Dec, spoken to from a speaker: language, "हाँ", "लड़का" and the board heard right; the name आरव came back as "आरम" (say "नहीं" and repeat); "छठी कक्षा" missed, so tapped. Needs a quiet room |
+| 1 | Open the app | अनु waves on home; today's lesson card near the top; streak and goals |  ✓ 20 Dec |
+| 2 | Today's lesson › "आज का पाठ शुरू करो" | Learn: guess first, then short steps with the moving picture, read aloud in अनु's voice |  ✓ 20 Dec (steps open; the sound not judged) |
+| 3 | Answer a step right, then one wrong | star, "शाबाश!" and the sound; a hint and the soft "try again" |  ✓ 20 Dec ("शाबाश! ⭐", hint "लगभग! …") |
+| 4 | Finish the chapter | confetti, trophy, stars; today's card ticks the step |  ✓ 20 Dec (trophy, 5/5, today's card done) |
+| 5 | Practice on the chapter | answer a few; "मेरे उत्तर जाँचो" asks about the blanks; marks, "बाकी करो" / "फिर से करो" |  ✓ 20 Dec ("अभी 9 सवाल बाकी हैं", marks, both buttons) |
+| 6 | Chat (typed, Hindi) | a suggested class 6 question: the answer from the book with its source, read aloud |  ✓ 20 Dec (class 6 science, with the source) |
+| 7 | Chat by voice (hands-free) | ask "पौधे अपना भोजन कैसे बनाते हैं?": the Hindi ear writes it, v23 answers, अनु speaks |  ✓ 20 Dec: heard exactly, answer 5.5 s after the question. In a noisy room it also takes the room's talk as questions |
+| 8 | Chat: a question not in the book | "किताब + मेरी जानकारी": the model's own answer with the amber "पक्का नहीं" badge |  ✓ 20 Dec, after a fix ("moon" had matched "moong"): "Not sure · Anu's guess" |
+| 9 | English › Words | pick a word, hear it; Family topic |  ✓ 20 Dec (Family opens, 8 words) |
+| 10 | English › Speak | say a sentence, get the pronunciation check |  not yet (needs a quiet room) |
+| 11 | Reading speed | read a Hindi story for a minute: words per minute |  not yet (needs a quiet room) |
+| 12 | Me › Goals and Diary | a daily goal; today's diary filled in by itself |  ✓ 20 Dec |
+| 13 | Parents (gate) | the child's map: what is strong, what needs work |  ✓ 20 Dec (the gate; not opened inside) |
+| 14 | Settings › किसकी आवाज़ | अनु / अनु 2 / फ़ोन की, each says "नमस्ते!" |  ✓ 20 Dec (the three voices listed; not switched) |
+| 15 | Airplane mode (Pawan) | everything above still works: the model, ear and voice are on the phone |  Pawan |
 
 ## Known weak spots (say them, or steer around them)
 

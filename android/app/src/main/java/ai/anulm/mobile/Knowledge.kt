@@ -65,8 +65,16 @@ class Knowledge(json: String) {
     private fun match(q: String, field: Set<String>): Boolean {
         if (q in field) return true
         if (q.length >= prefixMin)
-            for (f in field) if (f.length >= prefixMin && (f.startsWith(q) || q.startsWith(f))) return true
+            for (f in field) if (f.length >= prefixMin && (f.startsWith(q) || q.startsWith(f)) && sameWord(q, f)) return true
         return false
+    }
+
+    /** Of two words where one begins the other, one more letter that is no ending makes another word: "moon" found
+     *  "moong" and gave the Zaid crops for "who walked on the moon first" (OPPO, 20 Dec). Latin letters only; the
+     *  PC's knowledge.py needs the same. */
+    private fun sameWord(a: String, b: String): Boolean {
+        val more = if (a.length >= b.length) a.substring(b.length) else b.substring(a.length)
+        return more.length != 1 || more[0] !in 'a'..'z' || more[0] in "aeinrsdty"
     }
 
     fun langOf(text: String) = if (text.any { it in 'ऀ'..'ॿ' }) "hi" else "en"
@@ -76,7 +84,8 @@ class Knowledge(json: String) {
     // ------------------------------------------------------------ search and plan
     fun search(question: String, k: Int = 3): List<Pair<Double, Passage>> {
         val lang = langOf(question)
-        val qs = terms(question).distinct()
+        // "first" counts only in "first aid": alone it brought a first-aid card for "who walked on the moon first"
+        val qs = terms(question).distinct().let { if ("aid" in it) it else it - "first" }
         val scored = ArrayList<Pair<Double, Passage>>()
         for (p in passages) {
             if (p.lang != lang) continue

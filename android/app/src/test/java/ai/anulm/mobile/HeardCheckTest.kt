@@ -11,6 +11,7 @@ class HeardCheckTest {
         // The two turns from the OPPO run on 17 Dec that got a wrong answer.
         assertTrue(HeardCheck.tooLittle("यह"))
         assertTrue(HeardCheck.tooLittle("*"))
+        assertTrue(HeardCheck.tooLittle("datetime_query")); assertTrue(HeardCheck.junk("datetime_query"))
     }
 
     @Test fun noiseAndFillersAreAskedAgain() {
