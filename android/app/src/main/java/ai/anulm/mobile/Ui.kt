@@ -499,8 +499,8 @@ private fun OfflineMode(vm: ChatViewModel, lang: String, devPath: String) {
         Text(if (hi) "ऑफ़लाइन मोड" else "Offline mode", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(8.dp))
         // B170: short, in the तुम voice, no jargon
-        Text(if (hi) "अनु इसी फ़ोन पर जवाब देता है, बिना इंटरनेट के। बस एक बार डाउनलोड करो ($total MB), फिर इंटरनेट नहीं चाहिए। तुम्हारे सवाल, आवाज़ और फ़ोटो कहीं नहीं जाते।"
-             else "Anu answers on this phone, with no internet. Download once ($total MB), then no internet is needed. Your questions, voice and photos go nowhere.",
+        Text(if (hi) "अनु इसी फ़ोन पर जवाब देता है, बिना इंटरनेट के। बस एक बार डाउनलोड करो ($total MB), फिर इंटरनेट नहीं चाहिए। तुम्हारे सवाल, आवाज़ और फ़ोटो कहीं नहीं जाते। इसके लिए फ़ोन में कम से कम 4 GB RAM चाहिए।"
+             else "Anu answers on this phone, with no internet. Download once ($total MB), then no internet is needed. Your questions, voice and photos go nowhere. It needs a phone with at least 4 GB of RAM.",
              style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(16.dp))
         when {

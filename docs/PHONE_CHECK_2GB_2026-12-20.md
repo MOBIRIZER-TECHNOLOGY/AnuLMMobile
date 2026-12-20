@@ -2,9 +2,11 @@
 
 **Result:** without the model, the app works on a 2 GB phone. With the v17 model loaded (emulator, see below), it
 also ran a chat, a quiz and a page scan without being stopped. But the app then uses about 490–620 MB, and the
-phone's low-memory killer stopped 4 background apps as the model loaded. **Pawan's decision (20 Dec): test on a
-real 2 GB phone first, before a smaller model for phones under 3 GB.** The script for that run is ready (below);
-no real 2 GB phone is connected yet. The check found
+phone's low-memory killer stopped 4 background apps as the model loaded.
+
+**Pawan's decision (20 Dec, later): the real 2 GB phone test is dropped for now. The app's stated minimum is a
+phone with 4 GB of RAM** (README, the store listing in `docs/PRODUCTION.md`, the model download screen). No
+smaller model for now. The script below stays ready, and works for any phone (`-s <serial>`). The check found
 one real bug (a model that crashes while loading took the whole app down at every start), which is now fixed.
 
 ## The phone

@@ -111,15 +111,18 @@ What is in place, how it was checked, and what is still needed before a public r
    bundletool, but Play's own size and pre-launch checks have not run on it. Worth considering later:
    a fast-follow pack would avoid storing the model twice, but it needs the Play asset-delivery
    library.
-3. **A privacy policy** for the store listing. It is short, because nothing is collected or sent.
+3. **The store listing states the minimum: a phone with 4 GB of RAM** (Pawan, 20 Dec 2026). The app's download
+   screen says the same. Phones under 4 GB are not blocked: the study screens work without the model, and
+   ModelGuard keeps a model that crashes while loading from taking the app down.
+4. **A privacy policy** for the store listing. It is short, because nothing is collected or sent.
    The Data safety form should still declare microphone and on-device notes.
-4. **Hand testing on more phones**, at least one 4–6 GB RAM device. Still untested by a person:
+5. **Hand testing on more phones**, at least one 4–6 GB RAM device. Still untested by a person:
    - the live microphone;
    - the photo picker;
    - torch and volume;
    - finishing an alarm, SMS or call in the phone's own app.
-5. **Accessibility pass**: TalkBack labels, font scaling to 200%, touch targets.
-6. **Quality limits** the app already labels:
+6. **Accessibility pass**: TalkBack labels, font scaling to 200%, touch targets.
+7. **Quality limits** the app already labels:
    - Hindi speech (44.5% WER), so transcripts are shown for checking;
    - photo answers (1/12 on image questions), marked experimental.
    Both need model work, not app work.

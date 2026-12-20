@@ -28,7 +28,10 @@ repo and on the GPU PC. This README is the developer handover; the documents it 
 **What you need**
 - **Android Studio** (latest stable). In SDK Manager, install Android SDK Platform 36, **NDK 27.1.12297006** and
   **CMake 3.22.1**. The JDK 17 bundled with Android Studio is fine.
-- An **arm64 Android phone**, Android 8.0 or newer (minSdk 26, targetSdk 36). The test phone is an OPPO CPH2681.
+- An **arm64 Android phone**, Android 8.0 or newer (minSdk 26, targetSdk 36), with **at least 4 GB of RAM**
+  (Pawan, 20 Dec 2026: the app's stated minimum). The test phone is an OPPO CPH2681 (sold as 4 GB; Android reports
+  3.5 GB, so a "4 GB" phone shows about 3.5–3.8 GB). With the model the app uses about 500–620 MB
+  (`docs/PHONE_CHECK_2GB_2026-12-20.md`).
   The x86 emulator can build with `-PnoOnnx`, but it cannot run the model.
 
 **Files that are not in git.** Ask for them; they are on the GPU PC.
