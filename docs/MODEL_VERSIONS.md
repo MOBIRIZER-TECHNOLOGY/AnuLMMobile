@@ -5,6 +5,7 @@ Copy `anulm.pte` and `anulm.json` to the phone's `Android/data/ai.anulm.mobile/f
 
 | version | HF folder | date | reasoning (val) | tool choice (val) | phone checks | note |
 |---|---|---|---|---|---|---|
+| v24 | `v24/` (commit fa19120) | 20 Dec 2026 | 99.1% | 96.6% over five sets (v23: 94.1%, v17: 66.5%) | **not yet run on a phone** | all marks passed; word-problem gate 92.0%; timers repaired (96.8% on the set v23 failed); export parity passes; the app still downloads v17 |
 | v23 | `v23/` (commit 6ec85e8) | 20 Dec 2026 | 99.5% | 94.1% over five sets (v17: 66.5%) | **not yet run on a phone** | test release; word-problem gate 91.3% (v17: 38.9%); weak: countdown timers (80.5% on the hardest set); export parity passes; the app still downloads v17 |
 | v17 | `v17/` (commit 0a5868b) | 18 Dec 2026 | 99.1% | 93.6% (Hinglish 88.8%) | see below | best; export parity 100%; **the app's Offline-mode download since 19 Dec** |
 | v16 | `v16/` (commit cb223ac) | 18 Dec 2026 | 98.9% (638/645) | 87.0% (Hinglish 71.6%) | all pass on the OPPO | previous |
@@ -14,6 +15,9 @@ v17 vs v16 on the same validation sets: tool choice 87.0 -> 93.6%, Hinglish 71.6
 reasoning 98.9 -> 99.1%. Still wrong: some study questions answered as "unsupported", and new Hinglish timer
 wordings ("... minute ka countdown") taken as reminders. v17 is on HF in `v17/` (commit 0a5868b, sha256 of anulm.pte 003d464c...ba774450). Every new phone model goes in its own `v<N>/` folder of this repo; older folders stay unchanged.
 Scores are on validation sets, never on test sets.
+
+v24 (20 Dec 2026): `anulm.pte` 508,447,872 bytes, sha256 `9689eaa74f640cafb7903ed88424ad95a176defd148a5e2883ad64c43cb2cbb8`; `anulm.json` 1,040 bytes, sha256
+`0573922dc45ec4847ce4e6d99207608d48467a1bb9373f1526cbe2812466aaa4`. It needs the same calculator fixes in the app as v23 (below). Use v24 in place of v23.
 
 v23 (20 Dec 2026, for testers, Pawan's yes): `anulm.pte` 508,447,872 bytes, sha256 `393dc5bf62ab63a9fa4a2645642dd2b814c2ad7add0f08b91ff908d2092b7d3c`; `anulm.json` 1,040
 bytes, sha256 `89bb55c6263f9733729c0e249535ac11fced755bb65505e329041266bba0a719`. The v23 scores include two calculator fixes made after v17: "1 15" for 115 is joined, and a
