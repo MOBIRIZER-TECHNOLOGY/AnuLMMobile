@@ -146,7 +146,7 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
 private fun LearnToRead(kid: KidViewModel, of: String, lang: String) = Box(Modifier.padding(horizontal = 18.dp, vertical = 10.dp)) {
     val track = kid.readTrack(of)
     Mode(if (of == "hi") "📖" else "🔤", learnToRead(of, lang), (if (track.found != null) track.next else null)?.let { tr(lang, "Next: ${it.en}", "अगला: ${it.hi}") }
-        ?: if (of == "hi") tr(lang, "Letters, vowel signs, words, sentences", "अक्षर, मात्रा, शब्द, वाक्य") else tr(lang, "Letters, words, sentences", "अक्षर, शब्द, वाक्य"), 0xFF00695C) { kid.go(Route.ReadBasics(of)) }
+        ?: if (of == "hi") tr(lang, "Letters, vowel signs, words, stories", "अक्षर, मात्रा, शब्द, कहानी") else tr(lang, "Letters, words, stories", "अक्षर, शब्द, कहानी"), 0xFF00695C) { kid.go(Route.ReadBasics(of)) }
 }
 
 @Composable

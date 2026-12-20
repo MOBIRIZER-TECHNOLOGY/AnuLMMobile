@@ -218,6 +218,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
             }
         }
         val gamesBlock: @Composable () -> Unit = {
+            val game = remember(ver, kid.nav) { kid.gameToday().first }
             Spacer(Modifier.height(14.dp))
             TapCard({ kid.go(Route.Games()) }, Modifier.fillMaxWidth(), color = soft(GAMES_TONE), shape = Corner.XL, label = tr(lang, "Games", "खेल")) {
                 Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -225,7 +226,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(tr(lang, "Games", "खेल"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = onSoft(GAMES_TONE))
-                        Text(tr(lang, "Teach Anu · build words · solve a mystery", "अनु को सिखाओ · शब्द बनाओ · रहस्य सुलझाओ"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(tr(lang, "Today: ", "आज का खेल: ") + "${game.emoji} ${game.name(lang)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

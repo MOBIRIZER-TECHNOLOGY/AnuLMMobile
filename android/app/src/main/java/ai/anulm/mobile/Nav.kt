@@ -396,6 +396,8 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
         studied()
         events.log(EventType.LESSON_FINISHED, EventKey.LESSON_ID to "dictation:$of", EventKey.STARS to Games.stars(marks.count { !it.value }))
     }
+    /** "आज का खेल" and whether it was played today. */
+    fun gameToday(): Pair<GameList.Game, Boolean> { val day = java.time.LocalDate.now().toEpochDay(); val log = dayLog.all(); return GameList.today(log, day).let { it to GameList.doneToday(log, it, day) } }
     /** The games (Games.kt): best stars of a story, and what was played, for the daily report. */
     fun gameStars(story: String): Int = store.kv.getInt("game_stars_$story", 0)
     fun storySolved(s: Games.Story, stars: Int) {

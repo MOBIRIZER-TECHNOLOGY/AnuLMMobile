@@ -49,34 +49,34 @@ import androidx.compose.ui.unit.dp
 const val GAMES_TONE = 0xFFAD1457
 private const val GAME_SPEECH = -43L
 
-/** "खेल": the games (Games.kt, WordBuild.kt, Tables.kt, Clock.kt, DayCalendar.kt, Measure.kt, Shop.kt), the mystery stories with their best stars. */
+/** "खेल": the game of the day, then all of them (GameList.kt) and the mystery stories with their best stars. */
 @Composable
 fun GamesScreen(vm: ChatViewModel, kid: KidViewModel) {
     val lang = vm.lang
     val stories = rememberStories()
+    val (today, played) = remember { kid.gameToday() }
     Column(Modifier.fillMaxSize()) {
         KidTopBar(tr(lang, "Games", "खेल"), lang, onBack = { kid.back() }, emoji = "🎮")
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-            BigButton("🧑‍🏫", tr(lang, "Teach Anu", "सिखाओ गुरुजी को"), { kid.go(Route.Games("teach")) }, Modifier.padding(vertical = 8.dp), bg = Color(GAMES_TONE), fg = Color.White,
-                sub = tr(lang, "You are the teacher: explain it to Anu", "तुम गुरुजी, अनु विद्यार्थी: उसे समझाओ"))
-            BigButton("✖️", tr(lang, "Times tables", "पहाड़े"), { kid.go(Route.Games("tables")) }, Modifier.padding(vertical = 5.dp),
-                bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface, sub = tr(lang, "Hear them, say them, then answer", "सुनो, साथ बोलो, फिर बताओ"))
-            BigButton("🕒", tr(lang, "Read the clock", "घड़ी देखो"), { kid.go(Route.Games("clock")) }, Modifier.padding(vertical = 5.dp),
-                bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface, sub = tr(lang, "Full, half and quarter hours", "सवा, साढ़े, पौने, डेढ़, ढाई"))
-            BigButton("📅", tr(lang, "The calendar", "कैलेंडर देखो"), { kid.go(Route.Games("calendar")) }, Modifier.padding(vertical = 5.dp),
-                bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface, sub = tr(lang, "Days, months and dates", "कल, परसों, महीने और तारीख़"))
-            BigButton("⚖️", tr(lang, "Measuring", "नाप-तौल"), { kid.go(Route.Games("measure")) }, Modifier.padding(vertical = 5.dp),
-                bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface, sub = tr(lang, "Metres, kilograms, litres", "मीटर, किलो, लीटर, पाव और डेढ़"))
-            BigButton("🛒", tr(lang, "The shop", "दुकान"), { kid.go(Route.Games("shop")) }, Modifier.padding(vertical = 5.dp),
-                bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface, sub = tr(lang, "Pay the price, count the change", "सही पैसे दो, बाकी गिनो"))
-            for (of in listOf("hi", "en")) BigButton("🧩", if (of == "hi") tr(lang, "Build Hindi words", "शब्द बनाओ: हिंदी") else tr(lang, "Build English words", "शब्द बनाओ: अंग्रेज़ी"), { kid.go(Route.Games("build", of)) }, Modifier.padding(vertical = 5.dp),
-                bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface, sub = tr(lang, "Hear a word, build it from tiles", "शब्द सुनो, टुकड़ों से बनाओ"))
+            BigButton(today.emoji, tr(lang, "Today's game: ", "आज का खेल: ") + today.name(lang), { kid.go(today.route) }, Modifier.padding(vertical = 8.dp), bg = Color(GAMES_TONE), fg = Color.White,
+                sub = if (played) tr(lang, "✅ Played today", "✅ आज खेल लिया") else today.sub(lang))
+            for (maths in listOf(true, false)) {
+                SectionTitle(if (maths) tr(lang, "Maths games", "गणित के खेल") else tr(lang, "Word games", "भाषा के खेल"))
+                Grid(GameList.ALL.filter { it.maths == maths }) { g, m -> GameTile(g.emoji, g.name(lang), g.sub(lang), m) { kid.go(g.route) } }
+            }
             SectionTitle(tr(lang, "Mystery stories", "रहस्य कहानी"))
-            for (s in stories) BigButton(s.emoji, s.title.of(lang), { kid.go(Route.Games("mystery", s.id)) }, Modifier.padding(vertical = 5.dp),
-                bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface,
-                sub = kid.gameStars(s.id).let { if (it > 0) "⭐".repeat(it) else tr(lang, "${s.clues.size} clues", "${s.clues.size} सुराग") })
+            Grid(stories) { s, m -> GameTile(s.emoji, s.title.of(lang), kid.gameStars(s.id).let { if (it > 0) "⭐".repeat(it) else tr(lang, "${s.clues.size} clues", "${s.clues.size} सुराग") }, m) { kid.go(Route.Games("mystery", s.id)) } }
             Spacer(Modifier.height(16.dp).navigationBarsPadding())
         }
+    }
+}
+
+@Composable
+private fun GameTile(emoji: String, title: String, sub: String, modifier: Modifier, onClick: () -> Unit) = TapCard(onClick, modifier, color = MaterialTheme.colorScheme.surfaceContainerHigh, label = title) {
+    Column(Modifier.fillMaxWidth().heightIn(min = 128.dp).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Text(emoji, fontSize = Glyph.XL)
+        Text(title, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.titleSmall.fit(title), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(sub, style = MaterialTheme.typography.bodySmall.fit(sub), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
