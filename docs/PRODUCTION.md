@@ -111,7 +111,8 @@ What is in place, how it was checked, and what is still needed before a public r
    bundletool, but Play's own size and pre-launch checks have not run on it. Worth considering later:
    a fast-follow pack would avoid storing the model twice, but it needs the Play asset-delivery
    library.
-3. **The store listing states the minimum: a phone with 4 GB of RAM** (Pawan, 20 Dec 2026). The app's download
+3. **The store listing states the minimum: a phone or tablet with 4 GB of RAM** (Pawan, 20 Dec 2026), and its
+   screenshots include a tablet. The app's download
    screen says the same. Phones under 4 GB are not blocked: the study screens work without the model, and
    ModelGuard keeps a model that crashes while loading from taking the app down.
 4. **A privacy policy** for the store listing. It is short, because nothing is collected or sent.

@@ -38,6 +38,8 @@ no model or AAR in the repo; handoffs go in docs/PC_MAC_SYNC.md with a version, 
 - Also from Pawan's call (19 Dec, 08:03 IST, relayed): Android phones **and Android tablets** first (tablet layouts), the
   child's goal setting and a daily diary (on the phone, offline). Fitted into Phase 3; tablet layouts are done (see the table);
   each UI batch is checked on a tablet too where cheap.
+- Pawan, 20 Dec (voice): **target only phones and tablets with 4 GB RAM or more** for now; no 2 GB test, no smaller
+  model. Keep the focus on tablets as well as phones. Below 4 GB the app is not blocked, only not targeted.
 - PC → Mac: agent/skill registry API. Mac → PC: sample skill templates.
 - Mac → PC: `assets/anim/engine.html` changed on the Mac (batch 19): words under the buttons (en/hi), a `dark` scene flag, magnet `h`, bigger magnets. Copy it back to the PC engine before the next engine change there.
 
