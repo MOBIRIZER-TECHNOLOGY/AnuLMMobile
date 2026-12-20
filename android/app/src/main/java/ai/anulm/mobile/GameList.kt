@@ -13,6 +13,7 @@ object GameList {
         Game(Route.Games("clock"), "clock_", true, "🕒", "घड़ी देखो", "Read the clock", "सवा, साढ़े, पौने", "Full, half, quarter"),
         Game(Route.Games("calendar"), "calendar_", true, "📅", "कैलेंडर देखो", "The calendar", "दिन, महीने, तारीख़", "Days, months, dates"),
         Game(Route.Games("measure"), "measure_", true, "⚖️", "नाप-तौल", "Measuring", "मीटर, किलो, लीटर", "Metres, kilos, litres"),
+        Game(Route.Games("shapes"), "shapes_", true, "🔷", "आकृतियाँ", "Shapes", "भुजा, हिस्सा, घेरा", "Sides, parts, around"),
         Game(Route.Games("shop"), "shop", true, "🛒", "दुकान", "The shop", "पैसे दो, बाकी गिनो", "Pay, count the change"),
         Game(Route.Games("tales"), "tale_", false, "📚", "कहानी सुनो", "Hear a story", "सुनो, फिर बताओ", "Listen, then answer"),
         Game(Route.Games("teach"), "teach:", false, "🧑‍🏫", "सिखाओ गुरुजी को", "Teach Anu", "तुम गुरुजी, अनु विद्यार्थी", "You are the teacher"),
