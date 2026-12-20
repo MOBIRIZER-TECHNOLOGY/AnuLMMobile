@@ -40,7 +40,7 @@ class SpeakEnglishTest {
     private val scenes = SpeakEnglish.parseTalk(File("src/main/assets/talk_en_v1.json").readText())
 
     @Test fun everySceneHasTurnsAndEverySampleAnswerPasses() {
-        assertEquals(8, scenes.size)
+        assertEquals(14, scenes.size)
         for (sc in scenes) for (t in sc.turns) assertTrue("${sc.id}: ${t.sample}", SpeakEnglish.answers(t, t.sample))
     }
 

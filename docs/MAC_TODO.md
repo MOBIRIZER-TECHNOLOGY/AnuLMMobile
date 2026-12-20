@@ -13,7 +13,7 @@ The order of the open work is in docs/HANDOVER.md, "Open work".
 - [x] Talking अनु: the mouth follows the sound of her own voice, she thinks while a sentence is being made, and she is there in hands-free talk and onboarding
 - [x] Copy check from a photo: sums on lines and in columns with no question typed, the likely slip named (carry, borrow, table, sign)
 - [ ] The same with a real child's handwriting (needs a page and a person)
-- [ ] English सीखो: more speaking practice
+- [x] English सीखो: the child's answer said better with the reason in Hindi, stars and sentences to remember, 14 conversations
 - [ ] The parent's short daily summary by voice, on the phone, behind a PIN
 - [ ] Games: सिखाओ गुरुजी को, रहस्य कहानी
 

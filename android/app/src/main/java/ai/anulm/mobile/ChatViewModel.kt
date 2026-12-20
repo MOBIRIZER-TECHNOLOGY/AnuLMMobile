@@ -21,6 +21,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.Dispatchers
 import org.json.JSONObject
 import java.io.File
@@ -1365,8 +1366,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         SpeakEnglish.parseTalk(getApplication<Application>().assets.open("talk_en_v1.json").bufferedReader().readText())
     }
     val talkScenes: List<SpeakEnglish.Scene> get() = scenes
-    /** The role-play going on: scene, turn and tries on this turn; null when none. */
-    class Talk(val scene: SpeakEnglish.Scene, val turn: Int, val tries: Int = 0)
+    /** The role-play going on: scene, turn, tries on this turn and the answers so far; null when none. */
+    class Talk(val scene: SpeakEnglish.Scene, val turn: Int, val tries: Int = 0, val said: List<SpeakEnglish.Said> = emptyList())
+    /** Best stars of a conversation, 0 before it is finished once. */
+    fun talkStars(sceneId: String): Int = speakPrefs.getInt("talk_stars_$sceneId", 0)
     var talk by mutableStateOf<Talk?>(null); private set
 
     /** Starts a role-play ([sceneId], or the next one not yet done): the app says its first line. */
@@ -1395,8 +1398,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         messages.add(Msg(nextId++, user = true, text = heardText))
         val ok = !SpeakEnglish.notEnglish(heardText) && SpeakEnglish.answers(turn, heardText)
         val last = t.turn + 1 >= t.scene.turns.size
+        val better = if (ok) BetterEnglish.of(heardText) else null
+        val said = t.said + SpeakEnglish.Said(heardText, ok && t.tries == 0, better?.text ?: turn.sample.takeIf { !ok })
         val reply = when {
-            ok -> "✅ बढ़िया! " + if (last) "बातचीत पूरी! 🎉 ⭐ \"बातचीत\" से अगली शुरू करो।" else ""
+            better != null -> "✅ बढ़िया! समझ में आ गया।\n✨ और अच्छा: ${better.text}" + better.tips.joinToString("") { "\n💡 $it" }
+            ok -> "✅ बढ़िया!"
             t.tries == 0 && SpeakEnglish.notEnglish(heardText) -> "🙂 जवाब English में दो, जैसे: ${turn.sample}\n🎤 फिर से बोलो।"
             t.tries == 0 -> "🙂 ऐसे बोलकर देखो: ${turn.sample}\n🎤 फिर से बोलो।"
             else -> "👍 कोई बात नहीं। ऐसे कहते हैं: ${turn.sample}\nआगे चलते हैं।"
@@ -1404,19 +1410,48 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         if (reply.isNotEmpty()) {
             val id = nextId++
             messages.add(Msg(id, user = false, text = reply, answer = Assistant.Answer(Assistant.Kind.NOTE, "hi", reply)))
-            if (!ok && t.tries == 0) speaker.speak(id, turn.sample, "en")
+            (better?.text ?: turn.sample.takeIf { !ok && t.tries == 0 })?.let { speaker.speak(id, it, "en") }
         }
         if (ok) speakPrefs.edit().putInt("done", speakDone + 1).apply()
         persist()
         when {
-            !ok && t.tries == 0 -> { talk = Talk(t.scene, t.turn, 1); listenAfterSpeech() }
-            last -> talk = null
-            else -> viewModelScope.launch { kotlinx.coroutines.delay(if (ok) 400 else 2500); talkSay(Talk(t.scene, t.turn + 1)) }
+            !ok && t.tries == 0 -> { talk = Talk(t.scene, t.turn, 1, t.said); listenAfterSpeech() }
+            last -> { talk = null; talkEnd(t.scene, said) }
+            else -> viewModelScope.launch {
+                kotlinx.coroutines.delay(if (ok && better == null) 400 else 2500)
+                withTimeoutOrNull(15_000) { while (speaker.speaking != null) kotlinx.coroutines.delay(100) }   // the better sentence is heard to its end
+                if (talk === t) talkSay(Talk(t.scene, t.turn + 1, said = said))
+            }
         }
     }
 
+    private fun talkEnd(scene: SpeakEnglish.Scene, said: List<SpeakEnglish.Said>) {
+        val stars = SpeakEnglish.talkStars(said)
+        if (stars > talkStars(scene.id)) speakPrefs.edit().putInt("talk_stars_${scene.id}", stars).apply()
+        val t = SpeakEnglish.talkEnd(said)
+        messages.add(Msg(nextId++, user = false, text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, "hi", t)))
+        persist()
+    }
+
+    /** Debug (`--es talk "friend|my name Riya|I in class six"`): a conversation with typed answers in place of the ear. */
+    fun runTalk(spec: String) = viewModelScope.launch {
+        while (load is Load.Loading) kotlinx.coroutines.delay(200)
+        val p = spec.split('|'); typedTalk = true; startTalk(p[0])
+        for (a in p.drop(1)) {
+            kotlinx.coroutines.delay(600)
+            withTimeoutOrNull(30_000) { while (speaker.speaking != null) kotlinx.coroutines.delay(100) }
+            val before = talk ?: break
+            talkResult(a)
+            withTimeoutOrNull(30_000) { while (talk === before) kotlinx.coroutines.delay(100) }
+        }
+        typedTalk = false
+        android.util.Log.i("AnuLM", "TALK DONE " + messages.filter { !it.user }.joinToString(" | ") { it.text.replace("\n", " / ") })
+    }
+    private var typedTalk = false
+
     /** Opens the microphone once the phone has finished speaking (hands-free practice). */
     private fun listenAfterSpeech() {
+        if (typedTalk) return
         viewModelScope.launch {
             kotlinx.coroutines.delay(400)
             val t0 = System.currentTimeMillis()

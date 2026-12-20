@@ -92,6 +92,19 @@ object SpeakEnglish {
     class Turn(val say: String, val hi: String, val accept: List<List<String>>, val sample: String, val hint: String)
     class Scene(val id: String, val title: String, val titleHi: String, val emoji: String, val turns: List<Turn>)
 
+    /** One answer of a conversation: what was heard, whether the first try was right, and the same said better, if it can be. */
+    class Said(val heard: String, val first: Boolean, val better: String?)
+
+    /** Stars of a finished conversation: 3 with every answer right the first time, 2 with at least half, else 1 for finishing. */
+    fun talkStars(said: List<Said>): Int = said.count { it.first }.let { n -> if (n == said.size) 3 else if (n * 2 >= said.size) 2 else 1 }
+
+    /** The card at the end of a conversation: the stars, and the sentences to remember. */
+    fun talkEnd(said: List<Said>): String = buildString {
+        append("🎉 बातचीत पूरी! ").append("⭐".repeat(talkStars(said))).append("\n${said.size} में से ${said.count { it.first }} जवाब पहली बार में सही।")
+        val keep = said.mapNotNull { it.better }.distinct()
+        if (keep.isNotEmpty()) append("\n\nये वाक्य याद रखो, एक बार ज़ोर से बोलो:\n").append(keep.joinToString("\n") { "• $it" })
+    }
+
     fun parseTalk(json: String): List<Scene> {
         val a = JSONObject(json).getJSONArray("scenes")
         return (0 until a.length()).map { a.getJSONObject(it) }.map { o ->

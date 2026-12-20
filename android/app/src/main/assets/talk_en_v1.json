@@ -495,6 +495,339 @@
      "hint": "कहो: Thank you! You too."
     }
    ]
+  },
+  {
+   "id": "phone",
+   "title": "On the phone",
+   "title_hi": "फ़ोन पर",
+   "emoji": "📞",
+   "turns": [
+    {
+     "say": "Hello! Who is speaking?",
+     "hi": "हैलो! कौन बोल रहा है?",
+     "accept": [
+      [
+       "this",
+       "i am",
+       "i'm",
+       "speaking",
+       "name"
+      ]
+     ],
+     "sample": "This is Aman.",
+     "hint": "अपना नाम बताओ: This is …"
+    },
+    {
+     "say": "Hi! Who do you want to talk to?",
+     "hi": "हाय! तुम्हें किससे बात करनी है?",
+     "accept": [
+      [
+       "talk",
+       "speak",
+       "want"
+      ]
+     ],
+     "sample": "I want to talk to Neha.",
+     "hint": "किससे बात करनी है: I want to talk to …"
+    },
+    {
+     "say": "She is not at home. Can you call later?",
+     "hi": "वह घर पर नहीं है। बाद में फ़ोन करोगे?",
+     "accept": [
+      [
+       "yes",
+       "ok",
+       "okay",
+       "sure",
+       "will",
+       "call"
+      ]
+     ],
+     "sample": "Yes, I will call later.",
+     "hint": "हाँ बोलो: Yes, I will call …"
+    }
+   ]
+  },
+  {
+   "id": "library",
+   "title": "In the library",
+   "title_hi": "लाइब्रेरी में",
+   "emoji": "📚",
+   "turns": [
+    {
+     "say": "Good morning! What are you looking for?",
+     "hi": "सुप्रभात! तुम क्या ढूँढ रहे हो?",
+     "accept": [
+      [
+       "book",
+       "story",
+       "looking",
+       "want"
+      ]
+     ],
+     "sample": "I am looking for a story book.",
+     "hint": "क्या ढूँढ रहे हो: I am looking for …"
+    },
+    {
+     "say": "Which stories do you like?",
+     "hi": "तुम्हें कैसी कहानियाँ पसंद हैं?",
+     "accept": [
+      [
+       "like",
+       "love",
+       "stories",
+       "about"
+      ]
+     ],
+     "sample": "I like animal stories.",
+     "hint": "पसंद बताओ: I like …"
+    },
+    {
+     "say": "Here is one. When will you return it?",
+     "hi": "यह लो। इसे कब लौटाओगे?",
+     "accept": [
+      [
+       "return",
+       "tomorrow",
+       "week",
+       "monday",
+       "tuesday",
+       "wednesday",
+       "thursday",
+       "friday",
+       "saturday",
+       "sunday",
+       "days"
+      ]
+     ],
+     "sample": "I will return it on Monday.",
+     "hint": "दिन बताओ: I will return it on …"
+    }
+   ]
+  },
+  {
+   "id": "bus",
+   "title": "At the bus stop",
+   "title_hi": "बस स्टॉप पर",
+   "emoji": "🚌",
+   "turns": [
+    {
+     "say": "Hello! Where are you going?",
+     "hi": "नमस्ते! तुम कहाँ जा रहे हो?",
+     "accept": [
+      [
+       "going",
+       "go",
+       "to"
+      ]
+     ],
+     "sample": "I am going to the market.",
+     "hint": "जगह बताओ: I am going to …"
+    },
+    {
+     "say": "Which bus do you take?",
+     "hi": "तुम कौन सी बस लेते हो?",
+     "accept": [
+      [
+       "bus",
+       "take",
+       "number"
+      ]
+     ],
+     "sample": "I take bus number five.",
+     "hint": "बस बताओ: I take bus number …"
+    },
+    {
+     "say": "Are you going alone?",
+     "hi": "क्या तुम अकेले जा रहे हो?",
+     "accept": [
+      [
+       "yes",
+       "no",
+       "with",
+       "alone"
+      ]
+     ],
+     "sample": "No, I am going with my mother.",
+     "hint": "किसके साथ: I am going with …"
+    }
+   ]
+  },
+  {
+   "id": "festival",
+   "title": "A festival",
+   "title_hi": "त्योहार",
+   "emoji": "🎉",
+   "turns": [
+    {
+     "say": "Which festival do you like most?",
+     "hi": "तुम्हें कौन सा त्योहार सबसे अच्छा लगता है?",
+     "accept": [
+      [
+       "like",
+       "love",
+       "favourite",
+       "favorite",
+       "festival"
+      ]
+     ],
+     "sample": "I like Holi the most.",
+     "hint": "त्योहार बताओ: I like … the most."
+    },
+    {
+     "say": "What do you do on that day?",
+     "hi": "उस दिन तुम क्या करते हो?",
+     "accept": [
+      [
+       "we",
+       "i",
+       "play",
+       "eat",
+       "visit",
+       "wear"
+      ]
+     ],
+     "sample": "We play with colours.",
+     "hint": "क्या करते हो: We …"
+    },
+    {
+     "say": "What do you eat?",
+     "hi": "तुम क्या खाते हो?",
+     "accept": [
+      [
+       "eat",
+       "sweets",
+       "we",
+       "i",
+       "food"
+      ]
+     ],
+     "sample": "We eat sweets.",
+     "hint": "खाना बताओ: We eat …"
+    }
+   ]
+  },
+  {
+   "id": "game",
+   "title": "Playing together",
+   "title_hi": "साथ खेलना",
+   "emoji": "🏏",
+   "turns": [
+    {
+     "say": "Do you want to play with me?",
+     "hi": "क्या तुम मेरे साथ खेलोगे?",
+     "accept": [
+      [
+       "yes",
+       "no",
+       "want",
+       "sure",
+       "ok",
+       "okay",
+       "play"
+      ]
+     ],
+     "sample": "Yes, I want to play.",
+     "hint": "हाँ बोलो: Yes, I want to …"
+    },
+    {
+     "say": "Which game shall we play?",
+     "hi": "हम कौन सा खेल खेलें?",
+     "accept": [
+      [
+       "play",
+       "cricket",
+       "football",
+       "kabaddi",
+       "badminton",
+       "hide",
+       "chess",
+       "ludo",
+       "game"
+      ]
+     ],
+     "sample": "Let us play cricket.",
+     "hint": "खेल बताओ: Let us play …"
+    },
+    {
+     "say": "Great! Where can we play?",
+     "hi": "बढ़िया! हम कहाँ खेल सकते हैं?",
+     "accept": [
+      [
+       "in",
+       "at",
+       "ground",
+       "park",
+       "field",
+       "school",
+       "home",
+       "house",
+       "garden"
+      ]
+     ],
+     "sample": "We can play in the park.",
+     "hint": "जगह बताओ: We can play in …"
+    }
+   ]
+  },
+  {
+   "id": "food",
+   "title": "At a food stall",
+   "title_hi": "खाने की दुकान पर",
+   "emoji": "🍽️",
+   "turns": [
+    {
+     "say": "Welcome! What would you like to eat?",
+     "hi": "आओ! क्या खाओगे?",
+     "accept": [
+      [
+       "like",
+       "want",
+       "please",
+       "have",
+       "eat"
+      ]
+     ],
+     "sample": "I would like a samosa, please.",
+     "hint": "खाना माँगो: I would like …, please."
+    },
+    {
+     "say": "Do you want something to drink?",
+     "hi": "कुछ पीना है?",
+     "accept": [
+      [
+       "yes",
+       "no",
+       "water",
+       "juice",
+       "tea",
+       "milk",
+       "lassi",
+       "drink"
+      ]
+     ],
+     "sample": "Yes, a glass of water, please.",
+     "hint": "पीने का बताओ: Yes, a glass of …"
+    },
+    {
+     "say": "How is the food?",
+     "hi": "खाना कैसा है?",
+     "accept": [
+      [
+       "good",
+       "tasty",
+       "nice",
+       "delicious",
+       "hot",
+       "spicy",
+       "like",
+       "it"
+      ]
+     ],
+     "sample": "It is very tasty.",
+     "hint": "स्वाद बताओ: It is very …"
+    }
+   ]
   }
  ]
 }

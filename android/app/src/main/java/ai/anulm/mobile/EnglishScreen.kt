@@ -103,7 +103,10 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
                     for (sc in row) TapCard({ open { vm.startTalk(sc.id) } }, Modifier.weight(1f), color = soft(0xFF00A884),
                         shape = Corner.L, label = tr(lang, sc.title, sc.titleHi)) {
                         Column(Modifier.fillMaxWidth().heightIn(min = 96.dp).padding(14.dp)) {
-                            Text(sc.emoji, fontSize = Glyph.XL)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(sc.emoji, Modifier.weight(1f), fontSize = Glyph.XL)
+                                vm.talkStars(sc.id).takeIf { it > 0 }?.let { n -> Text("⭐".repeat(n), fontSize = Glyph.S) }
+                            }
                             Spacer(Modifier.height(6.dp))
                             // the UI's language on top; the other one below as the helper line
                             val (top, under) = if (lang == "hi") sc.titleHi to sc.title else sc.title to sc.titleHi
