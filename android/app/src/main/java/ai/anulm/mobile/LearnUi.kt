@@ -256,8 +256,8 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String, onScene: (() -
     var text by rememberSaveable(l.i) { mutableStateOf("") }
     // a hint empties the box once; turning the phone runs this again, and must not wipe what was typed after it
     var cleared by rememberSaveable(l.i) { mutableStateOf("") }
-    LaunchedEffect(f?.kind, f?.given) {
-        val k = "${f?.kind}|${f?.given}"
+    LaunchedEffect(f?.kind, f?.given, f?.text) {
+        val k = "${f?.kind}|${f?.given}|${f?.text}"   // the text too: the same wrong answer again brings the next hint
         if ((f?.kind == Lesson.Kind.RETRY || f?.kind == Lesson.Kind.PICK) && k != cleared) { text = ""; cleared = k }
     }
     val ctx = LocalContext.current
@@ -333,6 +333,7 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String, onScene: (() -
         Surface(color = c.surfaceContainerLow) {
             Column(Modifier.fillMaxWidth().padding(12.dp)) {
                 vm.voiceNote?.let { NoteBar(it, onClose = { vm.voiceNote = null }) }
+                vm.earDownload?.let { EarDownload(it, lang) }
                 if (l.waiting) {
                     if (s.type == "mcq") Text((if (vm.assistant?.engine?.multimodal == true) LS.orSay else LS.orType).of(lang), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp, bottom = 6.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {

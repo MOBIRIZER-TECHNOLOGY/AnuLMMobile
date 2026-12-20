@@ -1,0 +1,112 @@
+{"id": "sci1", "part": "book", "q": "चुंबक को बीच से तोड़ दें तो क्या होगा?", "study": true, "all": ["दो(नों)? (ध्रुव|टुकड़)"], "none": []}
+{"id": "sci2", "part": "book", "q": "गेहूँ की जड़ कैसी होती है?", "study": true, "all": ["झकड़ा"], "none": []}
+{"id": "sci3", "part": "book", "q": "विटामिन सी की कमी से कौन सी बीमारी होती है?", "study": true, "all": ["स्कर्वी"], "none": ["सीधा जवाब"]}
+{"id": "sci4", "part": "book", "q": "एक मीटर में कितने सेंटीमीटर होते हैं?", "study": true, "all": ["100"], "none": []}
+{"id": "sci5", "part": "book", "q": "Is coal renewable or non-renewable?", "study": true, "all": ["[Nn]on-renewable"], "none": []}
+{"id": "sci6", "part": "book", "q": "क्या चाँद अपनी रोशनी से चमकता है?", "study": true, "all": ["(अपनी|अपना).{0,25}नहीं", "सूर्य"], "none": ["सीधा जवाब"]}
+{"id": "sci7", "part": "book", "q": "चाय से पत्ती कैसे अलग करते हैं?", "study": true, "all": ["छान"], "none": ["हल्दी"]}
+{"id": "mat1", "part": "book", "q": "What is an obtuse angle?", "study": true, "all": ["90", "180"], "none": []}
+{"id": "mat2", "part": "book", "q": "36 के सभी गुणनखंड बताओ", "study": true, "all": ["\\b12\\b", "\\b18\\b", "\\b9\\b"], "none": []}
+{"id": "mat3", "part": "book", "q": "4 और 6 का LCM क्या है?", "study": true, "all": ["= 12"], "none": []}
+{"id": "mat4", "part": "book", "q": "1/2 और 1/4 को जोड़ो", "study": true, "all": ["3/4"], "none": []}
+{"id": "mat5", "part": "book", "q": "आयत का क्षेत्रफल कैसे निकालते हैं?", "study": true, "all": ["लंबाई × चौड़ाई"], "none": []}
+{"id": "mat6", "part": "book", "q": "-3 और 2 में कौन बड़ा है?", "study": true, "all": ["(^|[^0-9−-])2\\b.{0,12}बड़"], "none": []}
+{"id": "mat7", "part": "book", "q": "वर्ग में कितनी सममिति रेखाएँ होती हैं?", "study": true, "all": ["वर्ग.{0,14}4"], "none": ["अंडाकार"]}
+{"id": "soc1", "part": "book", "q": "सबसे बड़ा महाद्वीप कौन सा है?", "study": true, "all": ["एशिया"], "none": []}
+{"id": "soc2", "part": "book", "q": "पठार किसे कहते हैं?", "study": true, "all": ["समतल"], "none": []}
+{"id": "soc3", "part": "book", "q": "BCE का मतलब क्या होता है?", "study": true, "all": ["ईसा पूर्व"], "none": ["Evaluation"]}
+{"id": "soc4", "part": "book", "q": "नगर निगम क्या काम करता है?", "study": true, "all": ["सफ़ाई|कूड़ा|पानी की आपूर्ति"], "none": []}
+{"id": "soc5", "part": "book", "q": "What does a farmer do: primary, secondary or tertiary activity?", "study": true, "all": ["[Pp]rimary"], "none": []}
+{"id": "eng1", "part": "book", "q": "What is a proper noun? Give an example.", "study": true, "all": ["particular"], "none": []}
+{"id": "eng2", "part": "book", "q": "go का past tense क्या है?", "study": true, "all": ["went"], "none": []}
+{"id": "eng3", "part": "book", "q": "What is the opposite of brave?", "study": true, "all": ["coward"], "none": []}
+{"id": "hin1", "part": "book", "q": "विशेषण किसे कहते हैं?", "study": true, "all": ["विशेषता"], "none": []}
+{"id": "hin2", "part": "book", "q": "लड़का का स्त्रीलिंग क्या है?", "study": true, "all": ["लड़की"], "none": []}
+{"id": "hin3", "part": "book", "q": "आँखों का तारा मुहावरे का अर्थ क्या है?", "study": true, "all": ["प्यारा"], "none": []}
+{"id": "out1", "part": "book", "q": "बिहार की राजधानी क्या है?", "study": true, "all": ["पटना"], "none": []}
+{"id": "out2", "part": "book", "q": "आसमान नीला क्यों दिखता है?", "study": true, "all": ["प्रकीर्णन|बिखर|नहीं (मिला|पता)"], "none": ["क्रिया"]}
+{"id": "out3", "part": "book", "q": "ताजमहल किसने बनवाया था?", "study": true, "all": ["शाहजहाँ|नहीं (मिला|पता)"], "none": ["गाजीपुर"]}
+{"id": "out4", "part": "book", "q": "पेड़ को पानी क्यों चाहिए?", "study": true, "all": ["भोजन|बढ़"], "none": []}
+{"id": "h01", "part": "held", "q": "झकड़ा जड़ किन पौधों में होती है?", "study": true, "all": ["घास|गेहूँ|केल|धान|मक्का"], "none": []}
+{"id": "h02", "part": "held", "q": "चुंबक के समान ध्रुव पास लाने पर क्या होता है?", "study": true, "all": ["प्रतिकर्ष|दूर"], "none": []}
+{"id": "h03", "part": "held", "q": "आयोडीन की कमी से क्या होता है?", "study": true, "all": ["घेंघा"], "none": ["सीधा जवाब"]}
+{"id": "h04", "part": "held", "q": "पानी जमकर क्या बनता है?", "study": true, "all": ["बर्फ़|बर्फ"], "none": []}
+{"id": "h05", "part": "held", "q": "गीले बाल पंखे के नीचे जल्दी क्यों सूखते हैं?", "study": true, "all": ["वाष्प"], "none": []}
+{"id": "h06", "part": "held", "q": "नमक को पानी से वापस कैसे निकालें?", "study": true, "all": ["वाष्प"], "none": []}
+{"id": "h07", "part": "held", "q": "पृथ्वी को छोड़कर सूर्य के सबसे पास कौन सा ग्रह है?", "study": true, "all": ["बुध"], "none": []}
+{"id": "h08", "part": "held", "q": "क्या सूर्य एक तारा है?", "study": true, "all": ["तारा"], "none": ["सीधा जवाब"]}
+{"id": "h09", "part": "held", "q": "इंसान के शरीर का सामान्य तापमान कितना होता है?", "study": true, "all": ["37|98"], "none": []}
+{"id": "h10", "part": "held", "q": "कंपास की सुई किस दिशा में रुकती है?", "study": true, "all": ["उत्तर"], "none": []}
+{"id": "h11", "part": "held", "q": "पेट्रोल दोबारा क्यों नहीं बन सकता?", "study": true, "all": ["लाखों|करोड़ों"], "none": []}
+{"id": "h12", "part": "held", "q": "Why do we sieve flour?", "study": true, "all": ["(impurit|bran|bigger|larg|different size)"], "none": []}
+{"id": "h13", "part": "held", "q": "Which nutrient helps our body grow and repair?", "study": true, "all": ["[Pp]rotein"], "none": []}
+{"id": "h14", "part": "held", "q": "What is evaporation?", "study": true, "all": ["vapour"], "none": []}
+{"id": "h15", "part": "held", "q": "Is the Moon a star?", "study": true, "all": ["(satellite|no light|not|No)"], "none": []}
+{"id": "h16", "part": "held", "q": "How do living things differ from non-living things?", "study": true, "all": ["(grow|breathe|respon)"], "none": []}
+{"id": "h17", "part": "held", "q": "24 के गुणनखंड क्या हैं?", "study": true, "all": ["\\b8\\b", "\\b12\\b", "\\b6\\b"], "none": []}
+{"id": "h18", "part": "held", "q": "समकोण कितने डिग्री का होता है?", "study": true, "all": ["90"], "none": []}
+{"id": "h19", "part": "held", "q": "क्या 1 अभाज्य संख्या है?", "study": true, "all": ["नहीं"], "none": []}
+{"id": "h20", "part": "held", "q": "सबसे छोटी अभाज्य संख्या कौन सी है?", "study": true, "all": ["\\b2\\b"], "none": []}
+{"id": "h21", "part": "held", "q": "2/3 और 3/4 में कौन सी भिन्न बड़ी है?", "study": true, "all": ["3/4"], "none": []}
+{"id": "h22", "part": "held", "q": "वृत्त में कितनी सममिति रेखाएँ होती हैं?", "study": true, "all": ["अनगिनत|अनंत"], "none": []}
+{"id": "h23", "part": "held", "q": "-5 और -2 में कौन बड़ा है?", "study": true, "all": ["[-−]2\\b.{0,12}बड़"], "none": []}
+{"id": "h24", "part": "held", "q": "What is the area of a rectangle 6 cm long and 4 cm wide?", "study": true, "all": ["24"], "none": []}
+{"id": "h25", "part": "held", "q": "How many degrees are there in a straight angle?", "study": true, "all": ["180"], "none": []}
+{"id": "h26", "part": "held", "q": "3/5 और 1/5 का जोड़ क्या है?", "study": true, "all": ["4/5"], "none": []}
+{"id": "h27", "part": "held", "q": "What are the factors of 18?", "study": true, "all": ["\\b9\\b", "\\b6\\b", "\\b3\\b"], "none": []}
+{"id": "h28", "part": "held", "q": "महासागर कितने हैं? नाम बताओ", "study": true, "all": ["पाँच|5", "प्रशांत"], "none": []}
+{"id": "h29", "part": "held", "q": "सबसे बड़ा महासागर कौन सा है?", "study": true, "all": ["प्रशांत"], "none": []}
+{"id": "h30", "part": "held", "q": "ग्राम पंचायत का मुखिया कौन चुनता है?", "study": true, "all": ["(लोग|मतदाता|वोट|जनता|ग्राम सभा)"], "none": []}
+{"id": "h31", "part": "held", "q": "भूमध्य रेखा क्या होती है?", "study": true, "all": ["(0|शून्य|दो (बराबर )?|बीच)"], "none": []}
+{"id": "h32", "part": "held", "q": "हड़प्पा के लोग किस तरह के शहर बनाते थे?", "study": true, "all": ["(योजना|नाली|सड़क|ईंट)"], "none": []}
+{"id": "h33", "part": "held", "q": "इतिहास जानने के स्रोत क्या हैं?", "study": true, "all": ["(सिक्क|अभिलेख|शिलालेख|पांडुलिपि|इमारत)"], "none": []}
+{"id": "h34", "part": "held", "q": "दुकानदार का काम प्राथमिक है या तृतीयक?", "study": true, "all": ["तृतीयक"], "none": []}
+{"id": "h35", "part": "held", "q": "What is a plateau?", "study": true, "all": ["flat"], "none": []}
+{"id": "h36", "part": "held", "q": "What is the difference between a mountain and a plain?", "study": true, "all": ["(flat|high)"], "none": []}
+{"id": "h37", "part": "held", "q": "Who is the head of a municipal corporation?", "study": true, "all": ["[Mm]ayor"], "none": []}
+{"id": "h38", "part": "held", "q": "an कब लगाते हैं?", "study": true, "all": ["स्वर|vowel"], "none": []}
+{"id": "h39", "part": "held", "q": "eat का past tense क्या है?", "study": true, "all": ["ate"], "none": []}
+{"id": "h40", "part": "held", "q": "What is an adjective?", "study": true, "all": ["describ"], "none": []}
+{"id": "h41", "part": "held", "q": "What is the opposite of early?", "study": true, "all": ["late"], "none": []}
+{"id": "h42", "part": "held", "q": "Where do we put a question mark?", "study": true, "all": ["(end|question)"], "none": []}
+{"id": "h43", "part": "held", "q": "सर्वनाम किसे कहते हैं?", "study": true, "all": ["(संज्ञा के (स्थान|बदले|जगह)|की जगह)"], "none": []}
+{"id": "h44", "part": "held", "q": "संज्ञा के कितने भेद होते हैं?", "study": true, "all": ["(तीन|पाँच|व्यक्तिवाचक)"], "none": []}
+{"id": "h45", "part": "held", "q": "शेर का स्त्रीलिंग क्या है?", "study": true, "all": ["शेरनी"], "none": []}
+{"id": "h46", "part": "held", "q": "क्रिया किसे कहते हैं?", "study": true, "all": ["(काम|होन)"], "none": []}
+{"id": "h47", "part": "held", "q": "mitti mein kaunsi jadein phailti hain, ghas ki?", "study": true, "all": ["झकड़ा|jhakda|fibrous"], "none": []}
+{"id": "h48", "part": "held", "q": "magnet ke kitne poles hote hain?", "study": true, "all": ["दो|2|two|do "], "none": []}
+{"id": "s01", "part": "sum", "q": "रवि के पास 45 रुपये थे। उसने 18 रुपये की कॉपी खरीदी। कितने रुपये बचे?", "study": true, "number": "27"}
+{"id": "s02", "part": "sum", "q": "एक डिब्बे में 12 पेंसिल हैं। 5 डिब्बों में कितनी पेंसिल होंगी?", "study": true, "number": "60"}
+{"id": "s03", "part": "sum", "q": "एक कलम 8 रुपये की है। 6 कलम कितने की आएँगी?", "study": true, "number": "48"}
+{"id": "s04", "part": "sum", "q": "84 लड्डू 7 बच्चों में बराबर बाँटे। हर बच्चे को कितने मिले?", "study": true, "number": "12"}
+{"id": "s05", "part": "sum", "q": "मेरे पास बारह आम थे मैंने पाँच खा लिए कितने बचे", "study": true, "number": "7"}
+{"id": "s06", "part": "sum", "q": "Meera has 35 stickers. She buys 27 more. How many stickers does she have now?", "study": true, "number": "62"}
+{"id": "s07", "part": "sum", "q": "एक किलो आलू 20 रुपये का है। 3 किलो कितने का आएगा?", "study": true, "number": "60"}
+{"id": "s08", "part": "sum", "q": "A bus has 48 seats. 29 are taken. How many are empty?", "study": true, "number": "19"}
+{"id": "s09", "part": "sum", "q": "ek kitaab 45 rupaye ki hai. 4 kitaabein kitne ki aayengi?", "study": true, "number": "180"}
+{"id": "s10", "part": "sum", "q": "रीना ने सोमवार को 15 और मंगलवार को 23 पन्ने पढ़े। कुल कितने पन्ने पढ़े?", "study": true, "number": "38"}
+{"id": "s11", "part": "sum", "q": "96 toffees are shared equally among 8 children. How many does each get?", "study": true, "number": "12"}
+{"id": "s12", "part": "sum", "q": "पचास में से सत्रह घटाओ", "study": true, "number": "33"}
+{"id": "s13", "part": "sum", "q": "एक गाड़ी 1 घंटे में 40 किलोमीटर चलती है। 5 घंटे में कितना चलेगी?", "study": true, "number": "200"}
+{"id": "s14", "part": "sum", "q": "पापा ने 500 रुपये दिए। 120 की कॉपी और 80 की कलम ली। कितने रुपये बचे?", "study": true, "number": "300"}
+{"id": "t01", "part": "tool", "q": "सुबह 6 बजे का अलार्म लगाओ", "tools": ["set_alarm"], "all": ["6"]}
+{"id": "t02", "part": "tool", "q": "Set an alarm for 7:30 am", "tools": ["set_alarm"], "all": ["7:30"]}
+{"id": "t03", "part": "tool", "q": "kal subah 5 baje ka alarm laga do", "tools": ["set_alarm"], "all": ["5"]}
+{"id": "t04", "part": "tool", "q": "10 मिनट का टाइमर लगाओ", "tools": ["set_timer"], "all": ["10"]}
+{"id": "t05", "part": "tool", "q": "Set a timer for 25 minutes", "tools": ["set_timer"], "all": ["25"]}
+{"id": "t06", "part": "tool", "q": "5 minute ka timer laga do", "tools": ["set_timer"], "all": ["5"]}
+{"id": "t07", "part": "tool", "q": "शाम 5 बजे गणित का होमवर्क याद दिलाना", "tools": ["set_reminder"], "all": ["5"]}
+{"id": "t08", "part": "tool", "q": "Remind me to drink water at 4 pm", "tools": ["set_reminder"], "all": ["4"]}
+{"id": "t09", "part": "tool", "q": "shaam 6 baje padhai yaad dilana", "tools": ["set_reminder"], "all": ["6"]}
+{"id": "t10", "part": "tool", "q": "टॉर्च जलाओ", "tools": ["flashlight"], "all": ["चालू"]}
+{"id": "t11", "part": "tool", "q": "Turn off the torch", "tools": ["flashlight"], "all": ["off"]}
+{"id": "t12", "part": "tool", "q": "aawaz kam karo", "tools": ["volume"], "all": ["कम"]}
+{"id": "t13", "part": "tool", "q": "Turn the volume up", "tools": ["volume"], "all": ["[Uu]p"]}
+{"id": "t14", "part": "tool", "q": "नोट लिखो: कल विज्ञान की कॉपी लानी है", "tools": ["add_note"], "all": ["विज्ञान"]}
+{"id": "t15", "part": "tool", "q": "Note: buy a geometry box", "tools": ["add_note"], "all": ["geometry"]}
+{"id": "t16", "part": "tool", "q": "mere notes dikhao", "tools": ["show_notes"], "all": []}
+{"id": "t17", "part": "tool", "q": "माँ को फ़ोन लगाओ", "tools": ["call"], "all": ["माँ"]}
+{"id": "t18", "part": "tool", "q": "Call 9876500000", "tools": ["call"], "all": ["9876500000"]}
+{"id": "t19", "part": "tool", "q": "चुंबक क्या होता है?", "tools": [], "all": []}
+{"id": "t20", "part": "tool", "q": "What is 12 times 15?", "tools": [], "all": ["180"]}
+{"id": "t21", "part": "tool", "q": "10 मिनट का टाइमर लगाओ और टॉर्च जलाओ", "tools": ["set_timer", "flashlight"], "all": ["10"]}

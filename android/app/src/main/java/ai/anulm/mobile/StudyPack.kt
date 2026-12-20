@@ -48,6 +48,8 @@ class StudyPack private constructor(
     class Qa(val id: String, val chapterNo: Int, val lang: String, val kind: String, val question: String, val answer: String,
              /** The question's EmbeddingGemma vector (qa_vectors.f16, normalised), null when the pack has none. */
              val vec: FloatArray? = null)
+    /** The bank and the book's passages as rows of one kind, for AnswerBank.lookup. */
+    val rows: List<Qa> by lazy { bank + chunks.map { Qa(it.id, it.chapterNo, it.lang, "concept", "${it.chapter} ${it.topic}", it.text) } }
     /** The manifest's "qa_embedding": how the bank questions' vectors were made; null without them. */
     class BankEmbedding(val dims: Int, val modelSha256: String, val minCosine: Double)
     fun extra(name: String): ByteArray? = extras[name]

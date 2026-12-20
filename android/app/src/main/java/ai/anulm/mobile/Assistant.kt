@@ -347,7 +347,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         val lang = kb.langOf(q).let { if (it == "hi") "hi" else "en" }
         val named = packs.firstNotNullOfOrNull { p -> p.chapter(q).firstOrNull()?.let { p to it } }
         val hit = named?.let { (p, c) -> AnswerBank.forChapter(q, lang, p.bank, c.chapterNo, c.chapter)?.let { p to it } }
-            ?: packs.mapNotNull { p -> AnswerBank.best(q, lang, p.bank)?.let { p to it } }.maxByOrNull { it.second.score }
+            ?: AnswerBank.choose(q, lang, packs)
             ?: queryVec(q)?.let { qv ->
                 packs.mapNotNull { p ->
                     p.bankEmbedding?.takeIf { it.modelSha256.equals(Embedder.MODEL_SHA256, ignoreCase = true) }
@@ -359,7 +359,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         val chapter = p.chunks.firstOrNull { it.chapterNo == m.qa.chapterNo && it.lang == lang }?.chapter
         val title = p.titleIn(lang) + (chapter?.takeIf { m.qa.chapterNo > 0 }?.let { " · $it" } ?: "")
         val asked = (if (lang == "hi") "इस सवाल का जवाब: " else "Answer to: ") + m.qa.question
-        val text = if (m.chapterLevel) "${m.qa.question}\n${m.qa.answer}" else m.qa.answer
+        val text = if (m.chapterLevel) "${m.qa.question}\n${m.qa.answer}" else AnswerBank.told(q, m)
         return Answer(Kind.READ, lang, text, source = Knowledge.Passage(m.qa.id, lang, false, title, asked,
             emptySet(), emptySet(), emptySet()), grounded = true, modelText = m.qa.answer)
     }

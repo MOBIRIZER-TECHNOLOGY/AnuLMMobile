@@ -941,6 +941,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
      *  FLEURS Hindi, docs/HINDI_EAR_EVAL.md). */
     private var hindiEar: AsrEngine? = null
     private var hindiEarLoading = false
+    /** The Hindi ear's download (137 MB, once) in percent, null when none runs: shown over the answer bar. */
+    var earDownload by mutableStateOf<Int?>(null); private set
     /** Which Hindi ear is loaded, for the logs. */
     private var hindiEarName = "indic-lekhan"
 
@@ -970,7 +972,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 if (cd == null && lekhan == null) {
                     val m = ai.anulm.sdk.ModelManifest.parse(ctx.assets.open("asr_conformer_manifest.json").bufferedReader().readText())
                     val d = java.io.File(ctx.filesDir, IndicConformerFiles.DIR).apply { mkdirs() }
-                    ModelStore.downloader().download(m, d)
+                    ModelStore.downloader().download(m, d, progress = { done, total ->
+                        val pct = if (total > 0) (done * 100 / total).toInt() else 0
+                        if (pct != earDownload) viewModelScope.launch(Dispatchers.Main) { if (hindiEarLoading) earDownload = pct } })
                     cd = d
                 }
                 val t0 = System.currentTimeMillis()
@@ -979,7 +983,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 android.util.Log.i("AnuLM", "hindi ear $hindiEarName ready in ${System.currentTimeMillis() - t0} ms from ${cd ?: lekhan}")
             } catch (e: Throwable) {
                 android.util.Log.w("AnuLM", "hindi ear not ready: ${e.message}")
-            } finally { hindiEarLoading = false }
+            } finally { hindiEarLoading = false; viewModelScope.launch(Dispatchers.Main) { earDownload = null } }
         }
     }
 

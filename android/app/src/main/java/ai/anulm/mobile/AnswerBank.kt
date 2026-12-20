@@ -38,7 +38,7 @@ object AnswerBank {
         "when if then into can could should would will there their them its has have had did done get gets " +
         "उदाहरण दो दीजिए दीजिये दें दे बताओ बताइए बताइये समझाओ समझाइए समझाइये बारे आसान सरल शब्दों भाषा अध्याय पाठ कोई कुछ " +
         "मतलब अर्थ किसे किस कहते कहा होगा होगी होंगे होता होती होते हो जाता जाती जाते जाए रहा रही रहे तो ने भी ही या अगर जब " +
-        "तब हम तुम आप मैं मुझे हमें हमारे अपने सकते सकता सकती चाहिए udaharan samjhao batao matlab")
+        "तब हम तुम आप मैं मुझे हमें हमारे अपने सकते सकता सकती चाहिए तरह udaharan samjhao batao matlab")
         .split(' ').flatMap { PageText.words(it) }.toSet()
 
     private fun stem(w: String): String {
@@ -51,8 +51,12 @@ object AnswerBank {
         }
     }
 
+    /** "विटामिन सी" and "vitamin C": one letter is too short for a search word, and here it is the whole question. */
+    private val VITAMIN = Regex("""(?i)(?:विटामिन|\bvitamins?)\s+([abcdek]|ए|बी|सी|डी|ई|के)(?![\p{L}\p{M}])""")
+    private val LETTER = mapOf("ए" to "a", "बी" to "b", "सी" to "c", "डी" to "d", "ई" to "e", "के" to "k")
+
     /** What a question is about: its search words (StudyPack.tokens) without asking words, plurals folded. */
-    fun terms(t: String): Set<String> = StudyPack.tokens(t).map(::stem).filter { it !in ASKING && !it.all(Char::isDigit) }.toSet()
+    fun terms(t: String): Set<String> = StudyPack.tokens(VITAMIN.replace(t) { "${it.value} vit${LETTER[it.groupValues[1].lowercase()] ?: it.groupValues[1].lowercase()}" }).map(::stem).filter { it !in ASKING && !it.all(Char::isDigit) }.toSet()
 
     private val NUM = Regex("""\d+(?:[.,/]\d+)*""")
     fun numbers(t: String): Set<String> = NUM.findAll(t).map { it.value.replace(",", "") }.toSet()
@@ -63,7 +67,7 @@ object AnswerBank {
      *  "magnet" / "magnetic"; Hindi is compared without vowel signs, so its stems are short). */
     private fun found(t: String, doc: Set<String>): Boolean = t in doc || doc.any { d ->
         val (a, b) = if (t.length <= d.length) t to d else d to t
-        b.startsWith(a) && (a.length >= 4 || (a.length >= 2 && a.first() in 'ऀ'..'ॿ' && b.length - a.length <= 2))
+        b.startsWith(a) && (a.length >= 4 || (a.length >= 2 && a.first() in 'ऀ'..'ॿ' && b.length - a.length <= a.length - 1))
     }
 
     /** Question words and everyday verbs, which a passage that answers the question need not have. */
@@ -94,7 +98,8 @@ object AnswerBank {
         if (mine.isEmpty()) return null
         val qt = terms(q)
         if (qt.isEmpty()) return null
-        val docs = mine.map { terms(it.question) }
+        val quoted = q.any { it in "'‘\"“" }   // the child quotes a sentence too: then it is what they ask about
+        val docs = mine.map { terms(if (quoted) it.question else bare(it.question)) }
         val df = HashMap<String, Int>()
         for (d in docs) for (t in d) df[t] = (df[t] ?: 0) + 1
         fun idf(t: String) = ln(1.0 + mine.size / (1.0 + (df[t] ?: 0)))
@@ -122,6 +127,88 @@ object AnswerBank {
         }
         return best
     }
+
+    /** A word and the book's word for it, where a child's and the book's differ. */
+    private val SAME = listOf("बीमारी रोग", "रोशनी प्रकाश", "चाँद चंद्रमा", "सूरज सूर्य", "धरती पृथ्वी", "पेड़ पौधा", "हवा वायु", "ज़मीन भूमि",
+        "मतलब अर्थ", "फ़ायदा लाभ", "नुकसान हानि", "illness disease", "sickness disease")
+        .flatMap { l -> l.split(' ').map { PageText.words(it).first() }.let { (a, b) -> listOf(a to b, b to a) } }.toMap()
+
+    private fun said(t: String, doc: Set<String>) = found(t, doc) || SAME[t]?.let { found(it, doc) } == true
+
+    /** Every word [q] is about stands in [text]. */
+    fun coversAll(q: String, text: String): Boolean = terms(text).let { doc -> about(q, if (q.any { it in 'ऀ'..'ॿ' }) "hi" else "en").all { said(it, doc) } }
+
+    /** The words of weight in [q]. An English word in a Hindi question is always one ("go का past tense क्या है?"). */
+    private fun about(q: String, lang: String) = terms(q).filter { it !in LIGHT || (lang == "hi" && it.first() in 'a'..'z') }
+    private val WHY = Regex("""(?i)क्यों|क्यूँ|\bwhy\b""")
+    private val BECAUSE = Regex("""(?i)क्योंकि|इसलिए|ताकि|कारण|\bbecause\b|\bso that\b|\breason""")
+
+    /** Rows that set a puzzle or a wrong belief right say less about the thing itself. */
+    private val SIDEWAYS = setOf("misconception", "hots", "real_life")
+
+    /** The pack and the row that answer [q]: its twin ([best]) when that has every word of the question, else the row or
+     *  passage that does ([lookup]), else the near twin. "वर्ग में कितनी सममिति रेखाएँ" is close to a question on digits, and
+     *  answered in one on many shapes. */
+    fun choose(q: String, lang: String, packs: List<StudyPack>): Pair<StudyPack, Match>? {
+        val twin = packs.mapNotNull { p -> best(q, lang, p.bank)?.let { p to it } }.maxByOrNull { it.second.score }
+        if (twin != null && coversAll(q, twin.second.qa.question + " " + twin.second.qa.answer)) return twin
+        val m = lookup(q, lang, packs.flatMap { it.rows }) ?: return twin
+        return packs.first { p -> p.rows.any { it === m.qa } } to m
+    }
+
+    /** The row that speaks of what [q] asks about, whatever its own question is: "गेहूँ की जड़ कैसी होती है?" is answered
+     *  in an answer on roots of two kinds. For a question [best] found no twin of. Every word of weight and every number
+     *  must be in the row (its question or its answer), a word in the row's question counting double; the rarest words
+     *  decide, and a short row that explains something wins over a long one. Null when no row covers the question. */
+    fun lookup(q: String, lang: String, rows: List<StudyPack.Qa>): Match? {
+        val mine = rows.filter { it.lang == lang }
+        val qt = about(q, lang)
+        if (mine.isEmpty() || qt.isEmpty()) return null
+        val qNums = numbers(q)
+        val why = WHY.containsMatchIn(q)
+        val phrases = phrases(q, qt)
+        val asked = mine.map { terms(bare(it.question)) }
+        val told = mine.map { terms(it.answer) }
+        val weight = qt.associateWith { t -> ln(1.0 + mine.size / (1.0 + mine.indices.count { said(t, asked[it]) || said(t, told[it]) })) }
+        val total = weight.values.sum()
+        var best: Match? = null
+        for (i in mine.indices) {
+            var s = 0.0
+            var all = true
+            // the words must stand together, in the row's question or in one sentence of its answer, not strewn over it
+            val parts = listOf(asked[i]) + SENTENCE.split(mine[i].answer).map(::terms)
+            val phrase = phrases.any { it in mine[i].question || it in mine[i].answer }
+            val together = if (phrase) 1.0 else parts.maxOf { part -> qt.sumOf { if (said(it, part)) weight.getValue(it) else 0.0 } } / total
+            for (t in qt) {
+                val inQ = said(t, asked[i])
+                val inA = said(t, told[i])
+                if (!inQ && !inA) { all = false; break }
+                s += weight.getValue(t) * ((if (inQ) 2.0 else 0.0) + (if (inA) 1.0 else 0.0))
+            }
+            if (!all || together < 0.6 || (qt.size == 1 && !said(qt[0], asked[i]))) continue   // one word: the row must be about it
+            if (!numbers(mine[i].question + " " + mine[i].answer).containsAll(qNums)) continue
+            if (phrase) s *= 1.3
+            s *= together * (if (why && BECAUSE.containsMatchIn(mine[i].answer)) 1.3 else 1.0) / (1.0 + 0.03 * (asked[i].size + 0.5 * told[i].size))
+            if (mine[i].kind in EXPLAINS) s *= 1.2 else if (mine[i].kind in SIDEWAYS) s *= 0.6
+            if (best == null || s > best.score) best = Match(mine[i], s)
+        }
+        return best
+    }
+
+    /** Two or three words of [q] in a row that begin and end with words of weight ("आँखों का तारा"): a name or an idiom. */
+    private fun phrases(q: String, qt: List<String>): List<String> {
+        val ws = WORD.findAll(q).map { it.value }.toList()
+        fun heavy(w: String) = terms(w).any { it in qt }
+        return (2..3).flatMap { n -> ws.windowed(n).filter { heavy(it.first()) && heavy(it.last()) }.map { it.joinToString(" ") } }
+    }
+    private val WORD = Regex("""[\p{L}\p{M}\p{N}]+""")
+
+    /** [lookup]'s answer for the child: the whole of a short one, else its sentences that fit the question best. */
+    fun told(q: String, m: Match): String = m.qa.answer.let { if (it.length <= 320) it else sentences(q, it, k = 3) }
+
+    /** A sentence quoted for grammar ("'आसमान नीला है।' इस वाक्य में…") is an example, not what the question is about. */
+    private val QUOTED = Regex("""['‘"“][^'’"”]*[।.?!]['’"”]""")
+    private fun bare(question: String) = question.replace(QUOTED, " ")
 
     /** The bank row whose question MEANS what [q] asks, for a question [best] did not match by its words
      *  ("Why does a huge iron ship float while an iron nail sinks?" / "A big iron ship floats on the sea, but a

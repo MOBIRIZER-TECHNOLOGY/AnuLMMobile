@@ -3,7 +3,8 @@ package ai.anulm.mobile
 /**
  * Class-book maths asked in one line and worked out in code, because the model only guesses at it (OPPO, 20 Dec:
  * "18 और 24 का HCF" got 18 + 24, a rectangle's perimeter got 8 - 5): HCF and LCM, the perimeter and area of a
- * rectangle or square whose sides are given, and whether a number is prime. Anything less plain (a side to be found,
+ * rectangle or square whose sides are given, whether a number is prime, the factors of a number, and which of two numbers is
+ * bigger (whole, negative, decimal or fraction). Anything less plain (a side to be found,
  * a cost per metre, mixed units) returns null and goes the usual way. Number words count as numbers, and the spellings
  * the Hindi ear writes are known ("आयक", "चौराई", "परमाप").
  */
@@ -25,7 +26,7 @@ object MathFacts {
 
     fun solve(raw: String, hi: Boolean): String? {
         val q = NumWords.toDigits(raw).map { if (it in '०'..'९') '0' + (it - '०') else it }.joinToString("")
-        return common(q) ?: shape(q, hi) ?: prime(q, hi)
+        return common(q) ?: shape(q, hi) ?: prime(q, hi) ?: divisors(q, hi) ?: compare(q, hi)
     }
 
     private fun common(q: String): String? {
@@ -69,6 +70,52 @@ object MathFacts {
         return if (hi) "नहीं, $n अभाज्य संख्या नहीं है। $n = ${f[0]} × ${n / f[0]}, यानी यह ${f[0]} से भी पूरा बँटता है।"
             else "No, $n is not a prime number. $n = ${f[0]} × ${n / f[0]}, so ${f[0]} divides it too."
     }
+
+    private val FACTORS = rx("""गुणनखंड|गुणनखण्ड|\bfactors?\b|\bgunankhand""")
+    private val OTHER = rx("""अभाज्य|\bprime|समापवर्तक|\bcommon\b|उभयनिष्ठ|साझा|\btree\b|वृक्ष|विधि|कितने|\bhow many\b|\bpairs?\b|जोड़""")
+
+    private fun divisors(q: String, hi: Boolean): String? {
+        if (!FACTORS.containsMatchIn(q) || OTHER.containsMatchIn(q)) return null
+        val n = NUM.findAll(q).map { it.value.toLongOrNull() ?: 0L }.toList().singleOrNull() ?: return null
+        if (n !in 2..10_000) return null
+        val pairs = (1..n).takeWhile { it * it <= n }.filter { n % it == 0L }.map { it to n / it }
+        val all = pairs.flatMap { listOf(it.first, it.second) }.distinct().sorted().joinToString(", ")
+        return pairs.joinToString("\n") { "${it.first} × ${it.second} = $n" } + "\n" + if (hi) "$n के गुणनखंड: $all" else "Factors of $n: $all"
+    }
+
+    private val WHICH = rx("""(?:कौन|कौनसी?|\bwhich|\bkaun)(?![\p{L}\p{M}])""")
+    private val BIGGER = rx("""बड़[ाीे]|ज़्यादा|\b(?:bigger|greater|larger|more)\b|\bbad[ai]\b""")
+    private val SMALLER = rx("""छोट[ाीे]|\b(?:smaller|less|lesser)\b|\bchhot[ai]\b""")
+    private val SIGNED = Regex("""(?<![\d\p{L}])[-−–]?\d+(?:\.\d+|\s*/\s*\d+)?""")
+
+    /** "-3 और 2 में कौन बड़ा है?": two bare numbers and nothing else counted or measured. */
+    private fun compare(q: String, hi: Boolean): String? {
+        val big = BIGGER.containsMatchIn(q)
+        if (!WHICH.containsMatchIn(q) || big == SMALLER.containsMatchIn(q) || BARE.containsMatchIn(SIGNED.replace(q, " "))) return null
+        val ns = SIGNED.findAll(q).map { it.value.replace('−', '-').replace('–', '-').replace(" ", "") }.toList()
+        if (ns.size != 2) return null
+        val (a, b) = ns.map(::value)
+        if (a == null || b == null) return null
+        val c = a.first * b.second - b.first * a.second
+        if (c == 0L) return if (hi) "${ns[0]} और ${ns[1]} बराबर हैं।" else "${ns[0]} and ${ns[1]} are equal."
+        val (low, high) = if (c < 0) ns[0] to ns[1] else ns[1] to ns[0]
+        val why = when {
+            ns.any { '/' in it } -> (a.second * b.second).let { d -> "\n${ns[0]} = ${a.first * b.second}/$d, ${ns[1]} = ${b.first * a.second}/$d" }
+            ns.any { it.startsWith("-") } -> if (hi) "\nसंख्या रेखा पर $high, $low के दाईं ओर है।" else "\nOn the number line $high is to the right of $low."
+            else -> ""
+        }
+        return (if (hi) "${if (big) high else low} ${if (big) "बड़ा" else "छोटा"} है।" else "${if (big) high else low} is ${if (big) "bigger" else "smaller"}.") + why + "\n$low < $high"
+    }
+
+    /** Any word that is not part of asking which of two numbers is bigger. */
+    private val BARE = rx("""(?<![\p{L}\p{M}])(?!(?:और|या|में|से|कौन|कौनसा|कौनसी|सा|सी|संख्या|भिन्न|दोनों|बड़ा|बड़ी|बड़े|छोटा|छोटी|ज़्यादा|है|होगा|होगी|बताओ|which|is|the|number|fraction|of|one|bigger|greater|larger|smaller|less|lesser|more|than|or|and|kaun|kaunsa|kaunsi|sa|si|aur|ya|mein|me|bada|badi|chhota|chhoti|hai|batao)(?![\p{L}\p{M}]))[\p{L}\p{M}]+""")
+
+    /** A whole number, a decimal or a fraction as top over bottom. */
+    private fun value(t: String): Pair<Long, Long>? = runCatching {
+        if ('/' in t) t.split('/').let { (x, y) -> x.toLong() to y.toLong() }.takeIf { it.second in 1..100_000 && it.first in -100_000..100_000 }
+        else t.toBigDecimal().let { v -> v.movePointRight(maxOf(0, v.scale())).longValueExact() to java.math.BigDecimal.TEN.pow(maxOf(0, v.scale())).longValueExact() }
+            .takeIf { it.second <= 1_000_000 && it.first in -1_000_000_000..1_000_000_000 }
+    }.getOrNull()
 
     private fun plain(v: java.math.BigDecimal) = v.stripTrailingZeros().toPlainString()
     private tailrec fun gcd(a: Long, b: Long): Long = if (b == 0L) a else gcd(b, a % b)

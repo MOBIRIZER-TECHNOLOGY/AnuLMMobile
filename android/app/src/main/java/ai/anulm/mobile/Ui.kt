@@ -1053,6 +1053,15 @@ private fun Thinking(lang: String) {
     }
 }
 
+/** The Hindi ear is coming in (137 MB, once): how far it is, so the first spoken question does not look stuck. */
+@Composable
+fun EarDownload(pct: Int, lang: String) = Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp)) {
+    val t = if (lang == "hi") "हिंदी सुनना सीख रही हूँ: $pct% (बस एक बार)। तब तक लिखकर पूछो।" else "Learning to hear Hindi: $pct% (only once). Type your question meanwhile."
+    Text(t, style = MaterialTheme.typography.bodyMedium.fit(t), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Spacer(Modifier.height(4.dp))
+    LinearProgressIndicator(progress = { pct / 100f }, Modifier.fillMaxWidth().clip(Corner.Pill))
+}
+
 @Composable
 private fun CardHeader(icon: ImageVector, text: String, tint: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1578,6 +1587,7 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
         val last = vm.messages.lastOrNull()
         if (vm.busy && last?.pending != true && last?.streaming != true)
             LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp).clip(Corner.Pill))
+        vm.earDownload?.let { EarDownload(it, lang) }
         if (!vm.live) vm.voiceNote?.let { NoteBar(it, onClose = { vm.voiceNote = null }, action = fixLabel(vm.noteFix, lang),
             onAction = { val f = vm.noteFix; vm.voiceNote = null; when (f) {
                 "copy" -> { copyNext = true; takePhoto() }

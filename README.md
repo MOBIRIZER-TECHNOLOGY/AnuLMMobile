@@ -7,6 +7,8 @@ the device.
 This repo holds the Android app and the on-device SDK. The model, its training and its data live in the main AnuLM
 repo and on the GPU PC. This README is the developer handover; the documents it links go deeper.
 
+**What to do next: [`docs/TODO.md`](docs/TODO.md)** (open items in order, how to check each, what is already approved).
+
 **Continuing this work? Start with [`docs/HANDOVER.md`](docs/HANDOVER.md)**: the state today, what is open and in which order, known
 bugs. For people who only try the app: [`docs/TESTERS.md`](docs/TESTERS.md). Demo steps: [`docs/DEMO_CHECKLIST.md`](docs/DEMO_CHECKLIST.md).
 Tester APKs: the one for everybody is the newest pre-release on [GitHub Releases](https://github.com/MOBIRIZER-TECHNOLOGY/AnuLMMobile/releases); every build is in `apk/` on the Mac
@@ -77,7 +79,8 @@ Pack ids look like `class6_science` (`Nav.kt`).
 | Build | Command | Notes |
 |---|---|---|
 | Release | `./gradlew :app:assembleRelease` | Signed with `android/keystore.properties`, which is not in git; without it the debug key is used. Starts in about 0.6 s on the test phone |
-| Tester APK | `zsh android/tools/tester_apk.sh "what is new"` (from the repo folder) | Tests, release build, copy in `apk/` with a changelog line. Raise the version first |
+| Answers on a phone | `python3 android/tools/e2e/run.py --apk <debug apk> --out docs/E2E_AUTO.md` | 112 fixed questions (books, sums, phone tools) marked by rule, no model as judge. The phone must be unlocked |
+| Tester APK | `zsh android/tools/tester_apk.sh "what is new"` (from the repo folder) | Tests, the answers on a free phone, release build, copy in `apk/` with a changelog line. Raise the version first |
 | Store bundle | `./gradlew copyModel :app:bundleRelease` (`-PanulmModel=<path to .pte>`) | `app-release.aab` carries the model in the install-time asset pack `model_pack` |
 | Bundle on a phone | `./gradlew copyModel installBundle` | Installs it the way Play would |
 

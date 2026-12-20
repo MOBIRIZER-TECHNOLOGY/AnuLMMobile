@@ -6,6 +6,8 @@ AAR stay out of git (`android/.gitignore`). Estimates are hours.
 
 ## Now (20 Dec 2026)
 
+**The next items, in order, are in [`docs/TODO.md`](TODO.md).** This page is the history and the long plan.
+
 Tester APKs go out about every hour from a tested commit (`android/tools/tester_apk.sh`, list in `apk/CHANGELOG.md`).
 The order of the open work is in docs/HANDOVER.md, "Open work".
 
@@ -15,7 +17,7 @@ The order of the open work is in docs/HANDOVER.md, "Open work".
 - [x] The same APK as a GitHub pre-release (`v0.6.1-tester`)
 - [x] "Ready to teach children?": **no, not for a child alone** (`docs/READY_CHECK_2026-12-20.md`)
 - [ ] Safety: strangers online, meetings, secrets, deep sadness (waits for Pawan's yes)
-- [ ] Chat: wrong passages shown as the book's answer, invented facts (the list is in the check; partly the PC's side)
+- [ ] Chat: the books' answers are now searched too, not only their questions (`AnswerBank.choose`); invented facts are open
 - [ ] A try with real children and a teacher's reading of the content (needs people)
 - [ ] The check on a real tablet
 
