@@ -34,7 +34,7 @@ object OnboardHear {
     }
 
     private val ORDINAL = mapOf(
-        "पहली" to 1, "पहला" to 1, "दूसरी" to 2, "दूसरा" to 2, "तीसरी" to 3, "तीसरा" to 3, "चौथी" to 4, "चौथा" to 4,
+        "पहली" to 1, "पहले" to 1, "पहला" to 1, "दूसरी" to 2, "दूसरा" to 2, "तीसरी" to 3, "तीसरा" to 3, "चौथी" to 4, "चौथा" to 4,
         "पांचवीं" to 5, "पांचवी" to 5, "पाँचवीं" to 5, "छठी" to 6, "छठवीं" to 6, "छठवी" to 6, "छठा" to 6, "सातवीं" to 7, "सातवी" to 7,
         "आठवीं" to 8, "आठवी" to 8, "नौवीं" to 9, "नवीं" to 9, "नौवी" to 9, "दसवीं" to 10, "दसवी" to 10, "ग्यारहवीं" to 11,
         "बारहवीं" to 12, "एक" to 1, "दो" to 2, "तीन" to 3, "चार" to 4, "पांच" to 5, "पाँच" to 5, "छह" to 6, "छः" to 6, "छे" to 6,
@@ -45,14 +45,18 @@ object OnboardHear {
         "फर्स्ट" to 1, "वन" to 1, "सेकंड" to 2, "टू" to 2, "थर्ड" to 3, "थ्री" to 3, "फोर्थ" to 4, "फोर" to 4, "फिफ्थ" to 5, "फाइव" to 5,
         "सिक्स्थ" to 6, "सिक्स" to 6, "सेवंथ" to 7, "सेवेंथ" to 7, "सेवन" to 7, "एटथ" to 8, "एट्थ" to 8, "एट" to 8, "नाइंथ" to 9,
         "नाइन" to 9, "टेंथ" to 10, "टेन" to 10, "इलेवंथ" to 11, "इलेवन" to 11, "ट्वेल्थ" to 12, "ट्वेल्व" to 12,
-    ).mapKeys { Answers.soft(it.key) }
+    ).mapKeys { LevelCheck.bare(it.key) }
+    /** "चौथी", "सातवीं": long enough to be known with one letter heard wrong ("चाथी", "साथवी"; 20 Dec 2026). */
+    private val LONG = ORDINAL.filterKeys { it.length >= 4 && it.last() == 'ि' }
 
     /** The class, 1 to 12. */
     fun classNo(t: String): Int? {
         val w = words(t)
         w.firstNotNullOfOrNull { x -> x.filter { it.isDigit() }.takeIf { it.isNotEmpty() && it.length <= 2 }?.toInt() }
             ?.let { return it.takeIf { n -> n in 1..12 } }
-        return w.firstNotNullOfOrNull { ORDINAL[it] }
+        val b = w.map(LevelCheck::bare)
+        return b.firstNotNullOfOrNull { ORDINAL[it] }
+            ?: b.filter { it.length >= 4 }.firstNotNullOfOrNull { x -> LONG.filterKeys { it[0] == x[0] && Learn.edits(it, x) <= 1 }.values.distinct().singleOrNull() }
     }
 
     /** cbse, bihar, or "" (another board: the app then follows NCERT, as CBSE does). */

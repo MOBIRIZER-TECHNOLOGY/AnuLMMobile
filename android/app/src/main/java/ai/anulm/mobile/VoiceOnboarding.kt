@@ -123,7 +123,8 @@ fun VoiceOnboarding(vm: ChatViewModel, kid: KidViewModel, onDone: (Profile) -> U
         if (!tapped && !noise) childSays(heard!!)
         fun missed() {
             misses++
-            anuSays(if (misses >= 2) tr(lang, "Tap your answer below.", "नीचे से चुन लो।") else tr(lang, "Sorry, say it once more?", "माफ़ करना, एक बार फिर बोलो?"))
+            anuSays(if (misses >= 2) tr(lang, "Tap your answer below.", "नीचे से चुन लो।") else if (s == Ask.CLASS) tr(lang, "Sorry, say it once more? Like this: class five.", "माफ़ करना, एक बार फिर बोलो? जैसे: पाँचवीं कक्षा।")
+                else tr(lang, "Sorry, say it once more?", "माफ़ करना, एक बार फिर बोलो?"))
             said++
         }
         if (noise) { missed(); return }
@@ -197,7 +198,8 @@ fun VoiceOnboarding(vm: ChatViewModel, kid: KidViewModel, onDone: (Profile) -> U
         Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (step != Ask.BUDDY && step != Ask.DONE && micOk) {
-                    MicState(vm, lang, onTap = { if (!hasMic(vm)) mic() else if (!vm.listening && !vm.hearing) { misses = 0; said++ } })
+                    // "छठी कक्षा" was heard right for all ten classes, the ordinal alone for seven (20 Dec 2026)
+                    MicState(vm, lang, like = if (step == Ask.CLASS) tr(lang, "Say: \"class …\"", "बोलो: \"… कक्षा\"") else null, onTap = { if (!hasMic(vm)) mic() else if (!vm.listening && !vm.hearing) { misses = 0; said++ } })
                     Spacer(Modifier.height(10.dp))
                 }
                 val s = step
@@ -266,16 +268,16 @@ private fun Bubble(l: Line, modifier: Modifier, newest: Boolean) {
     }
 }
 
-/** What the microphone is doing, as one big pill: tap to talk again. */
+/** What the microphone is doing, as one big pill: tap to talk again. [like]: how to say the answer so that it is heard surely. */
 @Composable
-private fun MicState(vm: ChatViewModel, lang: String, onTap: () -> Unit) {
+private fun MicState(vm: ChatViewModel, lang: String, like: String?, onTap: () -> Unit) {
     val pulse = rememberInfiniteTransition(label = "mic")
     val s by pulse.animateFloat(1f, 1.08f, infiniteRepeatable(tween(600), RepeatMode.Reverse), label = "s")
     val (emoji, text) = when {
-        vm.listening -> "🎤" to tr(lang, "I'm listening… speak now", "सुन रही हूँ… अब बोलो")
+        vm.listening -> "🎤" to (like ?: tr(lang, "I'm listening… speak now", "सुन रही हूँ… अब बोलो"))
         vm.hearing -> "💭" to tr(lang, "Got it, one moment…", "समझ रही हूँ…")
         vm.speaker.speaking != null -> "🔊" to tr(lang, "अनु is speaking", "अनु बोल रही है")
-        else -> "🎤" to tr(lang, "Tap and speak", "दबाओ और बोलो")
+        else -> "🎤" to (like ?: tr(lang, "Tap and speak", "दबाओ और बोलो"))
     }
     FilledTonalButton(onTap, Modifier.fillMaxWidth().heightIn(min = 56.dp).then(if (vm.listening) Modifier.scale(s) else Modifier), shape = Corner.Pill) {
         Text("$emoji  $text", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)

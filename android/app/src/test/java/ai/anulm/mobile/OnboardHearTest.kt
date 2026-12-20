@@ -51,6 +51,9 @@ class OnboardHearTest {
         assertEquals(5, OnboardHear.classNo("class five"))
         assertNull(OnboardHear.classNo("क्लास 15"))
         assertNull(OnboardHear.classNo("पता नहीं"))
+        // what the ear wrote for अनु's voice (20 Dec 2026)
+        for ((said, n) in listOf("मैं पहले कक्षा में पसता हूं" to 1, "मैं चाथी में हूँ" to 4, "पाचवी" to 5, "सातवी" to 7, "मैं साथवी में हूं" to 7, "मैं आठरी में हूं" to 8, "मै नौवी में हूँ" to 9)) assertEquals(said, n, OnboardHear.classNo(said))
+        for (said in listOf("मैं पढ़ती हूँ", "मेरे साथ खेलो", "कौन सी कक्षा", "छादी")) assertNull(said, OnboardHear.classNo(said))
     }
 
     @Test fun board() {

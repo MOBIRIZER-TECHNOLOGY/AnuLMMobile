@@ -83,7 +83,7 @@ grown-ups' page; tablets.
 
 - Sums from a unit price ("एक किलो 20 का, तीन किलो कितने का?") often subtract. For the next model; so is a sum without punctuation (`HeardSum` adds it).
 - Hands-free talk takes other people's talk in the room for questions.
-- The Hindi ear misses some short answers ("छठी", a lone "गणित") and can get a name wrong; onboarding asks back and has buttons.
+- The Hindi ear misses some short answers ("छठी", a lone "गणित") and can get a name wrong; onboarding asks back, has buttons, and asks for the class as "… कक्षा", which the ear got right for all ten.
 - English by voice goes through the model's own ear, which is weak on short words.
 - अनु's voice takes 2–3 times the length of the speech to make on the OPPO.
 - Without the book packs the model hardly knows school subjects; such answers are marked "पक्का नहीं".
