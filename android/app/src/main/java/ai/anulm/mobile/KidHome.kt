@@ -49,6 +49,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 
 /**
  * The child's home: hello with name and avatar, streak and stars, "continue where you left", one big colourful card
@@ -322,6 +325,7 @@ private fun TodayCard(plan: TodayPlan.Plan, kid: KidViewModel, lang: String, mod
             val head = "${s.name(lang)} · " + tr(lang, "${plan.done.size} of ${plan.steps.size} done", "${plan.steps.size} में से ${plan.done.size} पूरे")
             Text(head, style = MaterialTheme.typography.labelLarge.fit(head), color = white.copy(alpha = 0.9f))
             Spacer(Modifier.height(4.dp))
+            val go = if (plan.done.isEmpty()) tr(lang, "Start today's lesson", "आज का पाठ शुरू करो") else tr(lang, "Next step", "अगला कदम")
             for ((i, step) in plan.steps.withIndex()) {
                 val done = step.kind in plan.done
                 val now = step == next
@@ -331,7 +335,14 @@ private fun TodayCard(plan: TodayPlan.Plan, kid: KidViewModel, lang: String, mod
                     TodayPlan.Kind.LEARN -> tr(lang, "New lesson, in short steps", "नया पाठ, छोटे-छोटे हिस्सों में")
                     TodayPlan.Kind.QUIZ -> tr(lang, "Questions on the new lesson", "नए पाठ के सवाल")
                 }
-                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                // Pawan, 20 Dec: a child taps a step first, so every row starts the lesson like the button below,
+                // with a little press so the tap shows; nothing to start once today's steps are all done
+                val src = remember { MutableInteractionSource() }
+                Row(Modifier.fillMaxWidth()
+                    .then(if (next != null) Modifier.pressScale(src).clip(Corner.M)
+                        .clickable(src, androidx.compose.material3.ripple(color = white), role = Role.Button, onClickLabel = go) { onStep(next) }
+                    else Modifier)
+                    .padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(36.dp).clip(CircleShape).background(if (done || now) white else white.copy(alpha = 0.25f)),
                         contentAlignment = Alignment.Center) {
                         Text(if (done) "✓" else "${i + 1}", color = if (done || now) Color(st.color) else white, fontWeight = FontWeight.Bold)
@@ -349,7 +360,6 @@ private fun TodayCard(plan: TodayPlan.Plan, kid: KidViewModel, lang: String, mod
             }
             Spacer(Modifier.height(12.dp))
             if (next != null) {
-                val go = if (plan.done.isEmpty()) tr(lang, "Start today's lesson", "आज का पाठ शुरू करो") else tr(lang, "Next step", "अगला कदम")
                 TapCard({ onStep(next) }, Modifier.fillMaxWidth(), color = white, shape = Corner.L, label = go) {
                     Row(Modifier.fillMaxWidth().heightIn(min = 58.dp).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center) {

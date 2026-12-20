@@ -27,10 +27,11 @@ was changed. Screens in `docs/review/screens/oppo_20dec/` (status bar cut off).
 - Practice: a question left empty was marked like a wrong answer (red border, "0/1 ✗") while the score card above
   said "अभी बाकी". It now stays plain and says "अभी बाकी" / "not tried yet".
 
-## Seen, not changed
+## Changed after Pawan's answer
 
-- Today's lesson card on home: the three step rows do not respond to a tap; only "आज का पाठ शुरू करो" starts the
-  lesson. A child may tap a row first.
+- Today's lesson card on home: the three step rows did not respond to a tap; only "आज का पाठ शुरू करो" started the
+  lesson. Pawan: "हाँ, करवा दो". Each row now starts the lesson like the button, shrinks a little and lights up
+  while pressed; checked on the OPPO (Hindi) and the emulator (English).
 
 ## Chat answer mode (Pawan's decision on the call, 20 Dec)
 
