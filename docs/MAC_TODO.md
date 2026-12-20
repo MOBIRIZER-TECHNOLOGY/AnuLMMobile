@@ -172,7 +172,7 @@ guest CPU reports SME, and the emulator faults on it (SIGILL in `AnuLMEngine.<in
 | 7 | Placement down to Class 2–5 | Next: maths level check today starts at Class 2 items, so the ASER ladder is to be extended |
 | 8–9 | 8-card pack, predict-then-reveal | Predict-then-reveal partly (पहले अंदाज़ा लगाओ) |
 | 10 | Parametric scenes | Not started |
-| 11 | Verifier and hint ladder | Partly: `HintFirst` for sums, `Learn.judge`; ladder not yet |
+| 11 | Verifier and hint ladder | Partly: `HintFirst` for sums, `Learn.judge`; **ladder done 20 Dec** (`HintLadder.kt`): the step's hint, then a narrower clue (wrong choices crossed out, the first letter "प्र…", bigger/smaller for a number, one word a long answer must have), only then the answer |
 | 12 | अनु को सिखाओ | Not started |
 | 13 | पढ़ो साथी | Partly: reading meter |
 | 14 | Rewards | Not started |

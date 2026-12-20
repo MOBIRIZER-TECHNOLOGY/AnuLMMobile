@@ -295,8 +295,9 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String, onScene: (() -
             if (s.type == "mcq") Column(Modifier.selectableGroup()) { s.options.forEachIndexed { k, o ->
                 val chosen = f != null && Learn.option(s.options, f.given).let { it is Learn.Pick.One && it.i == k }
                 val showRight = (f?.kind == Lesson.Kind.RIGHT || f?.kind == Lesson.Kind.REVEAL) && o == s.answer
-                val st = when { showRight -> OptionState.RIGHT; chosen && f?.kind != Lesson.Kind.RIGHT -> OptionState.WRONG; else -> OptionState.IDLE }
-                AnswerOption(o, optionLetter(k, lang), st, selected = chosen, enabled = l.waiting, lang = lang) { vm.learnAnswer(o) }
+                val out = o in l.struck   // crossed out by the hint ladder: shown wrong, not tapped again
+                val st = when { showRight -> OptionState.RIGHT; out || (chosen && f?.kind != Lesson.Kind.RIGHT) -> OptionState.WRONG; else -> OptionState.IDLE }
+                AnswerOption(o, optionLetter(k, lang), st, selected = chosen, enabled = l.waiting && !out, lang = lang) { vm.learnAnswer(o) }
             } }
             vm.learnHeard?.let { Spacer(Modifier.height(8.dp)); Text(LS.heard.of(lang) + "\"$it\"", style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant) }
             if (f != null) {

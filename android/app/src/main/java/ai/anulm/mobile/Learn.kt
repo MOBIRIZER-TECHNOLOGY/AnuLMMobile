@@ -355,7 +355,9 @@ object Learn {
  */
 data class Lesson(val packId: String, val title: String, val lang: String, val chapterNo: Int, val chapter: String,
                   val steps: List<Learn.Step>, val i: Int = 0, val tries: Int = 0, val results: List<Int> = emptyList(),
-                  val feedback: Feedback? = null, val guess: String? = null) {
+                  val feedback: Feedback? = null, val guess: String? = null,
+                  /** Choices crossed out on this step after wrong tries (HintLadder). */
+                  val struck: List<String> = emptyList()) {
     enum class Kind { RIGHT, RETRY, REVEAL, PICK }
     data class Feedback(val kind: Kind, val text: String, val given: String)
 
@@ -385,17 +387,25 @@ data class Lesson(val packId: String, val title: String, val lang: String, val c
         val v = Learn.judge(s, given)
         if (v == Learn.Verdict.PICK) return copy(feedback = Feedback(Kind.PICK,
             if (hi) "तुम्हारे जवाब में एक से ज़्यादा विकल्प हैं। ऊपर से सही वाला चुनो।" else "Your answer fits more than one option. Tap the one you mean.", given))
+        // the hint ladder (HintLadder): the step's hint, then a narrower clue, and only then the answer; a wrong
+        // choice is crossed out at once
+        val picked = if (s.type != "mcq" || s.options.isEmpty()) null else (Learn.option(s.options, given) as? Learn.Pick.One)?.let { s.options[it.i] }
+        val out = if (s.type == "mcq" && picked != null && picked !in struck) struck + picked else struck
+        val clue = if (v != Learn.Verdict.RIGHT && tries == 1) HintLadder.clue(s, given, out, lang) else null
         return when {
             v == Learn.Verdict.RIGHT -> copy(results = results + (if (tries == 0) 1 else 2),
                 feedback = Feedback(Kind.RIGHT, Learn.praise(lang, i * 3 + stars) + " ⭐", given))
-            tries == 0 -> copy(tries = 1, feedback = Feedback(Kind.RETRY, Learn.again(lang, i) + s.hint +
-                (if (hi) " फिर से कोशिश करो।" else " Try again."), given))
-            else -> copy(results = results + 0, feedback = Feedback(Kind.REVEAL, (if (hi) "कोई बात नहीं। " else "That's okay. ") +
+            tries == 0 && (s.type != "mcq" || s.options.count { it !in out } >= 2) ->
+                copy(tries = 1, struck = out, feedback = Feedback(Kind.RETRY, Learn.again(lang, i) + s.hint +
+                    (if (hi) " फिर से कोशिश करो।" else " Try again."), given))
+            clue != null -> copy(tries = 2, struck = out, feedback = Feedback(Kind.RETRY, Learn.again(lang, i + 1) + clue, given))
+            else -> copy(results = results + 0, struck = out, feedback = Feedback(Kind.REVEAL, (if (hi) "कोई बात नहीं। " else "That's okay. ") +
                 s.explain + (if (hi) "\nसही उत्तर: " else "\nRight answer: ") + s.answer, given))
         }
     }
 
-    fun next(): Lesson = if (feedback == null || feedback.kind == Kind.RETRY || feedback.kind == Kind.PICK) this else copy(i = i + 1, tries = 0, feedback = null)
+    fun next(): Lesson = if (feedback == null || feedback.kind == Kind.RETRY || feedback.kind == Kind.PICK) this
+        else copy(i = i + 1, tries = 0, feedback = null, struck = emptyList())
 
     fun summary(): String {
         val hi = lang == "hi"
