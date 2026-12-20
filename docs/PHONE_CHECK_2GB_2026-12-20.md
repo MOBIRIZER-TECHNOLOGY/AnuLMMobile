@@ -1,7 +1,10 @@
 # 2 GB phone check, 20 Dec 2026 (Mac)
 
-**Result:** without the model, the app works on a 2 GB phone. The model itself could not be tried on the
-emulator. Its memory on a real 2 GB phone is still unknown, and it is the main open question. The check found
+**Result:** without the model, the app works on a 2 GB phone. With the v17 model loaded (emulator, see below), it
+also ran a chat, a quiz and a page scan without being stopped. But the app then uses about 490–620 MB, and the
+phone's low-memory killer stopped 4 background apps as the model loaded. **Pawan's decision (20 Dec): test on a
+real 2 GB phone first, before a smaller model for phones under 3 GB.** The script for that run is ready (below);
+no real 2 GB phone is connected yet. The check found
 one real bug (a model that crashes while loading took the whole app down at every start), which is now fixed.
 
 ## The phone
@@ -35,9 +38,9 @@ Each screen was opened cold:
   and the scan went on. This is the riskiest moment on a small phone.
 - Start times are on the Mac's fast CPU. A real 2 GB phone (Cortex-A53) will be slower, probably 3–5×.
 
-## With the model
+## With the model: first try
 
-- On this emulator the model cannot run. ExecuTorch stops with SIGILL on `rdsvl`, an SME instruction:
+- On this emulator the model could not run at first. ExecuTorch stops with SIGILL on `rdsvl`, an SME instruction:
   - The M4 Mac's emulator tells Android the CPU has SME2, but cannot actually run it.
   - With SME turned off, the emulator does not boot.
 - This is an emulator artifact. Real 2 GB phones (Cortex-A53/A55) do not report SME, and the OPPO's A55 runs the
@@ -45,8 +48,66 @@ Each screen was opened cold:
 - Its memory on a 2 GB phone is not measured. On the OPPO the app uses about 541 MB with the model (the 508 MB
   file is mapped from storage). A 2 GB phone has 540–700 MB free, so it would be very tight: expect slow answers
   while pages are read back from storage, and other apps being closed.
-- **Needs:** one real 2 GB phone (for example a Redmi A-series or Galaxy A03 Core) to measure load time,
-  answer time and memory. Or the PC can decide on a smaller model for phones under 3 GB.
+- **Fixed for the emulator:** the line `kernel.parameters = arm64.nosme` in `~/.android/avd/AnuLM_2GB.avd/config.ini`
+  hides SME from Android, and then the model runs (next section).
+
+## With the model: the memory check (emulator results)
+
+**These are emulator results.** The memory numbers carry over to a phone; the times do not, because the Mac's CPU
+is several times faster than a 2 GB phone's.
+
+`android/tools/phone_check/mem_check.sh` (with `--es memcheck`, `ChatViewModel.runMemCheck`) runs these steps with
+the model kept loaded:
+
+1. The model loads.
+2. One chat answer comes from the model (Hindi).
+3. One practice quiz runs on its screen (Class 6 science, chapter 4, 9 questions).
+4. One page scan (the pack's example page, 13 lines) runs, then a question about it.
+
+Throughout, it logs every 2 s the app's PSS, the phone's free memory and the step. It also collects low-memory
+kills and crashes.
+
+Run 1 (fresh boot, about 700 MB free at the start):
+
+| Step | App peak (PSS) | Phone free, lowest | Time on the Mac |
+|---|---|---|---|
+| Model load | 487 MB | 354 MB | 2.1 s |
+| Chat (model answer) | 536 MB | 347 MB | 0.7 s |
+| Quiz | 488 MB | 369 MB | 2.5 s |
+| Page scan + question | 587 MB | 384 MB | 1.2 s |
+
+- **Low-memory killer:** it stopped 4 background apps as the model loaded (`low watermark is breached`). It never
+  stopped AnuLM.
+- **No crash.**
+- Run 2, straight after, needed no kills (those apps were already gone); the app peaked at 624 MB during the scan.
+
+What this means for a real 2 GB phone: the app with the model needs about 500–620 MB, and about 350–400 MB stays
+free. So it should work, but every other app gets pushed out, and switching to WhatsApp and back may restart
+other apps. Speed is the unknown: on a Cortex-A53 phone, loading and answering will be much slower than here. Only
+the real phone shows that.
+
+## Running it on a real 2 GB phone
+
+What Pawan needs to plug in:
+
+- **The phone:** any Android 8 or later phone with **2 GB RAM**, for example a Redmi A1/A2 (2 GB), a Galaxy
+  A03 Core or M02, or an Android Go phone.
+- **Free storage:** about 1 GB (app 118 MB, model 508 MB).
+- **Developer mode:** on the phone, Settings › About phone, tap "Build number" 7 times. Then in Developer options,
+  turn on **USB debugging**.
+- **Connect:** a USB **data** cable to this Mac. Tap **Allow** on the phone's "Allow USB debugging?" prompt.
+  Keep the phone unlocked during the run (about 3 minutes, plus 1 minute to copy the model).
+
+Then on the Mac:
+
+```
+cd android && ./gradlew :app:assembleDebug
+tools/phone_check/mem_check.sh -s <serial from adb devices> -m <folder with anulm.pte and anulm.json> -l hi
+```
+
+- The first time, the app's first screens (language, board, Class 6) are done by hand or over USB.
+- The results go to a `mem_check_<phone>_<time>/` folder: `summary.txt`, `samples.csv`, `steps.log`, `kills.log`
+  and `crash.log`.
 
 ## Found and fixed
 

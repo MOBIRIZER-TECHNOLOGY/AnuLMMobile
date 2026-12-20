@@ -76,6 +76,8 @@ class MainActivity : ComponentActivity() {
             intent.hasExtra("script") && savedInstanceState == null -> vm.runScript(intent.getStringExtra("script")!!)
             intent.hasExtra("asr") && savedInstanceState == null -> vm.runAsr(intent.getStringExtra("asr")!!)
             intent.hasExtra("look") && savedInstanceState == null -> vm.runLook(intent.getStringExtra("look")!!)
+            // the 2 GB memory check: android/tools/phone_check/mem_check.sh
+            intent.hasExtra("memcheck") && savedInstanceState == null -> vm.runMemCheck { kid.debugOpen(it) }
             intent.hasExtra("agent") && savedInstanceState == null -> vm.runAgent()
             intent.hasExtra("study") && savedInstanceState == null -> vm.runStudy(intent.getStringExtra("study") ?: "all")
             intent.hasExtra("ragbench") && savedInstanceState == null -> Executors.newSingleThreadExecutor().execute { DevRagBench.run(this, intent.getStringExtra("ragbench")!!) }

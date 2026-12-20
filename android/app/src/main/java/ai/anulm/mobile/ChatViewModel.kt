@@ -1495,6 +1495,61 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         busy = false
     }
 
+    /** Debug: the 2 GB memory check (android/tools/phone_check/mem_check.sh). With the model kept loaded, as a child
+     *  would use it: the model's load, one chat answer from the model, one practice quiz on its screen, one page scan
+     *  with a question on it. Each step is logged "MEMCHECK <step> START|END …" (tag AnuLMBench) with the app's own
+     *  PSS and the phone's free memory, so the script's samples line up with the steps. [open] shows a screen. */
+    fun runMemCheck(open: (String) -> Unit) = viewModelScope.launch {
+        val am = getApplication<Application>().getSystemService(android.app.ActivityManager::class.java)
+        fun mark(step: String, what: String, extra: String = "") {
+            val mi = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+            android.util.Log.i(DevTools.TAG, ("MEMCHECK $step $what pss_mb=${android.os.Debug.getPss() / 1024} " +
+                "avail_mb=${mi.availMem shr 20} low=${mi.lowMemory} $extra").trim())
+        }
+        val hi = lang == "hi"
+        var t = System.currentTimeMillis()
+        mark("load", "START")
+        while (load is Load.Loading || load is Load.Unpacking) kotlinx.coroutines.delay(200)
+        mark("load", "END", "state=${load::class.simpleName} ms=${System.currentTimeMillis() - t}")
+        if (assistant == null) { mark("all", "STOP", "reason=no_model"); return@launch }
+        // the model's own answer, whatever the child last chose (put back at the end)
+        val wasBookOnly = bookOnly
+        if (wasBookOnly) pickBookOnly(false)
+        kotlinx.coroutines.delay(3000)
+        open("chat"); kotlinx.coroutines.delay(1500)
+        t = System.currentTimeMillis(); mark("chat", "START")
+        ask(if (hi) "इंद्रधनुष में सात रंग क्यों दिखते हैं? अपने शब्दों में समझाओ।" else "Why does a rainbow show seven colours? Explain in your own words.")
+        idleWait()
+        val last = messages.lastOrNull()?.answer
+        mark("chat", "END", "ms=${System.currentTimeMillis() - t} kind=${last?.kind} model=${last?.modelText != null} chars=${last?.text?.length ?: 0} " +
+            "text=\"${last?.text?.take(60)?.replace('\n', ' ')}\"")
+        kotlinx.coroutines.delay(3000)
+        val sci = pack("class6_science")
+        if (sci == null) mark("quiz", "SKIP", "reason=no_class6_science_pack")
+        else {
+            open("practice:class6_science:4"); kotlinx.coroutines.delay(2500)
+            t = System.currentTimeMillis(); mark("quiz", "START")
+            val s = practiceSet?.takeIf { it.packId == sci.id } ?: startPractice(sci.id, 4, lang)
+            s?.qs?.forEach { q -> practiceAnswer(q.no, q.answer) }
+            submitPractice(); kotlinx.coroutines.delay(2500)
+            mark("quiz", "END", "ms=${System.currentTimeMillis() - t} questions=${s?.qs?.size ?: 0}")
+        }
+        kotlinx.coroutines.delay(3000)
+        val page = sci?.let { demoFile(it, "page_$lang.jpg") }
+        if (page == null) mark("scan", "SKIP", "reason=no_page_photo")
+        else {
+            open("chat"); kotlinx.coroutines.delay(1500)
+            t = System.currentTimeMillis(); mark("scan", "START")
+            scanPage(android.net.Uri.fromFile(page)); idleWait()
+            mark("scan", "READ", "ms=${System.currentTimeMillis() - t} lines=$pageLines")
+            if (pageLines > 0) { ask(if (hi) "इस पेज में क्या बताया गया है?" else "What does this page tell us?"); idleWait() }
+            mark("scan", "END", "ms=${System.currentTimeMillis() - t}")
+        }
+        if (wasBookOnly) pickBookOnly(true)
+        kotlinx.coroutines.delay(3000)
+        mark("all", "DONE")
+    }
+
     // ---------------------------------------------------------------- Class 6 demos
     /** Demo packs (edtech/packs/class6_*): one per subject, each with sample questions and four worked examples. */
     var demos by mutableStateOf<List<StudyPack>>(emptyList()); private set
