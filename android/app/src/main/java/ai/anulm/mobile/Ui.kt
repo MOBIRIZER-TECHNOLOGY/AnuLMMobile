@@ -327,7 +327,7 @@ fun AnuApp(vm: ChatViewModel, kidBar: (@Composable (@Composable RowScope.() -> U
                         vm.studyMode -> StudyHome(vm, lang, onPicker = { picker = it to null })
                         else -> Welcome(lang, onAsk = { vm.ask(it) })
                     } }
-                    else Chat(vm, lang)
+                    else Chat(vm, lang, suggest)
             }
         }
     }
@@ -876,7 +876,7 @@ private fun CategoryCard(c: Cat, lang: String, onAsk: (String) -> Unit) {
 
 // ------------------------------------------------------------------ chat
 @Composable
-private fun Chat(vm: ChatViewModel, lang: String) {
+private fun Chat(vm: ChatViewModel, lang: String, suggest: List<String> = emptyList()) {
     val state = rememberLazyListState()
     val last = vm.messages.lastOrNull()
     LaunchedEffect(vm.messages.size, last?.text?.length, last?.answer) {
@@ -888,7 +888,21 @@ private fun Chat(vm: ChatViewModel, lang: String) {
         items(vm.messages, key = { it.id }) { m ->
             if (m.user) UserBubble(m.text.ifEmpty { if (m.image != null) S.photoQ.of(lang) else "" }, m.image, lang,
                 onEdit = if (m.image == null && !vm.busy) ({ vm.editQuestion(m.text) }) else null)
-            else AnswerView(m, lang, vm)
+            else AnswerView(m, lang, vm, suggest)
+        }
+    }
+}
+
+/** "आगे क्या करें?" under the latest study answer (NextSteps): one tap asks, or opens the quiz or the lesson. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun NextChips(steps: List<NextSteps.Step>, lang: String, onGo: (NextSteps.Go) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(top = 10.dp)) {
+        Text(tr(lang, "Anu: what next?", "अनु: आगे क्या करें?"), style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(6.dp))
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (s in steps) androidx.compose.material3.FilledTonalButton({ onGo(s.go) }) { Text(s.label) }
         }
     }
 }
@@ -915,7 +929,7 @@ private fun UserBubble(text: String, image: android.graphics.Bitmap? = null, lan
 }
 
 @Composable
-private fun AnswerView(m: ChatViewModel.Msg, uiLang: String, vm: ChatViewModel) {
+private fun AnswerView(m: ChatViewModel.Msg, uiLang: String, vm: ChatViewModel, suggest: List<String> = emptyList()) {
     val a = m.answer
     // A Hinglish answer keeps the screen's own words; only its content is in Roman letters.
     val lang = if (a?.roman == true) uiLang else a?.lang ?: uiLang
@@ -965,6 +979,14 @@ private fun AnswerView(m: ChatViewModel.Msg, uiLang: String, vm: ChatViewModel) 
             val again = a?.kind == Assistant.Kind.FREE && !vm.busy && vm.messages.lastOrNull()?.id == m.id
             if (a != null) Meta(a, m.ms, lang, speaking = vm.speaker.speaking == m.id, onSpeak = { vm.speak(m) },
                 onAgain = if (again) ({ vm.regenerate(m.id) }) else null)
+            // अनु does not go quiet after a study answer: what to do next, under the latest one
+            val study = a != null && !m.hidden && !a.stopped && !a.notInBook && (a.kind == Assistant.Kind.READ || a.kind == Assistant.Kind.FREE)
+            if (study && !vm.busy && vm.messages.lastOrNull()?.id == m.id) {
+                val q = remember(m.id) { vm.messages.takeWhile { it.id != m.id }.lastOrNull { it.user }?.text.orEmpty() }
+                val next = remember(m.id, uiLang) { NextSteps.after(q, vm.answeredFrom(a!!, q), uiLang, suggest,
+                    turn = vm.messages.count { it.user }) }
+                if (next.isNotEmpty()) NextChips(next, uiLang) { vm.goNext(it) }
+            }
         }
     } }
 }

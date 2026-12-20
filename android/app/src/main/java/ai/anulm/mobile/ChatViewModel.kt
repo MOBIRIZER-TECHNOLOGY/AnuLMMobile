@@ -1691,6 +1691,33 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     /** The chapters of a pack, with names in English and Hindi and their topics. */
     fun chapters(packId: String): List<ChapterInfo> = pack(packId)?.let { ChapterInfo.of(it) }.orEmpty()
 
+    /** The class-pack chapter an answer was read from, for [NextSteps]: its passage is a chunk of the book, a row of
+     *  the pack's answer bank or one of the pack's own questions. The topic is the chunk's, else the chapter topic
+     *  the question names. Null for anything else. */
+    fun answeredFrom(a: Assistant.Answer, question: String): NextSteps.From? {
+        val id = a.source?.id ?: return null
+        for (p in allPacks) {
+            val chunk = p.chunks.firstOrNull { it.id == id }
+            val no = chunk?.chapterNo ?: p.bank.firstOrNull { it.id == id }?.chapterNo
+                ?: p.questions.firstOrNull { it.id == id }?.chapter?.toIntOrNull() ?: continue
+            val ch = chapters(p.id).firstOrNull { it.no == no } ?: return null
+            val topic = chunk?.topic ?: (ch.topicsHi + ch.topics).filter { it.isNotBlank() }.maxByOrNull { if (question.contains(it)) it.length else -1 }
+                ?.takeIf { question.contains(it) }.orEmpty()
+            return NextSteps.From(p.id, ch, topic)
+        }
+        return null
+    }
+
+    /** A next step offered under an answer (NextSteps): ask it, or open the chapter's quiz or lesson over the chat. */
+    fun goNext(g: NextSteps.Go) {
+        if (busy) return
+        when (g) {
+            is NextSteps.Go.Ask -> ask(g.q)
+            is NextSteps.Go.Quiz -> startPractice(g.packId, g.no, lang)
+            is NextSteps.Go.Learn -> startLearn(g.packId, g.no, lang, resume = true)
+        }
+    }
+
     /** The child's progress (stars, streak, chapter progress): on this phone only. */
     val progress = Progress(Progress.prefs(app))
 
