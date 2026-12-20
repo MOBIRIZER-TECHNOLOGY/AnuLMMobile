@@ -15,7 +15,7 @@ object GameList {
         Game(Route.Games("measure"), "measure_", true, "⚖️", "नाप-तौल", "Measuring", "मीटर, किलो, लीटर", "Metres, kilos, litres"),
         Game(Route.Games("shop"), "shop", true, "🛒", "दुकान", "The shop", "पैसे दो, बाकी गिनो", "Pay, count the change"),
         Game(Route.Games("teach"), "teach:", false, "🧑‍🏫", "सिखाओ गुरुजी को", "Teach Anu", "तुम गुरुजी, अनु विद्यार्थी", "You are the teacher"),
-        pack(WordPlay.Pack.HINDI, "उल्टे शब्द, मुहावरे", "Opposites, idioms"),
+        pack(WordPlay.Pack.HINDI, "उल्टे शब्द, पहेलियाँ", "Opposites, riddles"),
         pack(WordPlay.Pack.ENGLISH, "a या an, he या she", "a or an, he or she"),
         pack(WordPlay.Pack.INDIA, "राजधानी, प्रतीक, लोग", "Capitals, symbols, people"),
         Game(Route.Games("build", "hi"), "build:hi", false, "🧩", "शब्द बनाओ: हिंदी", "Build Hindi words", "टुकड़ों से शब्द", "A word from tiles"),

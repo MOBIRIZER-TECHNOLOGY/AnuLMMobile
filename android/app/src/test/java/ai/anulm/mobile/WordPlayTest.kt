@@ -11,7 +11,7 @@ class WordPlayTest {
     private val steps = WordPlay.parse(File("src/main/assets/word_play_hi_v1.json").readText())
 
     @Test fun everyWordHasThreeChoicesThatSoundDifferent() {
-        assertEquals(listOf("opposite", "same", "number", "gender", "idiom"), steps.map { it.id })
+        assertEquals(listOf("opposite", "same", "number", "gender", "idiom", "riddle"), steps.map { it.id })
         for (s in steps) {
             assertTrue("${s.id} ${s.words.size}", s.words.size >= 2 * WordPlay.ROUND)
             assertEquals(s.words.size, s.words.map { it.word }.toSet().size); assertEquals(s.words.size, s.words.map { it.answer }.toSet().size)
@@ -19,7 +19,7 @@ class WordPlayTest {
                 val all = w.wrong + w.answer + w.word
                 assertEquals("$all", 4, all.toSet().size); assertEquals("$all", 3, (w.wrong + w.answer).map(LevelCheck::bare).toSet().size)
                 assertTrue("$all", (all.joinToString("") + w.eg).none { it in 'a'..'z' || it in 'A'..'Z' }); assertEquals(s.id == "idiom", w.eg.isNotEmpty())
-                for (t in listOf(s.ask(w), s.why(w))) assertTrue(t, w.word in t && '{' !in t); assertTrue(w.answer in s.why(w))
+                for (t in listOf(s.ask(w), s.why(w))) assertTrue(t, (w.word in t || s.id == "riddle") && '{' !in t); assertTrue(w.word in s.ask(w) && w.answer in s.why(w))
             }
         }
     }
@@ -36,7 +36,7 @@ class WordPlayTest {
     }
 
     @Test fun everyEnglishWordHasOneRightChoice() {
-        assertEquals(listOf("opposite", "many", "article", "pronoun", "past"), english.map { it.id })
+        assertEquals(listOf("opposite", "many", "article", "pronoun", "past", "riddle"), english.map { it.id })
         for (s in english) {
             assertTrue("${s.id} ${s.words.size}", s.words.size >= 2 * WordPlay.ROUND); assertEquals(s.words.size, s.words.map { it.word }.toSet().size)
             for (w in s.words) {

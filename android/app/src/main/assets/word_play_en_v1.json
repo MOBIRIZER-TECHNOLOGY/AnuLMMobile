@@ -1,7 +1,7 @@
 {
  "src": "anulm_written",
  "licence": "Own work (AnuLM team), see edtech/licences.json",
- "about": "English word games in five steps, as in word_play_hi_v1.json. ask_en: the question in the English app, where it differs.",
+ "about": "English word games in six steps, as in word_play_hi_v1.json. ask_en: the question in the English app, where it differs.",
  "steps": [
   {"id": "opposite", "hi": "उल्टे शब्द", "en": "Opposites", "emoji": "🔃", "ask": "\"{w}\" का उल्टा अंग्रेज़ी में क्या है?", "ask_en": "What is the opposite of \"{w}\"?", "why": "The opposite of {w} is {a}.", "items": [
    {"word": "big", "answer": "small", "wrong": ["tall", "heavy"]},
@@ -106,5 +106,21 @@
    {"word": "study", "answer": "studied", "wrong": ["studyed", "studies"]},
    {"word": "bring", "answer": "brought", "wrong": ["bringed", "brings"]},
    {"word": "walk", "answer": "walked", "wrong": ["walkt", "walks"]}
+  ]},
+  {"id": "riddle", "hi": "पहेलियाँ", "en": "Riddles", "emoji": "🧠", "ask": "{w} What am I?", "why": "The answer is {a}.", "items": [
+   {"word": "I have a trunk, but I am not a tree. I am very big.", "answer": "an elephant", "wrong": ["a tiger", "a bus"]},
+   {"word": "I have two hands, but I cannot clap. I tell you the time.", "answer": "a clock", "wrong": ["a drum", "a teacher"]},
+   {"word": "I have many teeth, but I never bite. I make your hair neat.", "answer": "a comb", "wrong": ["a dog", "a spoon"]},
+   {"word": "I am full of words, but I never speak. You read me.", "answer": "a book", "wrong": ["a radio", "a parrot"]},
+   {"word": "I carry my house on my back, and I walk slowly.", "answer": "a tortoise", "wrong": ["a horse", "a hen"]},
+   {"word": "I am cold and hard, and I turn into water in the sun.", "answer": "ice", "wrong": ["salt", "bread"]},
+   {"word": "I open in the rain and keep you dry.", "answer": "an umbrella", "wrong": ["a fan", "a shoe"]},
+   {"word": "I sleep in the day and hang upside down from a tree.", "answer": "a bat", "wrong": ["a monkey", "a crow"]},
+   {"word": "I am green outside and red inside, with black seeds.", "answer": "a watermelon", "wrong": ["a banana", "a coconut"]},
+   {"word": "I have four legs, but I cannot walk. You sit on me.", "answer": "a chair", "wrong": ["a cat", "a pillow"]},
+   {"word": "I eat grass and give you milk.", "answer": "a cow", "wrong": ["a lion", "a hen"]},
+   {"word": "You see me at night, and my shape changes from day to day.", "answer": "the moon", "wrong": ["the sun", "a lamp"]},
+   {"word": "I have a neck, but no head. You drink water from me.", "answer": "a bottle", "wrong": ["a giraffe", "a plate"]},
+   {"word": "I have wings and many seats, and I fly over the clouds.", "answer": "an aeroplane", "wrong": ["a train", "a kite"]}
   ]}
  ]}

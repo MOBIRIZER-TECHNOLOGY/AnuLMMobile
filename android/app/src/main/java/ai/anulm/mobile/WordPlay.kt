@@ -4,8 +4,8 @@ import kotlin.random.Random
 import org.json.JSONObject
 
 /**
- * "शब्दों का खेल": Hindi words in five steps: opposites, another name, one and many, masculine and feminine, idioms; and
- * English words in five: opposites, one and many, a or an, pronouns, the past (assets/word_play_<hi|en>_v1.json);
+ * "शब्दों का खेल": Hindi words in six steps: opposites, another name, one and many, masculine and feminine, idioms, riddles; and
+ * English words in six: opposites, one and many, a or an, pronouns, the past, riddles (assets/word_play_<hi|en>_v1.json);
  * "भारत को जानो": capitals, symbols, people, homes of animals (assets/india_<hi|en>_v1.json). All our own. Pure apart from [load]: WordPlayTest.
  */
 object WordPlay {
