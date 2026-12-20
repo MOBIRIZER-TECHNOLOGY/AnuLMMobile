@@ -84,7 +84,7 @@ fun TodoScreen(vm: ChatViewModel, kid: KidViewModel) {
         KidTopBar(tr(lang, "My tasks", "मेरे काम"), lang, { kid.back() }, emoji = "✅",
             say = tr(lang, "My tasks. ", "मेरे काम। ") + view.filter { !it.done }.joinToString(". ") { it.text }.ifEmpty { tr(lang, "Nothing to do.", "कोई काम बाकी नहीं।") })
         if (team) Row(Modifier.padding(horizontal = 18.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            for ((k, label) in listOf(Todo.MINE to tr(lang, "Mine", "मेरे काम"), Todo.TEAM to tr(lang, "AnuLM team", "AnuLM टीम"))) {
+            for ((k, label) in listOf(Todo.MINE to tr(lang, "Mine", "मेरे"), Todo.TEAM to tr(lang, "Team", "टीम")   /* C95: not "मेरे काम" a third time */)) {
                 val on = tab == k
                 Text(label, Modifier.heightIn(min = 48.dp).clip(Corner.Pill).background(if (on) Color(green) else soft(green))
                     .selectable(on, role = Role.Tab) { tab = k }.padding(horizontal = 18.dp, vertical = 13.dp),
@@ -93,12 +93,12 @@ fun TodoScreen(vm: ChatViewModel, kid: KidViewModel) {
         }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            item {
-                val total = view.size
-                val line = if (total == 0) tr(lang, "Write your own tasks below.", "अपने काम नीचे लिखो।")
-                    else tr(lang, "${total - open} of $total done", "$total में से ${total - open} पूरे") + if (open == 0) " 🎉" else ""
+            // C94: no hint at the top, far from the field; an empty list says so under its own heading
+            val total = view.size
+            if (total > 0) item {
+                val line = tr(lang, "${total - open} of $total done", "$total में से ${total - open} पूरे") + if (open == 0) " 🎉" else ""
                 Text(line, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                if (total > 0) { Spacer(Modifier.height(8.dp)); Bar((total - open).toFloat() / total, Color(green)) }
+                Spacer(Modifier.height(8.dp)); Bar((total - open).toFloat() / total, Color(green))
             }
             if (tab == Todo.MINE && plan != null) {
                 item { SectionTitle(tr(lang, "Today's lesson", "आज का पाठ")) }
@@ -108,12 +108,17 @@ fun TodoScreen(vm: ChatViewModel, kid: KidViewModel) {
                         TodayPlan.Kind.LEARN -> tr(lang, "Learn the new lesson", "नया पाठ पढ़ो")
                         TodayPlan.Kind.QUIZ -> tr(lang, "Questions on the new lesson", "नए पाठ के सवाल")
                     }
-                    val ch = kid.subject(st.packId)?.let { s -> s.chapter(st.no)?.let { "${s.name(lang)} · " + it.title(lang) } }.orEmpty()
+                    // C95: the chapter, not the subject again ("गणित · गणित में प्रतिरूप")
+                    val ch = kid.subject(st.packId)?.chapter(st.no)?.let { tr(lang, "Ch ${it.no}: ", "अध्याय ${it.no}: ") + it.title(lang) }.orEmpty()
                     // tap to start it: a row that looks like a task should do something
                     Task(what, ch, st.kind in plan.done, green, onToggle = null, onDelete = null,
                         onOpen = { kid.go(if (st.kind == TodayPlan.Kind.QUIZ) Route.Practice(st.packId, st.no) else Route.Learn(st.packId, st.no)) })
                 }
                 item { SectionTitle(tr(lang, "My own tasks", "मेरे अपने काम")) }
+            }
+            if (total == 0) item {
+                Text(tr(lang, "No tasks yet. Write one below ⬇️", "अभी कोई काम नहीं, नीचे लिखो ⬇️"), style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             var area = ""
             items(view, key = { it.id }) { it ->

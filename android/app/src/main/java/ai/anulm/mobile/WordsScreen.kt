@@ -130,7 +130,7 @@ fun WordQuizScreen(vm: ChatViewModel, kid: KidViewModel, topicId: String) {
                 else tr(lang, "Listen to the word, then pick what it means.", "शब्द सुनो, फिर उसका मतलब चुनो।"), lang, Modifier.padding(top = 12.dp))
             if (picked != null) {
                 val ok = picked == q.answer
-                val head = if (ok) tr(lang, "Well done! ⭐", "शाबाश! ⭐") else tr(lang, "It is: ${q.word.en} = ${q.word.hi}", "सही जवाब: ${q.word.en} = ${q.word.hi}")
+                val head = if (ok) tr(lang, "Well done! ⭐", "शाबाश! ⭐") else tr(lang, "Right answer: ${q.word.en} (${q.word.hi})", "सही उत्तर: ${q.word.en} = ${q.word.hi}")   // C81
                 // themed tints: the fixed light ones were unreadable in dark mode
                 Column(Modifier.fillMaxWidth().padding(top = 4.dp).clip(Corner.L)
                     .background(if (ok) soft(0xFF2E7D32) else soft(0xFFEF6C00)).padding(16.dp)) {

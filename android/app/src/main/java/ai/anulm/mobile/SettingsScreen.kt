@@ -235,7 +235,9 @@ private fun Choice(options: List<Pair<String, String>>, chosen: String, notes: M
                     contentAlignment = Alignment.Center) {
                     val fg = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(label, style = MaterialTheme.typography.titleMedium.fit(label), fontWeight = FontWeight.Bold, color = fg, maxLines = 2, textAlign = TextAlign.Center)
+                        // C19: the emoji stays with its first word (a no-break space) when the label has another space to
+                        // wrap at ("📱 फ़ोन / जैसा"), not on a line of its own
+                        Text(if (label.count { it == ' ' } > 1) label.replaceFirst(' ', '\u00A0') else label, style = MaterialTheme.typography.titleMedium.fit(label), fontWeight = FontWeight.Bold, color = fg, maxLines = 2, textAlign = TextAlign.Center)
                         if (note != null) Text(note, style = MaterialTheme.typography.bodySmall.fit(note), color = fg, maxLines = 2, textAlign = TextAlign.Center)
                     }
                 }

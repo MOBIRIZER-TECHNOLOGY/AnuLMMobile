@@ -53,10 +53,10 @@
      "ex_hi": "मेरे चाचा पटना में रहते हैं।"
     },
     {
-     "en": "friend",
-     "hi": "दोस्त",
-     "ex_en": "Ravi is my friend.",
-     "ex_hi": "रवि मेरा दोस्त है।"
+     "en": "aunt",
+     "hi": "चाची",
+     "ex_en": "My aunt makes tasty food.",
+     "ex_hi": "मेरी चाची स्वादिष्ट खाना बनाती है।"
     }
    ]
   },
@@ -265,10 +265,10 @@
      "ex_hi": "हमारी कक्षा नौ बजे शुरू होती है।"
     },
     {
-     "en": "lesson",
-     "hi": "पाठ",
-     "ex_en": "Read the lesson again.",
-     "ex_hi": "पाठ फिर से पढ़ो।"
+     "en": "friend",
+     "hi": "दोस्त",
+     "ex_en": "Ravi is my friend in class.",
+     "ex_hi": "रवि कक्षा में मेरा दोस्त है।"
     },
     {
      "en": "question",

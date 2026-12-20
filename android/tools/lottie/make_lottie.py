@@ -324,12 +324,12 @@ def anu_state(c, state, t0, n):
     if around:
         c.layer(f"{state} around", around, ip, op)
 
-    # the cheeks glow warmer and a little bigger while अनु talks, says hello or cheers
+    # pink cheeks in every mood (C100); they glow stronger and a little bigger while अनु talks, says hello or cheers
     warm = state in ("speak", "hello", "cheer")
     cheeks = []
     for cx in (0.34, 0.66):
         cc = px(cx, 0.56)
-        cheeks.append(group("cheek", [ellipse(cc, [0.07 * S, 0.07 * S]), fill(PINK if warm else MARIGOLD, 45 if warm else 55)],
+        cheeks.append(group("cheek", [ellipse(cc, [0.07 * S, 0.07 * S]), fill(PINK, 45 if warm else 35)],
                             p=cc, a=cc, s=keys([(t, [v, v]) for t, v in wave(t0, n, 100, 115, 2)]) if warm else None))
     face = eyes(state, t0, n) + mouth_shapes(state, t0, n) + [group("cheeks", cheeks)]
     c.layer(f"{state} face", face, ip, op, parent=rig)

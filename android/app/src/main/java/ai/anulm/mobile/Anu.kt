@@ -74,15 +74,27 @@ fun Anu(mood: AnuMood, modifier: Modifier = Modifier, lang: String = "hi", mouth
         val progress by animateLottieCompositionAsState(comp, isPlaying = !still, iterations = LottieConstants.IterateForever,
             clipSpec = LottieClipSpec.Marker(mood.marker))
         val pose = remember(comp, mood) { comp.getMarker(mood.marker)?.let { comp.getProgressForFrame(it.startFrame) } ?: 0f }
-        val dynamic = if (mouth == null) null else rememberLottieDynamicProperties(
-            rememberLottieDynamicProperty(LottieProperty.TRANSFORM_SCALE, "**", "speak_mouth") { frame ->
+        val dark = isDark()
+        val props = buildList {
+            if (mouth != null) add(rememberLottieDynamicProperty(LottieProperty.TRANSFORM_SCALE, "**", "speak_mouth") { frame ->
                 mouth()?.let { LottieArt.mouthScale(it) }
                     ?: frame.startValue.let { a -> val b = frame.endValue ?: a; val k = frame.interpolatedKeyframeProgress
                         ScaleXY(a.scaleX + (b.scaleX - a.scaleX) * k, a.scaleY + (b.scaleY - a.scaleY) * k) }
             })
+            // C99: on the dark look the navy arms and feet are lighter, so अनु is not a floating head on a dark card
+            if (dark) {
+                add(rememberLottieDynamicProperty(LottieProperty.COLOR, DARK_LIMB, "**", "hand", "**"))
+                add(rememberLottieDynamicProperty(LottieProperty.STROKE_COLOR, DARK_LIMB, "**", "limb", "**"))
+                add(rememberLottieDynamicProperty(LottieProperty.COLOR, DARK_LIMB, "**", "feet", "**"))
+            }
+        }
+        val dynamic = if (props.isEmpty()) null else rememberLottieDynamicProperties(*props.toTypedArray())
         LottieAnimation(comp, { if (still) pose else progress }, Modifier.fillMaxSize(), dynamicProperties = dynamic)
     }
 }
+
+/** अनु's arms and feet on the dark look: a lighter indigo than the navy of the drawing. */
+private const val DARK_LIMB = 0xFF6B67CC.toInt()
 
 /** A Lottie effect from assets/lottie, played once from the start (inside `key(...)`, a new key plays it again). */
 @Composable

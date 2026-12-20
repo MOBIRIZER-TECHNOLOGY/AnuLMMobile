@@ -189,11 +189,13 @@ fun LearnScreen(vm: ChatViewModel, packId: String, chapterNo: Int, lang: String,
     LangText(lang) {
     Box(Modifier.fillMaxSize().background(c.background)) {
         Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
-            // the chapter only: "कक्षा 6 विज्ञान · …" took two lines on a 720 px phone. B53: the kid screens' own bar;
-            // "read again" in it only where the card has no Listen button of its own (the guess-first page)
+            // the chapter only: "कक्षा 6 विज्ञान · …" took two lines on a 720 px phone. B53: the kid screens' own bar.
+            // C84: "फिर सुनाओ" on every page, as on the other kid screens: the guess, or the step's bit and question
             val g = l?.takeIf { it.needsGuess }?.guessStep
-            Header(l?.chapter ?: "", lang, leave, stars = l?.stars,
-                say = g?.let { tr(lang, "Guess first! ", "पहले अंदाज़ा लगाओ! ") + it.q.replace("____", tr(lang, "blank", "खाली जगह")) })
+            val blank = tr(lang, "blank", "खाली जगह")
+            Header(l?.chapter ?: "", lang, leave, stars = l?.stars, starsNow = true,
+                say = g?.let { tr(lang, "Guess first! ", "पहले अंदाज़ा लगाओ! ") + it.q.replace("____", blank) }
+                    ?: l?.takeIf { !it.done }?.step?.let { it.bit + " " + it.q.replace("____", blank) })
             // our own bar: Material's new one draws a dot at the far end, which read as a bug ("already done?")
             if (l != null) FillBar(l.results.size.toFloat() / l.steps.size.coerceAtLeast(1), Good,
                 Modifier.padding(horizontal = 16.dp), track = c.surfaceVariant, height = 10.dp)
@@ -230,12 +232,15 @@ private fun WaitOrNote(note: String?, lang: String) {
 /** B53: Learn's and practice's bar is the kid screens' [KidTopBar] (big back, title, "read again", home), with the
  *  lesson's stars as a chip. */
 @Composable
-private fun Header(title: String, lang: String, onClose: () -> Unit, stars: Int? = null, say: String? = null) {
+private fun Header(title: String, lang: String, onClose: () -> Unit, stars: Int? = null, starsNow: Boolean = false, say: String? = null) {
     KidTopBar(title, lang, onBack = onClose, say = say) {
+        // C83: [starsNow] says these are this lesson's stars, so "⭐ 0" in a chapter with stars does not look like a loss
+        val now = if (starsNow) tr(lang, "This time ", "इस बार ") else ""
         if (stars != null) Row(Modifier.padding(end = 4.dp).clip(Corner.Pill).background(Star.copy(alpha = 0.18f))
-            .clearAndSetSemantics { contentDescription = tr(lang, if (stars == 1) "1 star" else "$stars stars", if (stars == 1) "1 सितारा" else "$stars सितारे") }
+            .clearAndSetSemantics { contentDescription = now + tr(lang, if (stars == 1) "1 star" else "$stars stars", if (stars == 1) "1 सितारा" else "$stars सितारे") }
             .padding(horizontal = 10.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically) {
+            if (now.isNotEmpty()) Text(now, style = MaterialTheme.typography.labelMedium.fit(now), maxLines = 1)
             Icon(Icons.Rounded.Star, null, tint = Star, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(4.dp))
             Text("$stars", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
@@ -384,11 +389,19 @@ private fun GuessFirst(l: Lesson, lang: String, onGuess: (String) -> Unit) {
         Spacer(Modifier.height(18.dp))
         Text(s.q, style = MaterialTheme.typography.titleLarge.fit(s.q), fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(12.dp))
+        // C82: the guess is taken with a word (about a second) before the lesson starts
+        var picked by remember { mutableStateOf<String?>(null) }
+        LaunchedEffect(picked) { picked?.let { kotlinx.coroutines.delay(1300); onGuess(it) } }
         Column(Modifier.selectableGroup()) { s.options.forEachIndexed { k, o ->
-            AnswerOption(o, optionLetter(k, lang), OptionState.IDLE, selected = false, enabled = true, lang = lang) { onGuess(o) }
+            AnswerOption(o, optionLetter(k, lang), if (o == picked) OptionState.CHOSEN else OptionState.IDLE, selected = o == picked,
+                enabled = picked == null, lang = lang) { picked = o }
         } }
         Spacer(Modifier.height(8.dp))
-        TextButton(onClick = { onGuess("") }) { Text(tr(lang, "Skip, start the lesson", "छोड़ो, पाठ शुरू करो")) }
+        picked?.let { p ->
+            val t = tr(lang, "Your guess: $p · let's see in the lesson! 🤔", "तुम्हारा अंदाज़ा: $p · देखते हैं पाठ में! 🤔")
+            Text(t, style = MaterialTheme.typography.titleMedium.fit(t), fontWeight = FontWeight.SemiBold, color = c.primary,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp))
+        } ?: TextButton(onClick = { onGuess("") }) { Text(tr(lang, "Skip, start the lesson", "छोड़ो, पाठ शुरू करो")) }
     }
 }
 

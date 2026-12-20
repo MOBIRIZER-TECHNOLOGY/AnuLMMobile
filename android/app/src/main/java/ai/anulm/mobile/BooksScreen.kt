@@ -186,12 +186,13 @@ fun BooksScreen(vm: ChatViewModel, kid: KidViewModel) {
     val snap = rememberPhotoTaker(lang, onNote = { shelf.error = it }) { u, del -> scope.launch { shelf.scanPage(u, del, lang) } }
     val c = MaterialTheme.colorScheme
     BackHandler(shelf.scan != null) { shelf.dropScan() }
+    val say = tr(lang, "Give me your own book: scan its pages with the camera, or a PDF, or photos. I read it on this phone, find its chapters, and teach you from it. Nothing leaves your phone.",
+        "अपनी किताब मुझे दो: कैमरे से पन्ने स्कैन करो, या PDF, या फ़ोटो। मैं इसी फ़ोन पर पढ़ूँगी, अध्याय ढूँढूँगी, और उसी से तुम्हें पढ़ाऊँगी। कुछ भी फ़ोन से बाहर नहीं जाता।")
     Column(Modifier.fillMaxSize()) {
-        KidTopBar(tr(lang, "My books", "मेरी किताबें"), lang, onBack = { if (shelf.scan != null) shelf.dropScan() else kid.back() }, emoji = "📚")
+        // C97: "फिर सुनाओ" as on the other kid screens; it also ends the title before the right gutter
+        KidTopBar(tr(lang, "My books", "मेरी किताबें"), lang, onBack = { if (shelf.scan != null) shelf.dropScan() else kid.back() }, emoji = "📚", say = say)
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 28.dp)) {
             item {
-                val say = tr(lang, "Give me your own book: scan its pages with the camera, or a PDF, or photos. I read it on this phone, find its chapters, and teach you from it. Nothing leaves your phone.",
-                    "अपनी किताब मुझे दो: कैमरे से पन्ने स्कैन करो, या PDF, या फ़ोटो। मैं इसी फ़ोन पर पढ़ूँगी, अध्याय ढूँढूँगी, और उसी से तुम्हें पढ़ाऊँगी। कुछ भी फ़ोन से बाहर नहीं जाता।")
                 AnuCard(say, lang, Modifier.padding(top = 4.dp))
                 Spacer(Modifier.height(14.dp))
                 val r = shelf.reading
