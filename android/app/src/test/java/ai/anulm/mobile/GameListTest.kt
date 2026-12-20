@@ -27,6 +27,6 @@ class GameListTest {
         for (a in GameList.ALL) for (b in GameList.ALL) if (a !== b) assertFalse(a.key.startsWith(b.key))
         // the same words as in drillDone, wordsBuilt and taught
         val src = listOf("Nav", "TablesScreen", "ShopScreen", "ClockScreen", "DayCalendarScreen", "MeasureScreen", "WordPlayScreen", "Drill").joinToString("\n") { java.io.File("src/main/java/ai/anulm/mobile/$it.kt").readText() }
-        for (k in listOf("\"table_\$n\"", "\"shop\"", "\"build:\$of\"", "\"teach:\$", "\"\${game}_\${s.id}\"", "\"clock\"", "\"calendar\"", "\"measure\"", "\"wordplay\"")) assertTrue(k, k in src)
+        for (k in listOf("\"table_\$n\"", "\"shop\"", "\"build:\$of\"", "\"teach:\$", "\"\${game}_\${s.id}\"", "\"clock\"", "\"calendar\"", "\"measure\"", "\"wordplay\"", "\"enwords\"")) assertTrue(k, k in src)
     }
 }

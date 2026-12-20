@@ -7,6 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WordPlayTest {
+    private val english = WordPlay.parse(File("src/main/assets/word_play_en_v1.json").readText())
     private val steps = WordPlay.parse(File("src/main/assets/word_play_hi_v1.json").readText())
 
     @Test fun everyWordHasThreeChoicesThatSoundDifferent() {
@@ -31,6 +32,21 @@ class WordPlayTest {
     }
 
     @Test fun aRoundHasDifferentWords() {
-        for (s in steps) repeat(50) { k -> val r = WordPlay.round(s, Random(k)); assertEquals(WordPlay.ROUND, r.toSet().size); for (w in r) WordPlay.item(s, w, Random(k)).let { assertTrue(it.answer in it.options && it.options.size == 3) } }
+        for (s in steps + english) repeat(50) { k -> val r = WordPlay.round(s, Random(k)); assertEquals(WordPlay.ROUND, r.toSet().size); for (w in r) WordPlay.item(s, w, Random(k)).let { assertTrue(it.answer in it.options && it.options.size == 3) } }
+    }
+
+    @Test fun everyEnglishWordHasOneRightChoice() {
+        assertEquals(listOf("opposite", "many", "article", "pronoun", "past"), english.map { it.id })
+        for (s in english) {
+            assertTrue("${s.id} ${s.words.size}", s.words.size >= 2 * WordPlay.ROUND); assertEquals(s.words.size, s.words.map { it.word }.toSet().size)
+            for (w in s.words) {
+                val all = w.wrong + w.answer
+                assertEquals("$all", 3, all.map { it.lowercase() }.toSet().size); assertTrue("$all", (all.joinToString("") + w.word + w.eg + s.why(w)).none { it in 'ऀ'..'ॿ' })
+                for (t in listOf(s.ask(w), s.ask(w, "en"), s.why(w))) assertTrue(t, '{' !in t); assertTrue(w.word in s.ask(w, "en") && w.answer in s.why(w))
+                assertTrue(s.ask(w, "en"), s.ask(w, "en").none { it in 'ऀ'..'ॿ' })
+            }
+        }
+        for (w in english.first { it.id == "article" }.words) { val vowel = w.word[0] in "aeiou" && w.word !in listOf("uniform", "university") || w.word == "hour"; assertEquals((if (vowel) "an " else "a ") + w.word, w.answer) }
+        val opp = english.first { it.id == "opposite" }.words; for (w in opp) for (x in w.wrong) assertTrue("${w.word} $x", opp.none { it.word == w.word && it.answer == x || it.word == x && it.answer == w.word })
     }
 }

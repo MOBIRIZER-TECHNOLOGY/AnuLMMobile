@@ -15,6 +15,7 @@ object GameList {
         Game(Route.Games("shop"), "shop", true, "🛒", "दुकान", "The shop", "पैसे दो, बाकी गिनो", "Pay, count the change"),
         Game(Route.Games("teach"), "teach:", false, "🧑‍🏫", "सिखाओ गुरुजी को", "Teach Anu", "तुम गुरुजी, अनु विद्यार्थी", "You are the teacher"),
         Game(Route.Games("wordplay"), "wordplay_", false, "🔠", "शब्दों का खेल", "Word play", "उल्टे शब्द, मुहावरे", "Opposites, idioms"),
+        Game(Route.Games("enwords"), "enwords_", false, "🆎", "अंग्रेज़ी शब्दों का खेल", "English words", "a या an, he या she", "a or an, he or she"),
         Game(Route.Games("build", "hi"), "build:hi", false, "🧩", "शब्द बनाओ: हिंदी", "Build Hindi words", "टुकड़ों से शब्द", "A word from tiles"),
         Game(Route.Games("build", "en"), "build:en", false, "🔤", "शब्द बनाओ: अंग्रेज़ी", "Build English words", "टुकड़ों से शब्द", "A word from tiles"))
 

@@ -139,7 +139,7 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
                 Route.CopyWork -> CopyWorkScreen(vm, kid)
                 is Route.Dictation -> DictationScreen(vm, kid, r.of)
                 is Route.ReadBasics -> ReadBasicsScreen(vm, kid, r.of, r.id)
-                is Route.Games -> when (r.game) { "teach" -> TeachScreen(vm, kid); "build" -> WordBuildScreen(vm, kid, r.id ?: "hi"); "shop" -> ShopScreen(vm, kid); "clock" -> ClockScreen(vm, kid, Clock.step(r.id)); "calendar" -> DayCalendarScreen(vm, kid, DayCalendar.step(r.id)); "measure" -> MeasureScreen(vm, kid, Measure.step(r.id)); "wordplay" -> WordPlayScreen(vm, kid, r.id); "tables" -> TablesScreen(vm, kid, r.id?.toIntOrNull()?.takeIf { it in Tables.ALL }); "mystery" -> MysteryScreen(vm, kid, r.id.orEmpty()); else -> GamesScreen(vm, kid) }
+                is Route.Games -> when (r.game) { "teach" -> TeachScreen(vm, kid); "build" -> WordBuildScreen(vm, kid, r.id ?: "hi"); "shop" -> ShopScreen(vm, kid); "clock" -> ClockScreen(vm, kid, Clock.step(r.id)); "calendar" -> DayCalendarScreen(vm, kid, DayCalendar.step(r.id)); "measure" -> MeasureScreen(vm, kid, Measure.step(r.id)); "wordplay" -> WordPlayScreen(vm, kid, r.id, "hi"); "enwords" -> WordPlayScreen(vm, kid, r.id, "en"); "tables" -> TablesScreen(vm, kid, r.id?.toIntOrNull()?.takeIf { it in Tables.ALL }); "mystery" -> MysteryScreen(vm, kid, r.id.orEmpty()); else -> GamesScreen(vm, kid) }
                 is Route.Basics -> if (r.skill == null) BasicsPathScreen(vm, kid) else BasicsScreen(vm, kid, r.skill)
                 is Route.Words -> if (r.topic == null) WordTopicsScreen(vm, kid) else WordQuizScreen(vm, kid, r.topic)
                 Route.Chat -> ChatPlace(vm, kid)
