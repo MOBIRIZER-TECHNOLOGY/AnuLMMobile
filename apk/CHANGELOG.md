@@ -13,3 +13,4 @@ Mac and are not in git; `AnuLM-latest.apk` is always the newest. How to install:
 | 0.5.2 (9) | 20 Dec 2026 19:18 | 69992a4 | 98 MB | English speaking: the child's sentence said better with the reason, 14 conversations with stars; a daily report read aloud for parents, behind their own PIN; games: teach अनु, three mystery stories |
 | 0.5.3 (10) | 20 Dec 2026 19:31 | b7eec33 | 98 MB | Learn to read, Hindi and English: a short check finds the step to start at (letters, matras, words, sentences), by listening and tapping; word problems in मेरी बुनियाद |
 | 0.5.4 (11) | 20 Dec 2026 19:48 | 37e2eb6 | 98 MB | Words to read are said in a short sentence, so they are clearer; three more mystery stories; the week's report for parents |
+| 0.5.5 (12) | 20 Dec 2026 19:58 | eec7b15 | 98 MB | Solve in your notebook: 8 sums at the child's level, then a photo checks each one; clearer words in the word quiz |
