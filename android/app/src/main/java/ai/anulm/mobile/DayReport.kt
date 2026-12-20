@@ -49,7 +49,9 @@ object DayReport {
         if (minutes > 0) out += if (hi) "$minutes मिनट पढ़ाई हुई" + (if (goal in 1..minutes) ", रोज़ का लक्ष्य पूरा।" else "।")
             else "$minutes ${if (minutes == 1) "minute" else "minutes"} of study" + if (goal in 1..minutes) ", the daily goal is met." else "."
         if (streak >= 2) out += if (hi) "लगातार $streak दिन से पढ़ाई हो रही है।" else "That makes $streak days in a row."
-        entries.takeLast(SHOWN).forEach { out += line(it, hi) }
+        // lessons and practice before games: three games after a lesson must not hide it
+        val (games, study) = entries.partition { it.kind == DayLog.Kind.GAME }
+        (study.takeLast(SHOWN) + games.takeLast((SHOWN - study.size).coerceAtLeast(0))).forEach { out += line(it, hi) }
         (entries.size - SHOWN).takeIf { it > 0 }?.let { out += if (hi) "इसके अलावा $it काम और।" else "And $it more." }
         val (best, weak) = bestAndWeak(entries)
         if (best != null) out += if (hi) "शाबाशी दीजिए: ${best.hi} बहुत अच्छा रहा।" else "Say well done: ${best.en} went very well."

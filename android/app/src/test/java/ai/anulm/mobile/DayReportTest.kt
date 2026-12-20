@@ -31,6 +31,12 @@ class DayReportTest {
         assertTrue(t, "विषय 5" in t && "विषय 2" !in t && "इसके अलावा 2 काम और।" in t)
     }
 
+    @Test fun gamesDoNotHideTheLesson() {
+        val day = listOf(DayLog.Entry(1, DayLog.Kind.LESSON, "l", "भिन्न", "Fractions", 3, 4)) + (2..5).map { DayLog.Entry(1, DayLog.Kind.GAME, "table_$it", "$it का पहाड़ा", "the table of $it", 9, 9) }
+        val t = DayReport.text("", day, 20, 0, 0, false, true)
+        assertTrue(t, "पाठ: भिन्न" in t && "5 का पहाड़ा" in t && "2 का पहाड़ा, 9" !in t && "2 काम और" in t)
+    }
+
     @Test fun theLogKeepsOneLinePerWorkAndTwoWeeks() {
         val log = DayLog(MapKeyValue())
         log.add(practice); log.add(practice.copy(right = 9)); log.add(basics)
