@@ -4,9 +4,9 @@ import kotlin.random.Random
 import org.json.JSONObject
 
 /**
- * "पढ़ना सीखो": reading taught from where the child is. Hindi in five steps: letters, matras, easy words, words with joined
- * letters, sentences; English in four: letters, short words, longer words, sentences (assets/read_basics_<hi|en>_v1.json,
- * our own). Before the sentences अनु says it and the child taps how it is written; in the last step the child reads by
+ * "पढ़ना सीखो": reading taught from where the child is. Hindi in six steps: letters, matras, easy words, words with joined
+ * letters, sentences, short stories; English in five: letters, short words, longer words, sentences, stories (assets/read_basics_<hi|en>_v1.json,
+ * our own). Before the sentences अनु says it and the child taps how it is written; in the last two steps the child reads by
  * themselves and answers. A short check finds the step to start at.
  * No download and no microphone. Pure apart from [Store]: ReadBasicsTest.
  */

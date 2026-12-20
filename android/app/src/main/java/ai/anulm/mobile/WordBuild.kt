@@ -40,7 +40,7 @@ object WordBuild {
 
     /** The words a child who reads up to step [found] can write: those of the easiest step with words at least. */
     fun words(steps: List<ReadBasics.Step>, found: Int?): List<ReadBasics.Item> {
-        val with = steps.filter { it.id != "letters" && it.id != "sentences" }
+        val with = steps.filter { it.id !in setOf("letters", "sentences", "story") }
         return with.take((found ?: 0).coerceIn(1, with.size)).flatMap { it.items }
     }
 

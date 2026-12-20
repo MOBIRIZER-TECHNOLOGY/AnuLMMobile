@@ -16,7 +16,7 @@ class ReadBasicsTest {
     private fun sound(t: String) = t.replace('ी', 'ि').replace('ू', 'ु').replace('ई', 'इ').replace('ऊ', 'उ').replace('ष', 'श').replace('ँ', 'ं').replace("ज़", "ज").replace("फ़", "फ")
 
     @Test fun everyItemHasOneRightChoiceThatSoundsDifferent() {
-        assertEquals(listOf("letters", "matras", "words", "joined", "sentences"), steps.map { it.id })
+        assertEquals(listOf("letters", "matras", "words", "joined", "sentences", "story"), steps.map { it.id })
         for (s in steps) {
             assertTrue("${s.id} ${s.items.size}", s.items.size >= 14)
             assertEquals(s.items.size, s.items.map { it.say + it.text }.toSet().size)
@@ -26,6 +26,7 @@ class ReadBasicsTest {
                 when (s.id) {
                     "letters" -> assertTrue(i.say, i.answer.length == 1 && i.say.matches(Regex("${i.answer} से ${i.answer}.+")))
                     "sentences" -> { assertTrue(i.text, i.answer in i.text); assertTrue(i.say.endsWith("?")) }
+                    "story" -> { assertEquals(i.text, 5, i.text.count { it == '।' }); assertTrue(i.say.endsWith("?") && i.options.none { it != i.answer && it in i.text }) }
                     else -> { assertEquals(i.answer, i.say); assertEquals("", i.text) }
                 }
             }
@@ -37,7 +38,7 @@ class ReadBasicsTest {
     }
 
     @Test fun everyEnglishItemHasOneRightChoice() {
-        assertEquals(listOf("letters", "words", "longer", "sentences"), english.map { it.id })
+        assertEquals(listOf("letters", "words", "longer", "sentences", "story"), english.map { it.id })
         for (s in english) {
             assertTrue("${s.id} ${s.items.size}", s.items.size >= 14)
             assertEquals(s.items.size, s.items.map { it.say + it.text }.toSet().size)
@@ -47,6 +48,7 @@ class ReadBasicsTest {
                 when (s.id) {
                     "letters" -> assertTrue(i.say, i.answer.length == 1 && i.say.matches(Regex("${i.answer.uppercase()}(ed)? for ${i.answer}.+")))
                     "sentences" -> { assertTrue(i.text, i.answer.removePrefix("He ") in i.text); assertTrue(i.say.endsWith("?")) }
+                    "story" -> { assertEquals(i.text, 5, i.text.count { it == '.' }); assertTrue(i.say.endsWith("?")) }
                     "words" -> assertTrue(i.options.all { it.length in 3..4 } && i.answer == i.say)
                     else -> assertEquals(i.answer, i.say)
                 }

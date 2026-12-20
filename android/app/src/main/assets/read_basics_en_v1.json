@@ -1,7 +1,7 @@
 {
  "src": "anulm_written",
  "licence": "Own work (AnuLM team), see edtech/licences.json",
- "about": "Learning to read English: four steps, as in read_basics_hi_v1.json.",
+ "about": "Learning to read English: five steps, as in read_basics_hi_v1.json.",
  "steps": [
   {"id": "letters", "hi": "ABC के अक्षर", "en": "Letters", "emoji": "🔤", "items": [
    {"say": "A for apple", "emoji": "🍎", "answer": "a", "wrong": ["o", "e"]},
@@ -83,6 +83,22 @@
    {"text": "The shop opens at nine and closes at six.", "say": "When does the shop open?", "emoji": "", "answer": "at nine", "wrong": ["at six", "at ten"]},
    {"text": "Grandmother tells us a story at night.", "say": "Who tells the story?", "emoji": "", "answer": "Grandmother", "wrong": ["Father", "Teacher"]},
    {"text": "The sun rises in the east.", "say": "Where does the sun rise?", "emoji": "", "answer": "in the east", "wrong": ["in the west", "in the north"]}
+  ]},
+  {"id": "story", "hi": "कहानी पढ़ो", "en": "Read a story", "emoji": "📚", "items": [
+   {"text": "It was a hot day. A bird was thirsty. It found no water. Reena put a bowl of water in the yard. The bird drank and sang a song.", "say": "What did Reena put in the yard?", "emoji": "", "answer": "a bowl of water", "wrong": ["a plate of rice", "a pot of flowers"]},
+   {"text": "It was a hot day. A bird was thirsty. It found no water. Reena put a bowl of water in the yard. The bird drank and sang a song.", "say": "How was the day?", "emoji": "", "answer": "hot", "wrong": ["cold", "rainy"]},
+   {"text": "Sonu found a small dog near the river. The dog had a cut on its leg. Sonu took it home. Mother tied a cloth on the leg. Now the dog runs with Sonu every day.", "say": "Where did Sonu find the dog?", "emoji": "", "answer": "near the river", "wrong": ["at school", "in the market"]},
+   {"text": "Sonu found a small dog near the river. The dog had a cut on its leg. Sonu took it home. Mother tied a cloth on the leg. Now the dog runs with Sonu every day.", "say": "Who tied the cloth?", "emoji": "", "answer": "Mother", "wrong": ["the teacher", "a doctor"]},
+   {"text": "There was a fair in the village. Geeta had twenty rupees. She wanted a ride on the swing. Then her little brother began to cry. Geeta bought a balloon for him.", "say": "What did Geeta buy?", "emoji": "", "answer": "a balloon", "wrong": ["a toy car", "some sweets"]},
+   {"text": "There was a fair in the village. Geeta had twenty rupees. She wanted a ride on the swing. Then her little brother began to cry. Geeta bought a balloon for him.", "say": "How much money did Geeta have?", "emoji": "", "answer": "twenty rupees", "wrong": ["ten rupees", "fifty rupees"]},
+   {"text": "The lights went out at night. The children were afraid. Grandpa lit a lamp. Then he told a story about the stars. Soon the children were asleep.", "say": "What was the story about?", "emoji": "", "answer": "the stars", "wrong": ["a king", "a lion"]},
+   {"text": "The lights went out at night. The children were afraid. Grandpa lit a lamp. Then he told a story about the stars. Soon the children were asleep.", "say": "What did Grandpa light?", "emoji": "", "answer": "a lamp", "wrong": ["a fire", "a candle"]},
+   {"text": "Ali put a seed in a pot. He gave it water every day. After seven days a small plant came up. Ali was very happy. He named the plant Moti.", "say": "When did the plant come up?", "emoji": "", "answer": "after seven days", "wrong": ["after two days", "after ten days"]},
+   {"text": "Ali put a seed in a pot. He gave it water every day. After seven days a small plant came up. Ali was very happy. He named the plant Moti.", "say": "What is the name of the plant?", "emoji": "", "answer": "Moti", "wrong": ["Heera", "Raja"]},
+   {"text": "The monkey laughed at the elephant. You cannot climb a tree, he said. Then the river became deep. The monkey could not cross it. The elephant carried him on his back.", "say": "How did the monkey cross the river?", "emoji": "", "answer": "on the elephant", "wrong": ["in a boat", "by swimming"]},
+   {"text": "The monkey laughed at the elephant. You cannot climb a tree, he said. Then the river became deep. The monkey could not cross it. The elephant carried him on his back.", "say": "Who laughed?", "emoji": "", "answer": "the monkey", "wrong": ["the elephant", "the river"]},
+   {"text": "Pinky left her notebook at home. She sat sadly in class. Rahul gave her two pages from his notebook. Pinky did all her sums. At lunch they ate together.", "say": "Why was Pinky sad?", "emoji": "", "answer": "her notebook was at home", "wrong": ["she had a fever", "she lost her umbrella"]},
+   {"text": "Pinky left her notebook at home. She sat sadly in class. Rahul gave her two pages from his notebook. Pinky did all her sums. At lunch they ate together.", "say": "How many pages did Rahul give?", "emoji": "", "answer": "two", "wrong": ["four", "ten"]}
   ]}
  ]
 }

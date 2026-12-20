@@ -19,7 +19,7 @@ class WordBuildTest {
 
     @Test fun everyWordCanBeBuiltAndHasTilesTooMany() {
         val r = Random(3)
-        for (of in listOf("hi", "en")) for (s in steps(of)) if (s.id !in setOf("letters", "sentences")) for (i in s.items) repeat(5) {
+        for (of in listOf("hi", "en")) for (s in steps(of)) if (s.id !in setOf("letters", "sentences", "story")) for (i in s.items) repeat(5) {
             val p = WordBuild.puzzle(i, r)
             assertEquals(i.answer, p.pieces.joinToString("")); val left = p.tiles.toMutableList(); assertTrue(p.pieces.all(left::remove))
             assertTrue("${i.answer} $left", left.size in 1..2 && left.none { it in p.pieces })

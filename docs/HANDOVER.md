@@ -69,7 +69,7 @@ grown-ups' page; tablets.
 ## Open work, in this order
 
 1. **Feedback from testers:** crashes and broken flows first.
-2. Teaching at the child's level: maths is in (level check, then "मेरी बुनियाद"). The last two questions of a round are word problems (`BasicsStories.kt`). Reading: a check, then five steps in Hindi and four in English (`ReadBasics.kt`, `assets/read_basics_<hi|en>_v1.json`).
+2. Teaching at the child's level: maths is in (level check, then "मेरी बुनियाद"). The last two questions of a round are word problems (`BasicsStories.kt`). Reading: a check, then six steps in Hindi and five in English, short stories last (`ReadBasics.kt`, `assets/read_basics_<hi|en>_v1.json`).
 3. The talking अनु (Lottie): the mouth follows the sound of her own voice, or the words of the phone's voice. Rive waits for a designer's `.riv`.
 4. Copy check from a photo: a page of sums (on lines or in columns) needs no question typed (`CopySums.kt`); a sum read unsurely is shown
    as unclear, never as wrong. "कॉपी में हल करो" (`CopyWork.kt`) gives 8 sums and looks for each on the page. "इमला" (`Dictation.kt`) needs no photo: the child compares the words and marks them. Tried on nine pages made with handwriting fonts, never yet on a child's own page.
