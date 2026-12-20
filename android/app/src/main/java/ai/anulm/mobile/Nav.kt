@@ -42,7 +42,7 @@ sealed interface Route {
     data class Dictation(val of: String? = null) : Route
     /** "पढ़ना सीखो" in Hindi or English ([of]): the steps, the "check", or one step by its [id] (ReadBasicsScreen.kt). */
     data class ReadBasics(val of: String = "hi", val id: String? = null) : Route
-    /** "खेल": the games, or one of them: "teach", "shop", "build" with the language as [id], "tables" and "clock" with the table or the step as [id] or all of them, or "mystery" with the story's (GamesScreen.kt). */
+    /** "खेल": the games, or one of them: "teach", "shop", "build" with the language as [id], "tables", "clock" and "calendar" with the table or the step as [id] or all of them, or "mystery" with the story's (GamesScreen.kt). */
     data class Games(val game: String? = null, val id: String? = null) : Route
     /** "पढ़ने की रफ़्तार": a minute of reading aloud, words right per minute (ReadingScreen.kt). */
     data object Reading : Route
