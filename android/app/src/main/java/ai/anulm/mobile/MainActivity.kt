@@ -41,7 +41,7 @@ class MainActivity : ComponentActivity() {
         // extras, so no other app can start a benchmark or write test files through this activity.
         val dev = BuildConfig.DEBUG
         val bench = if (dev) intent.getStringExtra("bench") else null
-        val devRun = dev && (bench != null || intent.hasExtra("dump") || intent.hasExtra("script") || intent.hasExtra("asr") || intent.hasExtra("voiceq") || intent.hasExtra("ttsbench") ||
+        val devRun = dev && (bench != null || intent.hasExtra("dump") || intent.hasExtra("script") || intent.hasExtra("asr") || intent.hasExtra("voiceq") || intent.hasExtra("ttsbench") || intent.hasExtra("ttswords") ||
             intent.hasExtra("look") || intent.hasExtra("copy") || intent.hasExtra("talk") || intent.hasExtra("show") || intent.hasExtra("agent") || intent.hasExtra("fontscale") ||
             intent.hasExtra("remindcheck") || intent.hasExtra("studynote") || intent.hasExtra("study") || intent.hasExtra("ragbench"))
         // adb test runs (bench, dump, script, asr) show over the lock screen, so the screen-on
@@ -71,6 +71,7 @@ class MainActivity : ComponentActivity() {
                 DevTools.benchmark(this, bench, intent.getIntExtra("threads", 0)) }
             !dev -> {}
             intent.hasExtra("ttsbench") -> Executors.newSingleThreadExecutor().execute { DevTools.ttsBench(this, intent.getStringExtra("ttsbench") ?: "2", intent.getStringExtra("ttsdir")) }
+            intent.hasExtra("ttswords") -> Executors.newSingleThreadExecutor().execute { DevTools.ttsWords(this, intent.getStringExtra("ttswords")!!) }
             intent.hasExtra("remindcheck") -> Executors.newSingleThreadExecutor().execute { DevTools.reminderCheck(this) }
             // the study reminder's note now, as its alarm would show it (shown only on a day not studied yet)
             intent.hasExtra("studynote") -> Executors.newSingleThreadExecutor().execute { StudyReminder.fire(this) }

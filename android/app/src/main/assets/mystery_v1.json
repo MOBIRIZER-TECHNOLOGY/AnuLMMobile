@@ -447,6 +447,449 @@
     "hi": "तो बताओ, ख़ज़ाना कहाँ है?",
     "en": "So where is the treasure?"
    }
+  },
+  {
+   "id": "plants",
+   "emoji": "🌱",
+   "title": {
+    "hi": "पौधे किसने सींचे?",
+    "en": "Who watered the plants?"
+   },
+   "intro": {
+    "hi": "गर्मी की छुट्टियों में स्कूल बंद था, फिर भी बगीचे के सारे पौधे हरे हैं! किसी ने चुपचाप रोज़ पानी दिया। वह कौन है?",
+    "en": "The school was closed for the summer, yet every plant in the garden is green! Someone quietly watered them each day. Who is it?"
+   },
+   "suspects": [
+    {
+     "id": "postman",
+     "emoji": "📮",
+     "name": {
+      "hi": "डाकिया चाचा",
+      "en": "The postman"
+     }
+    },
+    {
+     "id": "salma",
+     "emoji": "👧",
+     "name": {
+      "hi": "सलमा",
+      "en": "Salma"
+     }
+    },
+    {
+     "id": "rain",
+     "emoji": "🌧️",
+     "name": {
+      "hi": "बारिश",
+      "en": "The rain"
+     }
+    },
+    {
+     "id": "farmer",
+     "emoji": "🚜",
+     "name": {
+      "hi": "किसान भैया",
+      "en": "The farmer"
+     }
+    }
+   ],
+   "clues": [
+    {
+     "tale": {
+      "hi": "छुट्टियाँ 45 दिन की थीं। मौसम की डायरी में लिखा है कि उनमें से 41 दिन धूप रही और बाकी दिन बारिश हुई।",
+      "en": "The holidays were 45 days long. The weather diary says that 41 of those days were sunny and it rained on the rest."
+     },
+     "q": {
+      "hi": "बारिश कितने दिन हुई?",
+      "en": "On how many days did it rain?"
+     },
+     "options": [
+      {
+       "hi": "14",
+       "en": "14"
+      },
+      {
+       "hi": "4",
+       "en": "4"
+      },
+      {
+       "hi": "86",
+       "en": "86"
+      }
+     ],
+     "answer": 1,
+     "out": "rain",
+     "why": {
+      "hi": "45 - 41 = 4 दिन। इतनी कम बारिश से पौधे 45 दिन हरे नहीं रह सकते।",
+      "en": "45 - 41 = 4 days. So little rain could not keep the plants green for 45 days."
+     },
+     "calc": "45-41"
+    },
+    {
+     "tale": {
+      "hi": "रोज़ 6 बाल्टी पानी लगा, और हर बाल्टी में 10 लीटर आता है। डाकिया चाचा के पास सिर्फ़ 1 लीटर की बोतल रहती है।",
+      "en": "Each day took 6 buckets of water, and each bucket holds 10 litres. The postman carries only a bottle of 1 litre."
+     },
+     "q": {
+      "hi": "रोज़ कितने लीटर पानी लगा?",
+      "en": "How many litres were used each day?"
+     },
+     "options": [
+      {
+       "hi": "16",
+       "en": "16"
+      },
+      {
+       "hi": "600",
+       "en": "600"
+      },
+      {
+       "hi": "60",
+       "en": "60"
+      }
+     ],
+     "answer": 2,
+     "out": "postman",
+     "why": {
+      "hi": "6 × 10 = 60 लीटर। 1 लीटर की बोतल से इतना पानी नहीं दिया जा सकता।",
+      "en": "6 × 10 = 60 litres. Nobody gives that much with a 1 litre bottle."
+     },
+     "calc": "6*10"
+    },
+    {
+     "tale": {
+      "hi": "चौकीदार ने बताया: पानी रोज़ सुबह 7 बजे दिया जाता था। किसान भैया सुबह 5 बजे खेत जाते हैं और 4 घंटे बाद लौटते हैं।",
+      "en": "The watchman said the plants were watered at 7 every morning. The farmer goes to the field at 5 in the morning and comes back after 4 hours."
+     },
+     "q": {
+      "hi": "किसान भैया कितने बजे लौटते हैं?",
+      "en": "At what time does the farmer come back?"
+     },
+     "options": [
+      {
+       "hi": "9 बजे",
+       "en": "At 9"
+      },
+      {
+       "hi": "1 बजे",
+       "en": "At 1"
+      },
+      {
+       "hi": "8 बजे",
+       "en": "At 8"
+      }
+     ],
+     "answer": 0,
+     "out": "farmer",
+     "why": {
+      "hi": "5 + 4 = 9 बजे। सुबह 7 बजे वे खेत में होते हैं।",
+      "en": "5 + 4 = 9 o'clock. At 7 the farmer is in the field."
+     }
+    }
+   ],
+   "ask": {
+    "hi": "तो बताओ, पौधे किसने सींचे?",
+    "en": "So who watered the plants?"
+   },
+   "end": {
+    "hi": "सलमा रोज़ सुबह आकर पौधों को पानी देती थी! उसने किसी को बताया भी नहीं। प्रार्थना में सबने उसके लिए ताली बजाई।",
+    "en": "Salma came every morning to water the plants! She had not even told anyone. At assembly everybody clapped for her."
+   }
+  },
+  {
+   "id": "light",
+   "emoji": "🔦",
+   "title": {
+    "hi": "रात की अजीब रोशनी",
+    "en": "The strange light at night"
+   },
+   "intro": {
+    "hi": "रात को खेत के पास एक रोशनी कभी चमकती है, कभी बुझ जाती है। गाँव वाले डर गए: \"भूत है!\" पर तुम सुराग देखकर सच पता लगाओ।",
+    "en": "At night a light near the field goes on and off. The villagers are scared: \"A ghost!\" But you can look at the clues and find the truth."
+   },
+   "suspects": [
+    {
+     "id": "moon",
+     "emoji": "🌙",
+     "name": {
+      "hi": "चाँद",
+      "en": "The Moon"
+     }
+    },
+    {
+     "id": "fire",
+     "emoji": "🔥",
+     "name": {
+      "hi": "आग",
+      "en": "A fire"
+     }
+    },
+    {
+     "id": "firefly",
+     "emoji": "✨",
+     "name": {
+      "hi": "जुगनू",
+      "en": "Fireflies"
+     }
+    },
+    {
+     "id": "car",
+     "emoji": "🚗",
+     "name": {
+      "hi": "गाड़ी की बत्ती",
+      "en": "Car lights"
+     }
+    }
+   ],
+   "clues": [
+    {
+     "tale": {
+      "hi": "उस रात अमावस्या थी। बड़ी दीदी ने बताया कि चाँद की अपनी रोशनी नहीं होती।",
+      "en": "It was a new moon night. The elder sister said that the Moon has no light of its own."
+     },
+     "q": {
+      "hi": "अमावस्या की रात चाँद कैसा दिखता है?",
+      "en": "What does the Moon look like on a new moon night?"
+     },
+     "options": [
+      {
+       "hi": "पूरा गोल",
+       "en": "Full and round"
+      },
+      {
+       "hi": "आधा",
+       "en": "Half"
+      },
+      {
+       "hi": "दिखता ही नहीं",
+       "en": "It cannot be seen"
+      }
+     ],
+     "answer": 2,
+     "out": "moon",
+     "why": {
+      "hi": "अमावस्या को चाँद का चमकता हिस्सा हमारी ओर नहीं होता, इसलिए वह दिखता नहीं।",
+      "en": "At new moon the bright side of the Moon faces away from us, so we do not see it."
+     }
+    },
+    {
+     "tale": {
+      "hi": "रोशनी के पास जाने पर भी ज़रा सी गर्मी नहीं लगी, और वहाँ न धुआँ था, न राख।",
+      "en": "Even close to the light there was no heat at all, and there was no smoke and no ash."
+     },
+     "q": {
+      "hi": "आग को जलने के लिए हवा की कौन सी गैस चाहिए?",
+      "en": "Which gas of the air does a fire need to burn?"
+     },
+     "options": [
+      {
+       "hi": "नाइट्रोजन",
+       "en": "Nitrogen"
+      },
+      {
+       "hi": "ऑक्सीजन",
+       "en": "Oxygen"
+      },
+      {
+       "hi": "कार्बन डाइऑक्साइड",
+       "en": "Carbon dioxide"
+      }
+     ],
+     "answer": 1,
+     "out": "fire",
+     "why": {
+      "hi": "आग ऑक्सीजन से जलती है, और जलने पर गर्मी देती है। यहाँ गर्मी थी ही नहीं, तो यह आग नहीं।",
+      "en": "A fire burns with oxygen, and it gives heat. There was no heat here, so it is not a fire."
+     }
+    },
+    {
+     "tale": {
+      "hi": "पास की सड़क से खेत 3 किलोमीटर दूर है। गाड़ी की बत्ती ज़्यादा से ज़्यादा 200 मीटर तक पहुँचती है।",
+      "en": "The field is 3 kilometres from the nearest road. Car lights reach 200 metres at most."
+     },
+     "q": {
+      "hi": "3 किलोमीटर में कितने मीटर होते हैं?",
+      "en": "How many metres are there in 3 kilometres?"
+     },
+     "options": [
+      {
+       "hi": "3000",
+       "en": "3000"
+      },
+      {
+       "hi": "300",
+       "en": "300"
+      },
+      {
+       "hi": "30",
+       "en": "30"
+      }
+     ],
+     "answer": 0,
+     "out": "car",
+     "why": {
+      "hi": "1 किलोमीटर में 1000 मीटर, इसलिए 3 में 3000 मीटर। 200 मीटर की बत्ती वहाँ तक नहीं पहुँचती।",
+      "en": "1 kilometre is 1000 metres, so 3 are 3000 metres. A light that reaches 200 metres does not get there."
+     },
+     "calc": "3*1000"
+    }
+   ],
+   "ask": {
+    "hi": "तो बताओ, रोशनी किसकी थी?",
+    "en": "So what made the light?"
+   },
+   "end": {
+    "hi": "वह जुगनुओं का झुंड था! जुगनू अपने शरीर में ठंडी रोशनी बनाते हैं। भूत नहीं, विज्ञान था। अब बच्चे रोज़ रात उन्हें देखने आते हैं।",
+    "en": "It was a swarm of fireflies! Fireflies make a cool light in their bodies. It was no ghost, it was science. Now the children come to watch them every night."
+   }
+  },
+  {
+   "id": "tiffin",
+   "emoji": "🍱",
+   "title": {
+    "hi": "टिफ़िन किसका है?",
+    "en": "Whose tiffin is it?"
+   },
+   "intro": {
+    "hi": "मैदान में एक टिफ़िन पड़ा मिला। उस पर नाम नहीं लिखा! चार बच्चे हैं। सुराग देखकर पता लगाओ कि टिफ़िन किसका है।",
+    "en": "A tiffin box was found in the playground. There is no name on it! There are four children. Use the clues to find out whose it is."
+   },
+   "suspects": [
+    {
+     "id": "rohan",
+     "emoji": "👦",
+     "name": {
+      "hi": "रोहन",
+      "en": "Rohan"
+     }
+    },
+    {
+     "id": "meena",
+     "emoji": "👧",
+     "name": {
+      "hi": "मीना",
+      "en": "Meena"
+     }
+    },
+    {
+     "id": "ali",
+     "emoji": "🧒",
+     "name": {
+      "hi": "अली",
+      "en": "Ali"
+     }
+    },
+    {
+     "id": "tara",
+     "emoji": "👩",
+     "name": {
+      "hi": "तारा",
+      "en": "Tara"
+     }
+    }
+   ],
+   "clues": [
+    {
+     "tale": {
+      "hi": "टिफ़िन में 12 पूरियाँ थीं। उनमें से आधी बची हैं। रोहन ने बताया: \"मैंने तो अपनी सारी पूरियाँ खा लीं।\"",
+      "en": "There were 12 puris in the tiffin. Half of them are left. Rohan said: \"I ate all of my puris.\""
+     },
+     "q": {
+      "hi": "टिफ़िन में कितनी पूरियाँ बची हैं?",
+      "en": "How many puris are left in the tiffin?"
+     },
+     "options": [
+      {
+       "hi": "24",
+       "en": "24"
+      },
+      {
+       "hi": "10",
+       "en": "10"
+      },
+      {
+       "hi": "6",
+       "en": "6"
+      }
+     ],
+     "answer": 2,
+     "out": "rohan",
+     "why": {
+      "hi": "12 का आधा: 12 ÷ 2 = 6 पूरियाँ बची हैं। रोहन की तो एक भी नहीं बची थी।",
+      "en": "Half of 12: 12 ÷ 2 = 6 puris are left. Rohan had none left."
+     },
+     "calc": "12/2"
+    },
+    {
+     "tale": {
+      "hi": "टिफ़िन का ढक्कन गोल है। मीना के टिफ़िन के ढक्कन में 4 बराबर भुजाएँ और 4 बराबर कोने हैं।",
+      "en": "The tiffin has a round lid. The lid of Meena's tiffin has 4 equal sides and 4 equal corners."
+     },
+     "q": {
+      "hi": "मीना के ढक्कन का आकार क्या है?",
+      "en": "What shape is Meena's lid?"
+     },
+     "options": [
+      {
+       "hi": "वर्ग",
+       "en": "Square"
+      },
+      {
+       "hi": "वृत्त",
+       "en": "Circle"
+      },
+      {
+       "hi": "त्रिभुज",
+       "en": "Triangle"
+      }
+     ],
+     "answer": 0,
+     "out": "meena",
+     "why": {
+      "hi": "4 बराबर भुजाएँ और 4 बराबर कोने: यह वर्ग है। मिला हुआ ढक्कन तो गोल है।",
+      "en": "4 equal sides and 4 equal corners make a square. The lid we found is round."
+     }
+    },
+    {
+     "tale": {
+      "hi": "टिफ़िन पर दुकान की पर्ची है: 150 रुपये। अली ने अपना टिफ़िन 200 रुपये देकर लिया था, और उसे 20 रुपये वापस मिले थे।",
+      "en": "The shop's label on the tiffin says 150 rupees. Ali paid with 200 rupees for his tiffin and got 20 rupees back."
+     },
+     "q": {
+      "hi": "अली का टिफ़िन कितने रुपये का था?",
+      "en": "How many rupees did Ali's tiffin cost?"
+     },
+     "options": [
+      {
+       "hi": "220",
+       "en": "220"
+      },
+      {
+       "hi": "180",
+       "en": "180"
+      },
+      {
+       "hi": "170",
+       "en": "170"
+      }
+     ],
+     "answer": 1,
+     "out": "ali",
+     "why": {
+      "hi": "200 - 20 = 180 रुपये। मिला हुआ टिफ़िन 150 रुपये का है।",
+      "en": "200 - 20 = 180 rupees. The one we found cost 150."
+     },
+     "calc": "200-20"
+    }
+   ],
+   "ask": {
+    "hi": "तो बताओ, टिफ़िन किसका है?",
+    "en": "So whose tiffin is it?"
+   },
+   "end": {
+    "hi": "टिफ़िन तारा का था! वह झूला झूलते समय उसे भूल गई थी। तारा ने बची हुई पूरियाँ सबके साथ बाँटकर खाईं, और ढक्कन पर अपना नाम लिख लिया।",
+    "en": "It was Tara's tiffin! She forgot it while playing on the swing. Tara shared the puris that were left with everyone, and wrote her name on the lid."
+   }
   }
  ]
 }

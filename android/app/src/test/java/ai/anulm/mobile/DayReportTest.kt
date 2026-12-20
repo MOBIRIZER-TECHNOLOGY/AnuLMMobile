@@ -40,6 +40,14 @@ class DayReportTest {
         log.clear(); assertTrue(log.all().isEmpty())
     }
 
+    @Test fun theWeek() {
+        val days = (4L..10L).map { it to if (it >= 9) 15 else 0 }
+        val log = listOf(practice.copy(day = 2, key = "old", hi = "पुराना", right = 0), practice.copy(day = 8, right = 1), practice.copy(right = 9, hi = "भिन्न"), basics.copy(right = 2))
+        assertEquals("पिछले 7 दिन में Riya की पढ़ाई 3 दिन हुई, कुल 30 मिनट। 2 अलग-अलग काम पूरे हुए। सबसे अच्छा रहा: भिन्न। इस पर थोड़ा और अभ्यास चाहिए: जोड़।", DayReport.week("Riya", log, days, true))
+        assertEquals("No study by your child in the last 7 days. Start with ten minutes a day.", DayReport.week("", emptyList(), days.map { it.first to 0 }, false))
+        assertTrue(DayReport.week("", listOf(basics), days, false).endsWith("What went best: Adding. A little every day is remembered best."))
+    }
+
     @Test fun daysInARow() {
         val d = LocalDate.of(2026, 12, 20)
         assertEquals(3, DayReport.streak(setOf(d, d.minusDays(1), d.minusDays(2), d.minusDays(4)), d))

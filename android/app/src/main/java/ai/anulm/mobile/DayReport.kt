@@ -51,11 +51,31 @@ object DayReport {
         if (streak >= 2) out += if (hi) "लगातार $streak दिन से पढ़ाई हो रही है।" else "That makes $streak days in a row."
         entries.takeLast(SHOWN).forEach { out += line(it, hi) }
         (entries.size - SHOWN).takeIf { it > 0 }?.let { out += if (hi) "इसके अलावा $it काम और।" else "And $it more." }
-        val scored = entries.filter { it.of >= 3 }
-        val weak = scored.filter { it.right * 10 < it.of * 6 }.minByOrNull { it.right.toDouble() / it.of }
-        val best = scored.filter { it.right * 10 >= it.of * 8 }.maxByOrNull { it.right.toDouble() / it.of }
+        val (best, weak) = bestAndWeak(entries)
         if (best != null) out += if (hi) "शाबाशी दीजिए: ${best.hi} बहुत अच्छा रहा।" else "Say well done: ${best.en} went very well."
         if (weak != null) out += if (hi) "इसे साथ बैठकर एक बार दोहराइए: ${weak.hi}।" else "Go over this once together: ${weak.en}."
+        return out.joinToString(" ")
+    }
+
+    private fun share(e: DayLog.Entry) = e.right.toDouble() / e.of
+    /** The work that went best (8 of 10 or more) and the one to go over (under 6 of 10). */
+    private fun bestAndWeak(entries: List<DayLog.Entry>): Pair<DayLog.Entry?, DayLog.Entry?> = entries.filter { it.of >= 3 }.let { s ->
+        s.filter { it.right * 10 >= it.of * 8 }.maxByOrNull(::share) to s.filter { it.right * 10 < it.of * 6 }.minByOrNull(::share) }
+
+    /** The last seven days: [days] with the minutes of each (Goals.lastDays). A thing done again later counts as it went the last time. */
+    fun week(name: String, entries: List<DayLog.Entry>, days: List<Pair<Long, Int>>, hi: Boolean): String {
+        val first = days.first().first
+        val work = entries.filter { it.day >= first }
+        val studied = days.count { (d, m) -> m > 0 || work.any { it.day == d } }; val minutes = days.sumOf { it.second }
+        val who = name.trim().ifBlank { if (hi) "बच्चे" else "your child" }
+        if (studied == 0) return if (hi) "पिछले 7 दिन में $who की पढ़ाई नहीं हुई। रोज़ दस मिनट से शुरू करवाइए।" else "No study by $who in the last 7 days. Start with ten minutes a day."
+        val out = arrayListOf(if (hi) "पिछले 7 दिन में $who की पढ़ाई $studied दिन हुई, कुल $minutes मिनट।" else "In the last 7 days there was study by $who on $studied ${if (studied == 1) "day" else "days"}, $minutes minutes in all.")
+        val last = work.sortedBy { it.day }.associateBy { it.kind to it.key }.values.toList()
+        if (last.isNotEmpty()) out += if (hi) "${last.size} अलग-अलग काम पूरे हुए।" else "${last.size} different ${if (last.size == 1) "thing was" else "things were"} finished."
+        val (best, weak) = bestAndWeak(last)
+        if (best != null) out += if (hi) "सबसे अच्छा रहा: ${best.hi}।" else "What went best: ${best.en}."
+        if (weak != null) out += if (hi) "इस पर थोड़ा और अभ्यास चाहिए: ${weak.hi}।" else "Needs a little more practice: ${weak.en}."
+        else if (studied < 4) out += if (hi) "रोज़ थोड़ा-थोड़ा पढ़ना ज़्यादा याद रहता है।" else "A little every day is remembered best."
         return out.joinToString(" ")
     }
 

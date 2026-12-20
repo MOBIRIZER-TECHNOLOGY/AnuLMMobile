@@ -145,7 +145,7 @@ private fun PinView(pin: ParentPin, lang: String, onOpen: () -> Unit) {
     }
 }
 
-/** Today's report, read aloud on a tap; yesterday's too when there was study (DayReport.kt). */
+/** Today's report, read aloud on a tap; yesterday's too when there was study, and the week's (DayReport.kt). */
 @Composable
 private fun DayReportCard(vm: ChatViewModel, kid: KidViewModel) {
     val lang = vm.lang; val hi = lang == "hi"
@@ -166,6 +166,7 @@ private fun DayReportCard(vm: ChatViewModel, kid: KidViewModel) {
     one(-51L, tr(lang, "Today's report", "आज की रिपोर्ट"), report(today))
     val before = today.minusDays(1)
     if (log.any { it.day == before.toEpochDay() } || Goals.minutes(kid.studyTime, before.toEpochDay()) > 0) one(-52L, tr(lang, "Yesterday's report", "कल की रिपोर्ट"), report(before))
+    one(-53L, tr(lang, "This week", "पूरे हफ़्ते की रिपोर्ट"), DayReport.week(kid.profile.name, log, Goals.lastDays(kid.studyTime, today.toEpochDay()), hi))
 }
 
 /** The PIN's line: make one, change it or take it away. */

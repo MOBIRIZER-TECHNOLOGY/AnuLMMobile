@@ -45,7 +45,7 @@ class ReadBasicsTest {
                 assertEquals("${s.id} ${i.say}", 3, i.options.map { it.lowercase() }.toSet().size)
                 assertTrue(i.say, (i.say + i.text + i.options.joinToString("")).none { it in 'ऀ'..'ॿ' })
                 when (s.id) {
-                    "letters" -> assertTrue(i.say, i.answer.length == 1 && i.say.matches(Regex("${i.answer.uppercase()} for ${i.answer}.+")))
+                    "letters" -> assertTrue(i.say, i.answer.length == 1 && i.say.matches(Regex("${i.answer.uppercase()}(ed)? for ${i.answer}.+")))
                     "sentences" -> { assertTrue(i.text, i.answer.removePrefix("He ") in i.text); assertTrue(i.say.endsWith("?")) }
                     "words" -> assertTrue(i.options.all { it.length in 3..4 } && i.answer == i.say)
                     else -> assertEquals(i.answer, i.say)

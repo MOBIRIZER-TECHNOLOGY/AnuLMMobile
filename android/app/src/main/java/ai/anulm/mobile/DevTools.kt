@@ -281,6 +281,22 @@ object DevTools {
         Log.i(TAG, "TTS DONE")
     }
 
+    /** `--es ttswords <name>`: every {"id","say","lang","options"} line of files/<name> in अनु's own voice, to files/<id>.wav (the rows can then
+     *  go through [runAsr]); files/<name>.out.jsonl gets the sounds of the line and of each option, to see two that sound alike. */
+    fun ttsWords(ctx: Context, name: String) {
+        val files = ctx.getExternalFilesDir(null)!!; val dir = KokoroFiles.dir(ctx)
+        val lex = KokoroLexicon(File(dir, KokoroFiles.LEXICON)); val eng = openKokoro(dir, 4)
+        fun sounds(t: String, lang: String) = VoiceText.sentences(t, lang) { lex[it] }
+        File(files, "$name.out.jsonl").writeText(File(files, name).readLines().filter { it.isNotBlank() }.joinToString("\n") { line ->
+            val r = JSONObject(line); val lang = r.getString("lang"); val o = r.getJSONArray("options"); val said = sounds(r.getString("say"), lang)
+            val pcm = said.flatMap { s -> eng.generate(s.text, s.phonemes, 31, 1f) { false }?.toList().orEmpty() }
+            wav(File(files, r.getString("id") + ".wav"), pcm.toFloatArray(), eng.sampleRate)
+            r.put("ph", said.joinToString(" ") { it.phonemes }).put("ph_options", org.json.JSONArray((0 until o.length()).map { i -> sounds(o.getString(i), lang).joinToString(" ") { it.phonemes } })).toString()
+        })
+        eng.close()
+        Log.i(TAG, "TTSWORDS DONE")
+    }
+
     /** 16-bit mono WAV. */
     fun wav(f: File, x: FloatArray, rate: Int) {
         val n = x.size

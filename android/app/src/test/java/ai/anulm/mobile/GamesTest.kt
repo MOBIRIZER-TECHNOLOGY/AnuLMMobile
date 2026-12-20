@@ -10,7 +10,7 @@ class GamesTest {
     private val stories = Games.stories(File("src/main/assets/mystery_v1.json").readText())
 
     @Test fun everyStoryHasOneAnswerAndRightSums() {
-        assertEquals(3, stories.size)
+        assertEquals(6, stories.size)
         for (s in stories) {
             assertEquals(s.id, s.clues.size, s.clues.map { it.out }.toSet().size)
             assertTrue(s.clues.all { c -> s.suspects.any { it.id == c.out } })
@@ -24,7 +24,7 @@ class GamesTest {
             }
             assertTrue(s.end.en.isNotBlank() && s.intro.hi.isNotBlank())
         }
-        assertEquals(listOf("monkey", "gardener", "tree"), stories.map { it.culprit.id })
+        assertEquals(listOf("monkey", "gardener", "tree", "salma", "firefly", "tara"), stories.map { it.culprit.id })
         assertEquals(listOf(3, 2, 2, 1), listOf(0, 1, 2, 3).map(Games::stars))
     }
 

@@ -27,7 +27,7 @@
    {"say": "V for van", "emoji": "🚐", "answer": "v", "wrong": ["w", "u"]},
    {"say": "W for watch", "emoji": "⌚", "answer": "w", "wrong": ["v", "m"]},
    {"say": "Y for yellow", "emoji": "💛", "answer": "y", "wrong": ["v", "g"]},
-   {"say": "Z for zebra", "emoji": "🦓", "answer": "z", "wrong": ["s", "x"]}
+   {"say": "Zed for zebra", "emoji": "🦓", "answer": "z", "wrong": ["s", "x"]}
   ]},
   {"id": "words", "hi": "छोटे शब्द", "en": "Short words", "emoji": "🧩", "items": [
    {"say": "cat", "emoji": "🐱", "answer": "cat", "wrong": ["cut", "cot"]},
