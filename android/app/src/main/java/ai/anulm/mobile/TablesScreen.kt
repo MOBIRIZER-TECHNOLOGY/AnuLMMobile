@@ -1,5 +1,6 @@
 package ai.anulm.mobile
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -40,6 +41,7 @@ fun TablesScreen(vm: ChatViewModel, kid: KidViewModel, n: Int?) {
     val lang = vm.lang
     var asking by remember(n) { mutableStateOf(false) }
     fun back() { vm.speaker.stop(); if (asking) asking = false else kid.back() }
+    BackHandler(asking) { back() }
     Column(Modifier.fillMaxSize()) {
         KidTopBar(if (n == null) tr(lang, "Times tables", "पहाड़े") else tr(lang, "Table of $n", "$n का पहाड़ा"), lang, onBack = ::back, emoji = "✖️")
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -78,8 +80,8 @@ private fun Lines(vm: ChatViewModel, n: Int, onAsk: () -> Unit) {
         bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface, sub = tr(lang, "Say it along with Anu", "अनु के साथ-साथ बोलो"))
     for (k in 1..10) TapCard({ vm.speaker.speak(TABLE_SPEECH, Tables.say(n, k, hi), lang) }, Modifier.fillMaxWidth().padding(vertical = 3.dp), shape = Corner.L, label = Tables.say(n, k, hi)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 18.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(Tables.line(n, k), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            val s = Tables.say(n, k, hi).dropLast(1); Text(s, Modifier.weight(1.2f), style = MaterialTheme.typography.bodyLarge.fit(s), textAlign = TextAlign.End, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(Tables.line(n, k), softWrap = false, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            val s = Tables.say(n, k, hi).dropLast(1); Text(s, Modifier.weight(1f).padding(start = 12.dp), style = MaterialTheme.typography.bodyLarge.fit(s), textAlign = TextAlign.End, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
     BigButton("✍️", tr(lang, "Now ask me", "अब मुझसे पूछो"), onAsk, Modifier.padding(vertical = 12.dp), bg = Color(TABLES_TONE), fg = Color.White)
