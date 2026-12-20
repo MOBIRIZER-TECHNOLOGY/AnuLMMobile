@@ -11,3 +11,4 @@ Mac and are not in git; `AnuLM-latest.apk` is always the newest. How to install:
 | 0.5.0 (7) | 20 Dec 2026 18:34 | 7ced92b | 98 MB | मेरी बुनियाद: after the maths level check, the missing basics are taught from the easiest one up (15 skills, Class 2-6) |
 | 0.5.1 (8) | 20 Dec 2026 18:57 | bfdba69 | 98 MB | Copy check reads a page of sums with no question typed and names the likely slip; अनु's mouth follows her voice and she is there in hands-free talk |
 | 0.5.2 (9) | 20 Dec 2026 19:18 | 69992a4 | 98 MB | English speaking: the child's sentence said better with the reason, 14 conversations with stars; a daily report read aloud for parents, behind their own PIN; games: teach अनु, three mystery stories |
+| 0.5.3 (10) | 20 Dec 2026 19:31 | b7eec33 | 98 MB | Learn to read, Hindi and English: a short check finds the step to start at (letters, matras, words, sentences), by listening and tapping; word problems in मेरी बुनियाद |
