@@ -48,7 +48,8 @@ import java.time.LocalDate
  * अनु who talks (Pawan, 19 Dec: "कोई टॉकिंग एवटार … साइड में कुछ बोले, कुछ इफेक्ट्स दिखे"; docs/review/AI_FIRST_PLAN.md).
  * The mascot of Anu.kt with a mouth that moves with the voice: the phone's voice reports each word as it says it
  * (Speaker.word), and every word opens the mouth by how open its vowel is, then lets it close. Engines that report no
- * words get a steady talking movement instead. A soft glow pulses behind अनु while it speaks (saffron) or listens
+ * words get a steady talking movement instead. With अनु's own voice the mouth follows the sound itself
+ * (Speaker.loudness), and while that voice is still being made अनु thinks instead of moving a silent mouth. A soft glow pulses behind अनु while it speaks (saffron) or listens
  * (green). Everything is drawn in code: no library, no video, a few shapes a frame; in Lite or with "Remove
  * animations" the glow and the body stand still and the mouth simply shows open while speaking.
  */
@@ -66,6 +67,20 @@ object AnuLines {
             narrow > 0 -> 0.5f
             else -> 0.6f   // a Hindi consonant alone carries the inherent अ: half open
         }.coerceIn(0.3f, 1f)
+    }
+
+    /** The loudness of [pcm] in steps of [window] samples, 0 (silence) to 1 (its loud parts), for the mouth. The loud parts
+     *  set the scale, so a soft voice opens the mouth as far as a strong one. */
+    fun loudness(pcm: FloatArray, window: Int): FloatArray {
+        if (pcm.isEmpty() || window <= 0) return FloatArray(0)
+        val rms = FloatArray((pcm.size + window - 1) / window) { i ->
+            val from = i * window; val to = minOf(from + window, pcm.size)
+            var s = 0f; for (k in from until to) s += pcm[k] * pcm[k]
+            kotlin.math.sqrt(s / (to - from))
+        }
+        val loud = rms.sorted()[(rms.size - 1) * 9 / 10]
+        if (loud < 1e-4f) return FloatArray(rms.size)
+        return FloatArray(rms.size) { i -> (rms[i] / loud).coerceIn(0f, 1f).let { if (it < 0.08f) 0f else it } }
     }
 
     /**
@@ -127,13 +142,15 @@ object AnuLines {
 const val ANU_SPEECH = -23L
 
 /**
- * अनु with the talking mouth and the glow. [speaking]: the voice is saying something now; [word]: the word being said
- * (null between words or when the engine does not report words); [listening]: the microphone is open.
+ * अनु with the talking mouth and the glow. [saying]: [sp] is saying what belongs to this अनु (its sound may still be
+ * in the making: अनु thinks until it starts); [listening]: the microphone is open.
  */
 @Composable
-fun AnuTalking(speaking: Boolean, word: Speaker.Spoken?, modifier: Modifier = Modifier, mood: AnuMood = AnuMood.HELLO,
+fun AnuTalking(saying: Boolean, sp: Speaker?, modifier: Modifier = Modifier, mood: AnuMood = AnuMood.HELLO,
                listening: Boolean = false, lang: String = "hi") {
     val still = reduceMotion()
+    val speaking = saying && sp?.sounding == true
+    val word = if (speaking) sp?.word else null
     val loop = rememberInfiniteTransition(label = "anu-talk")
     val t by loop.animateFloat(0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing), RepeatMode.Restart), label = "t")
     val pulse by loop.animateFloat(0f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "pulse")
@@ -146,12 +163,13 @@ fun AnuTalking(speaking: Boolean, word: Speaker.Spoken?, modifier: Modifier = Mo
         open.animateTo(0.15f, tween(170))
         delay(350); recent = false
     }
-    // the opening while a word is said; between words, or with a voice that reports none, the file's own talking loop
-    val mouth: () -> Float? = { when { !speaking -> null; still -> 0.6f; recent -> open.value; else -> null } }
+    // the sound's own loudness, else the opening while a word is said; between words, or with a voice that reports none, the file's own talking loop
+    val mouth: () -> Float? = { when { !speaking -> null; still -> 0.6f; else -> sp?.loudness() ?: if (recent) open.value else null } }
     val glow = when { speaking -> Brand.Saffron; listening -> Brand.Leaf; else -> null }
     val desc = when {
         speaking -> tr(lang, "Anu is speaking", "अनु बोल रही है")
         listening -> tr(lang, "Anu is listening", "अनु सुन रही है")
+        saying -> tr(lang, "Anu is thinking", "अनु सोच रही है")
         else -> tr(lang, "Anu", "अनु")
     }
     Box(modifier.semantics { contentDescription = desc }, contentAlignment = Alignment.Center) {
@@ -166,7 +184,7 @@ fun AnuTalking(speaking: Boolean, word: Speaker.Spoken?, modifier: Modifier = Mo
                     style = androidx.compose.ui.graphics.drawscope.Stroke(r * 0.03f))
             }
         }
-        Anu(when { speaking -> AnuMood.SPEAK; listening -> AnuMood.LISTEN; else -> mood }, Modifier.fillMaxSize().padding(6.dp)
+        Anu(when { speaking -> AnuMood.SPEAK; listening -> AnuMood.LISTEN; saying -> AnuMood.THINK; else -> mood }, Modifier.fillMaxSize().padding(6.dp)
             .clearAndSetSemantics {}, lang, mouth)
     }
 }
@@ -187,7 +205,7 @@ fun AnuCard(say: String, lang: String, modifier: Modifier = Modifier, auto: Bool
         color = c.surfaceContainerHigh, shape = Corner.XL,
         label = if (speaking) tr(lang, "Stop Anu", "अनु को रोको") else tr(lang, "Hear Anu: $say", "अनु को सुनो: $say")) {
         Row(Modifier.padding(start = 6.dp, end = 14.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            AnuTalking(speaking, if (speaking) sp?.word else null, Modifier.size(92.dp).clearAndSetSemantics {}, lang = lang)
+            AnuTalking(speaking, sp, Modifier.size(92.dp).clearAndSetSemantics {}, lang = lang)
             Spacer(Modifier.width(6.dp))
             Column(Modifier.weight(1f)) {
                 Text(tr(lang, "Anu", "अनु"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = c.primary)
@@ -224,7 +242,7 @@ fun AnuDock(sp: Speaker, listening: Boolean, lang: String, hidden: Boolean, modi
     AnimatedVisibility(show, modifier, enter = scaleIn(tween(220), 0.4f) + fadeIn(tween(220)), exit = scaleOut(tween(200), 0.4f) + fadeOut(tween(200))) {
         TapCard({ sp.stop() }, Modifier.size(84.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.92f),
             shape = androidx.compose.foundation.shape.CircleShape, label = tr(lang, "Anu is reading. Tap to stop", "अनु पढ़ रही है। रोकने के लिए छुओ")) {
-            AnuTalking(speaking, if (speaking) sp.word else null, Modifier.fillMaxSize().clearAndSetSemantics {}, listening = listening, lang = lang)
+            AnuTalking(speaking, sp, Modifier.fillMaxSize().clearAndSetSemantics {}, listening = listening, lang = lang)
         }
     }
 }

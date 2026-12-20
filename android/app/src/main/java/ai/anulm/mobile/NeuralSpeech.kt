@@ -20,7 +20,8 @@ import java.util.concurrent.atomic.AtomicInteger
  * next time. The word being said is estimated from each word's share of the sentence (no timings from the model).
  */
 class NeuralSpeech(private val ctx: Context, private val main: Handler,
-                   private val onWord: (id: Long, word: String) -> Unit, private val onDone: (id: Long) -> Unit) {
+                   private val onWord: (id: Long, word: String) -> Unit, private val onSound: (id: Long, on: Boolean) -> Unit,
+                   private val onDone: (id: Long) -> Unit) {
     @Volatile private var engine: TtsEngine? = null
     @Volatile private var lexicon: KokoroLexicon? = null
     @Volatile var loading = false; private set
@@ -33,6 +34,17 @@ class NeuralSpeech(private val ctx: Context, private val main: Handler,
     private val turn = AtomicInteger()
     private val pending = AtomicInteger()
     @Volatile private var track: AudioTrack? = null
+    /** Sentences made and waiting for the player: between two of them the voice does not count as silent. */
+    private val waiting = AtomicInteger()
+    /** The sentence sounding now, for [loudness]. */
+    private class Playing(val track: AudioTrack, val head0: Int, val loud: FloatArray, val window: Int)
+    @Volatile private var playing: Playing? = null
+
+    /** How loud the voice is at this moment, 0..1 (अनु's mouth follows it, read every frame); null when nothing sounds. */
+    fun loudness(): Float? = playing?.let { p ->
+        val at = runCatching { p.track.playbackHeadPosition }.getOrNull() ?: return null
+        p.loud.getOrNull((at - p.head0).coerceAtLeast(0) / p.window) ?: 0f
+    }
     private val cache = VoiceCache(File(ctx.cacheDir, "anu_voice"))
 
     fun filesHere() = KokoroFiles.missing(KokoroFiles.dir(ctx)).isEmpty()
@@ -78,10 +90,17 @@ class NeuralSpeech(private val ctx: Context, private val main: Handler,
             if (pcm != null) android.util.Log.i("AnuVoice", "sentence ${if (kept != null) "kept" else "made"} in " +
                 "${(System.nanoTime() - t0) / 1_000_000} ms, ${pcm.size * 1000L / eng.sampleRate} ms of speech")
             if (pcm == null || turn.get() != t) { finished(id, t); return@execute }
-            player.execute { if (turn.get() == t) play(id, t, s, pcm, eng.sampleRate); finished(id, t) }
+            waiting.incrementAndGet()
+            player.execute {
+                waiting.decrementAndGet()
+                if (turn.get() == t) { sound(id, t, true); play(id, t, s, pcm, eng.sampleRate); playing = null; if (waiting.get() == 0) sound(id, t, false) }
+                finished(id, t)
+            }
         }
         return true
     }
+
+    private fun sound(id: Long, t: Int, on: Boolean) { main.post { if (turn.get() == t) onSound(id, on) } }
 
     private fun finished(id: Long, t: Int) {
         if (pending.decrementAndGet() <= 0 && turn.get() == t) main.post { if (turn.get() == t) onDone(id) }
@@ -94,6 +113,8 @@ class NeuralSpeech(private val ctx: Context, private val main: Handler,
         var acc = 0
         val starts = s.weights.map { w -> (acc.toLong() * pcm.size / total).toInt().also { acc += w } }
         val head0 = tr.playbackHeadPosition
+        val window = rate / 30
+        playing = Playing(tr, head0, AnuLines.loudness(pcm, window), window)
         var shown = -1
         var off = 0
         val step = rate / 10
@@ -130,7 +151,7 @@ class NeuralSpeech(private val ctx: Context, private val main: Handler,
 
     private fun stopTrack() { track?.let { runCatching { it.pause(); it.flush() } } }
 
-    fun stop() { turn.incrementAndGet(); pending.set(0); stopTrack() }
+    fun stop() { turn.incrementAndGet(); pending.set(0); playing = null; stopTrack() }
 }
 
 /** Sentences already made, as raw float samples, kept up to [maxBytes]; the oldest go first. */

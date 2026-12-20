@@ -59,4 +59,20 @@ class AnuTalkTest {
         assertEquals(0, AnuLines.daysSince(setOf(today, today.minusDays(3)), today))
         assertEquals(3, AnuLines.daysSince(setOf(today.minusDays(3), today.minusDays(9)), today))
     }
+
+    /** The mouth over a made-up sentence: shut in the pause, wide in the loud word, less in the soft one; a quiet recording the same. */
+    @Test fun theMouthFollowsTheSound() {
+        val rate = 24_000; val w = rate / 30
+        fun tone(secs: Double, amp: Float) = FloatArray((rate * secs).toInt()) { amp * kotlin.math.sin(2 * Math.PI * 200 * it / rate).toFloat() }
+        val pcm = tone(0.5, 0.6f) + tone(0.3, 0f) + tone(0.5, 0.2f)
+        val m = AnuLines.loudness(pcm, w)
+        assertEquals(39, m.size)
+        assertTrue(m.slice(2..12).all { it > 0.9f })
+        assertTrue(m.slice(16..22).all { it == 0f })
+        assertTrue(m.slice(26..36).all { it in 0.25f..0.45f })
+        val soft = AnuLines.loudness(FloatArray(pcm.size) { pcm[it] * 0.05f }, w)
+        for (i in m.indices) assertEquals(m[i], soft[i], 0.01f)
+        assertTrue(AnuLines.loudness(FloatArray(5000), w).all { it == 0f })
+        assertEquals(0, AnuLines.loudness(FloatArray(0), w).size)
+    }
 }

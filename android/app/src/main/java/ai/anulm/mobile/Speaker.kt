@@ -24,7 +24,8 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
     /** अनु's own voice; [voice] picks it ([Profile.VOICE_ANU], [Profile.VOICE_ANU2]) or the phone's. */
     private val neural = NeuralSpeech(ctx.applicationContext, main,
         onWord = { id, w -> if (speaking == id) word = Spoken(id, w, ++wordN) },
-        onDone = { id -> if (speaking == id && neuralId == id) { speaking = null; word = null; neuralId = null } })
+        onSound = { id, on -> if (speaking == id && neuralId == id) sounding = on },
+        onDone = { id -> if (speaking == id && neuralId == id) { speaking = null; word = null; neuralId = null; sounding = false } })
     /** The message अनु's own voice is reading now, if it is that voice. */
     @Volatile private var neuralId: Long? = null
     @Volatile var voice: String = Profile.VOICE_ANU
@@ -37,6 +38,10 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
     @Volatile private var speakingLang = "en"
     /** The message being read now, for the stop button. */
     var speaking by mutableStateOf<Long?>(null); private set
+    /** Sound is really coming out. अनु's own voice takes some seconds to make a new sentence: [speaking] is set, this is not yet. */
+    var sounding by mutableStateOf(false); private set
+    /** How loud अनु's own voice is now (0..1), read every frame; null with the phone's voice, which gives words instead. */
+    fun loudness(): Float? = neural.loudness()
     var available by mutableStateOf(true); private set
     /** Speech rate, 1 = the voice's normal (UI point 19: the child's chosen speed, Profile.speechRate). */
     @Volatile var rate = 1f
@@ -54,7 +59,7 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
         main.post { available = ready }
     }.also { t ->
         t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(id: String) {}
+            override fun onStart(id: String) { val base = id.substringBefore('.').toLongOrNull() ?: return; main.post { if (speaking == base) sounding = true } }
             override fun onRangeStart(id: String, start: Int, end: Int, frame: Int) {
                 val t = said[id] ?: return
                 val base = id.substringBefore('.').toLongOrNull() ?: return
@@ -69,7 +74,7 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
                 outstanding.remove(id)
                 said.remove(id)
                 val base = id.substringBefore('.')
-                main.post { if (speaking?.toString() == base && outstanding.none { it.substringBefore('.') == base }) { speaking = null; word = null } }
+                main.post { if (speaking?.toString() == base && outstanding.none { it.substringBefore('.') == base }) { speaking = null; word = null; sounding = false } }
             }
             // A voice listed as on the phone whose data was never downloaded fails here (Google's
             // Hindi voices do): the person is told how to add it, nothing goes to the network.
@@ -148,7 +153,7 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
                 if (ready) tts.stop()
                 if (neural.speak(id, clean(text), lang, sid(), rate, more = false)) {
                     outstanding.clear(); said.clear()
-                    speaking = id; word = null; speakingLang = lang; neuralId = id
+                    speaking = id; word = null; sounding = false; speakingLang = lang; neuralId = id
                     return true
                 }
             } else neural.load()   // not yet: the phone's voice says this one
@@ -163,6 +168,7 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
         if (say.isEmpty()) return false
         speaking = id
         word = null
+        sounding = false
         speakingLang = lang
         outstanding.clear(); outstanding.add(id.toString())
         said.clear(); said[id.toString()] = say
@@ -196,7 +202,7 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
     private val outstanding = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
     private var part = 0
 
-    fun stop() { outstanding.clear(); said.clear(); tts.stop(); neural.stop(); neuralId = null; speaking = null; word = null }
+    fun stop() { outstanding.clear(); said.clear(); tts.stop(); neural.stop(); neuralId = null; speaking = null; word = null; sounding = false }
 
     fun shutdown() { tts.stop(); tts.shutdown(); neural.unload() }
 }

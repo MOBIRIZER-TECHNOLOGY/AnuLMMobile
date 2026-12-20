@@ -86,6 +86,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 
 // ------------------------------------------------------------------ words on screen
@@ -1716,9 +1717,11 @@ private fun LivePanel(vm: ChatViewModel, lang: String) {
         Spacer(Modifier.height(24.dp))
         Box(Modifier.size(220.dp), contentAlignment = Alignment.Center) {
             Box(Modifier.size(190.dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(CircleShape).background(tint.copy(alpha = 0.14f)))
-            Box(Modifier.size(140.dp).clip(CircleShape).background(tint.copy(alpha = 0.26f)))
-            Box(Modifier.size(100.dp).clip(CircleShape).background(tint), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = Color.White, modifier = Modifier.size(50.dp))
+            // अनु in person: listens, thinks, and talks with the voice; the badge says the same in a sign
+            AnuTalking(state == "speaking", vm.speaker, Modifier.size(180.dp).clearAndSetSemantics {},
+                mood = if (state == "listening") AnuMood.LISTEN else AnuMood.THINK, lang = lang)
+            Box(Modifier.align(Alignment.BottomEnd).size(52.dp).clip(CircleShape).background(tint), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = Color.White, modifier = Modifier.size(28.dp))
             }
         }
         Spacer(Modifier.height(20.dp))

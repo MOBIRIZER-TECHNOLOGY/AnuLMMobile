@@ -182,14 +182,12 @@ fun VoiceOnboarding(vm: ChatViewModel, kid: KidViewModel, onDone: (Profile) -> U
         val mood = when {
             step == Ask.DONE -> AnuMood.CHEER
             vm.hearing -> AnuMood.THINK
-            vm.listening -> AnuMood.LISTEN
-            vm.speaker.speaking != null -> AnuMood.SPEAK
             else -> AnuMood.HELLO
         }
         Box(Modifier.fillMaxWidth().padding(top = 12.dp), contentAlignment = Alignment.Center) {
             val ring by animateFloatAsState(if (vm.listening) 1f + vm.level * 0.35f else 0.9f, label = "ring")
             if (vm.listening) Box(Modifier.size(150.dp).scale(ring).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)))
-            Anu(mood, Modifier.size(132.dp), lang)
+            AnuTalking(vm.speaker.speaking != null, vm.speaker, Modifier.size(150.dp), mood, vm.listening && !vm.hearing, lang)
         }
         Progress(step, Modifier.padding(horizontal = 40.dp, vertical = 6.dp))
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, contentPadding = PaddingValues(16.dp),

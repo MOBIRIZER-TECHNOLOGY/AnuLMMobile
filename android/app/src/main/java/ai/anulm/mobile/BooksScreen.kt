@@ -551,7 +551,7 @@ private fun VivaPart(vm: ChatViewModel, pages: List<BookPage>, terms: List<Strin
     LaunchedEffect(q) { sp?.speak(ANU_SPEECH, q.question, bookLang) }
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            AnuTalking(sp?.speaking == ANU_SPEECH, sp?.word, Modifier.size(84.dp), mood = AnuMood.THINK, listening = vm.listening, lang = lang)
+            AnuTalking(sp?.speaking == ANU_SPEECH, sp, Modifier.size(84.dp), mood = AnuMood.THINK, listening = vm.listening, lang = lang)
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Text(tr(lang, "Question ${k + 1} of ${qs.size}", "सवाल ${k + 1} / ${qs.size}"), style = MaterialTheme.typography.labelLarge, color = c.primary)

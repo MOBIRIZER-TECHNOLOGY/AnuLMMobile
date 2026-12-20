@@ -10,7 +10,7 @@ Tester APKs go out about every hour from a tested commit (`android/tools/tester_
 The order of the open work is in docs/HANDOVER.md, "Open work".
 
 - [x] Level check, then teaching at the child's level in maths: "मेरी बुनियाद" (0.5.0)
-- [ ] Talking अनु avatar
+- [x] Talking अनु: the mouth follows the sound of her own voice, she thinks while a sentence is being made, and she is there in hands-free talk and onboarding
 - [ ] Copy check from a photo, with real handwriting
 - [ ] English सीखो: more speaking practice
 - [ ] The parent's short daily summary by voice, on the phone, behind a PIN
