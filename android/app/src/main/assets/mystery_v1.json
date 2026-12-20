@@ -890,6 +890,449 @@
     "hi": "टिफ़िन तारा का था! वह झूला झूलते समय उसे भूल गई थी। तारा ने बची हुई पूरियाँ सबके साथ बाँटकर खाईं, और ढक्कन पर अपना नाम लिख लिया।",
     "en": "It was Tara's tiffin! She forgot it while playing on the swing. Tara shared the puris that were left with everyone, and wrote her name on the lid."
    }
+  },
+  {
+   "id": "kite",
+   "emoji": "🪁",
+   "title": {
+    "hi": "पतंग किसने लौटाई?",
+    "en": "Who brought back the kite?"
+   },
+   "intro": {
+    "hi": "मीना की पतंग कटकर उड़ गई थी। शाम को वह दरवाज़े पर रखी मिली, और साथ में नई डोर भी! किसने लौटाई?",
+    "en": "Meena's kite was cut and flew away. In the evening it lay at her door, with a new string too! Who brought it back?"
+   },
+   "suspects": [
+    {
+     "id": "tailor",
+     "emoji": "🧵",
+     "name": {
+      "hi": "दर्ज़ी चाचा",
+      "en": "The tailor"
+     }
+    },
+    {
+     "id": "sweets",
+     "emoji": "🍬",
+     "name": {
+      "hi": "मिठाई वाले",
+      "en": "The sweet seller"
+     }
+    },
+    {
+     "id": "ravi",
+     "emoji": "👦",
+     "name": {
+      "hi": "रवि",
+      "en": "Ravi"
+     }
+    },
+    {
+     "id": "guard",
+     "emoji": "💂",
+     "name": {
+      "hi": "चौकीदार",
+      "en": "The watchman"
+     }
+    }
+   ],
+   "clues": [
+    {
+     "tale": {
+      "hi": "पतंग पौने 6 बजे दरवाज़े पर रखी गई। मिठाई वाले शाम 5 बजे से 7 बजे तक अपनी दुकान में ही थे।",
+      "en": "The kite was left at the door at quarter to 6. The sweet seller was in his shop from 5 till 7."
+     },
+     "q": {
+      "hi": "पौने 6 बजे यानी कितने बजे?",
+      "en": "What time is quarter to 6?"
+     },
+     "options": [
+      {
+       "hi": "6:15",
+       "en": "6:15"
+      },
+      {
+       "hi": "5:45",
+       "en": "5:45"
+      },
+      {
+       "hi": "6:45",
+       "en": "6:45"
+      }
+     ],
+     "answer": 1,
+     "out": "sweets",
+     "why": {
+      "hi": "पौने 6 यानी 5:45। उस समय मिठाई वाले दुकान में थे।",
+      "en": "Quarter to 6 is 5:45. At that time the sweet seller was in the shop."
+     }
+    },
+    {
+     "tale": {
+      "hi": "नई डोर ₹35 की थी। खरीदने वाले ने ₹50 का नोट दिया। चौकीदार के पास उस दिन सिर्फ़ ₹20 थे।",
+      "en": "The new string cost ₹35. The buyer gave a ₹50 note. The watchman had only ₹20 that day."
+     },
+     "q": {
+      "hi": "दुकानदार ने कितने रुपये वापस किए?",
+      "en": "How many rupees did the shopkeeper give back?"
+     },
+     "options": [
+      {
+       "hi": "25",
+       "en": "25"
+      },
+      {
+       "hi": "85",
+       "en": "85"
+      },
+      {
+       "hi": "15",
+       "en": "15"
+      }
+     ],
+     "answer": 2,
+     "out": "guard",
+     "why": {
+      "hi": "50 - 35 = 15 रुपये। चौकीदार के पास ₹50 का नोट था ही नहीं।",
+      "en": "50 - 35 = 15 rupees. The watchman had no ₹50 note at all."
+     },
+     "calc": "50-35"
+    },
+    {
+     "tale": {
+      "hi": "दरवाज़े के पास जूते का निशान 20 सेंटीमीटर लंबा है। दर्ज़ी चाचा का जूता उससे 8 सेंटीमीटर ज़्यादा लंबा है।",
+      "en": "The shoe mark at the door is 20 centimetres long. The tailor's shoe is 8 centimetres longer."
+     },
+     "q": {
+      "hi": "दर्ज़ी चाचा का जूता कितने सेंटीमीटर का है?",
+      "en": "How many centimetres long is the tailor's shoe?"
+     },
+     "options": [
+      {
+       "hi": "28",
+       "en": "28"
+      },
+      {
+       "hi": "12",
+       "en": "12"
+      },
+      {
+       "hi": "160",
+       "en": "160"
+      }
+     ],
+     "answer": 0,
+     "out": "tailor",
+     "why": {
+      "hi": "20 + 8 = 28 सेंटीमीटर। निशान तो छोटे जूते का है।",
+      "en": "20 + 8 = 28 centimetres. The mark is of a smaller shoe."
+     },
+     "calc": "20+8"
+    }
+   ],
+   "ask": {
+    "hi": "तो बताओ, पतंग किसने लौटाई?",
+    "en": "So who brought back the kite?"
+   },
+   "end": {
+    "hi": "रवि ने! पतंग उसी से कटी थी और उसे बुरा लग रहा था। अब दोनों साथ में पतंग उड़ाते हैं।",
+    "en": "Ravi did! His kite had cut hers and he felt bad. Now the two fly kites together."
+   }
+  },
+  {
+   "id": "bowl",
+   "emoji": "💧",
+   "title": {
+    "hi": "कटोरे का पानी कहाँ गया?",
+    "en": "Where did the water go?"
+   },
+   "intro": {
+    "hi": "दादी ने छत पर चिड़ियों के लिए कटोरे में पानी रखा था। शाम को कटोरा खाली मिला! पानी किसने गायब किया?",
+    "en": "Grandma put a bowl of water on the roof for the birds. In the evening it was empty! Who made the water vanish?"
+   },
+   "suspects": [
+    {
+     "id": "crack",
+     "emoji": "🥣",
+     "name": {
+      "hi": "कटोरे की दरार",
+      "en": "A crack in the bowl"
+     }
+    },
+    {
+     "id": "sun",
+     "emoji": "☀️",
+     "name": {
+      "hi": "धूप",
+      "en": "The sunshine"
+     }
+    },
+    {
+     "id": "cat",
+     "emoji": "🐈",
+     "name": {
+      "hi": "बिल्ली",
+      "en": "The cat"
+     }
+    },
+    {
+     "id": "birds",
+     "emoji": "🐦",
+     "name": {
+      "hi": "चिड़ियाँ",
+      "en": "The birds"
+     }
+    }
+   ],
+   "clues": [
+    {
+     "tale": {
+      "hi": "दीदी ने उसी कटोरे में फिर पानी भरा और उसे ठंडे कमरे में रखा। 2 घंटे बाद कटोरे के नीचे की ज़मीन बिल्कुल सूखी थी।",
+      "en": "Didi filled the same bowl again and kept it in a cool room. After 2 hours the floor under it was quite dry."
+     },
+     "q": {
+      "hi": "अगर कटोरे में दरार होती, तो क्या होता?",
+      "en": "What would happen if the bowl had a crack?"
+     },
+     "options": [
+      {
+       "hi": "पानी नीचे टपकता",
+       "en": "Water would drip below"
+      },
+      {
+       "hi": "पानी बढ़ जाता",
+       "en": "The water would grow"
+      },
+      {
+       "hi": "पानी जम जाता",
+       "en": "The water would freeze"
+      }
+     ],
+     "answer": 0,
+     "out": "crack",
+     "why": {
+      "hi": "दरार से पानी नीचे टपकता और ज़मीन गीली हो जाती। ज़मीन सूखी थी, यानी दरार नहीं है।",
+      "en": "Water would drip from a crack and wet the floor. The floor was dry, so there is no crack."
+     }
+    },
+    {
+     "tale": {
+      "hi": "कटोरा रस्सी से 3 मीटर ऊपर लटका था। यह बिल्ली 2 मीटर तक ही कूद पाती है।",
+      "en": "The bowl hung 3 metres up on a rope. This cat can jump only 2 metres."
+     },
+     "q": {
+      "hi": "कटोरा बिल्ली की छलाँग से कितने मीटर ऊपर था?",
+      "en": "How many metres above the cat's jump was the bowl?"
+     },
+     "options": [
+      {
+       "hi": "5",
+       "en": "5"
+      },
+      {
+       "hi": "6",
+       "en": "6"
+      },
+      {
+       "hi": "1",
+       "en": "1"
+      }
+     ],
+     "answer": 2,
+     "out": "cat",
+     "why": {
+      "hi": "3 - 2 = 1 मीटर। बिल्ली वहाँ तक पहुँच ही नहीं सकती थी।",
+      "en": "3 - 2 = 1 metre. The cat could not reach it."
+     },
+     "calc": "3-2"
+    },
+    {
+     "tale": {
+      "hi": "कटोरे में 100 चम्मच पानी था। 5 चिड़ियाँ आईं और हर एक ने 2 चम्मच पानी पिया।",
+      "en": "The bowl held 100 spoons of water. 5 birds came and each drank 2 spoons."
+     },
+     "q": {
+      "hi": "चिड़ियों ने कुल कितने चम्मच पानी पिया?",
+      "en": "How many spoons of water did the birds drink in all?"
+     },
+     "options": [
+      {
+       "hi": "7",
+       "en": "7"
+      },
+      {
+       "hi": "10",
+       "en": "10"
+      },
+      {
+       "hi": "52",
+       "en": "52"
+      }
+     ],
+     "answer": 1,
+     "out": "birds",
+     "why": {
+      "hi": "5 × 2 = 10 चम्मच। बाकी 90 चम्मच पानी चिड़ियों ने नहीं पिया।",
+      "en": "5 × 2 = 10 spoons. The other 90 spoons were not drunk by the birds."
+     },
+     "calc": "5*2"
+    }
+   ],
+   "ask": {
+    "hi": "तो बताओ, पानी किसने गायब किया?",
+    "en": "So who made the water vanish?"
+   },
+   "end": {
+    "hi": "धूप ने! तेज़ गर्मी में पानी भाप बनकर हवा में उड़ गया। इसे वाष्पीकरण कहते हैं। अब दादी कटोरा छाँव में रखती हैं।",
+    "en": "The sunshine! In the strong heat the water turned into vapour and went into the air. This is called evaporation. Now Grandma keeps the bowl in the shade."
+   }
+  },
+  {
+   "id": "letter",
+   "emoji": "✉️",
+   "title": {
+    "hi": "बिना नाम की चिट्ठी",
+    "en": "The letter without a name"
+   },
+   "intro": {
+    "hi": "अमन के बस्ते में एक चिट्ठी मिली: \"तुम बहोत अच्छा गाते हो!\" पर नीचे नाम नहीं लिखा। चिट्ठी किसने रखी?",
+    "en": "Aman found a letter in his school bag: \"You sing verry well!\" But there is no name on it. Who put it there?"
+   },
+   "suspects": [
+    {
+     "id": "nani",
+     "emoji": "👵",
+     "name": {
+      "hi": "नानी",
+      "en": "Grandma"
+     }
+    },
+    {
+     "id": "teacher",
+     "emoji": "👩‍🏫",
+     "name": {
+      "hi": "हिंदी वाली मैडम",
+      "en": "The language teacher"
+     }
+    },
+    {
+     "id": "pooja",
+     "emoji": "👧",
+     "name": {
+      "hi": "पूजा",
+      "en": "Pooja"
+     }
+    },
+    {
+     "id": "kabir",
+     "emoji": "🧒",
+     "name": {
+      "hi": "कबीर",
+      "en": "Kabir"
+     }
+    }
+   ],
+   "clues": [
+    {
+     "tale": {
+      "hi": "चिट्ठी 12 तारीख़ को बस्ते में रखी गई। नानी 5 तारीख़ को गाँव गईं और 10 दिन बाद लौटीं।",
+      "en": "The letter was put in the bag on the 12th. Grandma went to her village on the 5th and came back 10 days later."
+     },
+     "q": {
+      "hi": "नानी किस तारीख़ को लौटीं?",
+      "en": "On which date did Grandma come back?"
+     },
+     "options": [
+      {
+       "hi": "15",
+       "en": "15"
+      },
+      {
+       "hi": "10",
+       "en": "10"
+      },
+      {
+       "hi": "50",
+       "en": "50"
+      }
+     ],
+     "answer": 0,
+     "out": "nani",
+     "why": {
+      "hi": "5 + 10 = 15 तारीख़। 12 तारीख़ को नानी गाँव में थीं।",
+      "en": "5 + 10 = the 15th. On the 12th Grandma was in her village."
+     },
+     "calc": "5+10"
+    },
+    {
+     "tale": {
+      "hi": "चिट्ठी में एक शब्द गलत लिखा है। मैडम भाषा पढ़ाती हैं, वे ऐसी गलती नहीं करतीं।",
+      "en": "One word in the letter is spelt wrong. The teacher teaches language and does not make such a mistake."
+     },
+     "q": {
+      "hi": "सही शब्द कौन सा है?",
+      "en": "Which spelling is right?"
+     },
+     "options": [
+      {
+       "hi": "बहोत",
+       "en": "verry"
+      },
+      {
+       "hi": "बोहत",
+       "en": "vary"
+      },
+      {
+       "hi": "बहुत",
+       "en": "very"
+      }
+     ],
+     "answer": 2,
+     "out": "teacher",
+     "why": {
+      "hi": "सही शब्द \"बहुत\" है, पर चिट्ठी में \"बहोत\" लिखा है। यह मैडम ने नहीं लिखी।",
+      "en": "The right word is \"very\", but the letter says \"verry\". The teacher did not write it."
+     }
+    },
+    {
+     "tale": {
+      "hi": "चिट्ठी हरे रंग से लिखी है। पूजा के पास सिर्फ़ नीला और लाल रंग है।",
+      "en": "The letter is painted in green. Pooja has only blue and red paint."
+     },
+     "q": {
+      "hi": "हरा रंग किन दो रंगों को मिलाकर बनता है?",
+      "en": "Which two paints make green?"
+     },
+     "options": [
+      {
+       "hi": "नीला और लाल",
+       "en": "Blue and red"
+      },
+      {
+       "hi": "नीला और पीला",
+       "en": "Blue and yellow"
+      },
+      {
+       "hi": "लाल और पीला",
+       "en": "Red and yellow"
+      }
+     ],
+     "answer": 1,
+     "out": "pooja",
+     "why": {
+      "hi": "नीला और पीला मिलकर हरा बनता है। पूजा के पास पीला रंग नहीं है।",
+      "en": "Blue and yellow make green. Pooja has no yellow paint."
+     }
+    }
+   ],
+   "ask": {
+    "hi": "तो बताओ, चिट्ठी किसने रखी?",
+    "en": "So who put the letter there?"
+   },
+   "end": {
+    "hi": "कबीर ने! उसे सामने कहने में शर्म आ रही थी। अब अमन और कबीर साथ में गाते हैं।",
+    "en": "Kabir did! He was too shy to say it. Now Aman and Kabir sing together."
+   }
   }
  ]
 }
