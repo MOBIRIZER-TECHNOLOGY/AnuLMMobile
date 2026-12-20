@@ -41,7 +41,7 @@ class MainActivity : ComponentActivity() {
         // extras, so no other app can start a benchmark or write test files through this activity.
         val dev = BuildConfig.DEBUG
         val bench = if (dev) intent.getStringExtra("bench") else null
-        val devRun = dev && (bench != null || intent.hasExtra("dump") || intent.hasExtra("script") || intent.hasExtra("asr") ||
+        val devRun = dev && (bench != null || intent.hasExtra("dump") || intent.hasExtra("script") || intent.hasExtra("asr") || intent.hasExtra("voiceq") ||
             intent.hasExtra("look") || intent.hasExtra("show") || intent.hasExtra("agent") || intent.hasExtra("fontscale") ||
             intent.hasExtra("remindcheck") || intent.hasExtra("studynote") || intent.hasExtra("study") || intent.hasExtra("ragbench"))
         // adb test runs (bench, dump, script, asr) show over the lock screen, so the screen-on
@@ -78,6 +78,7 @@ class MainActivity : ComponentActivity() {
                 DevTools.dumpLogits(this, intent.getStringExtra("file") ?: "anulm.pte") }
             intent.hasExtra("script") && savedInstanceState == null -> vm.runScript(intent.getStringExtra("script")!!)
             intent.hasExtra("asr") && savedInstanceState == null -> vm.runAsr(intent.getStringExtra("asr")!!)
+            intent.hasExtra("voiceq") && savedInstanceState == null -> vm.runVoiceQuestion(intent.getStringExtra("voiceq")!!)
             intent.hasExtra("look") && savedInstanceState == null -> vm.runLook(intent.getStringExtra("look")!!)
             // the 2 GB memory check: android/tools/phone_check/mem_check.sh
             intent.hasExtra("memcheck") && savedInstanceState == null -> vm.runMemCheck { kid.debugOpen(it) }

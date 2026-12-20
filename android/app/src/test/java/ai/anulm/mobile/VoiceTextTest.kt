@@ -30,3 +30,25 @@ class VoiceTextTest {
         assertEquals("ˈɛn sˈi fˈud", s[0].phonemes)
     }
 }
+
+class VoiceTextQuickStartTest {
+    private val none: (String) -> String? = { null }
+
+    @Test fun aLongFirstSentenceIsCutAtItsCommaShortOnesStay() {
+        val s = VoiceText.sentences("पौधे अपना भोजन ख़ुद बनाते हैं, और इसके लिए उन्हें धूप पानी और हवा चाहिए। ठीक है।", "hi", none)
+        val q = VoiceText.quickStart(s, "hi", none)
+        assertEquals(3, q.size)
+        assertEquals(listOf("पौधे", "अपना", "भोजन", "ख़ुद", "बनाते", "हैं"), q[0].words)
+        assertEquals("और", q[1].words.first())
+        assertEquals(s.drop(1), q.drop(2))
+        val short = VoiceText.sentences("पौधे भोजन बनाते हैं।", "hi", none)
+        assertEquals(short, VoiceText.quickStart(short, "hi", none))
+    }
+
+    @Test fun withNoCommaItIsCutAfterTheSixthWord() {
+        val s = VoiceText.sentences("एक दो तीन चार पाँच छह सात आठ नौ दस।", "hi", none)
+        val q = VoiceText.quickStart(s, "hi", none)
+        assertEquals(6, q[0].words.size)
+        assertEquals(4, q[1].words.size)
+    }
+}

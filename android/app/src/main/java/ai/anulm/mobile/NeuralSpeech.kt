@@ -60,7 +60,10 @@ class NeuralSpeech(private val ctx: Context, private val main: Handler,
     fun speak(id: Long, text: String, lang: String, sid: Int, speed: Float, more: Boolean): Boolean {
         val lex = lexicon ?: return false
         val eng = engine ?: return false
-        val parts = VoiceText.sentences(text, lang) { lex[it] }
+        // a long first sentence is cut so the voice starts sooner; also for a piece added while nothing is left to
+        // make or play (an answer read while it is still being written comes in pieces)
+        val quick = !more || pending.get() <= 0
+        val parts = VoiceText.sentences(text, lang) { lex[it] }.let { if (quick) VoiceText.quickStart(it, lang) { w -> lex[w] } else it }
         if (parts.isEmpty()) return false
         val t = if (more) turn.get() else { stopTrack(); turn.incrementAndGet() }
         if (more) pending.addAndGet(parts.size) else pending.set(parts.size)

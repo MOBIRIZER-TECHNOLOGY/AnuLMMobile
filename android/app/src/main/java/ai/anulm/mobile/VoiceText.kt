@@ -38,6 +38,26 @@ object VoiceText {
             if (words.isEmpty()) null else Sentence(s, sb.toString(), words, weights)
         }
 
+    /**
+     * The first sentence cut in two when it is long (more than [QUICK_WORDS] words): at its first comma between the
+     * 3rd and 10th word, else after the 6th word. A slow voice (Kokoro makes a second of speech in about 3 on the
+     * OPPO) then starts speaking after the first few words are made, not the whole sentence.
+     */
+    fun quickStart(parts: List<Sentence>, lang: String, english: (String) -> String?): List<Sentence> {
+        val first = parts.firstOrNull() ?: return parts
+        if (first.words.size <= QUICK_WORDS) return parts
+        val words = WORD.findAll(first.text).toList()
+        val comma = (2 until minOf(10, words.size - 2)).firstOrNull { i ->
+            first.text.substring(words[i].range.last + 1, words[i + 1].range.first).contains(',') }
+        val cut = words[comma ?: 5].range.last + 1
+        val head = sentences(first.text.substring(0, cut), lang, english)
+        val tail = sentences(first.text.substring(cut).trimStart(',', ' '), lang, english)
+        if (head.isEmpty() || tail.isEmpty()) return parts
+        return head + tail + parts.drop(1)
+    }
+    const val QUICK_WORDS = 8
+    private val WORD = Regex("""[\u0900-\u0963\u0970-\u097F]+|[A-Za-z]+(?:'[A-Za-z]+)?""")
+
     /** A word the lexicon lacks, letter by letter ("NCERT" → en si i ar ti). */
     private fun spell(w: String, english: (String) -> String?) =
         w.lowercase().mapNotNull { english(it.toString()) }.joinToString(" ")

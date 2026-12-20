@@ -1738,15 +1738,37 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 voiceNote = if (hi) "इस फ़ोन पर ऑफ़लाइन हिंदी आवाज़ नहीं है: सेटिंग › टेक्स्ट-टू-स्पीच में जोड़ें" else "No offline voice for this language: add one in Settings › Text-to-speech"
                 return@launch
             }
-            val audio = withContext(Dispatchers.IO) { Mel.readWav(f) }
-            live = true; liveState = "listening"
-            liveHeard(audio); idleWait()
-            kotlinx.coroutines.delay(300)
-            val t1 = System.currentTimeMillis()
-            while (speaker.speaking != null && System.currentTimeMillis() - t1 < 60_000) kotlinx.coroutines.delay(200)
-            live = false; liveState = "listening"
+            hearAndAnswer(withContext(Dispatchers.IO) { Mel.readWav(f) })
             android.util.Log.i("AnuLM", "DEMO voice ${p.id} $lang $lastLiveTiming")
         }
+    }
+
+    /** The hands-free tutor hears [audio] as if from the microphone, answers, and reads the answer aloud; returns
+     *  when the voice has finished (at most a minute). */
+    private suspend fun hearAndAnswer(audio: FloatArray) {
+        live = true; liveState = "listening"
+        liveHeard(audio); idleWait()
+        kotlinx.coroutines.delay(300)
+        val t1 = System.currentTimeMillis()
+        while (speaker.speaking != null && System.currentTimeMillis() - t1 < 60_000) kotlinx.coroutines.delay(200)
+        live = false; liveState = "listening"
+    }
+
+    /** Debug (`--es voiceq q.wav`, a 16 kHz wav in the external files folder): a spoken question through the whole
+     *  voice path, ear → अनु → voice, in the chat on screen; logs "VOICEQ" with the timings. */
+    fun runVoiceQuestion(name: String) = viewModelScope.launch {
+        while (assistant == null && load is Load.Loading) kotlinx.coroutines.delay(200)
+        if (assistant == null) return@launch
+        if (lang == "hi") {
+            prepareHindiEar()
+            val t0 = System.currentTimeMillis()
+            while (hindiEar == null && hindiEarLoading && System.currentTimeMillis() - t0 < 90_000) kotlinx.coroutines.delay(200)
+        }
+        val f = File(getApplication<Application>().getExternalFilesDir(null), name)
+        val t0 = System.currentTimeMillis()
+        hearAndAnswer(withContext(Dispatchers.IO) { Mel.readWav(f) })
+        val q = messages.lastOrNull { it.user }?.text.orEmpty()
+        android.util.Log.i("AnuLM", "VOICEQ $name heard=\"$q\" total_ms=${System.currentTimeMillis() - t0} $lastLiveTiming")
     }
 
     // ---------------------------------------------------------------- subjects and chapters
