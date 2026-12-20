@@ -8,3 +8,4 @@ Mac and are not in git; `AnuLM-latest.apk` is always the newest. How to install:
 | 0.4.0 (4) | 20 Dec 2026 17:14 | af8bd04 | 98 MB | First tester build: onboarding by voice, sums in Hindi, अनु's voice by download, model v23 |
 | 0.4.1 (5) | 20 Dec 2026 17:59 | ad3e1ff | 98 MB | Model v24; closing the app mid-answer no longer crashes; HCF, LCM, perimeter, primes worked out; says so when the book has no direct answer |
 | 0.4.2 (6) | 20 Dec 2026 18:23 | c150abf | 98 MB | Spoken sums come out right far more often; model v24; no crash when closed mid-answer; HCF, LCM, perimeter, primes; says so when the book has no direct answer |
+| 0.5.0 (7) | 20 Dec 2026 18:34 | 7ced92b | 98 MB | मेरी बुनियाद: after the maths level check, the missing basics are taught from the easiest one up (15 skills, Class 2-6) |
