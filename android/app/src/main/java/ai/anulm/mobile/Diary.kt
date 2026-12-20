@@ -36,7 +36,7 @@ object Diary {
         LEARNED -> listOf(tr(lang, "Today I learned that ", "आज मैंने सीखा कि "), tr(lang, "I liked ", "मुझे अच्छा लगा "),
             tr(lang, "Something new: ", "एक नई बात: "))
         HARD -> listOf(tr(lang, "I did not understand ", "मुझे समझ नहीं आया "), tr(lang, "I need help with ", "मुझे इसमें मदद चाहिए: "))
-        else -> listOf(tr(lang, "Tomorrow I will read ", "कल मैं पढ़ूँगा "), tr(lang, "Tomorrow I will practise ", "कल मैं अभ्यास करूँगा "))
+        else -> listOf(tr(lang, "Tomorrow I will read: ", "कल पढ़ना है: "), tr(lang, "Tomorrow I will practise: ", "कल अभ्यास करना है: "))
     }
     const val LEARNED = "learned"; const val HARD = "hard"; const val NEXT = "next"
 

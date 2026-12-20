@@ -86,7 +86,7 @@ object AnuLines {
             else -> if (hi) "अरे $who, इतनी रात को? थोड़ा पढ़ेंगे, फिर सो जाना।" else "Hi $who, up late? A little study, then sleep."
         }
         val memory = when {
-            daysAgo == null || lastTitle == null -> if (hi) "मैं अनु हूँ, तुम्हारा पढ़ाई का दोस्त।" else "I'm Anu, your study friend."
+            daysAgo == null || lastTitle == null -> if (hi) "मैं अनु हूँ, तुम्हारी पढ़ाई की दोस्त।" else "I'm Anu, your study friend."
             daysAgo <= 0 -> if (hi) "आज तुमने $lastTitle पढ़ा, बढ़िया!" else "You studied $lastTitle today. Nice!"
             daysAgo == 1 -> if (hi) "कल तुमने $lastTitle पढ़ा था।" else "Yesterday you studied $lastTitle."
             daysAgo < 7 -> if (hi) "$daysAgo दिन पहले तुमने $lastTitle पढ़ा था।"
@@ -139,8 +139,8 @@ fun AnuTalking(speaking: Boolean, word: Speaker.Spoken?, modifier: Modifier = Mo
     val mouth: () -> Float? = { when { !speaking -> null; still -> 0.6f; recent -> open.value; else -> null } }
     val glow = when { speaking -> Brand.Saffron; listening -> Brand.Leaf; else -> null }
     val desc = when {
-        speaking -> tr(lang, "Anu is speaking", "अनु बोल रहा है")
-        listening -> tr(lang, "Anu is listening", "अनु सुन रहा है")
+        speaking -> tr(lang, "Anu is speaking", "अनु बोल रही है")
+        listening -> tr(lang, "Anu is listening", "अनु सुन रही है")
         else -> tr(lang, "Anu", "अनु")
     }
     Box(modifier.semantics { contentDescription = desc }, contentAlignment = Alignment.Center) {
@@ -212,7 +212,7 @@ fun AnuDock(sp: Speaker, listening: Boolean, lang: String, hidden: Boolean, modi
     val show = !hidden && (speaking || listening)
     AnimatedVisibility(show, modifier, enter = scaleIn(tween(220), 0.4f) + fadeIn(tween(220)), exit = scaleOut(tween(200), 0.4f) + fadeOut(tween(200))) {
         TapCard({ sp.stop() }, Modifier.size(84.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.92f),
-            shape = androidx.compose.foundation.shape.CircleShape, label = tr(lang, "Anu is reading. Tap to stop", "अनु पढ़ रहा है। रोकने के लिए छुओ")) {
+            shape = androidx.compose.foundation.shape.CircleShape, label = tr(lang, "Anu is reading. Tap to stop", "अनु पढ़ रही है। रोकने के लिए छुओ")) {
             AnuTalking(speaking, if (speaking) sp.word else null, Modifier.fillMaxSize().clearAndSetSemantics {}, listening = listening, lang = lang)
         }
     }

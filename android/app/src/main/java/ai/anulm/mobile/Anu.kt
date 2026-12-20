@@ -61,12 +61,12 @@ enum class AnuMood {
 fun Anu(mood: AnuMood, modifier: Modifier = Modifier, lang: String = "hi", mouth: (() -> Float?)? = null) {
     val still = reduceMotion()
     val desc = when (mood) {
-        AnuMood.HELLO -> tr(lang, "Anu waves hello", "अनु नमस्ते कर रहा है")
-        AnuMood.THINK -> tr(lang, "Anu is thinking", "अनु सोच रहा है")
+        AnuMood.HELLO -> tr(lang, "Anu waves hello", "अनु नमस्ते कर रही है")
+        AnuMood.THINK -> tr(lang, "Anu is thinking", "अनु सोच रही है")
         AnuMood.CHEER -> tr(lang, "Anu cheers", "अनु खुश है")
-        AnuMood.OOPS -> tr(lang, "Anu says try again", "अनु कह रहा है फिर कोशिश करो")
-        AnuMood.LISTEN -> tr(lang, "Anu is listening", "अनु सुन रहा है")
-        AnuMood.SPEAK -> tr(lang, "Anu is speaking", "अनु बोल रहा है")
+        AnuMood.OOPS -> tr(lang, "Anu says try again", "अनु कह रही है फिर कोशिश करो")
+        AnuMood.LISTEN -> tr(lang, "Anu is listening", "अनु सुन रही है")
+        AnuMood.SPEAK -> tr(lang, "Anu is speaking", "अनु बोल रही है")
         AnuMood.IDLE -> tr(lang, "Anu", "अनु")
     }
     Box(modifier.semantics { contentDescription = desc }) {

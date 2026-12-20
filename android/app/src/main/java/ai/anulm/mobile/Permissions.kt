@@ -28,7 +28,7 @@ import androidx.core.content.ContextCompat
 class Explained(val emoji: String, val title: String, val why: String)
 
 object PermissionText {
-    fun mic(lang: String) = Explained("🎤", tr(lang, "May I hear you?", "क्या मैं तुम्हारी आवाज़ सुन सकता हूँ?"),
+    fun mic(lang: String) = Explained("🎤", tr(lang, "May I hear you?", "क्या मैं तुम्हारी आवाज़ सुन सकती हूँ?"),
         tr(lang, "To hear your question or your reading, the app needs the microphone. Your voice stays on this phone: nothing is sent anywhere.",
             "तुम्हारा सवाल या पढ़ना सुनने के लिए माइक चाहिए। तुम्हारी आवाज़ इसी फ़ोन पर रहती है, कहीं नहीं भेजी जाती।"))
     fun notify(lang: String) = Explained("🔔", tr(lang, "Reminders", "याद दिलाना"),

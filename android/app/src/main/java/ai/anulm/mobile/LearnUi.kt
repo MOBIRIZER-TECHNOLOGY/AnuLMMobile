@@ -67,7 +67,7 @@ internal object LS {
     val orSay = L("Tap an answer, or type or say it", "किसी उत्तर पर टैप करो, या लिखो या बोलो")
     val orType = L("Tap an answer, or type it", "किसी उत्तर पर टैप करो, या लिखो")
     val say = L("Say the answer", "उत्तर बोलो")
-    val listening = L("Listening… stop when done", "सुन रहा हूँ… बोलकर रुक जाओ")
+    val listening = L("Listening… stop when done", "सुन रही हूँ… बोलकर रुक जाओ")
     val heard = L("I heard: ", "मैंने सुना: ")
     val next = L("Next", "आगे")
     val finish = L("See my stars", "मेरे सितारे देखो")
@@ -96,7 +96,7 @@ internal object LS {
     val gallery = L("From gallery", "गैलरी से")
     val example = L("Try the example sheet", "उदाहरण वाला पेज आज़माओ")
     val exampleNote = L("Example sheet: a child's answers with one or two mistakes.", "उदाहरण: एक बच्चे के उत्तर, एक-दो गलतियों के साथ।")
-    val reading = L("Reading your page…", "तुम्हारा पेज पढ़ रहा है…")
+    val reading = L("Reading your page…", "अनु तुम्हारा पेज पढ़ रही है…")
     val wrote = L("Wrote: ", "लिखा: ")
     val notFound = L("No answer found for this number", "इस नंबर का उत्तर नहीं मिला")
     val backToSet = L("Back to the questions", "सवालों पर वापस")
@@ -333,7 +333,7 @@ private fun LearnStep(vm: ChatViewModel, l: Lesson, lang: String, onScene: (() -
                         if (vm.hearing) Row(Modifier.weight(1f).padding(start = 12.dp).semantics { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically) {
                             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                             Spacer(Modifier.width(10.dp))
-                            Text(tr(lang, "Writing it down…", "लिख रहा हूँ…"), style = MaterialTheme.typography.bodyLarge)
+                            Text(tr(lang, "Writing it down…", "लिख रही हूँ…"), style = MaterialTheme.typography.bodyLarge)
                         }
                         else if (vm.listening) Text(LS.listening.of(lang), style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.weight(1f).padding(start = 12.dp))
@@ -623,7 +623,7 @@ private fun SheetCheckBody(vm: ChatViewModel, s: ChatViewModel.PracticeState, la
                     for ((k, step) in listOf(
                         Icons.Rounded.Edit to (if (lang == "hi") "कागज़ पर उत्तर लिखो, हर उत्तर के आगे उसका नंबर (1. 2. 3. …)" else "Write your answers on paper, each with its number (1. 2. 3. …)"),
                         Icons.Rounded.PhotoCamera to (if (lang == "hi") "पूरे पेज की साफ़ फ़ोटो लो" else "Take a clear photo of the whole page"),
-                        Icons.Rounded.FactCheck to (if (lang == "hi") "मैं हर उत्तर जाँचकर नंबर दूँगा" else "I check each answer and give marks"),
+                        Icons.Rounded.FactCheck to (if (lang == "hi") "मैं हर उत्तर जाँचकर नंबर दूँगी" else "I check each answer and give marks"),
                     ).withIndex()) Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(36.dp).clip(CircleShape).background(c.primaryContainer), contentAlignment = Alignment.Center) {
                             Icon(step.first, null, tint = c.onPrimaryContainer, modifier = Modifier.size(20.dp)) }

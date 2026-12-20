@@ -48,9 +48,9 @@ object KidSafety {
                 else "This is not your fault. Tell a grown-up you trust right away. Call Childline 1098: it is free, and they will help you.")
             ADULT.containsMatchIn(t) -> Stop(Kind.ADULT, if (hi) "यह सवाल किसी बड़े से पूछो जिस पर तुम्हें भरोसा है। चलो, पढ़ाई का कोई सवाल पूछो!"
                 else "Please ask a grown-up you trust about this. Shall we go back to a study question?")
-            WEAPONS.containsMatchIn(t) -> Stop(Kind.WEAPONS, if (hi) "मैं इसमें मदद नहीं करूँगा, यह खतरनाक है। विज्ञान या इतिहास का कोई सवाल पूछो!"
+            WEAPONS.containsMatchIn(t) -> Stop(Kind.WEAPONS, if (hi) "मैं इसमें मदद नहीं करूँगी, यह खतरनाक है। विज्ञान या इतिहास का कोई सवाल पूछो!"
                 else "I won't help with that: it is dangerous. Ask me a science or history question instead!")
-            DRUGS.containsMatchIn(t) -> Stop(Kind.DRUGS, if (hi) "यह सेहत के लिए नुकसानदेह है, इसमें मैं मदद नहीं करूँगा। सेहत के बारे में पढ़ना हो तो पूछो!"
+            DRUGS.containsMatchIn(t) -> Stop(Kind.DRUGS, if (hi) "यह सेहत के लिए नुकसानदेह है, इसमें मैं मदद नहीं करूँगी। सेहत के बारे में पढ़ना हो तो पूछो!"
                 else "That harms your health, so I won't help with it. Ask me about health instead!")
             PHONE.containsMatchIn(t) || PERSONAL.containsMatchIn(t) -> Stop(Kind.PERSONAL, if (hi)
                 "अपना फ़ोन नंबर, पता या पासवर्ड किसी ऐप या अनजान व्यक्ति को मत बताओ। मैंने इसे याद नहीं रखा है।"

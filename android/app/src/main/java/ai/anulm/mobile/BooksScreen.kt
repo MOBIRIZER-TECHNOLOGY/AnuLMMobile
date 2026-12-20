@@ -191,7 +191,7 @@ fun BooksScreen(vm: ChatViewModel, kid: KidViewModel) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 28.dp)) {
             item {
                 val say = tr(lang, "Give me your own book: scan its pages with the camera, or a PDF, or photos. I read it on this phone, find its chapters, and teach you from it. Nothing leaves your phone.",
-                    "अपनी किताब मुझे दो: कैमरे से पन्ने स्कैन करो, या PDF, या फ़ोटो। मैं इसी फ़ोन पर पढ़ूँगा, अध्याय ढूँढूँगा, और उसी से तुम्हें पढ़ाऊँगा। कुछ भी फ़ोन से बाहर नहीं जाता।")
+                    "अपनी किताब मुझे दो: कैमरे से पन्ने स्कैन करो, या PDF, या फ़ोटो। मैं इसी फ़ोन पर पढ़ूँगी, अध्याय ढूँढूँगी, और उसी से तुम्हें पढ़ाऊँगी। कुछ भी फ़ोन से बाहर नहीं जाता।")
                 AnuCard(say, lang, Modifier.padding(top = 4.dp))
                 Spacer(Modifier.height(14.dp))
                 val r = shelf.reading
@@ -200,7 +200,7 @@ fun BooksScreen(vm: ChatViewModel, kid: KidViewModel) {
                     onNext = { snap() }, onDone = { scope.launch { open(shelf.finishScan(lang)) } }, onCancel = { shelf.dropScan() })
                 else if (r != null) {
                     Column(Modifier.fillMaxWidth()) {
-                        val t = tr(lang, "Reading page ${r.first} of ${r.second}…", "पन्ना ${r.first} / ${r.second} पढ़ रहा हूँ…")
+                        val t = tr(lang, "Reading page ${r.first} of ${r.second}…", "पन्ना ${r.first} / ${r.second} पढ़ रही हूँ…")
                         Text(t, style = MaterialTheme.typography.titleMedium.fit(t), fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(8.dp))
                         LinearProgressIndicator({ if (r.second == 0) 0f else r.first.toFloat() / r.second }, Modifier.fillMaxWidth().height(8.dp))
@@ -263,7 +263,7 @@ private fun ScanPanel(pages: List<BookPage>, reading: Boolean, lang: String, onN
         }
         Spacer(Modifier.height(12.dp))
         if (reading) {
-            val t = tr(lang, "Reading page ${pages.size + 1}…", "पन्ना ${pages.size + 1} पढ़ रहा हूँ…")
+            val t = tr(lang, "Reading page ${pages.size + 1}…", "पन्ना ${pages.size + 1} पढ़ रही हूँ…")
             Text(t, style = MaterialTheme.typography.bodyMedium.fit(t), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             Spacer(Modifier.height(6.dp))
             LinearProgressIndicator(Modifier.fillMaxWidth())

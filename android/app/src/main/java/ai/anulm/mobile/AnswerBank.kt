@@ -204,7 +204,7 @@ object LiveGuard {
     }
 
     fun liveReply(hi: Boolean): String = if (hi)
-        "मैं इंटरनेट के बिना चलता हूँ, इसलिए आज की ख़बरें, मैच के नतीजे, मौसम या भाव मुझे पता नहीं होते। " +
+        "मैं इंटरनेट के बिना चलती हूँ, इसलिए आज की ख़बरें, मैच के नतीजे, मौसम या भाव मुझे पता नहीं होते। " +
             "इसके लिए अख़बार, रेडियो या टीवी देखो, या किसी बड़े से पूछो। पढ़ाई का कोई सवाल हो तो ज़रूर पूछो!"
     else "I work without the internet, so I can't know today's news, match results, the weather or prices. " +
         "Check a newspaper, the radio or TV, or ask a grown-up. Ask me any study question!"

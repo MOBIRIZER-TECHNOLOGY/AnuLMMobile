@@ -116,7 +116,7 @@ fun DiaryScreen(vm: ChatViewModel, kid: KidViewModel) {
             item { MoodRow(lang, mood) { mood = if (mood == it) -1 else it } }
             item { DiaryField(lang, tr(lang, "What did I learn today?", "आज मैंने क्या सीखा?"), Diary.LEARNED, learned) { learned = it } }
             item { DiaryField(lang, tr(lang, "What was hard?", "क्या मुश्किल लगा?"), Diary.HARD, hard) { hard = it } }
-            item { DiaryField(lang, tr(lang, "What will I do tomorrow?", "कल मैं क्या करूँगा?"), Diary.NEXT, next) { next = it } }
+            item { DiaryField(lang, tr(lang, "What will I do tomorrow?", "कल क्या करना है?"), Diary.NEXT, next) { next = it } }
             item {
                 val ready = unsaved && !draft.empty
                 val label = when {

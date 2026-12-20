@@ -106,7 +106,7 @@ fun LevelCheckScreen(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
             } }
             Spacer(Modifier.height(10.dp))
             val on = vm.listening
-            val sayIt = if (on) tr(lang, "Listening… tap to stop", "सुन रहा हूँ… रोकने के लिए टैप करो") else tr(lang, "Say the answer", "उत्तर बोलकर बताओ")
+            val sayIt = if (on) tr(lang, "Listening… tap to stop", "सुन रही हूँ… रोकने के लिए टैप करो") else tr(lang, "Say the answer", "उत्तर बोलकर बताओ")
             OutlinedButton({ if (on) vm.stopListening() else { askFor = q; mic() } }, Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = picked == null) {
                 Icon(Icons.Rounded.Mic, null, tint = if (on) Color(LEVEL_TONE) else MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(8.dp))

@@ -77,7 +77,7 @@ fun ReadingScreen(vm: ChatViewModel, kid: KidViewModel) {
 
     Column(Modifier.fillMaxSize()) {
         KidTopBar(tr(lang, "Reading speed", "पढ़ने की रफ़्तार"), lang, onBack = { kid.back() }, emoji = "⏱️",
-            say = tr(lang, "Read the passage aloud. I will count the words you read right in a minute.", "कहानी ज़ोर से पढ़ो। मैं गिनूँगा कि एक मिनट में कितने शब्द सही पढ़े।"))
+            say = tr(lang, "Read the passage aloud. I will count the words you read right in a minute.", "कहानी ज़ोर से पढ़ो। मैं गिनूँगी कि एक मिनट में कितने शब्द सही पढ़े।"))
         if (score != null) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
             ResultView(score, kid, lang, classNo, onAgain = {
                 vm.meterReset(); passage = ReadingMeter.next(all, level, passage?.id)
@@ -89,7 +89,7 @@ fun ReadingScreen(vm: ChatViewModel, kid: KidViewModel) {
                     Spacer(Modifier.width(10.dp))
                     val how = when (vm.meterState) {
                         "listening" -> tr(lang, "Reading… tap \"Done reading\" when you finish.", "पढ़ते जाओ… खत्म हो तो \"बस, पढ़ लिया\" दबाओ।")
-                        "hearing" -> tr(lang, "Listening to your reading…", "तुम्हारी पढ़ाई सुन रहा हूँ…")
+                        "hearing" -> tr(lang, "Listening to your reading…", "तुम्हारी पढ़ाई सुन रही हूँ…")
                         else -> tr(lang, "Tap the mic and read aloud, for a minute or the whole story.", "माइक दबाओ और ज़ोर से पढ़ो, एक मिनट तक या पूरी कहानी।")
                     }
                     Text(how, style = MaterialTheme.typography.titleMedium.fit(how), fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))

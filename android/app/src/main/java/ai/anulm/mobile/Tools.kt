@@ -200,7 +200,7 @@ object Tools {
         val at = reminderMillis(t)
         val item = Reminders.add(ctx, text, at)
         val whenText = SimpleDateFormat("EEE d MMM, h:mm a", if (h) Locale.forLanguageTag("hi-IN") else Locale.forLanguageTag("en-IN")).format(Date(at))
-        return Result(true, (if (h) "याद दिलाऊँगा: $whenText (10 मिनट तक बाद में भी आ सकता है)"
+        return Result(true, (if (h) "याद दिलाऊँगी: $whenText (10 मिनट तक बाद में भी आ सकता है)"
                              else "I'll remind you: $whenText (may arrive up to 10 minutes late)"), item.id.toString())
     }
 

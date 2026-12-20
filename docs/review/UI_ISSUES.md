@@ -299,34 +299,34 @@ Found on the Android emulator (720×1600, then 1600×2560 for the tablet check),
 | C38 | Reading result | A class 6 child is shown "कक्षा 3 का लक्ष्य (निपुण भारत)" because of `classNo.coerceAtMost(3)` (ReadingScreen.kt:163) | med | For class 4 and up, say "निपुण लक्ष्य (कक्षा 3 तक): N प्रति मिनट: तुम इससे आगे हो/पास हो", or leave out the class number |  |
 | C39 | Tablet (`c24_tablet_practice.jpg`) | On a 1600×2560 tablet, practice, learn, chat and settings stretch to the full 800 dp width: question lines of about 100 characters, option bars as wide as the screen | med | Adaptive.kt: a `widthIn(max = 640.dp)` centred content column for the reading screens (Learn, Practice, Chat, Settings, Diary) |  |
 | C40 | Tablet home, upright | At 800 dp (MEDIUM) home is the phone column stretched wide, and today's lesson is still below the fold. Only EXPANDED gets two columns (KidHome.kt:85) | med | KidHome.kt:85: use the side-by-side layout from MEDIUM up, or at least a 2-column subject grid with today's lesson first |  |
-| C41 | Home, अनु's greeting (female voice) | "मैं अनु हूँ, तुम्हारा पढ़ाई का दोस्त।": masculine, the first sentence the child hears in अनु's female voice | med | AnuTalk.kt:89: "मैं अनु हूँ, तुम्हारी पढ़ाई की दोस्त।" |  |
-| C42 | Home, book card | "स्कैन, PDF या फ़ोटो: अनु उसी से पढ़ाएगा" (masculine) | med | KidHome.kt:159: "पढ़ाएगी" |  |
-| C43 | Chat, empty (`c14_chat_suggestions.jpg`) | The hero line "पूछो, मैं समझाऊँगा! 🙌" is masculine | med | Ui.kt:681: "समझाऊँगी" |  |
-| C44 | Chat, answer mode card | "किताब में न हो तो बता दूँगा" (masculine) | med | Ui.kt:700: "बता दूँगी" |  |
-| C45 | My books (`c17_books_masculine.jpg`) | अनु's card says "मैं इसी फ़ोन पर पढ़ूँगा, अध्याय ढूँढूँगा, और उसी से तुम्हें पढ़ाऊँगा": three masculine verbs | med | BooksScreen.kt:194: "पढ़ूँगी, ढूँढूँगी, पढ़ाऊँगी" |  |
-| C46 | My books, importing | "पन्ना 3 / 10 पढ़ रहा हूँ…" and "पन्ना 4 पढ़ रहा हूँ…" (masculine) | med | BooksScreen.kt:203,266: "पढ़ रही हूँ…" |  |
-| C47 | Chat status lines | "इसी फ़ोन पर सोच रहा है…" and "सुन रहा है… रुकते ही बंद हो जाएगा" (masculine; shown under every question) | med | Ui.kt:136,140: "सोच रही है…" (or "अनु सोच रही है…"), "सुन रही है…" |  |
-| C48 | Chat, voice and hands-free | "तुम्हारी बात लिख रहा हूँ…", "मैं सुन रहा हूँ — बोलो", "सोच रहा हूँ…", "बता रहा हूँ — बीच में बोल सकते हो" (masculine) | med | Ui.kt:142,151,153,154: "लिख रही हूँ", "सुन रही हूँ", "सोच रही हूँ", "बता रही हूँ" |  |
-| C49 | First model load | "तैयार हो रहा हूँ…" on the loading screen with अनु (masculine) | med | Ui.kt:450: "तैयार हो रही हूँ…" |  |
-| C50 | Learn, answering by voice | "सुन रहा हूँ… बोलकर रुक जाओ" and "लिख रहा हूँ…" (masculine) | med | LearnUi.kt:70,331: "सुन रही हूँ…", "लिख रही हूँ…" |  |
-| C51 | Test paper steps | Step 3 says "मैं हर उत्तर जाँचकर नंबर दूँगा" (masculine) | med | LearnUi.kt:604: "नंबर दूँगी" |  |
-| C52 | Settings, voice sample | The sample sentence "मैं ऐसे पढ़कर सुनाऊँगा।" is masculine and is spoken in अनु's female voice | med | SettingsScreen.kt:130: "मैं ऐसे पढ़कर सुनाऊँगी।" |  |
-| C53 | Mic permission ask | "क्या मैं तुम्हारी आवाज़ सुन सकता हूँ?" (masculine) | med | Permissions.kt:31: "सुन सकती हूँ?" |  |
-| C54 | Words quiz | अनु's card says "चुनने के बाद मैं उसे बोलकर सुनाऊँगा।" (masculine) | med | WordsScreen.kt:129: "सुनाऊँगी" |  |
-| C55 | अनु's TalkBack labels (goals, reading, learn, result) | "अनु नमस्ते कर रहा है", "अनु सोच रहा है", "अनु कह रहा है फिर कोशिश करो", "अनु सुन रहा है", "अनु बोल रहा है" | med | Anu.kt:64-69: "कर रही है", "सोच रही है", "कह रही है", "सुन रही है", "बोल रही है" |  |
-| C56 | My diary | The ideas and prompts for tomorrow are masculine: "कल मैं पढ़ूँगा", "कल मैं अभ्यास करूँगा", "कल मैं क्या करूँगा?". A girl writing her own diary is made to write as a boy | med | Diary.kt:39, DiaryScreen.kt:119: neutral wording ("कल का काम: पढ़ना …", "कल क्या करना है?"), or ask the child's gender once in onboarding and use it |  |
+| C41 | Home, अनु's greeting (female voice) | "मैं अनु हूँ, तुम्हारा पढ़ाई का दोस्त।": masculine, the first sentence the child hears in अनु's female voice | med | AnuTalk.kt:89: "मैं अनु हूँ, तुम्हारी पढ़ाई की दोस्त।" | yes: feminine, as अनु's voice is |
+| C42 | Home, book card | "स्कैन, PDF या फ़ोटो: अनु उसी से पढ़ाएगा" (masculine) | med | KidHome.kt:159: "पढ़ाएगी" | yes: feminine, as अनु's voice is |
+| C43 | Chat, empty (`c14_chat_suggestions.jpg`) | The hero line "पूछो, मैं समझाऊँगा! 🙌" is masculine | med | Ui.kt:681: "समझाऊँगी" | yes: feminine, as अनु's voice is |
+| C44 | Chat, answer mode card | "किताब में न हो तो बता दूँगा" (masculine) | med | Ui.kt:700: "बता दूँगी" | yes: feminine, as अनु's voice is |
+| C45 | My books (`c17_books_masculine.jpg`) | अनु's card says "मैं इसी फ़ोन पर पढ़ूँगा, अध्याय ढूँढूँगा, और उसी से तुम्हें पढ़ाऊँगा": three masculine verbs | med | BooksScreen.kt:194: "पढ़ूँगी, ढूँढूँगी, पढ़ाऊँगी" | yes: feminine, as अनु's voice is |
+| C46 | My books, importing | "पन्ना 3 / 10 पढ़ रहा हूँ…" and "पन्ना 4 पढ़ रहा हूँ…" (masculine) | med | BooksScreen.kt:203,266: "पढ़ रही हूँ…" | yes: feminine, as अनु's voice is |
+| C47 | Chat status lines | "इसी फ़ोन पर सोच रहा है…" and "सुन रहा है… रुकते ही बंद हो जाएगा" (masculine; shown under every question) | med | Ui.kt:136,140: "सोच रही है…" (or "अनु सोच रही है…"), "सुन रही है…" | yes: feminine, as अनु's voice is |
+| C48 | Chat, voice and hands-free | "तुम्हारी बात लिख रहा हूँ…", "मैं सुन रहा हूँ — बोलो", "सोच रहा हूँ…", "बता रहा हूँ — बीच में बोल सकते हो" (masculine) | med | Ui.kt:142,151,153,154: "लिख रही हूँ", "सुन रही हूँ", "सोच रही हूँ", "बता रही हूँ" | yes: feminine, as अनु's voice is |
+| C49 | First model load | "तैयार हो रहा हूँ…" on the loading screen with अनु (masculine) | med | Ui.kt:450: "तैयार हो रही हूँ…" | yes: feminine, as अनु's voice is |
+| C50 | Learn, answering by voice | "सुन रहा हूँ… बोलकर रुक जाओ" and "लिख रहा हूँ…" (masculine) | med | LearnUi.kt:70,331: "सुन रही हूँ…", "लिख रही हूँ…" | yes: feminine, as अनु's voice is |
+| C51 | Test paper steps | Step 3 says "मैं हर उत्तर जाँचकर नंबर दूँगा" (masculine) | med | LearnUi.kt:604: "नंबर दूँगी" | yes: feminine, as अनु's voice is |
+| C52 | Settings, voice sample | The sample sentence "मैं ऐसे पढ़कर सुनाऊँगा।" is masculine and is spoken in अनु's female voice | med | SettingsScreen.kt:130: "मैं ऐसे पढ़कर सुनाऊँगी।" | yes: feminine, as अनु's voice is |
+| C53 | Mic permission ask | "क्या मैं तुम्हारी आवाज़ सुन सकता हूँ?" (masculine) | med | Permissions.kt:31: "सुन सकती हूँ?" | yes: feminine, as अनु's voice is |
+| C54 | Words quiz | अनु's card says "चुनने के बाद मैं उसे बोलकर सुनाऊँगा।" (masculine) | med | WordsScreen.kt:129: "सुनाऊँगी" | yes: feminine, as अनु's voice is |
+| C55 | अनु's TalkBack labels (goals, reading, learn, result) | "अनु नमस्ते कर रहा है", "अनु सोच रहा है", "अनु कह रहा है फिर कोशिश करो", "अनु सुन रहा है", "अनु बोल रहा है" | med | Anu.kt:64-69: "कर रही है", "सोच रही है", "कह रही है", "सुन रही है", "बोल रही है" | yes: feminine, as अनु's voice is |
+| C56 | My diary | The ideas and prompts for tomorrow are masculine: "कल मैं पढ़ूँगा", "कल मैं अभ्यास करूँगा", "कल मैं क्या करूँगा?". A girl writing her own diary is made to write as a boy | med | Diary.kt:39, DiaryScreen.kt:119: neutral wording ("कल का काम: पढ़ना …", "कल क्या करना है?"), or ask the child's gender once in onboarding and use it | yes: neutral: "कल पढ़ना है: …", "कल क्या करना है?" |
 | C57 | Child addressed as a boy | Throughout: "रोज़ कितनी देर पढ़ोगे?", "पूरा करना चाहते हो", "लक्ष्य तक पहुँच जाओगे", parents' example "भिन्न से घबराता है", "सीख रहा" | med | Add an optional "लड़का / लड़की / नहीं बताना" to onboarding (Profile) and a `g(lang, m, f)` helper, or reword to neutral forms (e.g. "रोज़ कितनी देर पढ़ना है?") |  |
-| C58 | Chat, study plan | "मैं ये %d काम करूँगा:" and "मैं यह करूँगा:" (masculine) | low | Ui.kt:177,201: "करूँगी" |  |
-| C59 | Chat, offline intro cards | "मैं कदम-दर-कदम समझाऊँगा", "मैं पढ़कर तुम्हारे उत्तर जाँचूँगा" (masculine) | low | Ui.kt:487,489: "समझाऊँगी", "जाँचूँगी" |  |
-| C60 | Model download / update | "अनु इसी फ़ोन पर जवाब देता है…" and "तब तक अनु पुराने से जवाब देता रहेगा" (masculine) | low | Ui.kt:507,571: "देती है", "देती रहेगी" |  |
-| C61 | Copy check, reading the page | "तुम्हारा पेज पढ़ रहा है…" (masculine, and no subject) | low | LearnUi.kt:94: "अनु तुम्हारा पेज पढ़ रही है…" |  |
-| C62 | Level check, mic | "सुन रहा हूँ… रोकने के लिए टैप करो" (masculine) | low | LevelCheckScreen.kt:109: "सुन रही हूँ…" |  |
-| C63 | Reading speed | The replay text "मैं गिनूँगा कि…" and "तुम्हारी पढ़ाई सुन रहा हूँ…" (masculine) | low | ReadingScreen.kt:77,89: "गिनूँगी", "सुन रही हूँ" |  |
-| C64 | Safety replies | "मैं इसमें मदद नहीं करूँगा", "इसमें मैं मदद नहीं करूँगा" (masculine) | low | KidSafety.kt:51,53: "करूँगी" |  |
-| C65 | Canned answer (no internet) | "मैं इंटरनेट के बिना चलता हूँ…" (masculine) | low | AnswerBank.kt:207: "चलती हूँ" |  |
-| C66 | Low-memory notice | "अनु धीमा चल सकता है या जाग न पाए" (masculine) | low | Needs.kt:36: "अनु धीमी चल सकती है" |  |
-| C67 | Reminder reply | "याद दिलाऊँगा: …" (masculine) | low | Tools.kt:203: "याद दिलाऊँगी" |  |
-| C68 | अनु dock and talk labels | "अनु बोल रहा है", "अनु सुन रहा है", "अनु पढ़ रहा है। रोकने के लिए छुओ" (masculine, TalkBack) | low | AnuTalk.kt:142-143,215: "बोल रही है", "सुन रही है", "पढ़ रही है" |  |
+| C58 | Chat, study plan | "मैं ये %d काम करूँगा:" and "मैं यह करूँगा:" (masculine) | low | Ui.kt:177,201: "करूँगी" | yes: feminine, as अनु's voice is |
+| C59 | Chat, offline intro cards | "मैं कदम-दर-कदम समझाऊँगा", "मैं पढ़कर तुम्हारे उत्तर जाँचूँगा" (masculine) | low | Ui.kt:487,489: "समझाऊँगी", "जाँचूँगी" | yes: feminine, as अनु's voice is |
+| C60 | Model download / update | "अनु इसी फ़ोन पर जवाब देता है…" and "तब तक अनु पुराने से जवाब देता रहेगा" (masculine) | low | Ui.kt:507,571: "देती है", "देती रहेगी" | yes: feminine, as अनु's voice is |
+| C61 | Copy check, reading the page | "तुम्हारा पेज पढ़ रहा है…" (masculine, and no subject) | low | LearnUi.kt:94: "अनु तुम्हारा पेज पढ़ रही है…" | yes: feminine, as अनु's voice is |
+| C62 | Level check, mic | "सुन रहा हूँ… रोकने के लिए टैप करो" (masculine) | low | LevelCheckScreen.kt:109: "सुन रही हूँ…" | yes: feminine, as अनु's voice is |
+| C63 | Reading speed | The replay text "मैं गिनूँगा कि…" and "तुम्हारी पढ़ाई सुन रहा हूँ…" (masculine) | low | ReadingScreen.kt:77,89: "गिनूँगी", "सुन रही हूँ" | yes: feminine, as अनु's voice is |
+| C64 | Safety replies | "मैं इसमें मदद नहीं करूँगा", "इसमें मैं मदद नहीं करूँगा" (masculine) | low | KidSafety.kt:51,53: "करूँगी" | yes: feminine, as अनु's voice is |
+| C65 | Canned answer (no internet) | "मैं इंटरनेट के बिना चलता हूँ…" (masculine) | low | AnswerBank.kt:207: "चलती हूँ" | yes: feminine, as अनु's voice is |
+| C66 | Low-memory notice | "अनु धीमा चल सकता है या जाग न पाए" (masculine) | low | Needs.kt:36: "अनु धीमी चल सकती है" | yes: feminine, as अनु's voice is |
+| C67 | Reminder reply | "याद दिलाऊँगा: …" (masculine) | low | Tools.kt:203: "याद दिलाऊँगी" | yes: feminine, as अनु's voice is |
+| C68 | अनु dock and talk labels | "अनु बोल रहा है", "अनु सुन रहा है", "अनु पढ़ रहा है। रोकने के लिए छुओ" (masculine, TalkBack) | low | AnuTalk.kt:142-143,215: "बोल रही है", "सुन रही है", "पढ़ रही है" | yes: feminine, as अनु's voice is |
 | C69 | Home, Hindi | "आज की डायरी लिखो" wraps to a row of its own under three chips (in English the four chips sit 2 + 2) | low | KidHome.kt:126-140: shorter "📔 डायरी लिखो", or keep the diary chip out of the stat row as a line under अनु |  |
 | C70 | Home, English (`c10_home_en_class_pill.jpg`) | The book card subtitle "Scan, PDF or photos: Anu teaches from it" leaves the single word "it" on the second line | low | KidHome.kt:159: "Scan, PDF or photos: Anu teaches it" |  |
 | C71 | Home subjects (`c23_home_subject_grid.jpg`) | "सामाजिक विज्ञान" wraps to two lines, so that card is about 37 dp taller than the others, and the lone card in the last row looks off | low | KidHome.kt:285 SubjectCard: `maxLines = 1` with `.fit()` (or the short name "सामाजिक"), equal `heightIn` per row |  |

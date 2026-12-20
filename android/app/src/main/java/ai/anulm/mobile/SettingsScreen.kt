@@ -127,7 +127,7 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
                     save(kid.profile.copy(voiceSpeed = sp, name = name))
                     // a sample at the new speed, so the child hears the difference at once
                     vm.speaker.rate = kid.profile.copy(voiceSpeed = sp).speechRate()
-                    vm.speaker.speak(SCREEN_SPEECH, tr(lang, "I will read like this.", "मैं ऐसे पढ़कर सुनाऊँगा।"), lang)
+                    vm.speaker.speak(SCREEN_SPEECH, tr(lang, "I will read like this.", "मैं ऐसे पढ़कर सुनाऊँगी।"), lang)
                 }
             }
             SettingsGroup("🔔", tr(lang, "Study reminder", "पढ़ाई की याद")) {

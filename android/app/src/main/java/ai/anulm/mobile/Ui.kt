@@ -133,13 +133,13 @@ private object S {
     val source = L("Source", "स्रोत")
     val unchecked = L("Not found in the book pack: this is the model's own guess and may be wrong. Check it in your book.",
         "किताब (पैक) में पक्का नहीं मिला: यह मॉडल का अपना अनुमान है, गलत हो सकता है। अपनी किताब से जाँच लें।")
-    val thinking = L("Thinking on this phone…", "इसी फ़ोन पर सोच रहा है…")
+    val thinking = L("Thinking on this phone…", "अनु इसी फ़ोन पर सोच रही है…")
     val call = L("Call", "कॉल")
     val stopped = L("Stopped", "रोका गया")
     val calc = L("Calculated exactly", "सटीक गणना")
-    val listening = L("Listening… stops when you pause", "सुन रहा है… रुकते ही बंद हो जाएगा")
+    val listening = L("Listening… stops when you pause", "सुन रही हूँ… रुकते ही बंद हो जाएगा")
     // the chat a child sees speaks in तुम, like every kid screen (the formal करें/आपकी read like a bank app)
-    val hearing = L("Writing down what you said…", "तुम्हारी बात लिख रहा हूँ…")
+    val hearing = L("Writing down what you said…", "तुम्हारी बात लिख रही हूँ…")
     val live = L("Talk hands-free", "बिना बटन बात करो")
     val scanPage = L("Scan a book page", "किताब का पेज स्कैन करो")
     val checkCopy = L("Check my copy", "कॉपी जाँचो")
@@ -148,10 +148,10 @@ private object S {
     val pageSet = L("Questions use your page", "सवाल तुम्हारे पेज से")
     val clearPage = L("Stop using the page", "पेज हटाएँ")
     val endLive = L("End hands-free talk", "बात खत्म करो")
-    val liveListening = L("I'm listening — go ahead", "मैं सुन रहा हूँ — बोलो")
+    val liveListening = L("I'm listening — go ahead", "मैं सुन रही हूँ — बोलो")
     val liveHearing = L("Got it, one moment…", "सुन लिया, एक पल…")
-    val liveThinking = L("Thinking…", "सोच रहा हूँ…")
-    val liveSpeaking = L("Answering — talk any time", "बता रहा हूँ — बीच में बोल सकते हो")
+    val liveThinking = L("Thinking…", "सोच रही हूँ…")
+    val liveSpeaking = L("Answering — talk any time", "बता रही हूँ — बीच में बोल सकते हो")
     val photoNote = L("Reading photos is experimental: the model often gets them wrong.",
         "फ़ोटो पढ़ना अभी प्रयोग है: मॉडल अक्सर गलत समझता है।")
     val photoQ = L("Describe this photo", "इस फ़ोटो के बारे में बताएँ")
@@ -174,7 +174,7 @@ private object S {
     val share = L("Share", "शेयर करो")
     val done = L("Done", "हो गया")
     val failed = L("Failed", "नहीं हुआ")
-    val planTitle = L("I will do these %d things:", "मैं ये %d काम करूँगा:")
+    val planTitle = L("I will do these %d things:", "मैं ये %d काम करूँगी:")
     val doAll = L("Do all", "सब करें")
     val leaveOut = L("Leave out", "छोड़ें")
     val putBack = L("Put back", "वापस जोड़ें")
@@ -198,7 +198,7 @@ private object S {
     val moreSteps = L("More", "बढ़ाएँ")
     val alwaysAllow = L("Always allow", "हमेशा करने दें")
     val doIt = L("Do it", "करें")
-    val planOne = L("I will do this:", "मैं यह करूँगा:")
+    val planOne = L("I will do this:", "मैं यह करूँगी:")
     val toolOff = L("Turned off in agent settings", "एजेंट सेटिंग्स में बंद है")
     val overLimit = L("More steps than agent settings allow", "एजेंट सेटिंग्स की सीमा से ज़्यादा काम")
     val answerAgain = L("Answer again", "फिर से जवाब दें")
@@ -447,7 +447,7 @@ private fun LoadingView(lang: String, unpacking: ChatViewModel.Load.Unpacking? =
         Spacer(Modifier.height(16.dp))
         val hi = lang == "hi"
         Text(if (unpacking != null) (if (hi) "पहली बार तैयारी हो रही है" else "Getting ready the first time")
-             else (if (hi) "तैयार हो रहा हूँ…" else "Getting ready…"), style = MaterialTheme.typography.titleLarge,
+             else (if (hi) "तैयार हो रही हूँ…" else "Getting ready…"), style = MaterialTheme.typography.titleLarge,
              fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
         Text(if (unpacking != null) (if (hi) "सिर्फ़ पहली बार · ${unpacking.doneMb}${if (unpacking.totalMb > 0) " / ${unpacking.totalMb}" else ""} MB"
@@ -484,9 +484,9 @@ private fun LoadingView(lang: String, unpacking: ChatViewModel.Load.Unpacking? =
 
 private val ONBOARD = listOf(
     Icons.Rounded.Lightbulb to L("Ask any question from your maths, science, English or Hindi lessons: I explain it step by step.",
-        "गणित, विज्ञान, English या हिंदी के पाठ का कोई भी सवाल पूछो: मैं कदम-दर-कदम समझाऊँगा।"),
+        "गणित, विज्ञान, English या हिंदी के पाठ का कोई भी सवाल पूछो: मैं कदम-दर-कदम समझाऊँगी।"),
     Icons.Rounded.DocumentScanner to L("Take a photo of a book page or your copy: I read it and check your answers.",
-        "किताब के पेज या अपनी कॉपी की फ़ोटो लो: मैं पढ़कर तुम्हारे उत्तर जाँचूँगा।"),
+        "किताब के पेज या अपनी कॉपी की फ़ोटो लो: मैं पढ़कर तुम्हारे उत्तर जाँचूँगी।"),
     Icons.Rounded.Mic to L("Tap \"Talk to me\" and just speak, in Hindi or English. Everything stays on this phone.",
         "\"बोलकर पूछो\" दबाओ और बस बोलो, हिंदी या English में। सब कुछ इसी फ़ोन पर रहता है।"),
 )
@@ -504,7 +504,7 @@ private fun OfflineMode(vm: ChatViewModel, lang: String, devPath: String) {
         Text(if (hi) "ऑफ़लाइन मोड" else "Offline mode", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(8.dp))
         // B170: short, in the तुम voice, no jargon
-        Text(if (hi) "अनु इसी फ़ोन पर जवाब देता है, बिना इंटरनेट के। बस एक बार डाउनलोड करो ($total MB), फिर इंटरनेट नहीं चाहिए। तुम्हारे सवाल, आवाज़ और फ़ोटो कहीं नहीं जाते।"
+        Text(if (hi) "अनु इसी फ़ोन पर जवाब देती है, बिना इंटरनेट के। बस एक बार डाउनलोड करो ($total MB), फिर इंटरनेट नहीं चाहिए। तुम्हारे सवाल, आवाज़ और फ़ोटो कहीं नहीं जाते।"
              else "Anu answers on this phone, with no internet. Download once ($total MB), then no internet is needed. Your questions, voice and photos go nowhere.",
              style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(16.dp))
@@ -568,7 +568,7 @@ private fun UpgradeCard(u: ChatViewModel.Upgrade, lang: String, vm: ChatViewMode
             Text(if (hi) "✨ अनु का नया दिमाग़ आया है (${u.version})" else "✨ A new brain for Anu (${u.version})",
                 style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = c.onPrimaryContainer)
             val body = when {
-                u.running -> if (hi) "आ रहा है: ${u.doneMb} / ${u.totalMb} MB। तब तक अनु पुराने से जवाब देता रहेगा।"
+                u.running -> if (hi) "आ रहा है: ${u.doneMb} / ${u.totalMb} MB। तब तक अनु पुराने से जवाब देती रहेगी।"
                              else "Coming in: ${u.doneMb} / ${u.totalMb} MB. Anu keeps answering with the old one meanwhile."
                 u.error != null -> u.error
                 else -> (if (hi) "बेहतर जवाब के लिए अपग्रेड करो: ${u.totalMb} MB, एक बार।" else "Upgrade for better answers: ${u.totalMb} MB, once.") +
@@ -678,7 +678,7 @@ private fun KidChatEmpty(vm: ChatViewModel, lang: String, suggest: List<String>)
                 Image(painterResource(R.drawable.ic_anu_mark), contentDescription = null, modifier = Modifier.size(56.dp))
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    val t = if (hi) "पूछो, मैं समझाऊँगा! 🙌" else "Ask me, I'll explain! 🙌"
+                    val t = if (hi) "पूछो, मैं समझाऊँगी! 🙌" else "Ask me, I'll explain! 🙌"
                     Text(t, style = MaterialTheme.typography.titleLarge.fit(t), fontWeight = FontWeight.Bold)
                     val sub = when {
                         vm.scope != null -> if (hi) "${vm.scope} से कोई भी सवाल" else "Any question on ${vm.scope}"
@@ -697,7 +697,7 @@ private fun KidChatEmpty(vm: ChatViewModel, lang: String, suggest: List<String>)
                     tr(lang, "Not in the book? I'll answer on my own", "किताब में न हो तो अपनी तरफ़ से"), !vm.bookOnly, enabled = !vm.busy,
                     Modifier.weight(1f).fillMaxHeight()) { vm.pickBookOnly(false) }
                 AnswerModeCard(Icons.AutoMirrored.Rounded.MenuBook, tr(lang, "Book only", "सिर्फ़ किताब से"),
-                    tr(lang, "Not in the book? I'll say so", "किताब में न हो तो बता दूँगा"), vm.bookOnly, enabled = !vm.busy,
+                    tr(lang, "Not in the book? I'll say so", "किताब में न हो तो बता दूँगी"), vm.bookOnly, enabled = !vm.busy,
                     Modifier.weight(1f).fillMaxHeight()) { vm.pickBookOnly(true) }
             }
             Spacer(Modifier.height(20.dp))
@@ -1298,7 +1298,7 @@ private fun ActionCards(m: ChatViewModel.Msg, lang: String, vm: ChatViewModel) {
                     }
                     val body = when (act.state) {
                         "unsupported" -> if (s.why == "conditional")
-                                             (if (hi) "फ़ोन किसी शर्त (\"अगर …\") का इंतज़ार नहीं कर सकता, इसलिए कुछ नहीं चलाया। बिना \"अगर\" के कहें तो अभी कर दूँगा।"
+                                             (if (hi) "फ़ोन किसी शर्त (\"अगर …\") का इंतज़ार नहीं कर सकता, इसलिए कुछ नहीं चलाया। बिना \"अगर\" के कहो तो अभी कर दूँगी।"
                                               else "The phone can't wait for a condition (\"if …\"), so nothing was run. Say it without \"if\" and I'll do it now.")
                                          else if (hi) "\"${s.q}\" के लिए इंटरनेट या किसी दूसरे ऐप की ज़रूरत है। AnuLM पूरी तरह ऑफ़लाइन चलता है।"
                                          else "\"${s.q}\" needs the internet or another app. AnuLM works fully offline."
@@ -1719,7 +1719,7 @@ private fun LivePanel(vm: ChatViewModel, lang: String) {
         Spacer(Modifier.height(20.dp))
         val title = label.of(lang)
         Text(title, style = MaterialTheme.typography.headlineSmall.fit(title), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-            modifier = Modifier.semantics { contentDescription = title; liveRegion = LiveRegionMode.Polite })   // "सुन रहा हूँ" → "सोच रहा हूँ" is announced
+            modifier = Modifier.semantics { contentDescription = title; liveRegion = LiveRegionMode.Polite })   // "सुन रही हूँ" → "सोच रही हूँ" is announced
         if (state == "listening") {
             Spacer(Modifier.height(6.dp))
             Text(if (hi) "हिंदी या English में कुछ भी पूछो" else "Ask anything, in Hindi or English",

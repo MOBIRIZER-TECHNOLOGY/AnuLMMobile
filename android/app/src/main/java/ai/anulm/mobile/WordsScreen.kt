@@ -126,7 +126,7 @@ fun WordQuizScreen(vm: ChatViewModel, kid: KidViewModel, topicId: String) {
                 }
             } }
             // A30: अनु under the choices while the child thinks, instead of an empty half screen
-            if (picked == null) AnuCard(if (q.toEnglish) tr(lang, "Pick the English word. I'll say it out loud after you choose.", "सही English शब्द चुनो। चुनने के बाद मैं उसे बोलकर सुनाऊँगा।")
+            if (picked == null) AnuCard(if (q.toEnglish) tr(lang, "Pick the English word. I'll say it out loud after you choose.", "सही English शब्द चुनो। चुनने के बाद मैं उसे बोलकर सुनाऊँगी।")
                 else tr(lang, "Listen to the word, then pick what it means.", "शब्द सुनो, फिर उसका मतलब चुनो।"), lang, Modifier.padding(top = 12.dp))
             if (picked != null) {
                 val ok = picked == q.answer

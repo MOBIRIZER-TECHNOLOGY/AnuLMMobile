@@ -33,7 +33,7 @@ object Needs {
             when {
                 gb == 0 -> null
                 gb >= MIN_RAM_GB -> if (hi) "इस फ़ोन में $gb GB है" else "This phone has $gb GB"
-                else -> if (hi) "इस फ़ोन में $gb GB है: अनु धीमा चल सकता है या जाग न पाए। किताबें, पाठ और अभ्यास फिर भी चलेंगे।"
+                else -> if (hi) "इस फ़ोन में $gb GB है: अनु धीमी चल सकती है या जाग न पाए। किताबें, पाठ और अभ्यास फिर भी चलेंगे।"
                         else "This phone has $gb GB: Anu may be slow or not wake up. Books, lessons and practice still work."
             },
             if (gb == 0) null else gb >= MIN_RAM_GB)
