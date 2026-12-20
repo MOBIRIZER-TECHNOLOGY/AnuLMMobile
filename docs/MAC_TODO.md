@@ -4,6 +4,18 @@ The Mac owns the app; the GPU PC owns the model and the SDK (docs/PC_MAC_SYNC.md
 `mac/full-app-study`, checked on the `AnuLM_Demo` emulator with screenshots. Model files and the Hindi speech
 AAR stay out of git (`android/.gitignore`). Estimates are hours.
 
+## Now (20 Dec 2026)
+
+Tester APKs go out about every hour from a tested commit (`android/tools/tester_apk.sh`, list in `apk/CHANGELOG.md`).
+The order of the open work is in docs/HANDOVER.md, "Open work".
+
+- [x] Level check, then teaching at the child's level in maths: "मेरी बुनियाद" (0.5.0)
+- [ ] Talking अनु avatar
+- [ ] Copy check from a photo, with real handwriting
+- [ ] English सीखो: more speaking practice
+- [ ] The parent's short daily summary by voice, on the phone, behind a PIN
+- [ ] Games: सिखाओ गुरुजी को, रहस्य कहानी
+
 ## The agreed plan (19 Dec 2026): work in this phase order
 
 Source: Pawan's plan doc "AnuLM Study App — पूरा Plan (19 Dec 2026)" (https://claude.ai/artifact/1e1Ft1CwPVdKvrvZm55UrG).

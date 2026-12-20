@@ -62,13 +62,14 @@ A new model version: `README.md` §5. Scores and hashes: `docs/MODEL_VERSIONS.md
 
 Voice-first onboarding; lessons, practice, test papers and copy check for the bundled class packs; today's plan, goals,
 diary, stars; chat by text and voice with answers from the book and their source; sums through a calculator step; words,
-speaking and reading speed in English and Hindi; the child's own books from photos or PDF; level check in maths; the
+speaking and reading speed in English and Hindi; the child's own books from photos or PDF; level check in maths, then the missing basics taught
+from there up (`Basics.kt`: 15 skills, Class 2–6, a worked example and 5 fresh questions each); the
 grown-ups' page; tablets.
 
 ## Open work, in this order
 
 1. **Feedback from testers:** crashes and broken flows first.
-2. Level check, then teaching at the child's level (today: maths only, Class 2–6 items; no lessons below Class 6).
+2. Teaching at the child's level: maths is in (level check, then "मेरी बुनियाद"). Next: word problems in the basics, and the same for reading Hindi and English.
 3. The talking अनु: the mouth follows the words already (Lottie); Rive waits for a designer's `.riv`.
 4. Copy check from a photo with real handwriting: built, never tried with a child's own page.
 5. English speaking practice: more conversations, and a score per sound.

@@ -34,6 +34,8 @@ sealed interface Route {
     data object English : Route
     /** "मेरा गणित का स्तर": the short level check (LevelCheckScreen.kt). */
     data object LevelCheck : Route
+    /** "मेरी बुनियाद": the skills to make strong, or one of them when [skill] is set (BasicsScreen.kt). */
+    data class Basics(val skill: String? = null) : Route
     /** "पढ़ने की रफ़्तार": a minute of reading aloud, words right per minute (ReadingScreen.kt). */
     data object Reading : Route
     /** "शब्द सीखो": the word topics, or one topic's quiz when [topic] is set (WordsScreen.kt). */
@@ -115,6 +117,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
                 "diary" -> Route.MyDiary
                 "words" -> Route.Words(p.getOrNull(1))
                 "level" -> Route.LevelCheck
+                "basics" -> Route.Basics(p.getOrNull(1))
                 "reading" -> Route.Reading
                 "chat" -> Route.Chat
                 "books" -> Route.Books
@@ -146,6 +149,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
             Route.MyDiary -> "diary"
             is Route.Words -> if (r.topic == null) "words" else "words:${r.topic}"
             Route.LevelCheck -> "level"
+            is Route.Basics -> if (r.skill == null) "basics" else "basics:${r.skill}"
             Route.Reading -> "reading"
             Route.Chat -> "chat"
             Route.Books -> "books"
@@ -173,6 +177,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
             is Route.Chapter, Route.Memory, Route.Parents, is Route.Book -> 2
             is Route.Words -> if (r.topic == null) 2 else 3
             Route.LevelCheck, Route.Reading -> 2
+            is Route.Basics -> if (r.skill == null) 2 else 3
             else -> 3
         }
     }
@@ -281,7 +286,17 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
         events.log(EventType.LESSON_FINISHED, EventKey.LESSON_ID to "level:maths", EventKey.STARS to r.level)
     }
     /** A parent's "remove" in the parents' section: the plan stops adding the basics until the next check. */
-    fun clearLevel() { store.kv.putString(LEVEL_KEY, null); level = null }
+    fun clearLevel() { store.kv.putString(LEVEL_KEY, null); level = null; basics.clear(); basicsPassed = emptySet() }
+    /** "मेरी बुनियाद" (Basics.kt): what the level check found missing, up to the child's class, and what is strong now. */
+    private val basics = Basics.Store(store.kv)
+    var basicsPassed by mutableStateOf(basics.passed()); private set
+    val basicsPath: List<Basics.Skill> get() = Basics.path(level, profile.classNo)
+    val basicsNext: Basics.Skill? get() = basicsPath.firstOrNull { it.id !in basicsPassed }
+    fun basicsFinished(id: String, right: Int) {
+        if (right >= Basics.PASS) { basics.pass(id); basicsPassed = basics.passed() }
+        studied()
+        events.log(EventType.LESSON_FINISHED, EventKey.LESSON_ID to "basics:$id", EventKey.STARS to right)
+    }
     /** Reading-speed results (ReadingMeter.Log); re-read after each so the cards update. */
     val reading = ReadingMeter.Log(store.kv)
     var readingVersion by mutableStateOf(0); private set

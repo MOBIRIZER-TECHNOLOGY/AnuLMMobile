@@ -31,7 +31,8 @@ After that everything works in airplane mode. What a child types, says or photog
 3. A sum in Hindi: "मेरे पास बारह आम थे, मैंने पाँच खा लिए, कितने बचे?"
 4. English › words and speaking; the reading-speed meter.
 5. My books: photos of two printed pages.
-6. Settings: voice, speed, large letters, dark look.
+6. Home › मेरा गणित का स्तर (about 3 minutes), then "पक्का करो": is the first skill the right one for the child?
+7. Settings: voice, speed, large letters, dark look.
 
 ## What to send back
 

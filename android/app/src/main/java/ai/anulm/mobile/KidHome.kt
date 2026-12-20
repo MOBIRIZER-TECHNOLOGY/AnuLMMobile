@@ -195,21 +195,23 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
             }
         }
         val levelBlock: @Composable () -> Unit = {
-            if (kid.level == null && subjects.any { it.subject == "maths" }) {
+            // before the check: the check; after it, below the class: the next skill to make strong (Basics.kt)
+            val next = kid.basicsNext
+            val check = kid.level == null && subjects.any { it.subject == "maths" }
+            if (check || next != null) {
+                // C31: one name and one time everywhere (the screen's title; the parents' page says the same)
+                val title = if (next != null) tr(lang, "Make it strong: ${next.en}", "पक्का करो: ${next.hi}") else tr(lang, "My maths level", "मेरा गणित का स्तर")
+                val sub = if (next != null) tr(lang, "5 small questions · then your class chapters get easy", "5 छोटे सवाल · फिर कक्षा के अध्याय आसान लगेंगे")
+                    else tr(lang, "About 3 minutes of easy questions · so I teach from where you are", "करीब 3 मिनट, कुछ आसान सवाल · ताकि वहीं से पढ़ाऊँ जहाँ तुम हो")
                 Spacer(Modifier.height(14.dp))
-                TapCard({ kid.go(Route.LevelCheck) }, Modifier.depth(Corner.XL, Color(0xFF00897B), 8.dp).fillMaxWidth(),
-                    brush = Brush.linearGradient(listOf(Color(0xFF00796B), Color(0xFF00897B))) /* white small text: 4.5:1 or more */, shape = Corner.XL,
-                    label = tr(lang, "My maths level", "मेरा गणित का स्तर")) {
+                TapCard({ kid.go(if (next != null) Route.Basics() else Route.LevelCheck) }, Modifier.depth(Corner.XL, Color(0xFF00897B), 8.dp).fillMaxWidth(),
+                    brush = Brush.linearGradient(listOf(Color(0xFF00796B), Color(0xFF00897B))) /* white small text: 4.5:1 or more */, shape = Corner.XL, label = title) {
                     Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("📏", fontSize = Glyph.XXL, modifier = Modifier.floating(2600, 4.dp, 4f))
+                        Text(next?.emoji ?: "📏", fontSize = Glyph.XXL, modifier = Modifier.floating(2600, 4.dp, 4f))
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
-                            // C31: one name and one time everywhere (the screen's title; the parents' page says the same)
-                            Text(tr(lang, "My maths level", "मेरा गणित का स्तर"), style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold, color = Color.White)
-                            Text(tr(lang, "About 3 minutes of easy questions · so I teach from where you are",
-                                "करीब 3 मिनट, कुछ आसान सवाल · ताकि वहीं से पढ़ाऊँ जहाँ तुम हो"),
-                                style = MaterialTheme.typography.bodySmall, color = Color.White)
+                            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.White)
+                            Text(sub, style = MaterialTheme.typography.bodySmall, color = Color.White)
                         }
                     }
                 }

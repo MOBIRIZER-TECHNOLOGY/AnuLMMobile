@@ -7,7 +7,7 @@ import org.json.JSONObject
  * not the class they are in (ASER 2024: in rural government schools only 30.7 % of Class 5 children can divide).
  * Questions from assets/level_maths_v1.json (the team's own, Classes 2-6, three per level). A staircase: two
  * questions at a level; both right goes one level up, otherwise one level down, until the level is pinned. The
- * result is the highest level passed and the first skill missed, which the plan studies first. Pure apart from
+ * result is the highest level passed and the easiest skill missed, which the plan studies first. Pure apart from
  * [load], so LevelCheckTest runs it on the PC.
  */
 object LevelCheck {
@@ -89,7 +89,8 @@ object LevelCheck {
         return bits.size >= 4 && bits.count { b -> b.count { it.isLetterOrDigit() } <= 2 && b.toIntOrNull() == null } * 10 >= bits.size * 6
     }
 
-    /** The level found: the highest passed (1 when none), and the skill of the first missed question. */
+    /** The level found: the highest passed (1 when none), and the easiest skill missed. The check starts near the class and
+     *  goes down, so the first one missed may be multiplying while adding with carry is what is missing. */
     fun result(items: List<Item>, s: State): Result =
-        Result(s.passed.maxOrNull() ?: (MIN - 1), s.missed?.let { id -> items.firstOrNull { it.id == id }?.let { it.skillHi + "|" + it.skill } })
+        Result(s.passed.maxOrNull() ?: (MIN - 1), s.asked.filter { !it.second }.mapNotNull { a -> items.firstOrNull { it.id == a.first } }.minByOrNull { it.level }?.let { it.skillHi + "|" + it.skill })
 }

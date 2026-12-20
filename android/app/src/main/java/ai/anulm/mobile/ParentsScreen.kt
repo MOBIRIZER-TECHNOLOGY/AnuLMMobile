@@ -269,6 +269,7 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
 private fun skillName(id: String, vm: ChatViewModel, kid: KidViewModel, topics: List<Words.Topic>, lang: String): Pair<String, String>? {
     val packId = id.substringBefore(':'); val rest = id.substringAfter(':')
     if (packId == "words") return tr(lang, "English words", "अंग्रेज़ी शब्द") to (topics.firstOrNull { it.id == rest }?.let { if (lang == "hi") it.titleHi else it.title } ?: rest)
+    if (packId == "basics") return tr(lang, "Maths basics", "गणित की बुनियाद") to (Basics.skill(rest)?.let { if (lang == "hi") it.hi else it.en } ?: rest)
     val subject = kid.subject(packId)
     val group = subject?.let { tr(lang, "Class ${it.classNo} ", "कक्षा ${it.classNo} ") + it.name(lang) } ?: vm.pack(packId)?.titleIn(lang) ?: return null
     val ch = tr(lang, "Ch ", "अध्याय ")
