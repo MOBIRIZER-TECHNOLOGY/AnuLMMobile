@@ -34,7 +34,7 @@ After that everything works in airplane mode. What a child types, says or photog
 6. Home › मेरा गणित का स्तर (about 3 minutes), then "पक्का करो": is the first skill the right one for the child?
 7. जाँचो › कॉपी जाँचो: a photo of a child's own page of sums, on lines or in columns. Is any right sum marked ✗, or a wrong one ✓?
 8. मेरा › बड़ों के लिए: the day's report, and your own PIN.
-9. Home › खेल: a mystery story, and "सिखाओ गुरुजी को" by voice: does अनु hear what the child explained? In "शब्द बनाओ", is every word clear to the ear? In "पहाड़े", does अनु say the table the way your school does, and does she understand a spoken answer? In "घड़ी देखो", does she understand "सवा तीन" and "डेढ़"? In "कैलेंडर देखो", is a spoken day or month understood? In "दुकान", can a child pay without help?
+9. Home › खेल: a mystery story, and "सिखाओ गुरुजी को" by voice: does अनु hear what the child explained? In "शब्द बनाओ", is every word clear to the ear? In "पहाड़े", does अनु say the table the way your school does, and does she understand a spoken answer? In "घड़ी देखो", does she understand "सवा तीन" and "डेढ़"? In "कैलेंडर देखो", is a spoken day or month understood? In "नाप-तौल", are the ruler and the jug easy to read? In "दुकान", can a child pay without help?
 10. Settings: voice, speed, large letters, dark look.
 11. बोलो › हिंदी पढ़ना सीखो, अंग्रेज़ी पढ़ना सीखो: is every spoken word clear, and is the first step the right one for the child?
 12. जाँचो › कॉपी में हल करो: a child writes the 8 sums in a notebook; how many does the photo find, and is every mark right?

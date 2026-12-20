@@ -25,6 +25,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
+/** One step of a game that is learned step by step (the clock, the calendar, measuring). */
+open class GameStep(val id: String, val emoji: String, val hi: String, val en: String) { fun name(lang: String) = tr(lang, en, hi) }
+
+/** What the microphone asks for in Hindi: a word in a sentence is heard far more surely than alone (20 Dec 2026). */
+const val ANSWER_IS = "बोलो: \"उत्तर … है\""
+
 /**
  * A round of short questions (the tables, the clock), inside a screen's column: a right answer goes on by itself, a wrong one
  * shows [why], says [say] and is asked once more after the rest. [look] is drawn above a question; [prompt] is what the microphone asks for; [done] gets the places of
@@ -71,4 +77,24 @@ fun DrillHead(lang: String, missed: Int, total: Int, again: String?,
     Text(t, Modifier.padding(top = 10.dp), style = MaterialTheme.typography.headlineSmall.fit(t), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
     if (again != null) Text(again, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium.fit(again), textAlign = TextAlign.Center)
     Spacer(Modifier.height(16.dp))
+}
+
+/** The [steps] of [game] with their stars; the first one without stars stands out. */
+@Composable
+fun StepList(kid: KidViewModel, game: String, steps: List<GameStep>, tone: Long, lang: String) {
+    val next = steps.firstOrNull { kid.gameStars("${game}_${it.id}") == 0 }
+    for (s in steps) { val stars = kid.gameStars("${game}_${s.id}"); val here = s == next
+        BigButton(s.emoji, s.name(lang), { kid.go(Route.Games(game, s.id)) }, Modifier.padding(vertical = 5.dp), bg = if (here) Color(tone) else MaterialTheme.colorScheme.surfaceContainerHigh,
+            fg = if (here) Color.White else MaterialTheme.colorScheme.onSurface, sub = if (stars > 0) "⭐".repeat(stars) else if (here) tr(lang, "Start here", "यहाँ से शुरू करो") else null) }
+}
+
+/** The end of a round of step [s]: kept with its stars and told in the report as [what] (Hindi, English), then on to the next step or once more. */
+@Composable
+fun StepDone(kid: KidViewModel, lang: String, game: String, what: Pair<String, String>, steps: List<GameStep>, s: GameStep, missed: Int, total: Int, tone: Long, onAgain: () -> Unit) {
+    LaunchedEffect(Unit) { kid.drillDone("${game}_${s.id}", "${what.first}, ${s.hi}", "${what.second}, ${s.en.lowercase()}", total - missed, total) }
+    DrillHead(lang, missed, total, null)
+    val next = steps.getOrNull(steps.indexOf(s) + 1)
+    if (next != null) BigButton(next.emoji, tr(lang, "Next: ${next.en}", "अगला: ${next.hi}"), { kid.replace(Route.Games(game, next.id)) }, bg = Color(tone), fg = Color.White)
+    Spacer(Modifier.height(10.dp))
+    BigButton("🔁", tr(lang, "Once more", "एक बार और"), onAgain, bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface)
 }

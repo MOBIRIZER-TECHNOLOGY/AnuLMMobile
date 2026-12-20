@@ -14,7 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -49,10 +48,7 @@ fun ClockScreen(vm: ChatViewModel, kid: KidViewModel, step: Clock.Step?) {
                 Text(t, Modifier.fillMaxWidth().padding(vertical = 10.dp), style = MaterialTheme.typography.bodyLarge.fit(t), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 ClockFace(3 * 60, lang)
                 Spacer(Modifier.height(12.dp))
-                val next = Clock.STEPS.firstOrNull { kid.gameStars("clock_${it.id}") == 0 }
-                for (s in Clock.STEPS) { val stars = kid.gameStars("clock_${s.id}"); val here = s == next
-                    BigButton(s.emoji, s.name(lang), { kid.go(Route.Games("clock", s.id)) }, Modifier.padding(vertical = 5.dp), bg = if (here) Color(CLOCK_TONE) else MaterialTheme.colorScheme.surfaceContainerHigh,
-                        fg = if (here) Color.White else MaterialTheme.colorScheme.onSurface, sub = if (stars > 0) "⭐".repeat(stars) else if (here) tr(lang, "Start here", "यहाँ से शुरू करो") else null) }
+                StepList(kid, "clock", Clock.STEPS, CLOCK_TONE, lang)
             }
             Spacer(Modifier.height(16.dp).navigationBarsPadding())
         }
@@ -66,12 +62,7 @@ private fun Round(vm: ChatViewModel, kid: KidViewModel, s: Clock.Step) {
     val tasks = remember(s.id, round) { Clock.round(s) }
     val items = remember(tasks, hi) { tasks.map { Clock.inLang(it, hi) } }
     Drill(vm, items, CLOCK_TONE, CLOCK_SPEECH, why = { Clock.why(tasks[it].time, hi) }, match = Clock::heard, look = { ClockFace(tasks[it].time, lang) }) { missed ->
-        LaunchedEffect(tasks) { kid.drillDone("clock_${s.id}", "घड़ी देखना, ${s.hi}", "reading the clock, ${s.en.lowercase()}", items.size - missed.size, items.size) }
-        DrillHead(lang, missed.size, items.size, null)
-        val next = Clock.STEPS.getOrNull(Clock.STEPS.indexOf(s) + 1)
-        if (next != null) BigButton(next.emoji, tr(lang, "Next: ${next.en}", "अगला: ${next.hi}"), { kid.replace(Route.Games("clock", next.id)) }, bg = Color(CLOCK_TONE), fg = Color.White)
-        Spacer(Modifier.height(10.dp))
-        BigButton("🔁", tr(lang, "Once more", "एक बार और"), { round++ }, bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface)
+        StepDone(kid, lang, "clock", "घड़ी देखना" to "reading the clock", Clock.STEPS, s, missed.size, items.size, CLOCK_TONE) { round++ }
     }
 }
 

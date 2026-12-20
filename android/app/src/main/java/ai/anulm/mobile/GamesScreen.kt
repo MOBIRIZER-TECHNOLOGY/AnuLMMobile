@@ -49,7 +49,7 @@ import androidx.compose.ui.unit.dp
 const val GAMES_TONE = 0xFFAD1457
 private const val GAME_SPEECH = -43L
 
-/** "खेल": the games (Games.kt, WordBuild.kt, Tables.kt, Clock.kt, DayCalendar.kt, Shop.kt), the mystery stories with their best stars. */
+/** "खेल": the games (Games.kt, WordBuild.kt, Tables.kt, Clock.kt, DayCalendar.kt, Measure.kt, Shop.kt), the mystery stories with their best stars. */
 @Composable
 fun GamesScreen(vm: ChatViewModel, kid: KidViewModel) {
     val lang = vm.lang
@@ -65,6 +65,8 @@ fun GamesScreen(vm: ChatViewModel, kid: KidViewModel) {
                 bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface, sub = tr(lang, "Full, half and quarter hours", "सवा, साढ़े, पौने, डेढ़, ढाई"))
             BigButton("📅", tr(lang, "The calendar", "कैलेंडर देखो"), { kid.go(Route.Games("calendar")) }, Modifier.padding(vertical = 5.dp),
                 bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface, sub = tr(lang, "Days, months and dates", "कल, परसों, महीने और तारीख़"))
+            BigButton("⚖️", tr(lang, "Measuring", "नाप-तौल"), { kid.go(Route.Games("measure")) }, Modifier.padding(vertical = 5.dp),
+                bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface, sub = tr(lang, "Metres, kilograms, litres", "मीटर, किलो, लीटर, पाव और डेढ़"))
             BigButton("🛒", tr(lang, "The shop", "दुकान"), { kid.go(Route.Games("shop")) }, Modifier.padding(vertical = 5.dp),
                 bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface, sub = tr(lang, "Pay the price, count the change", "सही पैसे दो, बाकी गिनो"))
             for (of in listOf("hi", "en")) BigButton("🧩", if (of == "hi") tr(lang, "Build Hindi words", "शब्द बनाओ: हिंदी") else tr(lang, "Build English words", "शब्द बनाओ: अंग्रेज़ी"), { kid.go(Route.Games("build", of)) }, Modifier.padding(vertical = 5.dp),

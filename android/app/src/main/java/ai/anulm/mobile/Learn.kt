@@ -76,7 +76,7 @@ object Answers {
         val list = HI_0_99
         val m = HashMap<String, Int>()
         list.forEachIndexed { i, w -> m[soft(w)] = i }
-        for ((w, v) in listOf("छः" to 6, "छे" to 6, "पांच" to 5, "पन्द्रह" to 15)) m[soft(w)] = v
+        for ((w, v) in listOf("छः" to 6, "छे" to 6, "पांच" to 5, "पाच" to 5, "पन्द्रह" to 15)) m[soft(w)] = v
         m
     }
 

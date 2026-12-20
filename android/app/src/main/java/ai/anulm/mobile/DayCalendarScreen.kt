@@ -17,7 +17,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -37,7 +36,7 @@ private const val CALENDAR_SPEECH = -51L
 
 /** "कैलेंडर देखो" (DayCalendar.kt): today on this month's page and the three steps with their stars, or a round of one. */
 @Composable
-fun DayCalendarScreen(vm: ChatViewModel, kid: KidViewModel, step: DayCalendar.Step?) {
+fun DayCalendarScreen(vm: ChatViewModel, kid: KidViewModel, step: GameStep?) {
     val lang = vm.lang; val hi = lang == "hi"
     Column(Modifier.fillMaxSize()) {
         KidTopBar(step?.name(lang) ?: tr(lang, "The calendar", "कैलेंडर देखो"), lang, onBack = { vm.speaker.stop(); kid.back() }, emoji = "📅")
@@ -47,10 +46,7 @@ fun DayCalendarScreen(vm: ChatViewModel, kid: KidViewModel, step: DayCalendar.St
                 val t = tr(lang, "Today is ", "आज: ") + DayCalendar.today(today, hi)
                 Text(t, Modifier.padding(vertical = 10.dp), style = MaterialTheme.typography.titleLarge.fit(t), fontWeight = FontWeight.Bold)
                 MonthPage(YearMonth.from(today), today.dayOfMonth, hi)
-                val next = DayCalendar.STEPS.firstOrNull { kid.gameStars("calendar_${it.id}") == 0 }
-                for (s in DayCalendar.STEPS) { val stars = kid.gameStars("calendar_${s.id}"); val here = s == next
-                    BigButton(s.emoji, s.name(lang), { kid.go(Route.Games("calendar", s.id)) }, Modifier.padding(vertical = 5.dp), bg = if (here) Color(CALENDAR_TONE) else MaterialTheme.colorScheme.surfaceContainerHigh,
-                        fg = if (here) Color.White else MaterialTheme.colorScheme.onSurface, sub = if (stars > 0) "⭐".repeat(stars) else if (here) tr(lang, "Start here", "यहाँ से शुरू करो") else null) }
+                StepList(kid, "calendar", DayCalendar.STEPS, CALENDAR_TONE, lang)
             }
             Spacer(Modifier.height(16.dp).navigationBarsPadding())
         }
@@ -58,21 +54,16 @@ fun DayCalendarScreen(vm: ChatViewModel, kid: KidViewModel, step: DayCalendar.St
 }
 
 @Composable
-private fun Round(vm: ChatViewModel, kid: KidViewModel, s: DayCalendar.Step) {
+private fun Round(vm: ChatViewModel, kid: KidViewModel, s: GameStep) {
     val lang = vm.lang; val hi = lang == "hi"
     var round by remember(s.id) { mutableIntStateOf(0) }
     val seed = remember(s.id, round) { Random.nextInt() }
     val tasks = remember(seed, hi) { DayCalendar.round(s, Random(seed), hi, LocalDate.now().year) }
     val items = remember(tasks) { tasks.map { it.item } }
     // in a sentence the ear heard all seven days right, alone five (20 Dec 2026)
-    Drill(vm, items, CALENDAR_TONE, CALENDAR_SPEECH, why = { tasks[it].why }, match = DayCalendar::heard, prompt = { if (hi) "बोलो: \"उत्तर … है\"" else null },
+    Drill(vm, items, CALENDAR_TONE, CALENDAR_SPEECH, why = { tasks[it].why }, match = DayCalendar::heard, prompt = { if (hi) ANSWER_IS else null },
         look = { i -> tasks[i].page?.let { MonthPage(it, tasks[i].mark, hi) } }) { missed ->
-        LaunchedEffect(tasks) { kid.drillDone("calendar_${s.id}", "कैलेंडर, ${s.hi}", "the calendar, ${s.en.lowercase()}", items.size - missed.size, items.size) }
-        DrillHead(lang, missed.size, items.size, null)
-        val next = DayCalendar.STEPS.getOrNull(DayCalendar.STEPS.indexOf(s) + 1)
-        if (next != null) BigButton(next.emoji, tr(lang, "Next: ${next.en}", "अगला: ${next.hi}"), { kid.replace(Route.Games("calendar", next.id)) }, bg = Color(CALENDAR_TONE), fg = Color.White)
-        Spacer(Modifier.height(10.dp))
-        BigButton("🔁", tr(lang, "Once more", "एक बार और"), { round++ }, bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface)
+        StepDone(kid, lang, "calendar", "कैलेंडर" to "the calendar", DayCalendar.STEPS, s, missed.size, items.size, CALENDAR_TONE) { round++ }
     }
 }
 

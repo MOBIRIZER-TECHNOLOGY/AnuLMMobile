@@ -11,7 +11,7 @@ object Clock {
     const val ROUND = 6
     private const val DAY = 12 * 60
 
-    class Step(val id: String, val emoji: String, val hi: String, val en: String, val minutes: List<Int>) { fun name(lang: String) = tr(lang, en, hi) }
+    class Step(id: String, emoji: String, hi: String, en: String, val minutes: List<Int>) : GameStep(id, emoji, hi, en)
     val STEPS = listOf(
         Step("hours", "🕒", "पूरे घंटे", "Full hours", listOf(0)),
         Step("half", "🕞", "साढ़े, डेढ़, ढाई", "Half past", listOf(30)),

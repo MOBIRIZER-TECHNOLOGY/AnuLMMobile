@@ -11,11 +11,10 @@ import kotlin.random.Random
 object DayCalendar {
     const val ROUND = 6
 
-    class Step(val id: String, val emoji: String, val hi: String, val en: String) { fun name(lang: String) = tr(lang, en, hi) }
     val STEPS = listOf(
-        Step("days", "🌞", "दिन: कल और परसों", "Days of the week"),
-        Step("months", "🌦️", "साल के महीने", "Months of the year"),
-        Step("page", "📅", "महीने का पन्ना", "A month's page"))
+        GameStep("days", "🌞", "दिन: कल और परसों", "Days of the week"),
+        GameStep("months", "🌦️", "साल के महीने", "Months of the year"),
+        GameStep("page", "📅", "महीने का पन्ना", "A month's page"))
     fun step(id: String?) = STEPS.firstOrNull { it.id == id }
 
     private val DAYS_HI = "रविवार सोमवार मंगलवार बुधवार गुरुवार शुक्रवार शनिवार".split(' ')
@@ -35,11 +34,11 @@ object DayCalendar {
     /** A question with its reason; [page] is the month to show and [mark] the date it asks about. */
     class Task(val item: LevelCheck.Item, val why: String, val page: YearMonth? = null, val mark: Int? = null)
 
-    private fun item(id: String, s: Step, q: String, options: List<String>, answer: String, r: Random) =
+    private fun item(id: String, s: GameStep, q: String, options: List<String>, answer: String, r: Random) =
         LevelCheck.Item("calendar:$id", 0, s.en, s.hi, q, q, options.shuffled(r), answer)
 
     /** [by] days from today; the wrong choices go the other way or one day too far or too short. */
-    private fun dayTask(s: Step, by: Int, r: Random, hi: Boolean): Task {
+    private fun dayTask(s: GameStep, by: Int, r: Random, hi: Boolean): Task {
         val now = r.nextInt(7); val wrong = if (by == 1 || by == -1) listOf(-by, 2 * by) else listOf(by / 2, -by)
         val ask = when (by) { 1 -> tr(hi, "What day is tomorrow?", "कल कौन सा दिन होगा?"); -1 -> tr(hi, "What day was yesterday?", "कल कौन सा दिन था?")
             2 -> tr(hi, "What day is the day after tomorrow?", "परसों कौन सा दिन होगा?"); else -> tr(hi, "What day was the day before yesterday?", "परसों कौन सा दिन था?") }
@@ -50,7 +49,7 @@ object DayCalendar {
     }
 
     /** [kind] 1: the month after, -1: the one before, 0: how many days it has. */
-    private fun monthTask(s: Step, kind: Int, r: Random, hi: Boolean): Task {
+    private fun monthTask(s: GameStep, kind: Int, r: Random, hi: Boolean): Task {
         val m = r.nextInt(12); val name = month(m, hi)
         if (kind == 0) {
             val leap = if (m == 1) tr(hi, ", and 29 in a leap year", ", और लीप वर्ष में 29") else ""
@@ -66,7 +65,7 @@ object DayCalendar {
     private val NTH_HI = listOf("पहला", "दूसरा", "तीसरा", "चौथा"); private val NTH_EN = listOf("first", "second", "third", "fourth")
 
     /** [kind] 0: the day of a date, 1: the date of the second Monday, 2: a week later, 3: how many Sundays. */
-    private fun pageTask(s: Step, kind: Int, r: Random, hi: Boolean, year: Int): Task {
+    private fun pageTask(s: GameStep, kind: Int, r: Random, hi: Boolean, year: Int): Task {
         val m = YearMonth.of(year, 1 + r.nextInt(12)); val last = m.lengthOfMonth(); val d = r.nextInt(7); val name = month(m.monthValue - 1, hi)
         val first = 1 + Math.floorMod(d - column(m, 1), 7); val id = "$m:$kind"; val dayName = day(d, hi)
         return when (kind) {
@@ -86,7 +85,7 @@ object DayCalendar {
     }
 
     /** [ROUND] different questions, every kind of the step among them. */
-    fun round(s: Step, r: Random, hi: Boolean, year: Int): List<Task> {
+    fun round(s: GameStep, r: Random, hi: Boolean, year: Int): List<Task> {
         val kinds = when (s.id) { "days" -> listOf(1, -1, 2, -2); "months" -> listOf(1, -1, 0); else -> listOf(0, 1, 2, 3) }
         val out = ArrayList<Task>()
         for (k in List(ROUND) { kinds[it % kinds.size] }.shuffled(r)) {
