@@ -53,7 +53,8 @@ fun ShopScreen(vm: ChatViewModel, kid: KidViewModel) {
             } else {
                 val back = remember(round) { buys.drop(Shop.PAYS) }
                 val items = remember(round) { back.map { Shop.change(it) } }
-                Drill(vm, items, SHOP_TONE, SHOP_SPEECH, why = { Shop.why(back[it], hi) }, look = { Text(back[it].goods.emoji, fontSize = Glyph.XXL) }) { missed ->
+                Drill(vm, items, SHOP_TONE, SHOP_SPEECH, why = { Shop.why(back[it], hi) }, match = Shop::heard,
+                    prompt = { tr(lang, "Say it: \"… rupees come back\"", "बोलो: \"… रुपये वापस मिलेंगे\"") }, look = { Text(back[it].goods.emoji, fontSize = Glyph.XXL) }) { missed ->
                     val total = buys.size; val wrong = missed.size + slips
                     LaunchedEffect(round) { kid.drillDone("shop", "दुकान का हिसाब", "shop sums", total - wrong, total) }
                     DrillHead(lang, wrong, total, null)

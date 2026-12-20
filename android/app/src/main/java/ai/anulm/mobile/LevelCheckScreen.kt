@@ -122,7 +122,8 @@ fun ChoiceQuestion(vm: ChatViewModel, q: LevelCheck.Item, picked: String?, tone:
     if (picked != null) return
     Spacer(Modifier.height(10.dp))
     val on = vm.listening
-    val sayIt = if (on) tr(lang, "Listening… tap to stop", "सुन रही हूँ… रोकने के लिए टैप करो") else prompt ?: tr(lang, "Say the answer", "उत्तर बोलकर बताओ")
+    val sayIt = if (on) tr(lang, "Listening… tap to stop", "सुन रही हूँ… रोकने के लिए टैप करो") else prompt ?: if (lang == "hi" && q.options.all { o -> o.all { it.isDigit() } }) "बोलो: \"उत्तर … है\""   // a number in a sentence is heard far more surely than alone
+        else tr(lang, "Say the answer", "उत्तर बोलकर बताओ")
     OutlinedButton({ if (on) vm.stopListening() else { askFor = q; mic() } }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
         Icon(Icons.Rounded.Mic, null, tint = if (on) Color(tone) else MaterialTheme.colorScheme.primary)
         Spacer(Modifier.width(8.dp))

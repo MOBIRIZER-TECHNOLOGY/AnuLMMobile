@@ -28,6 +28,9 @@ class ShopTest {
 
     @Test fun theChangeCanBeSaid() {
         val q = Shop.change(buy(37, 50), Random(2))
-        for (s in listOf("तेरह", "तेरह रुपये", "13 रुपये", "thirteen rupees")) assertEquals(s, "₹13", LevelCheck.heard(q, s))
+        for (s in listOf("तेरह", "तेरह रुपये", "13 रुपये", "thirteen rupees")) assertEquals(s, "₹13", Shop.heard(q, s))
+        // what the app's ear wrote for अनु's voice (20 Dec 2026)
+        assertEquals("₹34", Shop.heard(q.copy(options = listOf("₹34", "₹44", "₹32"), answer = "₹34"), "चौतीस रुपएे वापस मिलेंगे"))
+        assertEquals("₹58", Shop.heard(q.copy(options = listOf("₹48", "₹58", "₹59"), answer = "₹58"), "अठावन रूपए वापस मिलेंगे"))
     }
 }

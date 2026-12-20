@@ -20,6 +20,8 @@ class LevelHeardTest {
         // the ear's near misses (20 Dec 2026): one letter off is taken, a word as near to two numbers is not
         assertEquals("42", LevelCheck.heard(i, "बयालस")); assertEquals("36", LevelCheck.heard(i, "छतीस"))
         assertNull(LevelCheck.heard(i.copy(options = listOf("10", "20", "30")), "बस"))
+        assertEquals("64", LevelCheck.heard(i.copy(options = listOf("54", "64", "46")), "उत्तर चौसठ है"))
+        assertNull(LevelCheck.heard(i.copy(options = listOf("70", "60", "80")), "उत्तर है"))
     }
 
     @Test fun optionLetters() {

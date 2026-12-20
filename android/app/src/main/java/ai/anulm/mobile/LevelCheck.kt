@@ -79,20 +79,21 @@ object LevelCheck {
             if (a != null && b != null) "${Learn.fmt(a)}/${Learn.fmt(b)}" else null
         }
         (frac?.let { f -> item.options.firstOrNull { it == f } })?.let { return it }
-        return (Learn.option(item.options, t) as? Learn.Pick.One)?.let { item.options[it.i] } ?: nearNumber(t)?.let { n -> item.options.firstOrNull { it == "$n" } }
+        return (Learn.option(item.options, t) as? Learn.Pick.One)?.let { item.options[it.i] } ?: nearNumber(t)?.let { n -> item.options.firstOrNull { it.removePrefix("₹") == "$n" } }
     }
 
     /** The ear often writes a lone number nearly right ("पैतीस", "चवालस"): the one number word a single letter away from the last
-     *  word said. Null when the words hold a number already, or two number words are as near ("बस": दस or बीस). */
+     *  word said, with the same first letter (the "उत्तर" of "उत्तर है" is not सत्तर). Null when the words hold a number already, or two number words are as near ("बस": दस or बीस). */
     private fun nearNumber(said: String): Int? {
         if (Answers.answerNumbers(said).isNotEmpty()) return null
-        val w = bare(said.split(' ').last()); if (w.length < 3) return null
+        val w = bare(said.split(' ').lastOrNull { it !in IS } ?: return null); if (w.length < 3) return null
         val far = BARE.map { Learn.edits(w, it) }; val best = far.min()
-        return far.indices.filter { far[it] == best }.singleOrNull()?.takeIf { best <= 1 }
+        return far.indices.filter { far[it] == best }.singleOrNull()?.takeIf { best == 0 || best == 1 && BARE[it][0] == w[0] }
     }
     /** Without the nasal signs and the halant, a doubled letter once, and छः as छह: where the ear's spelling wavers. */
     fun bare(w: String) = Answers.soft(w).replace("ं", "").replace("्", "").replace('ः', 'ह').replace(DOUBLE, "$1")
     private val DOUBLE = Regex("([क-ह])\\1")
+    private val IS = setOf("", "है", "हैं")
     private val BARE by lazy { Answers.HI_0_99.map(::bare) }
 
     /** The ear's guess at room noise, not words: four or more bits, most of them one or two letters ("si f i h i w i").

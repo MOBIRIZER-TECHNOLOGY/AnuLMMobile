@@ -43,6 +43,11 @@ object Shop {
             "${b.goods.name.hi}: ₹${b.price}। तुमने ₹${b.note} दिए। कितने वापस मिलेंगे?", (wrong + a).shuffled(r).map { "₹$it" }, "₹$a")
     }
 
+    private val RUPEES = Regex("""\s(?:र[ुू]प|rupee|rs\b).*""", RegexOption.IGNORE_CASE)
+    /** The choice of [q] that was said. In "तेरह रुपये वापस मिलेंगे" the ear makes out the number far more often than alone (97 and 44
+     *  of 99, 20 Dec 2026); the number is what stands before the rupees. */
+    fun heard(q: LevelCheck.Item, said: String): String? = LevelCheck.heard(q, said.trim().replace(RUPEES, ""))
+
     /** Counting up, as a shopkeeper does: 37 to 40, then 40 to 50. */
     fun why(b: Buy, hi: Boolean): String {
         val ten = (b.price + 9) / 10 * 10; val a = b.note - b.price
