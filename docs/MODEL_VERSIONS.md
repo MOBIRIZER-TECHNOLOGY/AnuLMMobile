@@ -19,6 +19,11 @@ Scores are on validation sets, never on test sets.
 v24 (20 Dec 2026): `anulm.pte` 508,447,872 bytes, sha256 `9689eaa74f640cafb7903ed88424ad95a176defd148a5e2883ad64c43cb2cbb8`; `anulm.json` 1,040 bytes, sha256
 `0573922dc45ec4847ce4e6d99207608d48467a1bb9373f1526cbe2812466aaa4`. It needs the same calculator fixes in the app as v23 (below). Use v24 in place of v23.
 
+**App change needed for Hindi sums** ("मेरे पास बारह आम थे, मैंने पाँच खा लिए, कितने बचे?" answered "दस"): copy `NumWords.kt` and its three lines in
+`Assistant.kt` from the AnuLM repo, branch `backup/edtech-2026-12-15`, commit 4fcbc46. Number words become digits before `CalcSteps.isWordProblem` and
+`reason()`. On the PC all 7 number-word test sums are then right with v23, and 6 of 7 with v24. If the digit version still says "यह मुझे नहीं पता" on the
+phone, `reason()` did not run or returned null: please send the logged model text.
+
 v23 (20 Dec 2026, for testers, Pawan's yes): `anulm.pte` 508,447,872 bytes, sha256 `393dc5bf62ab63a9fa4a2645642dd2b814c2ad7add0f08b91ff908d2092b7d3c`; `anulm.json` 1,040
 bytes, sha256 `89bb55c6263f9733729c0e249535ac11fced755bb65505e329041266bba0a719`. The v23 scores include two calculator fixes made after v17: "1 15" for 115 is joined, and a
 number that is not in the question is put back. The app needs the same change in its CalcSteps.kt (AnuLM repo, branch `backup/edtech-2026-12-15`, commit e4c3fdd) to
