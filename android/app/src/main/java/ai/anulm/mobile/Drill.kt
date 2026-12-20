@@ -32,7 +32,7 @@ open class GameStep(val id: String, val emoji: String, val hi: String, val en: S
 const val ANSWER_IS = "बोलो: \"उत्तर … है\""
 
 /**
- * A round of short questions (the tables, the clock), inside a screen's column: a right answer goes on by itself, a wrong one
+ * A round of short questions (the tables, the clock), inside a screen's column, each read aloud: a right answer goes on by itself, a wrong one
  * shows [why], says [say] and is asked once more after the rest. [look] is drawn above a question; [prompt] is what the microphone asks for; [of] is the language
  * of the questions; [done] gets the places of
  * the [items] that were missed.
@@ -49,14 +49,18 @@ fun Drill(vm: ChatViewModel, items: List<LevelCheck.Item>, tone: Long, speech: L
     val q = items[i].copy(id = "${items[i].id}/$at")
     var picked by remember(items, at) { mutableStateOf<String?>(null) }
     val slip = picked != null && picked != q.answer
+    val ask = tr(of, q.q, q.qHi).replace("…", tr(of, "blank", "खाली जगह"))
     LaunchedEffect(items, at, picked) {
-        if (picked == null) return@LaunchedEffect
+        if (picked == null) { vm.speaker.speak(speech, ask, of); return@LaunchedEffect }
         sounds?.play(if (slip) Sound.WRONG else Sound.RIGHT)
-        if (slip) vm.speaker.speak(speech, say(i), of) else { delay(900); at++ }
+        if (slip) vm.speaker.speak(speech, say(i), of) else { vm.speaker.stop(); delay(900); at++ }
     }
-    FillBar(at / asks.size.toFloat(), Color(tone), Modifier.fillMaxWidth().padding(vertical = 8.dp), track = soft(tone))
+    // a child who scrolled down to the choices sees the next question from its top (the page of the calendar, the clock)
+    val top = remember { BringIntoViewRequester() }
+    LaunchedEffect(items, at) { withFrameNanos { }; top.bringIntoView() }
+    FillBar(at / asks.size.toFloat(), Color(tone), Modifier.bringIntoViewRequester(top).fillMaxWidth().padding(vertical = 8.dp), track = soft(tone))
     look(i)
-    ChoiceQuestion(vm, q, picked, tone, match, prompt(i), of) { o -> if (picked == null) { if (o != q.answer && at < items.size) missed = missed + i; picked = o } }
+    ChoiceQuestion(vm, q, picked, tone, match, prompt(i), of, ask) { o -> if (picked == null) { if (o != q.answer && at < items.size) missed = missed + i; picked = o } }
     if (slip) {
         val t = why(i)
         Text(t, Modifier.padding(vertical = 10.dp), style = MaterialTheme.typography.titleLarge.fit(t), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)

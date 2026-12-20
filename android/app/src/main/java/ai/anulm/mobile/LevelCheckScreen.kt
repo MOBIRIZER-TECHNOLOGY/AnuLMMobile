@@ -84,9 +84,9 @@ fun LevelCheckScreen(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
 
 /** A maths question with its choices, to tap or to say (the level check and the basics). [picked] is the child's
  *  choice, shown right or wrong; [match] finds the choice in what was said; [prompt] is the words of the microphone button; [of] is the language
- *  it listens for; [onPick] is called once per question. */
+ *  it listens for; [say], if given, is read by a button beside the question; [onPick] is called once per question. */
 @Composable
-fun ChoiceQuestion(vm: ChatViewModel, q: LevelCheck.Item, picked: String?, tone: Long, match: (LevelCheck.Item, String) -> String? = LevelCheck::heard, prompt: String? = null, of: String = vm.lang, onPick: (String) -> Unit) {
+fun ChoiceQuestion(vm: ChatViewModel, q: LevelCheck.Item, picked: String?, tone: Long, match: (LevelCheck.Item, String) -> String? = LevelCheck::heard, prompt: String? = null, of: String = vm.lang, say: String? = null, onPick: (String) -> Unit) {
     val lang = vm.lang
     val speaker = LocalReplay.current
     // the spoken answer: what the ear heard, shown so the child sees what अनु understood
@@ -113,8 +113,9 @@ fun ChoiceQuestion(vm: ChatViewModel, q: LevelCheck.Item, picked: String?, tone:
     DisposableEffect(Unit) { onDispose { if (vm.listening) vm.stopListening() } }
     val text = tr(lang, q.q, q.qHi)
     // no shadow here: the soft colour is see-through and a shadow would show through it as a box
-    Column(Modifier.fillMaxWidth().padding(vertical = 14.dp).clip(Corner.XL).background(soft(tone)).padding(22.dp)) {
-        Text(text, style = MaterialTheme.typography.headlineMedium.fit(text), fontWeight = FontWeight.Bold, color = onSoft(tone))
+    Row(Modifier.fillMaxWidth().padding(vertical = 14.dp).clip(Corner.XL).background(soft(tone)).padding(22.dp)) {
+        Text(text, Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium.fit(text), fontWeight = FontWeight.Bold, color = onSoft(tone))
+        if (say != null) ReplayButton(say, of, tint = onSoft(tone))
     }
     Column(Modifier.selectableGroup()) { q.options.forEachIndexed { k, o ->
         val st = when { picked == null -> OptionState.IDLE; o == q.answer -> OptionState.RIGHT; o == picked -> OptionState.WRONG; else -> OptionState.IDLE }

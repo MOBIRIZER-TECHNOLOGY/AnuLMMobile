@@ -21,6 +21,7 @@ The order of the open work is in docs/HANDOVER.md, "Open work".
 - [ ] The same with a real child's handwriting (needs a page and a person)
 - [x] English सीखो: the child's answer said better with the reason in Hindi, stars and sentences to remember, 14 conversations
 - [x] The parent's short daily report, read aloud, on the phone, behind the parent's own PIN
+- [x] Every question of a game round is read aloud, with a button to hear it again
 - [x] What was missed in a dictation or a word game comes first the next time (`WeakWords.kt`)
 - [x] "आज का खेल" on the home page and on खेल: the game not played for longest
 - [x] Games: सिखाओ गुरुजी को (the child explains, अनु asks about what is missing), रहस्य कहानी (9 stories, each clue a small question), शब्द बनाओ (hear a word, build it from tiles, Hindi and English), पहाड़े (tables 2 to 20: heard as said in class, then asked by tap or voice), घड़ी देखो (full hours, साढ़े/डेढ़/ढाई, सवा/पौने, minutes), कैलेंडर देखो (कल/परसों, months, a month's page), नाप-तौल (units, पाव/डेढ़/ढाई, a ruler and a jug to read), शब्दों का खेल (विलोम, पर्यायवाची, वचन, लिंग, मुहावरे, पहेलियाँ), अंग्रेज़ी शब्दों का खेल (opposites, plurals, a/an, pronouns, the past, riddles), भारत को जानो (capitals, national symbols and days, people, animal homes), दुकान (pay the exact price with notes and coins, then count the change)
