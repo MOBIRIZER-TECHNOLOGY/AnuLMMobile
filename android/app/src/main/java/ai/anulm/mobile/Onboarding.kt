@@ -227,7 +227,7 @@ fun ClassGrid(lang: String, cls: Int, ready: Set<Int>, loaded: Boolean, onPick: 
     }
     Spacer(Modifier.height(12.dp))
     val note = tr(lang, "Classes marked \"soon\" have no chapters yet, but you can ask anything.",
-        "\"जल्द\" वाली कक्षाओं के अध्याय अभी नहीं हैं, पर तुम कुछ भी पूछ सकते हो।")
+        "\"जल्द\" वाली कक्षाओं के अध्याय अभी नहीं हैं, पर कुछ भी पूछो।")
     Text(note, style = MaterialTheme.typography.bodySmall.fit(note), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth())
 }
@@ -247,10 +247,15 @@ private fun NameStep(lang: String, p: Profile, soon: Boolean, onChange: (Profile
     }
     OutlinedTextField(p.name, { onChange(p.copy(name = it.take(Profile.NAME_MAX + 5))) }, Modifier.fillMaxWidth(),
         leadingIcon = { AvatarBubble(p.avatar, 36.dp, lang = lang) },
-        label = { Text(tr(lang, "Name (you can skip)", "नाम (छोड़ भी सकते हो)")) }, singleLine = true,
+        label = { Text(tr(lang, "Name (you can skip)", "नाम (चाहो तो छोड़ दो)")) }, singleLine = true,
         textStyle = MaterialTheme.typography.titleMedium.fit(p.name + "अ"), shape = Corner.L,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }))
+    Spacer(Modifier.height(18.dp))
+    val who = tr(lang, "Boy or girl?", "लड़का या लड़की?")
+    Text(who, style = MaterialTheme.typography.titleMedium.fit(who), fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
+    Spacer(Modifier.height(10.dp))
+    Choice(genders(lang), p.gender) { onChange(p.copy(gender = it)) }
     Spacer(Modifier.height(18.dp))
     val pick = tr(lang, "Pick your buddy", "अपना साथी चुनो")
     Text(pick, style = MaterialTheme.typography.titleMedium.fit(pick), fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())

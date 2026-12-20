@@ -78,6 +78,8 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { focus.clearFocus(); save(kid.profile.copy(name = name)) }))
                 }
+                GroupLabel(tr(lang, "Boy or girl?", "लड़का या लड़की?"))
+                Choice(genders(lang), p.gender) { save(kid.profile.copy(gender = it, name = name)) }
                 GroupLabel(tr(lang, "My buddy", "मेरा साथी"))
                 AvatarPicker(p.avatar, lang) { save(kid.profile.copy(avatar = it, name = name)) }
                 GroupLabel(tr(lang, "Class", "कक्षा"))
@@ -218,9 +220,13 @@ private fun GroupLabel(text: String) {
         modifier = Modifier.padding(top = 16.dp, bottom = 8.dp).semantics { heading() })
 }
 
+/** C57: the optional boy / girl choice (onboarding and settings); only the Hindi verbs to the child follow it. */
+internal fun genders(lang: String) = listOf(Profile.GENDER_M to tr(lang, "Boy", "लड़का"), Profile.GENDER_F to tr(lang, "Girl", "लड़की"),
+    "" to tr(lang, "Rather not say", "नहीं बताना"))
+
 /** A row of big pills, one chosen. */
 @Composable
-private fun Choice(options: List<Pair<String, String>>, chosen: String, notes: Map<String, String> = emptyMap(), onPick: (String) -> Unit) {
+internal fun Choice(options: List<Pair<String, String>>, chosen: String, notes: Map<String, String> = emptyMap(), onPick: (String) -> Unit) {
     // a long label ("🪜 कदम-दर-कदम") takes two lines and the row keeps one height: with one line only the OPPO
     // showed just the icon of the chosen chip
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

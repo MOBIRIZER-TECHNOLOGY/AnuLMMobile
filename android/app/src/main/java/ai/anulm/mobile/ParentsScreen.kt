@@ -160,7 +160,7 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
         for ((group, rows) in skills.groupBy { it.group }) {
             Text(group, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 6.dp, bottom = 4.dp))
-            for (r in rows) SkillLine(r, lang) { kid.skills.forget(r.id); kid.reviews.forget(r.id); ver++ }
+            for (r in rows) SkillLine(r, p, lang) { kid.skills.forget(r.id); kid.reviews.forget(r.id); ver++ }
         }
 
         // ---------------------------------------------------------------- plan
@@ -174,7 +174,7 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
         // kept with the facts: the chat's "what do you remember" finds them; the model's answers do not read them yet
         SectionTitle(tr(lang, "Your notes", "आपके नोट"))
         Quiet(tr(lang, "Kept on the phone with what the child told. For example: “gets nervous with fractions”, “exam on 20 March”.",
-            "बच्चे की बताई बातों के साथ फ़ोन पर रहते हैं। जैसे: “भिन्न से घबराता है”, “परीक्षा 20 मार्च को है”।"))
+            "बच्चे की बताई बातों के साथ फ़ोन पर रहते हैं। जैसे: “भिन्न से ${p.g("घबराता", "घबराती")} है”, “परीक्षा 20 मार्च को है”।"))
         for (n in notes) Line(n.text, "📝", 0xFF00897B, lang, onEdit = { editing = n }, onDelete = { vm.forgetMemory(n.id) })
         BigButton("➕", tr(lang, "Add a note", "नोट जोड़ें"), { adding = true }, bg = soft(0xFF00897B), fg = onSoft(0xFF00897B))
 
@@ -321,7 +321,7 @@ private fun ContextMap(p: Profile, lang: String, all: List<MapNode>) {
                 modifier = Modifier.clip(Corner.Pill).background(bg).padding(horizontal = 8.dp))
         }
         nodes.forEachIndexed { i, n ->
-            NodeChip(n, lang, Modifier.layout { m, c ->
+            NodeChip(n, p, lang, Modifier.layout { m, c ->
                 val pl = m.measure(c.copy(minWidth = 0, minHeight = 0))
                 layout(0, 0) {
                     val x = (pts[i].x - pl.width / 2).coerceIn(0f, (w - pl.width).coerceAtLeast(0f))
@@ -334,11 +334,12 @@ private fun ContextMap(p: Profile, lang: String, all: List<MapNode>) {
     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
     if (more.isNotEmpty()) androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (n in more) NodeChip(n, lang)
+        for (n in more) NodeChip(n, p, lang)
     }
     // B130: the counts on a subject are emoji to fit the node; this line says what each means (TalkBack reads words already)
     if (all.any { it.sub.contains("✅") }) {
-        val key = tr(lang, "✅ strong · 🌱 learning · 🔁 needs help", "✅ पक्का · 🌱 सीख रहा · 🔁 मदद चाहिए")
+        // C57: "सीख रहा" / "सीख रही" and "घबराता" / "घबराती" follow the child's choice
+        val key = tr(lang, "✅ strong · 🌱 learning · 🔁 needs help", "✅ पक्का · 🌱 ${p.g("सीख रहा", "सीख रही")} · 🔁 मदद चाहिए")
         Text(key, Modifier.padding(start = 6.dp).clearAndSetSemantics {}, style = MaterialTheme.typography.bodySmall.fit(key),
             color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -348,10 +349,10 @@ private fun ContextMap(p: Profile, lang: String, all: List<MapNode>) {
 private const val MAP_MAX = 6
 
 @Composable
-private fun NodeChip(n: MapNode, lang: String, modifier: Modifier = Modifier) {
+private fun NodeChip(n: MapNode, p: Profile, lang: String, modifier: Modifier = Modifier) {
     Surface(color = MaterialTheme.colorScheme.surface, shape = Corner.M, shadowElevation = 2.dp, modifier = modifier.widthIn(max = 116.dp)) {
         // TalkBack reads the counts in words ("3 पक्का, 2 सीख रहा, 1 दोबारा"), not three emoji
-        val spoken = n.sub.replace("✅", tr(lang, " strong ", " पक्का ")).replace("🌱", tr(lang, ", learning ", ", सीख रहा ")).replace("🔁", tr(lang, ", needs help ", ", मदद चाहिए "))
+        val spoken = n.sub.replace("✅", tr(lang, " strong ", " पक्का ")).replace("🌱", tr(lang, ", learning ", ", ${p.g("सीख रहा", "सीख रही")} ")).replace("🔁", tr(lang, ", needs help ", ", मदद चाहिए "))
         Column(Modifier.background(soft(n.color)).clearAndSetSemantics { contentDescription = "${n.title}: $spoken" }
             .padding(horizontal = 10.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("${n.emoji} ${n.title}", style = MaterialTheme.typography.labelLarge.fit(n.title), fontWeight = FontWeight.Bold, color = onSoft(n.color),
@@ -362,10 +363,10 @@ private fun NodeChip(n: MapNode, lang: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun SkillLine(r: ParentView.SkillRow, lang: String, onDelete: () -> Unit) {
+private fun SkillLine(r: ParentView.SkillRow, p: Profile, lang: String, onDelete: () -> Unit) {
     val (badge, tone) = when (r.level) {
         Mastery.Level.STRONG -> tr(lang, "✅ Strong", "✅ पक्का") to 0xFF2E7D32
-        Mastery.Level.LEARNING -> tr(lang, "🌱 Learning", "🌱 सीख रहा") to 0xFF1E88E5
+        Mastery.Level.LEARNING -> tr(lang, "🌱 Learning", "🌱 ${p.g("सीख रहा", "सीख रही")}") to 0xFF1E88E5
         Mastery.Level.WEAK -> tr(lang, "🔁 Needs help", "🔁 मदद चाहिए") to 0xFFE65100
         Mastery.Level.NEW -> tr(lang, "✨ New", "✨ नया") to 0xFF757575
     }

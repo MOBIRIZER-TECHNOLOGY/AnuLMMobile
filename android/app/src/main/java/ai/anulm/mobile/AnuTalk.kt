@@ -101,7 +101,7 @@ object AnuLines {
             daysAgo < 7 -> if (lastTitle == null) (if (hi) "$daysAgo दिन पहले तुमने पढ़ाई की थी।" else "You studied $daysAgo days ago.")
                            else if (hi) "$daysAgo दिन पहले तुमने $lastTitle पढ़ा था।" else "You studied $lastTitle $daysAgo days ago."
             lastTitle == null -> if (hi) "बहुत दिन बाद मिले! चलो फिर से शुरू करें।" else "Long time! Let's start again."
-            else -> if (hi) "बहुत दिन बाद मिले! मुझे याद है, तुम $lastTitle पढ़ रहे थे।" else "Long time! I remember you were on $lastTitle."
+            else -> if (hi) "बहुत दिन बाद मिले! मुझे याद है, हम $lastTitle पढ़ रहे थे।"   /* C57: "हम" is the same for a boy and a girl */ else "Long time! I remember you were on $lastTitle."
         }
         val review = when {
             due <= 0 -> ""

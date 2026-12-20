@@ -157,7 +157,7 @@ private fun StreakCalendar(days: List<Pair<LocalDate, Boolean>>, lang: String, m
         val msg = when {
             n == 0 -> tr(lang, "Every big journey starts with one day. Start today! 🌱", "हर बड़ा सफ़र एक दिन से शुरू होता है। आज से शुरू करो! 🌱")
             n < 4 -> tr(lang, "Good start! A little every day. 🌟", "अच्छी शुरुआत! रोज़ थोड़ा पढ़ो। 🌟")   // C96: short, so 🌟 is not left alone
-            else -> tr(lang, "Wow, you study often. Keep it up! 🏆", "वाह, तुम अक्सर पढ़ते हो। ऐसे ही करते रहो! 🏆")
+            else -> tr(lang, "Wow, you study often. Keep it up! 🏆", "वाह, खूब पढ़ाई हो रही है। ऐसे ही करते रहो! 🏆"   /* C57: the same for a boy and a girl */)
         }
         Text(msg, style = MaterialTheme.typography.bodyMedium.fit(msg), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
     }
@@ -211,7 +211,7 @@ object KidProgressMath {
     fun cheer(f: Float, lang: String): String = when {
         f <= 0f -> tr(lang, "Ready when you are! 🚀", "जब चाहो, शुरू करो! 🚀")
         f < 0.3f -> tr(lang, "Great start! 🌱", "बढ़िया शुरुआत! 🌱")
-        f < 0.7f -> tr(lang, "You are getting there! 💪", "तुम आगे बढ़ रहे हो! 💪")
+        f < 0.7f -> tr(lang, "You are getting there! 💪", "आगे बढ़ते चलो! 💪"   /* C57: the same for a boy and a girl */)
         f < 1f -> tr(lang, "Almost done! ✨", "बस थोड़ा और! ✨")
         else -> tr(lang, "All done, superstar! 🏆", "सब पूरा, शाबाश! 🏆")
     }

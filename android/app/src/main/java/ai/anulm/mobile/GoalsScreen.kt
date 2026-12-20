@@ -81,21 +81,23 @@ fun GoalsScreen(vm: ChatViewModel, kid: KidViewModel) {
     val mins = kid.todayMinutes()
     val open = Goals.openCount(own)
     fun change(f: (List<Goals.Own>) -> List<Goals.Own>) { own = kid.goals.update(f) }
+    // C57: "पढ़ोगे" / "पढ़ोगी" by the child's choice
+    val me = kid.profile
 
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().imePadding()) {
         val say = (if (goal > 0) tr(lang, "My goals. Today $mins of $goal minutes. ", "मेरे लक्ष्य। आज $goal में से $mins मिनट। ")
-            else tr(lang, "My goals. Pick how long to study each day. ", "मेरे लक्ष्य। चुनो, रोज़ कितनी देर पढ़ोगे। ")) +
+            else tr(lang, "My goals. Pick how long to study each day. ", "मेरे लक्ष्य। चुनो, रोज़ कितनी देर ${me.g("पढ़ोगे", "पढ़ोगी")}। ")) +
             Goals.view(own).filter { !it.done }.joinToString(". ") { it.text }
         KidTopBar(tr(lang, "My goals", "मेरे लक्ष्य"), lang, onBack = { kid.back() }, emoji = "🎯", say = say)
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            item { DailyCard(lang, goal, mins, kid.studyTime, today.toEpochDay()) { kid.pickDailyGoal(it) } }
+            item { DailyCard(lang, me, goal, mins, kid.studyTime, today.toEpochDay()) { kid.pickDailyGoal(it) } }
             item {
                 SectionTitle(tr(lang, "My own goals", "मेरे अपने लक्ष्य"))
                 if (own.isEmpty()) {
                     val t = tr(lang, "Something you want to get done: a times table, a chapter, five new words a day.",
-                        "कुछ जो तुम पूरा करना चाहते हो: कोई पहाड़ा, कोई अध्याय, रोज़ पाँच नए शब्द।")
+                        "कुछ जो तुम पूरा करना ${me.g("चाहते", "चाहती")} हो: कोई पहाड़ा, कोई अध्याय, रोज़ पाँच नए शब्द।")
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Anu(AnuMood.HELLO, Modifier.size(64.dp), lang)
                         Spacer(Modifier.width(10.dp))
@@ -138,9 +140,9 @@ fun GoalsScreen(vm: ChatViewModel, kid: KidViewModel) {
 
 /** How long each day: three choices, today's minutes on a bar, and the last seven days. */
 @Composable
-private fun DailyCard(lang: String, goal: Int, mins: Int, time: Map<Long, Int>, today: Long, onPick: (Int) -> Unit) {
+private fun DailyCard(lang: String, me: Profile, goal: Int, mins: Int, time: Map<Long, Int>, today: Long, onPick: (Int) -> Unit) {
     Column(Modifier.fillMaxWidth().clip(ListCardShape).background(soft(GOAL_TONE)).padding(16.dp)) {
-        val q = tr(lang, "How long will you study each day?", "रोज़ कितनी देर पढ़ोगे?")
+        val q = tr(lang, "How long will you study each day?", "रोज़ कितनी देर ${me.g("पढ़ोगे", "पढ़ोगी")}?")
         Text(q, style = MaterialTheme.typography.titleMedium.fit(q), fontWeight = FontWeight.Bold, color = onSoft(GOAL_TONE))
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min).selectableGroup(),

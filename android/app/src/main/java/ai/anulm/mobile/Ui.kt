@@ -118,7 +118,7 @@ private object S {
     val studyIntro = L("Ask by voice, in Hindi or English. Answers come from the book pack on this phone; when it is not sure, it says so.",
         "हिंदी या English में बोलकर पूछो। जवाब इसी फ़ोन पर रखी किताब (पैक) से आते हैं; पक्का न हो तो यह साफ़ बता देता है।")
     val talkTutor = L("Talk to your tutor", "ट्यूटर से बात करो")
-    val talkTutorSub = L("Hands-free: ask, listen, interrupt any time", "बिना बटन: पूछो, सुनो, बीच में भी टोक सकते हो")
+    val talkTutorSub = L("Hands-free: ask, listen, interrupt any time", "बिना बटन: पूछो, सुनो, बीच में कभी भी टोको")
     val chapters = L("Chapters", "अध्याय")
     val explain = L("explain simply", "आसान भाषा में समझाइए")
     val betterSearch = L("Better book search", "किताब में बेहतर खोज")
@@ -151,7 +151,7 @@ private object S {
     val liveListening = L("I'm listening — go ahead", "मैं सुन रही हूँ — बोलो")
     val liveHearing = L("Got it, one moment…", "सुन लिया, एक पल…")
     val liveThinking = L("Thinking…", "सोच रही हूँ…")
-    val liveSpeaking = L("Answering — talk any time", "बता रही हूँ — बीच में बोल सकते हो")
+    val liveSpeaking = L("Answering — talk any time", "बता रही हूँ — बीच में कभी भी बोलो")
     val photoNote = L("Reading photos is experimental: the model often gets them wrong.",
         "फ़ोटो पढ़ना अभी प्रयोग है: मॉडल अक्सर गलत समझता है।")
     val photoQ = L("Describe this photo", "इस फ़ोटो के बारे में बताएँ")
@@ -263,7 +263,7 @@ internal fun fixLabel(fix: String?, lang: String): String? = when (fix) {
     else -> null
 }
 
-internal fun micNote(lang: String) = if (lang == "hi") "बोलने के लिए माइक चाहिए। कोई बात नहीं: लिखकर पूछो। (माइक बाद में फ़ोन की सेटिंग में चालू कर सकते हो।)"
+internal fun micNote(lang: String) = if (lang == "hi") "बोलने के लिए माइक चाहिए। कोई बात नहीं: लिखकर पूछो। (माइक बाद में फ़ोन की सेटिंग में चालू कर लेना।)"
     else "I need the microphone to hear you. No problem: type instead. (You can turn the mic on later in the phone's settings.)"
 
 private fun helplines(text: String): List<String> =

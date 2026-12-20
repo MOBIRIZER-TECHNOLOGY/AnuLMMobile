@@ -37,6 +37,17 @@ class ProfileStoreTest {
         assertEquals(Profile.LOOK_BRIGHT, ProfileStore(MapKeyValue(mutableMapOf("look" to "neon"))).load().look)
     }
 
+    @Test fun hindiWordsFollowTheChosenGenderAndAreMasculineWhenNotTold() {
+        assertEquals("", ProfileStore(MapKeyValue()).load().gender)
+        assertEquals("पढ़ोगे", Profile().g("पढ़ोगे", "पढ़ोगी"))
+        assertEquals("पढ़ोगे", Profile(gender = Profile.GENDER_M).g("पढ़ोगे", "पढ़ोगी"))
+        assertEquals("पढ़ोगी", Profile(gender = Profile.GENDER_F).g("पढ़ोगे", "पढ़ोगी"))
+        val kv = MapKeyValue()
+        ProfileStore(kv).save(Profile(gender = Profile.GENDER_F))
+        assertEquals(Profile.GENDER_F, ProfileStore(kv).load().gender)
+        assertEquals("", ProfileStore(MapKeyValue(mutableMapOf("gender" to "x"))).load().gender)
+    }
+
     @Test fun badStoredValuesFallBackSafely() {
         val kv = MapKeyValue(mutableMapOf("board" to "icse", "class" to "42", "avatar" to "-3", "onboarded" to "yes", "name" to "a\u0000b"))
         val p = ProfileStore(kv).load()

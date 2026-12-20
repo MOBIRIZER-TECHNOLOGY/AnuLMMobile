@@ -162,7 +162,7 @@ private fun ResultView(s: ReadingMeter.Score, kid: KidViewModel, lang: String, c
         Spacer(Modifier.height(10.dp))
         val msg = when (s.band) {
             ReadingMeter.Band.MET -> tr(lang, "Well done! Target reached.", "शाबाश! लक्ष्य पूरा।")
-            ReadingMeter.Band.GROWING -> tr(lang, "Good! A little practice and you'll reach the target.", "अच्छा! थोड़े अभ्यास से लक्ष्य तक पहुँच जाओगे।")
+            ReadingMeter.Band.GROWING -> tr(lang, "Good! A little practice and you'll reach the target.", "अच्छा! थोड़े अभ्यास से लक्ष्य तक पहुँच ${kid.profile.g("जाओगे", "जाओगी")}।"   /* C57 */)
             ReadingMeter.Band.START -> tr(lang, "Read one story aloud every day: your speed will grow.", "रोज़ एक कहानी ज़ोर से पढ़ो: रफ़्तार बढ़ेगी।")
         }
         Text(msg, style = MaterialTheme.typography.titleMedium.fit(msg), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)

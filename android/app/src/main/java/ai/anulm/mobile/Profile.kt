@@ -35,7 +35,12 @@ data class Profile(
     val sounds: Boolean = true,
     /** Whose voice reads aloud (NeuralSpeech): [VOICE_ANU] (default), [VOICE_ANU2], or [VOICE_PHONE]. */
     val voice: String = VOICE_ANU,
+    /** C57: [GENDER_M], [GENDER_F] or "" (not told, the default); only for the Hindi words that speak to the child. */
+    val gender: String = "",
 ) {
+    /** C57: the Hindi form for this child: [f] for a girl, [m] for a boy or when not told ("पढ़ोगे" / "पढ़ोगी"). */
+    fun g(m: String, f: String): String = if (gender == GENDER_F) f else m
+
     /** The chosen speed, or the class's default when none was chosen. */
     fun speed(): String = voiceSpeed.takeIf { it in SPEEDS } ?: if (classNo <= 7) SPEED_SLOW else SPEED_NORMAL
     /** Android TTS speech rate for [speed]. */
@@ -52,6 +57,8 @@ data class Profile(
         const val VOICE_ANU = "anu"; const val VOICE_ANU2 = "anu2"; const val VOICE_PHONE = "phone"
         val VOICES = listOf(VOICE_ANU, VOICE_ANU2, VOICE_PHONE)
         val BOARDS = listOf(BOARD_CBSE, BOARD_BIHAR)
+        const val GENDER_M = "m"; const val GENDER_F = "f"
+        val GENDERS = listOf(GENDER_M, GENDER_F, "")
         /** Every school class. One without packs on the phone shows "coming soon" (free chat still works). */
         val CLASSES = 1..12
         const val NAME_MAX = 20
@@ -121,6 +128,7 @@ class ProfileStore(val kv: KeyValue) {
         effects = kv.getString(EFFECTS)?.takeIf { it in Lite.ALL } ?: Lite.AUTO,
         sounds = kv.getBool(SOUNDS, true),
         voice = kv.getString(VOICE)?.takeIf { it in Profile.VOICES } ?: Profile.VOICE_ANU,
+        gender = kv.getString(GENDER)?.takeIf { it in Profile.GENDERS }.orEmpty(),
     )
 
     fun save(p: Profile) {
@@ -138,6 +146,7 @@ class ProfileStore(val kv: KeyValue) {
         kv.putString(EFFECTS, p.effects.takeIf { it in Lite.ALL } ?: Lite.AUTO)
         kv.putBool(SOUNDS, p.sounds)
         kv.putString(VOICE, p.voice.takeIf { it in Profile.VOICES } ?: Profile.VOICE_ANU)
+        kv.putString(GENDER, p.gender.takeIf { it in Profile.GENDERS }.orEmpty())
     }
 
     /** Shows onboarding again on the next start; keeps the answers (they are the defaults), the days and stars. */
@@ -175,6 +184,7 @@ class ProfileStore(val kv: KeyValue) {
         private const val VOICE_SPEED = "voice_speed"; private const val STUDY_REMINDER = "study_reminder"
         private const val LEARN_STYLE = "learn_style"; private const val REMINDER_HOUR = "reminder_hour"
         private const val EFFECTS = "effects"; private const val SOUNDS = "sounds"; private const val VOICE = "voice"
+        private const val GENDER = "gender"
         const val KEEP_DAYS = 60
     }
 }

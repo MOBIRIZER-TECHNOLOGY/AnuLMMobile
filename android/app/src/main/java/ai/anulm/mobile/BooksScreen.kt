@@ -222,7 +222,7 @@ fun BooksScreen(vm: ChatViewModel, kid: KidViewModel) {
                     Text(e, style = MaterialTheme.typography.bodyMedium.fit(e), color = c.error)
                 }
                 val tip = tr(lang, "A PDF from WhatsApp or Files can also be opened with AnuLM. Up to ${BookImport.MAX_PAGES} pages at a time: a chapter or two is best.",
-                    "WhatsApp या Files से आई PDF को भी AnuLM से खोल सकते हो। एक बार में ${BookImport.MAX_PAGES} पन्ने तक: एक-दो अध्याय सबसे अच्छे।")
+                    "WhatsApp या Files से आई PDF भी AnuLM में खुलती है। एक बार में ${BookImport.MAX_PAGES} पन्ने तक: एक-दो अध्याय सबसे अच्छे।")
                 Spacer(Modifier.height(10.dp))
                 Text(tip, style = MaterialTheme.typography.bodySmall.fit(tip), color = c.onSurfaceVariant)
             }

@@ -69,7 +69,7 @@ fun MemoryScreen(vm: ChatViewModel, kid: KidViewModel) {
 
     Column(Modifier.fillMaxSize()) {
         KidTopBar(tr(lang, "What Anu remembers", "अनु को क्या याद है"), lang, onBack = { kid.back() }, icon = Icons.Rounded.Psychology,
-            say = tr(lang, "What Anu remembers about you. You can delete anything.", "अनु को तुम्हारे बारे में क्या याद है। कुछ भी हटा सकते हो।"))
+            say = tr(lang, "What Anu remembers about you. You can delete anything.", "अनु को तुम्हारे बारे में क्या याद है। जो चाहो, हटा दो।"))
         vm.memoryUndo.firstOrNull()?.let { gone ->
             Surface(color = MaterialTheme.colorScheme.inverseSurface, shape = Corner.M,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp).semantics { liveRegion = LiveRegionMode.Polite }) {

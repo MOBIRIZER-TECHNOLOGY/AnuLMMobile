@@ -102,7 +102,7 @@ fun DiaryScreen(vm: ChatViewModel, kid: KidViewModel) {
     Column(Modifier.fillMaxSize().imePadding()) {
         KidTopBar(tr(lang, "My diary", "मेरी डायरी"), lang, onBack = { kid.back() }, emoji = "📔",
             say = tr(lang, "My diary. How was today? What did you learn, what was hard, and what will you do tomorrow?",
-                "मेरी डायरी। आज का दिन कैसा रहा? आज क्या सीखा, क्या मुश्किल लगा, और कल क्या करोगे?"))
+                "मेरी डायरी। आज का दिन कैसा रहा? आज क्या सीखा, क्या मुश्किल लगा, और कल क्या करना है?"))
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
@@ -160,7 +160,7 @@ fun DiaryScreen(vm: ChatViewModel, kid: KidViewModel) {
 @Composable
 private fun TodayStudy(lang: String, minutes: Int, lines: List<String>) {
     val head = if (minutes == 0 && lines.isEmpty()) tr(lang, "No study yet today. You can still write about your day!",
-        "आज अभी कोई पढ़ाई नहीं। फिर भी अपने दिन के बारे में लिख सकते हो!")
+        "आज अभी कोई पढ़ाई नहीं। फिर भी अपने दिन के बारे में लिखो!")
         else tr(lang, "Today's study: $minutes ${if (minutes == 1) "minute" else "minutes"}", "आज की पढ़ाई: $minutes मिनट")
     Text(head, style = MaterialTheme.typography.bodyMedium.fit(head), fontWeight = FontWeight.SemiBold, color = onSoft(DIARY_TONE))
     for (l in lines.takeLast(4)) Text("• $l", style = MaterialTheme.typography.bodySmall.fit(l), color = onSoft(DIARY_TONE),

@@ -184,7 +184,7 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
                     val ver by vm.progress.version.collectAsState()
                     val levels = remember(ver, topics) { topics.map { (id, name) -> name to vm.skills.get("$packId:$id").level } }
                     Spacer(Modifier.height(10.dp))
-                    SkillList(levels, lang)
+                    SkillList(levels, kid.profile, lang)
                 }
                 if (p.weakTopics.isNotEmpty()) {
                     Spacer(Modifier.height(10.dp))
@@ -205,7 +205,7 @@ private class Act(val icon: androidx.compose.ui.graphics.vector.ImageVector, val
 
 /** Each topic of the chapter with its mastery: पक्का (three right in a row), सीख रहे, फिर देखो, or नया. */
 @Composable
-private fun SkillList(levels: List<Pair<String, Mastery.Level>>, lang: String) {
+private fun SkillList(levels: List<Pair<String, Mastery.Level>>, me: Profile, lang: String) {
     Column(Modifier.fillMaxWidth().clip(Corner.XL).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val h = tr(lang, "What you can do in this chapter", "इस अध्याय में क्या-क्या आता है")
@@ -214,7 +214,7 @@ private fun SkillList(levels: List<Pair<String, Mastery.Level>>, lang: String) {
             Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.fit(name), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             val (emoji, en, hi, tone) = when (lv) {
                 Mastery.Level.STRONG -> Badge4("✅", "Strong", "पक्का", 0xFF2E7D32)
-                Mastery.Level.LEARNING -> Badge4("🌱", "Learning", "सीख रहा", 0xFF1E88E5)
+                Mastery.Level.LEARNING -> Badge4("🌱", "Learning", me.g("सीख रहा", "सीख रही"), 0xFF1E88E5)   // C57
                 Mastery.Level.WEAK -> Badge4("🔁", "Look again", "फिर देखो", 0xFFE65100)
                 Mastery.Level.NEW -> Badge4("✨", "New", "नया", 0xFF757575)
             }

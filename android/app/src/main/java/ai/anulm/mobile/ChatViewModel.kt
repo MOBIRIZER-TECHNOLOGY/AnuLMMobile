@@ -182,7 +182,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         when (talk.ask) {
             StudyPlan.Ask.HARD -> {
                 planTalk = talk.copy(ask = StudyPlan.Ask.MINUTES, hard = key.takeIf { it != "none" })
-                say(t("How many minutes a day can you study?", "रोज़ कितने मिनट पढ़ सकते हो?"),
+                say(t("How many minutes a day can you study?", "रोज़ कितने मिनट पढ़ना है?"),
                     listOf("10" to t("10 minutes", "10 मिनट"), "20" to t("20 minutes", "20 मिनट"), "30" to t("30 minutes", "30 मिनट")))
             }
             StudyPlan.Ask.MINUTES -> {
@@ -1350,7 +1350,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val reply = when {
             ok -> "✅ बढ़िया! " + if (last) "बातचीत पूरी! 🎉 ⭐ \"बातचीत\" से अगली शुरू करो।" else ""
             t.tries == 0 && SpeakEnglish.notEnglish(heardText) -> "🙂 जवाब English में दो, जैसे: ${turn.sample}\n🎤 फिर से बोलो।"
-            t.tries == 0 -> "🙂 ऐसे बोल सकते हो: ${turn.sample}\n🎤 फिर से बोलो।"
+            t.tries == 0 -> "🙂 ऐसे बोलकर देखो: ${turn.sample}\n🎤 फिर से बोलो।"
             else -> "👍 कोई बात नहीं। ऐसे कहते हैं: ${turn.sample}\nआगे चलते हैं।"
         }.trim()
         if (reply.isNotEmpty()) {
