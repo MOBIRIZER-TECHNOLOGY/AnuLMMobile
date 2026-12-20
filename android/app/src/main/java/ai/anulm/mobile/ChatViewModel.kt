@@ -1738,6 +1738,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     /** Starts chapter [chapterNo] of [packId] in [lang]: the pack's learn steps, or steps made from its chunks.
      *  [resume]: go on after the steps of a session cut short (the screens do; "again" and the tests start afresh). */
     fun startLearn(packId: String, chapterNo: Int, lang: String = this.lang, resume: Boolean = false): Lesson? {
+        BookLesson.bookId(packId)?.let { return startBookLesson(it, chapterNo) }
         val p = pack(packId) ?: return null
         val steps = Learn.steps(p, chapterNo, lang)
         if (steps.isEmpty()) { voiceNote = if (lang == "hi") "इस अध्याय के लिए अभी पाठ नहीं है" else "No lessons for this chapter yet"; return null }
@@ -1751,6 +1752,21 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             guess = if (seen) "" else null)
         learnHeard = null
         if (lang == "hi") prepareHindiEar()
+        return lesson
+    }
+
+    private val books by lazy { BookStore.of(getApplication()) }
+
+    /** अनु teaches part [part] (from 1) of the child's own book [bookId] (BookLesson), in the book's language. */
+    private fun startBookLesson(bookId: String, part: Int): Lesson? {
+        val b = books.load(bookId) ?: run { voiceNote = if (lang == "hi") "यह किताब अब फ़ोन पर नहीं है" else "This book is no longer on the phone"; return null }
+        val steps = BookLesson.steps(b, part - 1)
+        if (steps.isEmpty()) { voiceNote = if (lang == "hi") "इस भाग में सवाल बनाने लायक वाक्य नहीं मिले। कोई लंबा भाग चुनो।"
+            else "I found no sentences here to make questions from. Try a longer part."; return null }
+        speaker.stop()
+        lesson = Lesson(BookLesson.packId(b.id), b.title, steps.first().lang, part, steps.first().chapter, steps, guess = "")
+        learnHeard = null
+        if (steps.first().lang == "hi") prepareHindiEar()
         return lesson
     }
 
@@ -1773,6 +1789,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         lesson = n
         val f = n.feedback ?: return
         // the skill map (Mastery): only the first try at a step counts, right or not
+        // the child's own book: only its best stars per part, kept in the book (not the class's progress or plan)
+        BookLesson.bookId(l.packId)?.let { id -> if (n.results.size == n.steps.size) books.stars(id, n.chapterNo, n.stars); return }
         val s = l.step
         if (s != null && l.tries == 0 && f.kind != Lesson.Kind.PICK) {
             val id = Mastery.ofStep(l.packId, s.chunk, s.chapterNo)
@@ -1821,7 +1839,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     fun closeLearn() {
         val l = lesson
-        if (l != null && l.results.isNotEmpty() && l.results.size < l.steps.size) {
+        if (l != null && BookLesson.bookId(l.packId) == null && l.results.isNotEmpty() && l.results.size < l.steps.size) {
             progress.learned(l.packId, l.chapterNo, l.results.size, l.steps.size, l.stars, l.revisit.map { it.q })
             diary(l.packId, l.chapterNo) { pe, ph, c, ce, chh -> memory.learned(pe, ph, c, ce, chh, l.results.size, l.steps.size, l.stars) }
         }

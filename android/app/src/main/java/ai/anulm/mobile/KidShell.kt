@@ -138,7 +138,8 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
                 is Route.Words -> if (r.topic == null) WordTopicsScreen(vm, kid) else WordQuizScreen(vm, kid, r.topic)
                 Route.Chat -> ChatPlace(vm, kid)
                 is Route.Learn -> NeedsPack(vm, kid, r.packId) {
-                    LearnScreen(vm, r.packId, r.no, lang, onClose = { kid.back() }, onPractice = { kid.replace(Route.Practice(r.packId, r.no)) },
+                    val book = BookLesson.bookId(r.packId) != null   // the child's own book: no practice set or scene
+                    LearnScreen(vm, r.packId, r.no, lang, onClose = { kid.back() }, onPractice = if (book) null else { { kid.replace(Route.Practice(r.packId, r.no)) } },
                         onScene = if (Anim.forChapter(r.packId, r.no).isNotEmpty()) { { actions.scene(r.packId, r.no) } } else null)
                 }
                 is Route.Practice -> NeedsPack(vm, kid, r.packId) { PracticeScreen(vm, r.packId, r.no, lang, onClose = { kid.back() }) }
@@ -237,7 +238,7 @@ object KidSuggest {
 /** Learn, Practice and the sheet check need the subject's pack, which loads with the model: wait for it here. */
 @Composable
 private fun NeedsPack(vm: ChatViewModel, kid: KidViewModel, packId: String, content: @Composable () -> Unit) {
-    if (vm.pack(packId) != null) { content(); return }
+    if (vm.pack(packId) != null || BookLesson.bookId(packId) != null) { content(); return }
     val lang = vm.lang
     Column(Modifier.fillMaxSize()) {
         KidTopBar(kid.subject(packId)?.title(lang) ?: tr(lang, "Study", "पढ़ाई"), lang, onBack = { kid.back() }, subject = kid.subject(packId)?.style)

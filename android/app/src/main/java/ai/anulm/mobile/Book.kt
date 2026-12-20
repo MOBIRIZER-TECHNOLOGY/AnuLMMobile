@@ -21,13 +21,16 @@ data class BookChapter(val title: String, val from: Int, val to: Int)
 data class BookTags(val subject: String?, val lang: String, val terms: List<String>)
 
 data class Book(val id: String, val title: String, val kind: String, val created: Long, val saved: Boolean,
-                val pages: List<BookPage>, val chapters: List<BookChapter>, val tags: BookTags) {
+                val pages: List<BookPage>, val chapters: List<BookChapter>, val tags: BookTags,
+                /** Best stars of अनु's lesson on each part (part number from 1 → stars; BookLesson). */
+                val stars: Map<Int, Int> = emptyMap()) {
     fun chapterPages(c: BookChapter): List<BookPage> = pages.filter { it.no in c.from..c.to }
 
     fun toJson(): JSONObject = JSONObject().put("id", id).put("title", title).put("kind", kind).put("created", created).put("saved", saved)
         .put("pages", JSONArray(pages.map { JSONObject().put("no", it.no).put("text", it.text) }))
         .put("chapters", JSONArray(chapters.map { JSONObject().put("title", it.title).put("from", it.from).put("to", it.to) }))
         .put("tags", JSONObject().put("subject", tags.subject ?: JSONObject.NULL).put("lang", tags.lang).put("terms", JSONArray(tags.terms)))
+        .put("stars", JSONObject().apply { stars.forEach { (k, v) -> put(k.toString(), v) } })
 
     companion object {
         const val PDF = "pdf"; const val PHOTOS = "photos"; const val SCAN = "scan"; const val SAMPLE = "sample"
@@ -44,7 +47,8 @@ data class Book(val id: String, val title: String, val kind: String, val created
             val t = o.getJSONObject("tags")
             val terms = t.getJSONArray("terms").let { a -> (0 until a.length()).map { a.getString(it) } }
             return Book(o.getString("id"), o.getString("title"), o.getString("kind"), o.getLong("created"), o.getBoolean("saved"), ps, cs,
-                BookTags(if (t.isNull("subject")) null else t.getString("subject"), t.getString("lang"), terms))
+                BookTags(if (t.isNull("subject")) null else t.getString("subject"), t.getString("lang"), terms),
+                o.optJSONObject("stars")?.let { s -> s.keys().asSequence().mapNotNull { k -> k.toIntOrNull()?.let { it to s.getInt(k) } }.toMap() }.orEmpty())
         }
     }
 }
@@ -250,6 +254,7 @@ object BookStudy {
  */
 class BookStore(private val dir: File) {
     init { dir.mkdirs() }
+    companion object { fun of(ctx: android.content.Context) = BookStore(File(ctx.noBackupFilesDir, "books")) }
     private fun file(id: String) = File(dir, "${id.filter { it.isLetterOrDigit() || it == '_' || it == '-' }}.json")
 
     fun save(b: Book) { file(b.id).writeText(b.toJson().toString()) }
@@ -259,6 +264,8 @@ class BookStore(private val dir: File) {
     fun delete(id: String) { file(id).delete() }
     fun keep(id: String, title: String? = null) { load(id)?.let { save(it.copy(saved = true, title = title?.trim()?.ifEmpty { null } ?: it.title)) } }
     fun rename(id: String, title: String) { if (title.isNotBlank()) load(id)?.let { save(it.copy(title = title.trim())) } }
+    /** Keeps [n] as part [part]'s stars when it beats the best so far. */
+    fun stars(id: String, part: Int, n: Int) { load(id)?.let { b -> if (n > (b.stars[part] ?: -1)) save(b.copy(stars = b.stars + (part to n))) } }
     /** Drops every book that was not saved, except [except] (the one in use). */
     fun clearUnsaved(except: String? = null) { all().filter { !it.saved && it.id != except }.forEach { delete(it.id) } }
 }

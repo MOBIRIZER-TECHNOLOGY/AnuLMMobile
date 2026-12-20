@@ -30,6 +30,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -55,6 +56,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -68,7 +71,7 @@ import kotlinx.coroutines.withContext
  * import keeps going while the child turns the phone. A new app session starts by dropping books that were not saved.
  */
 class Shelf(private val app: Application) {
-    val store = BookStore(java.io.File(app.noBackupFilesDir, "books"))
+    val store = BookStore.of(app)
     var books by mutableStateOf(emptyList<Book>()); private set
     /** An import in progress: pages done, pages in all, null when idle. */
     var reading by mutableStateOf<Pair<Int, Int>?>(null); private set
@@ -236,8 +239,12 @@ private enum class BookTool { SUMMARY, QUIZ, VIVA, ASK, PAGES }
 @Composable
 fun BookScreen(vm: ChatViewModel, kid: KidViewModel, id: String) {
     val lang = vm.lang
+    val c = MaterialTheme.colorScheme
     val shelf = kid.shelf
     var book by remember(id) { mutableStateOf(shelf.store.load(id)) }
+    // back from अनु's lesson: read the book again for the stars it just kept
+    androidx.lifecycle.compose.LifecycleResumeEffect(id) { book = shelf.store.load(id); onPauseOrDispose { } }
+    LaunchedEffect(vm.lesson) { if (vm.lesson == null) book = shelf.store.load(id) }
     val b = book
     var ask by remember { mutableStateOf(false) }
     val leave: () -> Unit = { if (b != null && !b.saved) ask = true else kid.back() }
@@ -285,7 +292,26 @@ fun BookScreen(vm: ChatViewModel, kid: KidViewModel, id: String) {
                         }
                     }
                 }
-                SectionTitle(tr(lang, "What shall we do?", "क्या करें?"))
+                // Phase 2 "किताब दो, अनु पढ़ाए + quiz": अनु teaches this part a sentence or two at a time, with a question
+                // on each (LearnScreen, BookLesson); the main thing to do with a book, so the big button
+                Spacer(Modifier.height(14.dp))
+                val part = (b.chapters.indexOf(chapter).takeIf { it >= 0 } ?: 0) + 1
+                val got = b.stars[part]
+                val teach = tr(lang, "Learn this part with Anu", "अनु से यह भाग पढ़ो")
+                TapCard({ vm.closeLearn(); kid.go(Route.Learn(BookLesson.packId(b.id), part)) }, Modifier.fillMaxWidth(),
+                    color = c.primary, shape = Corner.L, label = teach + (got?.let { tr(lang, ", best $it stars", ", अब तक $it सितारे") } ?: "")) {
+                    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 18.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Anu(AnuMood.HELLO, Modifier.size(44.dp), lang)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(teach, style = MaterialTheme.typography.titleMedium.fit(teach), fontWeight = FontWeight.Bold, color = c.onPrimary)
+                            val sub = got?.let { tr(lang, "Best so far: ⭐ $it", "अब तक: ⭐ $it") } ?: tr(lang, "A little at a time, with questions", "थोड़ा-थोड़ा, सवालों के साथ")
+                            Text(sub, style = MaterialTheme.typography.bodySmall.fit(sub), color = c.onPrimary.copy(alpha = 0.9f))
+                        }
+                        Icon(Icons.Rounded.PlayArrow, null, tint = c.onPrimary, modifier = Modifier.size(30.dp))
+                    }
+                }
+                SectionTitle(tr(lang, "More with this book", "किताब के साथ और"))
                 val tools = listOf(
                     Triple(BookTool.SUMMARY, "📝", tr(lang, "Summary", "सारांश")),
                     Triple(BookTool.QUIZ, "❓", tr(lang, "Quiz", "क्विज़")),
@@ -362,6 +388,9 @@ private fun QuizPart(pages: List<BookPage>, terms: List<String>, lang: String) {
     if (qs.isEmpty()) { Text(tr(lang, "Not enough key words here for a quiz yet. Try a longer part.", "क्विज़ के लिए यहाँ अभी काफ़ी शब्द नहीं हैं। कोई लंबा भाग चुनो।")); return }
     var k by remember(qs) { mutableIntStateOf(0) }
     var picked by remember(qs, k) { mutableStateOf<String?>(null) }
+    // the hint ladder (HintLadder, Phase 2): a wrong choice is crossed out and the page is named; the answer shows
+    // only after a second wrong choice (or when one choice is left)
+    var struck by remember(qs, k) { mutableStateOf(emptyList<String>()) }
     var score by remember(qs) { mutableIntStateOf(0) }
     val c = MaterialTheme.colorScheme
     if (k >= qs.size) {
@@ -381,13 +410,23 @@ private fun QuizPart(pages: List<BookPage>, terms: List<String>, lang: String) {
         Text(q.question, style = MaterialTheme.typography.titleMedium.fit(q.question), modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(10.dp))
         q.options.forEach { o ->
-            val state = when { picked == null -> 0; o == q.answer -> 1; o == picked -> 2; else -> 0 }
+            val state = when { picked == null -> if (o in struck) 2 else 0; o == q.answer -> 1; o == picked || o in struck -> 2; else -> 0 }
             val bg = when (state) { 1 -> soft(0xFF2E7D32); 2 -> soft(0xFFEF6C00); else -> c.surfaceContainerHigh }
             val mark = when (state) { 1 -> " ✓"; 2 -> " ✗"; else -> "" }
-            TapCard({ if (picked == null) { picked = o; if (o == q.answer) score++ } }, Modifier.fillMaxWidth().padding(vertical = 4.dp), color = bg,
+            TapCard({ if (picked == null && o !in struck) when {
+                    o == q.answer -> { picked = o; score++ }
+                    struck.isEmpty() && q.options.size - 1 >= 2 -> struck = struck + o
+                    else -> picked = o
+                } }, Modifier.fillMaxWidth().padding(vertical = 4.dp), color = bg,
                 label = o + when (state) { 1 -> tr(lang, ", right", ", सही"); 2 -> tr(lang, ", not this", ", यह नहीं"); else -> "" }) {
                 Text(o + mark, style = MaterialTheme.typography.titleMedium.fit(o), modifier = Modifier.padding(16.dp))
             }
+        }
+        if (picked == null && struck.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            val t = tr(lang, "Not this one. Read page ${q.page} again: the answer is there. Try again.",
+                "यह नहीं। पन्ना ${q.page} फिर से पढ़ो: जवाब वहीं है। फिर से कोशिश करो।")
+            Text("💡 $t", style = MaterialTheme.typography.bodyLarge.fit(t), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
         if (picked != null) {
             val right = picked == q.answer
