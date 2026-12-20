@@ -12,6 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -47,9 +48,11 @@ fun WordPlayScreen(vm: ChatViewModel, kid: KidViewModel, id: String?, pack: Word
 private fun Round(vm: ChatViewModel, kid: KidViewModel, pack: WordPlay.Pack, steps: List<GameStep>, s: WordPlay.Step, of: String) {
     val lang = vm.lang
     var round by remember(s.id) { mutableIntStateOf(0) }
-    val words = remember(s, round) { WordPlay.round(s) }
+    val missedBefore = remember(s) { kid.missedWords("${pack.game}_${s.id}_$of") }
+    val words = remember(s, round) { WordPlay.round(s, missedBefore.weak) }
     val items = remember(words) { words.map { WordPlay.item(s, it) } }
     Drill(vm, items, WORD_PLAY_TONE, WORD_PLAY_SPEECH, why = { s.why(words[it]) }, prompt = { if (of == "hi" && s.id != "idiom") ANSWER_IS else null }, of = of) { missed ->
-        StepDone(kid, lang, pack.game, pack.hi to pack.en, steps, s, missed.size, items.size, WORD_PLAY_TONE) { round++ }
+        LaunchedEffect(words) { missedBefore.mark(words.withIndex().associate { (i, w) -> w.word to (i !in missed) }) }
+        StepDone(kid, lang, pack.game, pack.hi to pack.en, steps, s, missed.size, items.size, WORD_PLAY_TONE, if (missed.isEmpty()) null else tr(lang, "What you missed comes first the next time.", "जो छूटा, वह अगली बार सबसे पहले आएगा।")) { round++ }
     }
 }

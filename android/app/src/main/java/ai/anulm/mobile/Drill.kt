@@ -91,9 +91,9 @@ fun StepList(kid: KidViewModel, game: String, steps: List<GameStep>, tone: Long,
 
 /** The end of a round of step [s]: kept with its stars and told in the report as [what] (Hindi, English), then on to the next step or once more. */
 @Composable
-fun StepDone(kid: KidViewModel, lang: String, game: String, what: Pair<String, String>, steps: List<GameStep>, s: GameStep, missed: Int, total: Int, tone: Long, onAgain: () -> Unit) {
+fun StepDone(kid: KidViewModel, lang: String, game: String, what: Pair<String, String>, steps: List<GameStep>, s: GameStep, missed: Int, total: Int, tone: Long, note: String? = null, onAgain: () -> Unit) {
     LaunchedEffect(Unit) { kid.drillDone("${game}_${s.id}", "${what.first}, ${s.hi}", "${what.second}, ${s.en.lowercase()}", total - missed, total) }
-    DrillHead(lang, missed, total, null)
+    DrillHead(lang, missed, total, note)
     val next = steps.getOrNull(steps.indexOf(s) + 1)
     if (next != null) BigButton(next.emoji, tr(lang, "Next: ${next.en}", "अगला: ${next.hi}"), { kid.replace(Route.Games(game, next.id)) }, bg = Color(tone), fg = Color.White)
     Spacer(Modifier.height(10.dp))

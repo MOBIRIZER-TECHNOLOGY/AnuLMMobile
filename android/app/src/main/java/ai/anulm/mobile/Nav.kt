@@ -388,10 +388,12 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
         dayLog.add(DayLog.Kind.PRACTICE, "copywork", "कॉपी में लिखे हिसाब", "sums in the notebook", lines.count { it.mark == CopyCheck.Mark.RIGHT }, read)
         studied()
     }
+    /** The words missed before in a dictation or a step of a word game (WeakWords.kt). */
+    fun missedWords(key: String) = WeakWords.Store(store.kv, key)
     /** The words of a dictation (Dictation.kt), the ones missed before first; then what the child marked. */
-    fun dictationWords(of: String): List<ReadBasics.Item> = readTrack(of).let { t -> Dictation.round(WordBuild.words(t.steps, t.found), Dictation.Store(store.kv, of).weak) }
+    fun dictationWords(of: String): List<ReadBasics.Item> = readTrack(of).let { t -> Dictation.round(WordBuild.words(t.steps, t.found), missedWords("dictation_$of").weak) }
     fun dictationDone(of: String, marks: Map<String, Boolean>) {
-        Dictation.Store(store.kv, of).let { it.weak = Dictation.weak(it.weak, marks) }
+        missedWords("dictation_$of").mark(marks)
         dayLog.add(DayLog.Kind.PRACTICE, "dictation:$of", if (of == "hi") "हिंदी इमला" else "अंग्रेज़ी इमला", if (of == "hi") "Hindi dictation" else "English dictation", marks.count { it.value }, marks.size)
         studied()
         events.log(EventType.LESSON_FINISHED, EventKey.LESSON_ID to "dictation:$of", EventKey.STARS to Games.stars(marks.count { !it.value }))

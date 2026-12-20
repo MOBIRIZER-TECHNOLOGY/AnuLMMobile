@@ -32,7 +32,7 @@ class WordPlayTest {
     }
 
     @Test fun aRoundHasDifferentWords() {
-        for (s in steps + english + india("hi")) repeat(50) { k -> val r = WordPlay.round(s, Random(k)); assertEquals(WordPlay.ROUND, r.toSet().size); for (w in r) WordPlay.item(s, w, Random(k)).let { assertTrue(it.answer in it.options && it.options.size == 3) } }
+        for (s in steps + english + india("hi")) repeat(50) { k -> val r = WordPlay.round(s, r = Random(k)); assertEquals(WordPlay.ROUND, r.toSet().size); for (w in r) WordPlay.item(s, w, Random(k)).let { assertTrue(it.answer in it.options && it.options.size == 3) } }
     }
 
     @Test fun everyEnglishWordHasOneRightChoice() {

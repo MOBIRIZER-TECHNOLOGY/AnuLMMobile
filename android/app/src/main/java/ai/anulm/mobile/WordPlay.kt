@@ -30,7 +30,8 @@ object WordPlay {
     }
     fun load(ctx: android.content.Context, p: Pack, of: String): List<Step> = parse(ctx.assets.open("${p.file}_${of}_v1.json").bufferedReader().readText())
 
-    fun round(s: Step, r: Random = Random.Default): List<Word> = s.words.shuffled(r).take(ROUND)
+    /** The words missed before ([weak]) come first. */
+    fun round(s: Step, weak: List<String> = emptyList(), r: Random = Random.Default): List<Word> = WeakWords.round(s.words, weak, ROUND, r) { it.word }
     /** Questions about Hindi words are in Hindi in the English app too. */
     fun item(s: Step, w: Word, r: Random = Random.Default) =
         LevelCheck.Item("words:${w.word}", 0, s.en, s.hi, s.ask(w, "en"), s.ask(w), (w.wrong + w.answer).shuffled(r), w.answer)
