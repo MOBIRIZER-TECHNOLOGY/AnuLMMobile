@@ -66,6 +66,16 @@ Estimates from v25's first 2,275 steps (3.5 seconds a step, checks included). Us
 6. v29: the cleaned school sets on top of the best version. Add it as `docs/UNATTENDED_TRAINING.md` says.
 7. Test sets: Hindi half of the Class 6 to 10 maths test to be read through; then science, social science, English and Hindi.
 
+## Book answers: for the Mac to merge (20 Dec)
+
+On 160 questions over the Class 6 packs: right passage first 55 -> 76 of 80, the right fact in the answer 49 -> 74 of 80, uncovered questions not passed off as answered 30 -> 58 of 73. PC tests only, not tried on a phone.
+
+- New `Hinglish.kt` (`Hinglish`, `BookSearch`). `StudyPack.vectors` is `internal`. `AnswerBank`: `BOOK_COSINE` 0.80, and "ई.पू." no longer ends a sentence.
+- `Assistant.fromPack` / `lookUp`: one search over all books; the reader is no longer called there (it said "not found" for 79 of 80 questions the books answer).
+- `NEAR_HI` / `NEAR_EN` are your strings. Where your branch decides with `AnswerBank.covers`, take `BookSearch.sure`: that is the rule that was measured.
+- A Hinglish question's answer comes with `roman = true`.
+- Tests: `BookSearchTest`; `BookAnswersDump` only runs when its vectors file is there.
+
 ## Known problems
 
 - Without the book packs the model does not know school subjects: v24 has 7.5% on Class 6 and 4.0% on Classes 9-10. In maths for kindergarten to Class 5, v17 has 14.2%, v23 24.0% and v24 23.8%.

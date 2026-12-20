@@ -31,7 +31,7 @@ class StudyPack private constructor(
     val id: String, val title: String, val version: String,
     val chunks: List<Chunk>, val questions: List<Question>,
     /** Row-major chunk vectors (normalised), null for a keyword-only pack. */
-    private val vectors: FloatArray? = null, val embedding: Embedding? = null,
+    internal val vectors: FloatArray? = null, val embedding: Embedding? = null,
     /** The manifest's class (6, 10) and subject. */
     val classNo: Int = 0, val subject: String = "",
     /** A demo pack's demo.json (sample questions, page-scan, copy-check and voice examples); null for a study pack. */

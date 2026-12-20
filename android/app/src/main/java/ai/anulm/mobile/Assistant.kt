@@ -90,6 +90,10 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         private val LABELS = setOf("unsupported", "answer", "tool")
         private val SNAKE = Regex("""[a-z]+(?:_[a-z]+)+""")
 
+        /** Said before a passage that is only the nearest thing in the books (the Mac branch's wording). */
+        const val NEAR_HI = "इसका सीधा जवाब किताब में नहीं मिला। किताब में इससे मिलती-जुलती बात यह है:"
+        const val NEAR_EN = "I could not find a direct answer in the book. The nearest thing it says is:"
+
         /** "unsupported", "cooking_recipe", "set_alarm": a label or a tool name, never a sentence. */
         internal fun bareLabel(raw: String): Boolean {
             val t = raw.trim().trimEnd('.').lowercase()
@@ -277,9 +281,20 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         }
     }
 
+    @Volatile private var lastSearch: BookSearch? = null
+    private fun bookSearch(packs: List<StudyPack>): BookSearch =
+        lastSearch?.takeIf { it.packs == packs } ?: BookSearch(packs).also { lastSearch = it }
+
+    /** A question the books answer. A Hinglish one ("gehu ki jad kaisi hoti hai") is looked up in Devanagari, and its Hindi answer is shown in
+     *  Roman letters ([Answer.roman]). */
     fun fromPack(raw: String): Answer? {
         val packs = searched
         if (packs.isEmpty()) return null
+        val asked = bookSearch(packs).asked(raw.trim())
+        return if (asked == raw.trim()) lookUp(raw, packs) else (packQuestion(sentenceCase(raw.trim())) ?: lookUp(asked, packs))?.copy(roman = true)
+    }
+
+    private fun lookUp(raw: String, packs: List<StudyPack>): Answer? {
         val q = sentenceCase(raw.trim())
         packQuestion(q)?.let { return it }
         // A question our own answer bank (qa.jsonl) answers closely, or "an example from <chapter>": that answer.
@@ -291,25 +306,18 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
             ?: run {
                 // Meaning search when the embedder and the pack's vectors are there; the keyword rule otherwise.
                 val qv = queryVec(q)
-                packs.flatMap { p -> p.searchHybrid(q, qv?.takeIf { p.hasVectors() }, k = 3).filter { p.accept(it, q) }.map { p to it } }
-                    .sortedByDescending { it.second.score }.take(2)
+                bookSearch(packs).hits(q, qv).filter { it.pack.accept(it.hit, q) }.take(2).map { it.pack to it.hit }
             }
         if (hits.isEmpty()) return null
         val lang = kb.langOf(q)
         val (pack, best) = hits[0]
         val title = "${pack.titleIn(lang)} · ${best.chunk.chapter}"
-        val ps = hits.mapIndexed { i, (_, h) -> Knowledge.Passage("pack$i", h.chunk.lang, false, "", h.chunk.text, emptySet(), emptySet(), emptySet()) }
-        val whole = Knowledge.Passage(best.chunk.id, lang, false, title, hits.joinToString(" ") { it.second.chunk.text }, emptySet(), emptySet(), emptySet())
         val bookOnly = Knowledge.Passage(best.chunk.id, lang, false, title, best.chunk.text, emptySet(), emptySet(), emptySet())
-        // "Explain …", "give an example …": the reader copies a short span, which cannot be either; the book's
-        // own sentences that fit the question are the written answer.
-        if (AnswerBank.ask(q) != AnswerBank.Ask.FACT)
-            return Answer(Kind.READ, lang, AnswerBank.sentences(q, best.chunk.text), source = bookOnly, grounded = true)
-        val (a, st) = readOnce(q, ps)
-        if (a.isNotBlank() && kb.grounded(a, whole)) return Answer(Kind.READ, lang, a, source = whole, grounded = true, modelText = a, stats = st)
-        // The reader's span failed its check: the sentences that fit the question best, so the child still gets
-        // a written answer (the book's words), with the passage below.
-        return Answer(Kind.READ, lang, AnswerBank.sentences(q, best.chunk.text), source = bookOnly, grounded = true, modelText = a, stats = st)
+        // The book's own sentences that fit the question. The model's reader is not asked here: with the two passages it said "not found" for 79 of
+        // 80 questions these books answer (edtech/packs/rag_eval, 20 Dec 2026), so it only cost time. Bring it back when a version reads better.
+        val said = AnswerBank.sentences(q, best.chunk.text, 3)
+        val text = if (byChapter != null || BookSearch.sure(best, q)) said else (if (lang == "hi") NEAR_HI else NEAR_EN) + "\n" + said
+        return Answer(Kind.READ, lang, text, source = bookOnly, grounded = true)
     }
 
     /** Our own Q&A in the packs (StudyPack.bank, AnswerBank): the chapter-level row for "an example from
@@ -323,7 +331,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
             ?: queryVec(q)?.let { qv ->
                 packs.mapNotNull { p ->
                     p.bankEmbedding?.takeIf { it.modelSha256.equals(Embedder.MODEL_SHA256, ignoreCase = true) }
-                        ?.let { e -> AnswerBank.byMeaning(q, qv, lang, p.bank, e)?.let { p to it } }
+                        ?.let { e -> AnswerBank.byMeaning(q, qv, lang, p.bank, e)?.takeIf { it.score >= AnswerBank.BOOK_COSINE }?.let { p to it } }
                 }.maxByOrNull { it.second.score }
             }
             ?: return null
