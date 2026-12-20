@@ -17,6 +17,27 @@ object BookLesson {
     /** The book's id for a book lesson's pack id, else null. */
     fun bookId(packId: String): String? = packId.takeIf { it.startsWith(BOOK) }?.removePrefix(BOOK)
 
+    private val END = Regex("""[.।!?:]["')\]]*$""")
+    private val MARK = Regex("""[.,;:।!?]""")
+    private val SECTION = Regex("""\d+(?:\.\d+)+\.?""")
+
+    /** A page's running text to teach from. OCR breaks lines in the middle of sentences, so the lines are joined;
+     *  a short line with no sentence mark at the top of the page or after a finished sentence is a title or a
+     *  heading ("Chapter 4", "चुंबकों की खोज", "2.1 Leaves") and is left out, as are questions. */
+    fun prose(text: String): String {
+        // a hyphen at a line's end splits an English word ("hibis-cus") but is a real one in Hindi ("एक-दूसरे")
+        val joined = PageText.fixDanda(text).replace(Regex("""(?<=[\u0900-\u097F])-\n"""), "-").replace(Regex("""-\n"""), "")
+        val lines = joined.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        val kept = ArrayList<String>()
+        for ((i, l) in lines.withIndex()) {
+            val afterEnd = kept.isEmpty() || END.containsMatchIn(kept.last())
+            // the dots of a section number ("2.1 Roots") are not a sentence mark
+            val title = l.length < 40 && !MARK.containsMatchIn(l.replace(SECTION, "")) && afterEnd && i + 1 < lines.size
+            if (!title && BookChapters.heading(l) == null) kept += l
+        }
+        return Learn.sentences(kept.joinToString(" ")).filter { it.length >= 12 && !it.endsWith("?") }.joinToString(" ")
+    }
+
     /** Steps for part [part] (0-based) of [b]: up to [MAX], made from its pages' sentences. Choice questions where
      *  the part has at least two other key words to offer as wrong choices (Hindi typing is hard at 8), else a blank. */
     fun steps(b: Book, part: Int): List<Learn.Step> {
@@ -27,7 +48,7 @@ object BookLesson {
         val terms = BookTagger.tag(all, 16).terms.ifEmpty { b.tags.terms }
         // a page as a chunk: its clean sentences, the part's key words; the chunk id carries the page number
         val chunks = pages.mapNotNull { p ->
-            val text = BookStudy.sentences(p.text).joinToString(" ").ifBlank { return@mapNotNull null }
+            val text = prose(p.text).ifBlank { return@mapNotNull null }
             StudyPack.Chunk("p${p.no}", c.title, "", lang, text, terms.joinToString(" "), "page ${p.no}", part + 1)
         }
         val made = Learn.fromChunks(chunks, chunks, MAX)

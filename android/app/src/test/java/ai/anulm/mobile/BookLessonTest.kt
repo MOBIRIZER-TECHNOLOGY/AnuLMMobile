@@ -35,6 +35,15 @@ class BookLessonTest {
         }
     }
 
+    @Test fun titlesAndHeadingsAreNotTaught() {
+        val page = "Diversity in the Living World\nLook closely at the veins of a leaf. In a hibiscus leaf the veins spread\n" +
+            "like a net.\n2.1 Roots\nPlants with net-like veins usually have a tap root.\nWhat do you see?"
+        assertEquals("Look closely at the veins of a leaf. In a hibiscus leaf the veins spread like a net. " +
+            "Plants with net-like veins usually have a tap root.", BookLesson.prose(page))
+        assertEquals("दो चुंबक पास लाओ। समान ध्रुव एक-दूसरे को दूर धकेलते हैं।",
+            BookLesson.prose("अध्याय 4\nचुंबकों की खोज\nदो चुंबक पास लाओ। समान ध्रुव एक-\nदूसरे को दूर धकेलते हैं।"))
+    }
+
     @Test fun bookLessonsHaveTheirOwnPackIds() {
         assertEquals("b1", BookLesson.bookId(BookLesson.packId("b1")))
         assertNull(BookLesson.bookId("class6_science"))
