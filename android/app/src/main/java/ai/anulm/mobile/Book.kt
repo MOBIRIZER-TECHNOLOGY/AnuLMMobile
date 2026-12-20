@@ -218,7 +218,7 @@ object BookStudy {
             if (out.size >= n) break
             if (out.any { it.question.contains(t, ignoreCase = true) }) continue
             val l = ls.firstOrNull { it.text.contains(t, ignoreCase = true) && out.none { o -> o.expected == it.text } } ?: continue
-            out.add(Viva(if (BookTagger.lang(l.text) == "hi") "$t के बारे में बताओ।" else "Tell me about $t.", l.text, l.page))
+            out.add(Viva(if (BookTagger.lang(l.text) == "hi") HindiAsk.about(t) + "।" else "Tell me about $t.", l.text, l.page))
         }
         return out.take(n)
     }

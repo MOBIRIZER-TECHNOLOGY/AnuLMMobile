@@ -32,4 +32,11 @@ class NextStepsTest {
         assertEquals("➡️ मेरा प्लान बनाओ", NextSteps.after("x", null, "hi", more, turn = 1)[1].label)
         assertTrue(NextSteps.after("इंद्रधनुष क्यों बनता है?", null, "hi").isEmpty())
     }
+
+    @Test fun hindiTopicsTakeTheObliqueBeforeKe() {
+        assertEquals("त्रिकोणीय और वर्ग संख्याओं के बारे में बताओ", HindiAsk.about("त्रिकोणीय और वर्ग संख्याएँ"))
+        assertEquals("जड़ और पत्ती की शिराओं के बारे में बताओ", HindiAsk.about("जड़ और पत्ती की शिराएँ"))
+        assertEquals("पत्तियों के बारे में बताओ", HindiAsk.about("पत्तियाँ"))
+        assertEquals("छाया के बारे में बताओ", HindiAsk.about("छाया"))
+    }
 }

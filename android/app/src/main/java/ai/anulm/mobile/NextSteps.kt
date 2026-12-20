@@ -29,8 +29,9 @@ object NextSteps {
             val next = if (from.topic in topics) topics.getOrNull(topics.indexOf(from.topic) + 1)
                        else topics.firstOrNull { !question.contains(it) }
             return listOfNotNull(
-                Step(if (hi) "✏️ इस पर छोटा क्विज़" else "✏️ A short quiz on this", Go.Quiz(from.packId, ch.no)),
-                next?.let { Step(if (hi) "➡️ आगे: $it" else "➡️ Next: $it", Go.Ask(if (hi) "$it के बारे में बताओ" else "Tell me about $it")) },
+                // C16: it opens the chapter's whole practice set, so it says so (not "a short quiz")
+                Step(if (hi) "✏️ इस अध्याय के सवाल" else "✏️ This chapter's questions", Go.Quiz(from.packId, ch.no)),
+                next?.let { Step(if (hi) "➡️ आगे: $it" else "➡️ Next: $it", Go.Ask(if (hi) HindiAsk.about(it) else "Tell me about $it")) },
                 Step(if (hi) "📘 पूरा पाठ सीखो" else "📘 Learn the whole lesson", Go.Learn(from.packId, ch.no)),
             )
         }
@@ -39,5 +40,19 @@ object NextSteps {
         if (pool.isEmpty()) return emptyList()
         val k = Math.floorMod(turn * 2, pool.size)
         return (pool.drop(k) + pool.take(k)).take(2).map { Step("➡️ $it", Go.Ask(it)) }
+    }
+}
+
+/** C13: "<topic> के बारे में बताओ" with the topic's plural nouns in the oblique case, as Hindi wants before "के":
+ *  "संख्याएँ" → "संख्याओं", "पत्तियाँ" → "पत्तियों" (not "संख्याएँ के बारे में"). Pure, tested on the PC. */
+object HindiAsk {
+    fun about(topic: String): String = oblique(topic) + " के बारे में बताओ"
+
+    fun oblique(phrase: String): String = phrase.trim().split(' ').joinToString(" ") { w ->
+        when {
+            w.length > 2 && w.endsWith("याँ") -> w.dropLast(2) + "ों"
+            w.length > 2 && w.endsWith("एँ") -> w.dropLast(2) + "ओं"
+            else -> w
+        }
     }
 }

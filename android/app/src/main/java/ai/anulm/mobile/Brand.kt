@@ -36,21 +36,21 @@ object Brand {
 }
 
 /**
- * The little AnuLM mark that shows where the model is answering: the round app icon and the
- * "AnuLM" wordmark, or only the icon when [small]. It follows the icon option chosen in
- * res/values/brand_icon.xml (drawable ic_anu_mark).
+ * The little mark that shows who is answering: the round app icon and अनु's name, or only the icon when [small]. It
+ * follows the icon option chosen in res/values/brand_icon.xml (drawable ic_anu_mark). C10: the name is अनु, the
+ * mascot the child talks to everywhere else, not the app's "AnuLM".
  */
 @Composable
-fun AnuBadge(modifier: Modifier = Modifier, small: Boolean = false) {
+fun AnuBadge(lang: String, modifier: Modifier = Modifier, small: Boolean = false) {
+    val name = tr(lang, "Anu", "अनु")
     if (small) {
-        Image(painterResource(R.drawable.ic_anu_mark), contentDescription = "AnuLM", modifier = modifier.size(20.dp))
+        Image(painterResource(R.drawable.ic_anu_mark), contentDescription = name, modifier = modifier.size(20.dp))
         return
     }
-    Row(modifier.semantics(mergeDescendants = true) { contentDescription = "AnuLM" },
+    Row(modifier.semantics(mergeDescendants = true) { contentDescription = name },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Image(painterResource(R.drawable.ic_anu_mark), contentDescription = null, modifier = Modifier.size(20.dp))
-        // The wordmark is Latin letters in every language, so it keeps the default font and size.
-        Text("AnuLM", color = MaterialTheme.colorScheme.primary,
-            style = TextStyle(fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.3.sp))
+        Text(name, color = MaterialTheme.colorScheme.primary,
+            style = TextStyle(fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.3.sp).fit(name))
     }
 }

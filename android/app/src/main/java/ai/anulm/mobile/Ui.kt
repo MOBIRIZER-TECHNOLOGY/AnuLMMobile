@@ -103,7 +103,7 @@ private object S {
     val tryAsking = L("Try asking", "पूछकर देखें")
     val hint = L("Ask, or \"alarm at 6\"…", "पूछें, या \"6 baje alarm\"…")
     val verified = L("Checked answer", "जाँचा हुआ उत्तर")
-    val fromPack = L("From the knowledge pack", "ज्ञान पैक से")
+    val fromPack = L("From your book", "किताब से")   // C15: not "knowledge pack" jargon
     val fullAssistant = L("Full assistant (phone actions)", "पूरा सहायक (फ़ोन के काम)")
     val studyOnly = L("Study mode", "पढ़ाई मोड")
     val demos = L("Class 6 demos", "कक्षा 6 डेमो")
@@ -127,7 +127,7 @@ private object S {
     val downloading = L("Downloading", "डाउनलोड हो रहा है")
     val noPack = L("No book pack yet: questions are answered by the model alone, and marked as not sure.",
         "अभी कोई किताब पैक नहीं है: जवाब सिर्फ़ मॉडल देगा, और उन पर \"पक्का नहीं\" लिखा होगा।")
-    val modelGuess = L("Not sure · model's guess", "पक्का नहीं · मॉडल का अनुमान")
+    val modelGuess = L("Not sure · Anu's guess", "पक्का नहीं · अनु का अंदाज़ा")
     val photoGuess = L("Photo · experimental", "फ़ोटो · प्रयोग")
     val answer = L("Answer", "उत्तर")
     val source = L("Source", "स्रोत")
@@ -991,7 +991,7 @@ private fun AnswerView(m: ChatViewModel.Msg, uiLang: String, vm: ChatViewModel, 
                 a.kind == Assistant.Kind.CALC && m.hidden -> HintCard(m.tutor!!, uiLang) { vm.reveal(m.id) }
                 a.kind == Assistant.Kind.CALC -> CalcCard(a, lang)
                 a.kind == Assistant.Kind.NOTE && m.choices.isNotEmpty() -> Column {
-                    NoteCard(a.text, glow = m.id to spoken)
+                    NoteCard(a.text, lang, glow = m.id to spoken)
                     Spacer(Modifier.height(8.dp))
                     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
                     androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1002,14 +1002,14 @@ private fun AnswerView(m: ChatViewModel.Msg, uiLang: String, vm: ChatViewModel, 
                     if (t.kind == StudyPlan.Kind.PRACTICE) vm.startPractice(c.packId, c.no, lang) else vm.startLearn(c.packId, c.no, lang, resume = true) } }
                 // book only, and the books had nothing: the child may ask Anu's own answer for this one question
                 a.kind == Assistant.Kind.NOTE && a.notInBook -> Column {
-                    NoteCard(a.text, glow = m.id to spoken)
+                    NoteCard(a.text, lang, glow = m.id to spoken)
                     Spacer(Modifier.height(8.dp))
                     androidx.compose.material3.FilledTonalButton({ vm.askOwn(m.id) }, enabled = !vm.busy) {
                         Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
                         Text(tr(lang, "Anu, tell me anyway", "अनु, अपनी तरफ़ से बताओ"))
                     }
                 }
-                a.kind == Assistant.Kind.NOTE -> NoteCard(a.text, glow = m.id to spoken)
+                a.kind == Assistant.Kind.NOTE -> NoteCard(a.text, lang, glow = m.id to spoken)
                 a.kind == Assistant.Kind.LOOK -> FreeCard(a.text, lang, streaming = false, stopped = false, note = S.photoNote.of(lang), trust = Trust.PHOTO)
                 a.kind == Assistant.Kind.ACT -> ActionCards(m, lang, vm)
                 else -> FreeCard(a.text, lang, streaming = false, stopped = a.stopped, glow = m.id to spoken)
@@ -1095,7 +1095,7 @@ private fun AnswerShell(t: Trust, lang: String, content: @Composable ColumnScope
         Column(Modifier.padding(16.dp)) {
             // A long Hindi trust label wraps under the mark instead of squeezing it.
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                AnuBadge(Modifier.align(Alignment.CenterVertically))
+                AnuBadge(lang, Modifier.align(Alignment.CenterVertically))
                 TrustBadge(t, lang)
             }
             Spacer(Modifier.height(10.dp))
@@ -1350,10 +1350,10 @@ private fun DoneMark(label: String, tint: Color, fresh: Boolean) {
 }
 
 @Composable
-private fun NoteCard(text: String, glow: Pair<Long, Speaker.Spoken?>? = null) {
+private fun NoteCard(text: String, lang: String, glow: Pair<Long, Speaker.Spoken?>? = null) {
     Surface(shape = Corner.L, color = MaterialTheme.colorScheme.surfaceContainerLowest) {
         Column(Modifier.padding(16.dp)) {
-            AnuBadge()
+            AnuBadge(lang)
             Spacer(Modifier.height(8.dp))
             Text(glowing(AnnotatedString(text), glow), style = MaterialTheme.typography.bodyLarge)
         }

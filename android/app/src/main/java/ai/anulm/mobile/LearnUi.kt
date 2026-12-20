@@ -81,7 +81,7 @@ internal object LS {
     val rightAns = L("Right answer: ", "सही उत्तर: ")
     val marks = L("%d mark", "%d अंक")
     val marksN = L("%d marks", "%d अंक")
-    val mcq = L("Choose", "चुनो")
+    val mcq = L("Pick one answer", "एक सही उत्तर चुनो")   // C85
     val blank = L("Fill in", "खाली जगह भरो")
     val short = L("Short answer", "छोटा उत्तर")
     val onPaper = L("Check my answers on paper", "कागज़ पर लिखे उत्तर जाँचो")
@@ -470,7 +470,8 @@ private fun PracticeShell(vm: ChatViewModel, lang: String, onClose: () -> Unit) 
         Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
             // the chapter alone, as in Learn: "Class 6 Science · Exploring Magnets" ran past one line
             Header(s?.title?.substringAfter(" · ") ?: LS.practice.of(lang), lang, onClose = { if (s?.sheetMode == true) vm.closeSheet() else onClose() },
-                say = s?.takeIf { it.marked == null && !it.sheetMode }?.qs?.joinToString("  ") { "${it.no}. " + it.q.replace("____", tr(lang, "blank", "खाली जगह")) })
+                say = s?.takeIf { !it.sheetMode }?.let { p -> p.marked?.let { totalSpoken(it, lang) }
+                    ?: p.qs.joinToString("  ") { "${it.no}. " + it.q.replace("____", tr(lang, "blank", "खाली जगह")) } })
             when {
                 s == null -> WaitOrNote(vm.voiceNote, lang)
                 s.sheetMode -> SheetCheckBody(vm, s, lang)
@@ -542,24 +543,37 @@ private fun PracticeBody(vm: ChatViewModel, s: ChatViewModel.PracticeState, lang
     }
 }
 
+/** The marks in words: "1 right, 2 to fix, 7 not tried yet" (questions left empty are "not tried yet", not "wrong"). */
+private fun totalDetail(m: List<Practice.Marked>, lang: String): String {
+    val ok = m.count { it.ok }; val skip = m.count { !it.ok && it.given.isBlank() }; val fix = m.size - ok - skip
+    return if (lang == "hi") listOfNotNull("$ok सही", if (fix > 0) "$fix सुधारने हैं" else null, if (skip > 0) "$skip अभी बाकी" else null).joinToString(", ")
+           else listOfNotNull("$ok right", if (fix > 0) "$fix to fix" else null, if (skip > 0) "$skip not tried yet" else null).joinToString(", ")
+}
+
+/** C86: the score card read out by "फिर सुनाओ" once the set is marked. */
+private fun totalSpoken(m: List<Practice.Marked>, lang: String): String {
+    val (sc, of) = Practice.total(m)
+    return tr(lang, "$sc out of $of. ", "$of में से $sc। ") + totalDetail(m, lang)
+}
+
 @Composable
 private fun TotalCard(m: List<Practice.Marked>, lang: String) {
     val (sc, of) = Practice.total(m)
     val st = Practice.stars(sc, of)
     Surface(shape = Corner.XL, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(start = 8.dp, top = 12.dp, end = 18.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Anu(when (st) { 3 -> AnuMood.CHEER; 0 -> AnuMood.THINK; else -> AnuMood.HELLO }, Modifier.size(72.dp), lang)
+            // C12: no puzzled face for a low score; अनु says hello and a kind line
+            Anu(if (st == 3) AnuMood.CHEER else AnuMood.HELLO, Modifier.size(72.dp), lang)
             Spacer(Modifier.width(6.dp))
             Column(Modifier.weight(1f)) {
-                Text(fmtL(LS.total, lang, sc, of), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                // questions left empty are "not tried yet", not "wrong"
-                val ok = m.count { it.ok }; val skip = m.count { !it.ok && it.given.isBlank() }; val fix = m.size - ok - skip
-                Text(if (lang == "hi") listOfNotNull("$ok सही", if (fix > 0) "$fix सुधारने हैं" else null, if (skip > 0) "$skip अभी बाकी" else null).joinToString(", ")
-                     else listOfNotNull("$ok right", if (fix > 0) "$fix to fix" else null, if (skip > 0) "$skip not tried yet" else null).joinToString(", "),
-                    style = MaterialTheme.typography.bodyLarge)
+                // C11: the score on one line, the stars on their own row under it
+                Text(fmtL(LS.total, lang, sc, of), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 1)
+                Row(Modifier.padding(vertical = 2.dp).clearAndSetSemantics { contentDescription = tr(lang, "$st of 3 stars", "3 में से $st सितारे") }) {
+                    repeat(3) { k -> Icon(Icons.Rounded.Star, null, tint = if (k < st) Star else MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.size(28.dp)) } }
+                Text(totalDetail(m, lang), style = MaterialTheme.typography.bodyLarge)
+                if (st == 0) Text(tr(lang, "Never mind, let's try again!", "कोई बात नहीं, चलो फिर से करें!"), style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold)
             }
-            Row(Modifier.clearAndSetSemantics { contentDescription = tr(lang, "$st of 3 stars", "3 में से $st सितारे") }) {
-                repeat(3) { k -> Icon(Icons.Rounded.Star, null, tint = if (k < st) Star else MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.size(32.dp)) } }
         }
     }
 }

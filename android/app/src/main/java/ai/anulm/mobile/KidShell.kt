@@ -221,20 +221,25 @@ object KidSuggest {
     fun questions(vm: ChatViewModel, kid: KidViewModel, lang: String): List<String> {
         val pack = vm.scopePack
         val no = vm.scopeChapter
+        // C14: a topic with no Hindi (an English chapter) is asked in English, not put in the middle of a Hindi sentence
+        fun en(t: String) = lang != "hi" || t.none { it in '\u0900'..'\u097F' }
         // a topic inside an English sentence: "Tell me about poles of a magnet" (not "Poles"; "DNA" stays)
-        fun about(t: String) = tr(lang, "Tell me about ${if (t.length > 1 && t[1].isLowerCase()) t.replaceFirstChar { it.lowercaseChar() } else t}", "$t के बारे में बताओ")
-        fun explain(t: String) = tr(lang, "Explain $t in simple words", "$t आसान शब्दों में समझाओ")
+        fun about(t: String) = if (en(t)) "Tell me about ${if (t.length > 1 && t[1].isLowerCase()) t.replaceFirstChar { it.lowercaseChar() } else t}"
+            else HindiAsk.about(t)   // C13: "संख्याओं के बारे में", not "संख्याएँ के बारे में"
+        fun explain(t: String) = if (en(t)) "Explain $t in simple words" else "$t आसान शब्दों में समझाओ"
         if (pack != null) {
             val chs = vm.chapters(pack)
             if (no != null) {
                 val ch = chs.firstOrNull { it.no == no } ?: return emptyList()
                 val topics = (if (lang == "hi") ch.topicsHi else ch.topics).ifEmpty { ch.topics }.filter { it.isNotBlank() }.distinct()
                 return (topics.take(2).map { about(it) } + explain(ch.title(lang)) +
-                    tr(lang, "Give me an example from ${ch.title(lang)}", "${ch.title(lang)} का एक उदाहरण दो")).distinct().take(4)
+                    if (en(ch.title(lang))) "Give me an example from ${ch.title(lang)}" else "${ch.title(lang)} का एक उदाहरण दो").distinct().take(4)
             }
             return chs.take(4).map { explain(it.title(lang)) }
         }
-        return listOf(tr(lang, "Make my plan", "मेरा प्लान बनाओ")) + kid.classSubjects.ifEmpty { kid.subjects }.mapNotNull { s -> s.chapters.firstOrNull()?.let { ch -> ch.topics(lang).firstOrNull()?.let { about(it) } ?: explain(ch.title(lang)) } }.take(4)
+        // C87: the study questions first, the 7-day plan last
+        return kid.classSubjects.ifEmpty { kid.subjects }.mapNotNull { s -> s.chapters.firstOrNull()?.let { ch -> ch.topics(lang).firstOrNull()?.let { about(it) } ?: explain(ch.title(lang)) } }.take(4) +
+            tr(lang, "Make my plan", "मेरा प्लान बनाओ")
     }
 }
 
