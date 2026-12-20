@@ -12,6 +12,7 @@ out) and `docs/MAC_TODO.md` (history and the long plan). The model, its training
 | Public tester APK | [GitHub Releases](https://github.com/MOBIRIZER-TECHNOLOGY/AnuLMMobile/releases), as a pre-release (Pawan, 20 Dec 2026). Each upload waits for his yes |
 | All tester APKs | `apk/` in the repo folder on the Mac (`AnuLM-latest.apk` is the newest; the list is `apk/CHANGELOG.md`). APKs are not in git |
 | Guide for testers | `docs/TESTERS.md` |
+| Is it ready for children? | `docs/READY_CHECK_2026-12-20.md`: not for a child alone, and why |
 | Demo steps and what was checked | `docs/DEMO_CHECKLIST.md` |
 | Every UI issue and its state | `docs/review/UI_ISSUES.md` |
 

@@ -12,8 +12,12 @@ The order of the open work is in docs/HANDOVER.md, "Open work".
 **First (Pawan, 20 Dec, night), before any new feature but the English word game:**
 
 - [x] Tester APK 0.6.1, README and this list pushed
-- [ ] The same APK as a GitHub pre-release
-- [ ] "Ready to teach children?": a short check on the OPPO and in tablet size, with a yes or no and the three biggest blockers
+- [x] The same APK as a GitHub pre-release (`v0.6.1-tester`)
+- [x] "Ready to teach children?": **no, not for a child alone** (`docs/READY_CHECK_2026-12-20.md`)
+- [ ] Safety: strangers online, meetings, secrets, deep sadness (waits for Pawan's yes)
+- [ ] Chat: wrong passages shown as the book's answer, invented facts (the list is in the check; partly the PC's side)
+- [ ] A try with real children and a teacher's reading of the content (needs people)
+- [ ] The check on a real tablet
 
 - [x] Level check, then teaching at the child's level in maths: "मेरी बुनियाद" (0.5.0)
 - [x] Word problems in "मेरी बुनियाद": the last two questions of a round, with how to tell which sum it is

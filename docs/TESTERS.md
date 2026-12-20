@@ -48,6 +48,8 @@ After that everything works in airplane mode. What a child types, says or photog
 
 ## Known
 
+- **A grown-up should sit with the child.** The chat can be wrong even when it names the book, and it does not yet notice every sentence about
+  danger, such as a stranger online who asks for a photo.
 - An answer marked "पक्का नहीं" is अनु's own guess and can be wrong.
 - Hands-free talk takes other people's talk in the room for questions: try it in a quiet room.
 - अनु's own voice starts a few seconds late on slower phones. Settings › किसकी आवाज़ › फ़ोन की is quicker.
