@@ -133,16 +133,24 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
             SettingsGroup("🔔", tr(lang, "Study reminder", "पढ़ाई की याद")) {
                 Spacer(Modifier.height(14.dp))   // no label under the heading here: the heading says it
                 val ctx = androidx.compose.ui.platform.LocalContext.current
-                fun remind(on: Boolean) { save(kid.profile.copy(studyReminder = on, name = name)); StudyReminder.sync(ctx, on) }
-                val ask = androidx.activity.compose.rememberLauncherForActivityResult(
-                    androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted -> remind(granted) }
-                Choice(listOf("on" to tr(lang, "🔔 5 pm daily", "🔔 रोज़ शाम 5 बजे"), "off" to tr(lang, "Off", "बंद")),
-                    if (p.studyReminder) "on" else "off") { v ->
-                    val needsAsk = v == "on" && android.os.Build.VERSION.SDK_INT >= 33 && androidx.core.content.ContextCompat.checkSelfPermission(ctx,
-                        android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
-                    if (needsAsk) ask.launch(android.Manifest.permission.POST_NOTIFICATIONS) else remind(v == "on")
+                fun remind(on: Boolean, hour: Int = p.reminderHour) {
+                    save(kid.profile.copy(studyReminder = on, reminderHour = hour, name = name)); StudyReminder.sync(ctx, on, hour)
                 }
-                val rn = tr(lang, "Only on days you have not studied yet.", "सिर्फ़ उन दिनों जब तुमने अभी पढ़ाई नहीं की।")
+                var wantHour by remember { mutableStateOf(p.reminderHour) }
+                val ask = androidx.activity.compose.rememberLauncherForActivityResult(
+                    androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted -> remind(granted, wantHour) }
+                // off, or on at the child's hour: one row, so turning it on and picking the time is one tap
+                Choice(listOf("16" to tr(lang, "4 pm", "4 बजे"), "17" to tr(lang, "5 pm", "5 बजे"),
+                    "19" to tr(lang, "7 pm", "7 बजे"), "off" to tr(lang, "Off", "बंद")),
+                    if (p.studyReminder) p.reminderHour.toString() else "off") { v ->
+                    val hour = v.toIntOrNull()
+                    val needsAsk = hour != null && android.os.Build.VERSION.SDK_INT >= 33 && androidx.core.content.ContextCompat.checkSelfPermission(ctx,
+                        android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                    if (hour != null) wantHour = hour
+                    if (needsAsk) ask.launch(android.Manifest.permission.POST_NOTIFICATIONS) else remind(hour != null, hour ?: p.reminderHour)
+                }
+                val rn = tr(lang, "Every evening, only on days you have not studied yet. It tells you your streak or your goal.",
+                    "रोज़ शाम, सिर्फ़ उन दिनों जब तुमने अभी पढ़ाई नहीं की। उसमें तुम्हारी लगातार पढ़ाई या लक्ष्य की याद होगी।")
                 Text(rn, style = MaterialTheme.typography.bodySmall.fit(rn), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             }
 

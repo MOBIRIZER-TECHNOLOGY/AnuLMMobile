@@ -78,7 +78,7 @@ class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
             Reminders.rearmAll(ctx)
-            StudyReminder.sync(ctx, ProfileStore(PrefsKeyValue.of(ctx)).load().studyReminder)
+            ProfileStore(PrefsKeyValue.of(ctx)).load().let { StudyReminder.sync(ctx, it.studyReminder, it.reminderHour) }
             return
         }
         if (intent.action == StudyReminder.ACTION) { StudyReminder.fire(ctx); return }

@@ -43,7 +43,7 @@ class MainActivity : ComponentActivity() {
         val bench = if (dev) intent.getStringExtra("bench") else null
         val devRun = dev && (bench != null || intent.hasExtra("dump") || intent.hasExtra("script") || intent.hasExtra("asr") ||
             intent.hasExtra("look") || intent.hasExtra("show") || intent.hasExtra("agent") || intent.hasExtra("fontscale") ||
-            intent.hasExtra("remindcheck") || intent.hasExtra("study") || intent.hasExtra("ragbench"))
+            intent.hasExtra("remindcheck") || intent.hasExtra("studynote") || intent.hasExtra("study") || intent.hasExtra("ragbench"))
         // adb test runs (bench, dump, script, asr) show over the lock screen, so the screen-on
         // flag above holds and the phone does not throttle or freeze the run. So does
         // `--es open tutorial`, which checks the tutorial by screenshot.
@@ -72,6 +72,8 @@ class MainActivity : ComponentActivity() {
             !dev -> {}
             intent.hasExtra("ttsbench") -> Executors.newSingleThreadExecutor().execute { DevTools.ttsBench(this, intent.getStringExtra("ttsbench") ?: "2", intent.getStringExtra("ttsdir")) }
             intent.hasExtra("remindcheck") -> Executors.newSingleThreadExecutor().execute { DevTools.reminderCheck(this) }
+            // the study reminder's note now, as its alarm would show it (shown only on a day not studied yet)
+            intent.hasExtra("studynote") -> Executors.newSingleThreadExecutor().execute { StudyReminder.fire(this) }
             intent.hasExtra("dump") -> Executors.newSingleThreadExecutor().execute {
                 DevTools.dumpLogits(this, intent.getStringExtra("file") ?: "anulm.pte") }
             intent.hasExtra("script") && savedInstanceState == null -> vm.runScript(intent.getStringExtra("script")!!)

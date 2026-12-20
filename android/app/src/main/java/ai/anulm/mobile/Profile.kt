@@ -23,8 +23,10 @@ data class Profile(
     /** How fast the voice reads (UI point 19): [SPEED_SLOW], [SPEED_NORMAL], [SPEED_FAST], or "" (not chosen: slow
      *  up to class 7, normal from class 8). */
     val voiceSpeed: String = "",
-    /** The 5 pm study reminder (StudyReminder.kt); off until the child turns it on. */
+    /** The daily study reminder (StudyReminder.kt); off until the child turns it on. */
     val studyReminder: Boolean = false,
+    /** Its hour, one of [StudyReminder.HOURS] (4, 5 or 7 pm). */
+    val reminderHour: Int = StudyReminder.HOUR,
     /** How answers are shown (LearnStyle.kt): "" whole, "short", "steps". */
     val learnStyle: String = "",
     /** The lite look (Lite.kt): "" decided by the phone's memory, "lite" always, "full" never. */
@@ -114,6 +116,7 @@ class ProfileStore(val kv: KeyValue) {
         look = kv.getString(LOOK)?.takeIf { it in Profile.LOOKS } ?: Profile.LOOK_BRIGHT,
         voiceSpeed = kv.getString(VOICE_SPEED)?.takeIf { it in Profile.SPEEDS }.orEmpty(),
         studyReminder = kv.getBool(STUDY_REMINDER, false),
+        reminderHour = kv.getInt(REMINDER_HOUR, StudyReminder.HOUR).takeIf { it in StudyReminder.HOURS } ?: StudyReminder.HOUR,
         learnStyle = kv.getString(LEARN_STYLE)?.takeIf { it in LearnStyle.ALL }.orEmpty(),
         effects = kv.getString(EFFECTS)?.takeIf { it in Lite.ALL } ?: Lite.AUTO,
         sounds = kv.getBool(SOUNDS, true),
@@ -130,6 +133,7 @@ class ProfileStore(val kv: KeyValue) {
         kv.putString(LOOK, p.look.takeIf { it in Profile.LOOKS } ?: Profile.LOOK_BRIGHT)
         kv.putString(VOICE_SPEED, p.voiceSpeed.takeIf { it in Profile.SPEEDS }.orEmpty())
         kv.putBool(STUDY_REMINDER, p.studyReminder)
+        kv.putInt(REMINDER_HOUR, p.reminderHour.takeIf { it in StudyReminder.HOURS } ?: StudyReminder.HOUR)
         kv.putString(LEARN_STYLE, p.learnStyle.takeIf { it in LearnStyle.ALL }.orEmpty())
         kv.putString(EFFECTS, p.effects.takeIf { it in Lite.ALL } ?: Lite.AUTO)
         kv.putBool(SOUNDS, p.sounds)
@@ -169,7 +173,7 @@ class ProfileStore(val kv: KeyValue) {
         private const val AVATAR = "avatar"; private const val DONE = "onboarded"; private const val DAYS = "days"
         private const val LAST = "last"; private const val READ_ALOUD = "read_aloud"; private const val LOOK = "look"
         private const val VOICE_SPEED = "voice_speed"; private const val STUDY_REMINDER = "study_reminder"
-        private const val LEARN_STYLE = "learn_style"
+        private const val LEARN_STYLE = "learn_style"; private const val REMINDER_HOUR = "reminder_hour"
         private const val EFFECTS = "effects"; private const val SOUNDS = "sounds"; private const val VOICE = "voice"
         const val KEEP_DAYS = 60
     }
