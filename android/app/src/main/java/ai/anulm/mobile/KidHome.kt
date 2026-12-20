@@ -225,7 +225,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(tr(lang, "Games", "खेल"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = onSoft(GAMES_TONE))
-                        Text(tr(lang, "Teach Anu · solve a mystery", "अनु को सिखाओ · रहस्य सुलझाओ"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(tr(lang, "Teach Anu · build words · solve a mystery", "अनु को सिखाओ · शब्द बनाओ · रहस्य सुलझाओ"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

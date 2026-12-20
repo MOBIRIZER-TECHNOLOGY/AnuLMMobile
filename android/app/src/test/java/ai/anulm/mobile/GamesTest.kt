@@ -51,7 +51,7 @@ class GamesTest {
     }
 
     @Test fun theQuestionAsksToTell() {
-        assertEquals("चार लक्षण बताओ।", Games.spoken("चार लक्षण लिखो।")); assertEquals("नाम बताइए।", Games.spoken("नाम लिखिए।"))
+        assertEquals("चार लक्षण बताओ।", Games.spoken("चार लक्षण लिखो।")); assertEquals("नाम बताओ, उदाहरण दो।", Games.spoken("नाम लिखिए, उदाहरण दीजिए।"))
     }
 
     @Test fun afterFourGoesTheAnswerIsShown() {

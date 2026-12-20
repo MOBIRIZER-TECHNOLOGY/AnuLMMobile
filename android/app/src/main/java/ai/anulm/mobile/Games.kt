@@ -43,7 +43,7 @@ object Games {
         packs.filter { p -> TEACH.any { it in p.id } }.flatMap { it.questions }.filter { it.lang == lang && it.points.size >= 2 && it.points.none { p -> PointCheck.found(p, it.question) } }
 
     /** The question as अनु asks it aloud: "write" becomes "tell". */
-    fun spoken(q: String) = q.replace("लिखिए", "बताइए").replace("लिखो", "बताओ")
+    fun spoken(q: String) = q.replace("लिखिए", "बताओ").replace("लिखो", "बताओ").replace("बताइए", "बताओ").replace("दीजिए", "दो")
 
     /** A round: what was explained so far ([found], by the point's place) over [tries] goes. */
     class Round(val q: StudyPack.Question, val found: Set<Int> = emptySet(), val tries: Int = 0, val fresh: Set<Int> = emptySet()) {

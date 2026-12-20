@@ -75,7 +75,7 @@ grown-ups' page; tablets.
    as unclear, never as wrong. "कॉपी में हल करो" (`CopyWork.kt`) gives 8 sums and looks for each on the page. Tried on nine pages made with handwriting fonts, never yet on a child's own page.
 5. English speaking practice: 14 conversations, usual slips said better by rule (`BetterEnglish.kt`). Next: a score per sound.
 6. The parent's daily report in voice behind their own PIN: done, with the week's (`DayReport.kt`).
-7. Games (`Games.kt`): "सिखाओ गुरुजी को" and six mystery stories are in. Next: more stories (`assets/mystery_v1.json`) and questions with key points for other classes.
+7. Games (`Games.kt`): "सिखाओ गुरुजी को", six mystery stories and "शब्द बनाओ" (`WordBuild.kt`, the words of the reading steps) are in. Next: more stories (`assets/mystery_v1.json`) and questions with key points for other classes.
 8. More class packs (from the PC); the iPhone app (`docs/CROSS_PLATFORM.md`).
 9. `mobile/knowledge/knowledge.py` on the PC needs the two matching rules of commit 908cc8c (`Knowledge.kt`: "moon" is not "moong"; "first" counts only with "aid").
 

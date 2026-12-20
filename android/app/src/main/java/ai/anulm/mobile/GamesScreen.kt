@@ -49,7 +49,7 @@ import androidx.compose.ui.unit.dp
 const val GAMES_TONE = 0xFFAD1457
 private const val GAME_SPEECH = -43L
 
-/** "खेल": the two games (Games.kt), the mystery stories with their best stars. */
+/** "खेल": the games (Games.kt, WordBuild.kt), the mystery stories with their best stars. */
 @Composable
 fun GamesScreen(vm: ChatViewModel, kid: KidViewModel) {
     val lang = vm.lang
@@ -59,6 +59,8 @@ fun GamesScreen(vm: ChatViewModel, kid: KidViewModel) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
             BigButton("🧑‍🏫", tr(lang, "Teach Anu", "सिखाओ गुरुजी को"), { kid.go(Route.Games("teach")) }, Modifier.padding(vertical = 8.dp), bg = Color(GAMES_TONE), fg = Color.White,
                 sub = tr(lang, "You are the teacher: explain it to Anu", "तुम गुरुजी, अनु विद्यार्थी: उसे समझाओ"))
+            for (of in listOf("hi", "en")) BigButton("🧩", if (of == "hi") tr(lang, "Build Hindi words", "शब्द बनाओ: हिंदी") else tr(lang, "Build English words", "शब्द बनाओ: अंग्रेज़ी"), { kid.go(Route.Games("build", of)) }, Modifier.padding(vertical = 5.dp),
+                bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface, sub = tr(lang, "Hear a word, build it from tiles", "शब्द सुनो, टुकड़ों से बनाओ"))
             SectionTitle(tr(lang, "Mystery stories", "रहस्य कहानी"))
             for (s in stories) BigButton(s.emoji, s.title.of(lang), { kid.go(Route.Games("mystery", s.id)) }, Modifier.padding(vertical = 5.dp),
                 bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface,
