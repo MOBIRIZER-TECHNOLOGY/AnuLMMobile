@@ -65,6 +65,9 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
 
 /**
  * The books on this phone and the one being added (docs/review/AI_FIRST_PLAN.md §4). Owned by KidViewModel, so an
@@ -89,6 +92,42 @@ class Shelf(private val app: Application) {
         val title = BookImport.name(app, uri) ?: tr(lang, "My book", "मेरी किताब")
         return add(title, Book.PDF, lang) { c, p -> BookImport.pdf(app, uri, 0, BookImport.MAX_PAGES, c, p) }
     }
+
+    // ------------------------------------------------------------------ the camera scanner (Phase 2)
+    /** Pages scanned so far with the camera, one photo a page, read as soon as each is taken; null when not scanning. */
+    var scan by mutableStateOf<List<BookPage>?>(null); private set
+
+    fun startScan() { scan = emptyList(); error = null }
+
+    /** Reads one camera photo into the next page (the photo is deleted after, when it is ours to delete). */
+    suspend fun scanPage(uri: Uri, deleteAfter: Boolean, lang: String) {
+        val so = scan ?: emptyList()
+        reading = so.size + 1 to so.size + 1; error = null
+        try {
+            val page = withContext(Dispatchers.Default) { BookImport.photos(app, listOf(uri), so.size + 1).firstOrNull() }
+            if (page == null || page.text.isBlank()) error = tr(lang, "I could not read that page. Hold the phone straight over it, in good light, and try again.",
+                "यह पन्ना पढ़ा नहीं गया। फ़ोन को पन्ने के ठीक ऊपर सीधा रखो, अच्छी रोशनी में, और फिर कोशिश करो।")
+            else scan = so + page
+        } catch (e: Throwable) {
+            android.util.Log.w("AnuLM", "scan page", e)
+            error = tr(lang, "Could not read this. Try again.", "यह पढ़ा नहीं जा सका। फिर कोशिश करो।")
+        } finally {
+            reading = null
+            if (deleteAfter) withContext(Dispatchers.IO) { runCatching { app.contentResolver.delete(uri, null, null) } }
+        }
+    }
+
+    /** The scanned pages as a new, not yet saved book; its id, or null when no page was read. */
+    suspend fun finishScan(lang: String): String? {
+        val pages = scan.orEmpty().ifEmpty { scan = null; return null }
+        val id = "b" + System.currentTimeMillis()
+        val first = BookChapters.split(pages).firstOrNull()?.title?.takeIf { it.contains('·') }
+        withContext(Dispatchers.IO) { store.save(Book.of(id, first?.substringAfter("· ") ?: tr(lang, "My scanned pages", "मेरे स्कैन किए पन्ने"), Book.SCAN, pages)) }
+        scan = null; refresh()
+        return id
+    }
+
+    fun dropScan() { scan = null; error = null }
 
     suspend fun addPhotos(uris: List<Uri>, lang: String): String? =
         add(tr(lang, "My pages", "मेरे पन्ने"), Book.PHOTOS, lang) { c, p -> BookImport.photos(app, uris, 1, c, p) }
@@ -129,7 +168,7 @@ class Shelf(private val app: Application) {
     }
 }
 
-/** मेरी किताबें: add a book (PDF, photos; the camera scanner comes next), the books saved on this phone, and the sample. */
+/** मेरी किताबें: add a book (the camera scanner, a PDF, photos), the books saved on this phone, and the sample. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BooksScreen(vm: ChatViewModel, kid: KidViewModel) {
@@ -143,17 +182,23 @@ fun BooksScreen(vm: ChatViewModel, kid: KidViewModel) {
     val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(30)) { us: List<Uri> ->
         if (us.isNotEmpty()) scope.launch { open(shelf.addPhotos(us, lang)) }
     }
+    // the scanner: the camera app takes one page, अनु reads it at once, then the next page or "done"
+    val snap = rememberPhotoTaker(lang, onNote = { shelf.error = it }) { u, del -> scope.launch { shelf.scanPage(u, del, lang) } }
     val c = MaterialTheme.colorScheme
+    BackHandler(shelf.scan != null) { shelf.dropScan() }
     Column(Modifier.fillMaxSize()) {
-        KidTopBar(tr(lang, "My books", "मेरी किताबें"), lang, onBack = { kid.back() }, emoji = "📚")
+        KidTopBar(tr(lang, "My books", "मेरी किताबें"), lang, onBack = { if (shelf.scan != null) shelf.dropScan() else kid.back() }, emoji = "📚")
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 28.dp)) {
             item {
-                val say = tr(lang, "Give me your own book: a PDF or photos of its pages. I read it on this phone, find its chapters, and teach you from it. Nothing leaves your phone.",
-                    "अपनी किताब मुझे दो: PDF या पन्नों की फ़ोटो। मैं इसी फ़ोन पर पढ़ूँगा, अध्याय ढूँढूँगा, और उसी से तुम्हें पढ़ाऊँगा। कुछ भी फ़ोन से बाहर नहीं जाता।")
+                val say = tr(lang, "Give me your own book: scan its pages with the camera, or a PDF, or photos. I read it on this phone, find its chapters, and teach you from it. Nothing leaves your phone.",
+                    "अपनी किताब मुझे दो: कैमरे से पन्ने स्कैन करो, या PDF, या फ़ोटो। मैं इसी फ़ोन पर पढ़ूँगा, अध्याय ढूँढूँगा, और उसी से तुम्हें पढ़ाऊँगा। कुछ भी फ़ोन से बाहर नहीं जाता।")
                 AnuCard(say, lang, Modifier.padding(top = 4.dp))
                 Spacer(Modifier.height(14.dp))
                 val r = shelf.reading
-                if (r != null) {
+                val scanned = shelf.scan
+                if (scanned != null) ScanPanel(scanned, reading = r != null, lang,
+                    onNext = { snap() }, onDone = { scope.launch { open(shelf.finishScan(lang)) } }, onCancel = { shelf.dropScan() })
+                else if (r != null) {
                     Column(Modifier.fillMaxWidth()) {
                         val t = tr(lang, "Reading page ${r.first} of ${r.second}…", "पन्ना ${r.first} / ${r.second} पढ़ रहा हूँ…")
                         Text(t, style = MaterialTheme.typography.titleMedium.fit(t), fontWeight = FontWeight.SemiBold)
@@ -161,11 +206,15 @@ fun BooksScreen(vm: ChatViewModel, kid: KidViewModel) {
                         LinearProgressIndicator({ if (r.second == 0) 0f else r.first.toFloat() / r.second }, Modifier.fillMaxWidth().height(8.dp))
                         TextButton({ shelf.stop() }, Modifier.align(Alignment.End)) { Text(tr(lang, "Stop", "रोको")) }
                     }
-                } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                } else Column {
+                  AddTile("📷", tr(lang, "Scan pages with the camera", "कैमरे से पन्ने स्कैन करो"), 0xFF2E7D32, Modifier.fillMaxWidth()) { shelf.startScan(); snap() }
+                  Spacer(Modifier.height(10.dp))
+                  Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     AddTile("📄", tr(lang, "Choose a PDF", "PDF चुनो"), 0xFFC62828, Modifier.weight(1f)) { pdf.launch(arrayOf("application/pdf")) }
                     AddTile("🖼️", tr(lang, "Page photos", "पन्नों की फ़ोटो"), 0xFF1565C0, Modifier.weight(1f)) {
                         photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     }
+                  }
                 }
                 shelf.error?.let { e ->
                     Spacer(Modifier.height(10.dp))
@@ -192,6 +241,41 @@ fun BooksScreen(vm: ChatViewModel, kid: KidViewModel) {
                 if (packs.isEmpty()) Text(tr(lang, "The sample books are still opening…", "नमूना किताबें खुल रही हैं…"), style = MaterialTheme.typography.bodySmall)
             }
             item { Spacer(Modifier.navigationBarsPadding()) }
+        }
+    }
+}
+
+/** While scanning: the pages read so far (their first words, so a child sees अनु read them), the next page, done, cancel. */
+@Composable
+private fun ScanPanel(pages: List<BookPage>, reading: Boolean, lang: String, onNext: () -> Unit, onDone: () -> Unit, onCancel: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().clip(Corner.L).background(c.surfaceContainerLow).padding(16.dp)) {
+        val head = if (pages.isEmpty()) tr(lang, "Scanning", "स्कैन") else tr(lang, "${pages.size} page(s) read", "${pages.size} पन्ने पढ़े")
+        Text(head, style = MaterialTheme.typography.titleMedium.fit(head), fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
+        val tip = tr(lang, "Lay the page flat, hold the phone straight above it, in good light. One page a photo.",
+            "पन्ने को सपाट रखो, फ़ोन ठीक ऊपर सीधा, अच्छी रोशनी में। एक फ़ोटो में एक पन्ना।")
+        Text(tip, style = MaterialTheme.typography.bodySmall.fit(tip), color = c.onSurfaceVariant)
+        pages.takeLast(4).forEach { p ->
+            Spacer(Modifier.height(6.dp))
+            val first = p.text.lineSequence().map { it.trim() }.firstOrNull { it.length >= 4 }.orEmpty()
+            val t = tr(lang, "Page ${p.no}: ", "पन्ना ${p.no}: ") + first
+            Text("✓ $t", style = MaterialTheme.typography.bodyMedium.fit(t), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Spacer(Modifier.height(12.dp))
+        if (reading) {
+            val t = tr(lang, "Reading page ${pages.size + 1}…", "पन्ना ${pages.size + 1} पढ़ रहा हूँ…")
+            Text(t, style = MaterialTheme.typography.bodyMedium.fit(t), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            Spacer(Modifier.height(6.dp))
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+        } else {
+            Button(onNext, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                Text(if (pages.isEmpty()) tr(lang, "📷  Take a page", "📷  पन्ने की फ़ोटो लो") else tr(lang, "📷  Next page", "📷  अगला पन्ना"))
+            }
+            if (pages.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                FilledTonalButton(onDone, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(tr(lang, "✓  Done: make my book", "✓  हो गया: मेरी किताब बनाओ")) }
+            }
+            TextButton(onCancel, Modifier.align(Alignment.End).heightIn(min = 48.dp)) { Text(tr(lang, "Cancel", "रद्द करो")) }
         }
     }
 }
