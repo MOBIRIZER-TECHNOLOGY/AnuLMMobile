@@ -83,9 +83,10 @@ fun LevelCheckScreen(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
 }
 
 /** A maths question with its choices, to tap or to say (the level check and the basics). [picked] is the child's
- *  choice, shown right or wrong; [match] finds the choice in what was said; [prompt] is the words of the microphone button; [onPick] is called once per question. */
+ *  choice, shown right or wrong; [match] finds the choice in what was said; [prompt] is the words of the microphone button; [of] is the language
+ *  it listens for; [onPick] is called once per question. */
 @Composable
-fun ChoiceQuestion(vm: ChatViewModel, q: LevelCheck.Item, picked: String?, tone: Long, match: (LevelCheck.Item, String) -> String? = LevelCheck::heard, prompt: String? = null, onPick: (String) -> Unit) {
+fun ChoiceQuestion(vm: ChatViewModel, q: LevelCheck.Item, picked: String?, tone: Long, match: (LevelCheck.Item, String) -> String? = LevelCheck::heard, prompt: String? = null, of: String = vm.lang, onPick: (String) -> Unit) {
     val lang = vm.lang
     val speaker = LocalReplay.current
     // the spoken answer: what the ear heard, shown so the child sees what अनु understood
@@ -103,7 +104,7 @@ fun ChoiceQuestion(vm: ChatViewModel, q: LevelCheck.Item, picked: String?, tone:
     }
     val listen = { item: LevelCheck.Item ->
         speaker?.stop(); micNote = null; heard = null
-        if (vm.listenTo(lang) { t -> if (t.isNotBlank() && !LevelCheck.noise(t)) { micNote = null; heard = t.trim()
+        if (vm.listenTo(of) { t -> if (t.isNotBlank() && !LevelCheck.noise(t)) { micNote = null; heard = t.trim()
                 val o = match(item, t); unclear = o == null; if (o != null && chosen.value == null) onPick(o) } }) waiting = true
         else micNote = tr(lang, "The microphone could not start. Tap your answer.", "माइक शुरू नहीं हुआ। उत्तर पर टैप करो।")
     }

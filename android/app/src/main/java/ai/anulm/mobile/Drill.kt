@@ -33,13 +33,14 @@ const val ANSWER_IS = "बोलो: \"उत्तर … है\""
 
 /**
  * A round of short questions (the tables, the clock), inside a screen's column: a right answer goes on by itself, a wrong one
- * shows [why], says [say] and is asked once more after the rest. [look] is drawn above a question; [prompt] is what the microphone asks for; [done] gets the places of
+ * shows [why], says [say] and is asked once more after the rest. [look] is drawn above a question; [prompt] is what the microphone asks for; [of] is the language
+ * of the questions; [done] gets the places of
  * the [items] that were missed.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Drill(vm: ChatViewModel, items: List<LevelCheck.Item>, tone: Long, speech: Long, why: (Int) -> String, say: (Int) -> String = why, match: (LevelCheck.Item, String) -> String? = LevelCheck::heard,
-          prompt: (Int) -> String? = { null }, look: @Composable (Int) -> Unit = {}, done: @Composable (List<Int>) -> Unit) {
+          prompt: (Int) -> String? = { null }, of: String = vm.lang, look: @Composable (Int) -> Unit = {}, done: @Composable (List<Int>) -> Unit) {
     val lang = vm.lang; val sounds = LocalSounds.current
     var missed by remember(items) { mutableStateOf(emptyList<Int>()) }
     var at by remember(items) { mutableIntStateOf(0) }
@@ -51,11 +52,11 @@ fun Drill(vm: ChatViewModel, items: List<LevelCheck.Item>, tone: Long, speech: L
     LaunchedEffect(items, at, picked) {
         if (picked == null) return@LaunchedEffect
         sounds?.play(if (slip) Sound.WRONG else Sound.RIGHT)
-        if (slip) vm.speaker.speak(speech, say(i), lang) else { delay(900); at++ }
+        if (slip) vm.speaker.speak(speech, say(i), of) else { delay(900); at++ }
     }
     FillBar(at / asks.size.toFloat(), Color(tone), Modifier.fillMaxWidth().padding(vertical = 8.dp), track = soft(tone))
     look(i)
-    ChoiceQuestion(vm, q, picked, tone, match, prompt(i)) { o -> if (picked == null) { if (o != q.answer && at < items.size) missed = missed + i; picked = o } }
+    ChoiceQuestion(vm, q, picked, tone, match, prompt(i), of) { o -> if (picked == null) { if (o != q.answer && at < items.size) missed = missed + i; picked = o } }
     if (slip) {
         val t = why(i)
         Text(t, Modifier.padding(vertical = 10.dp), style = MaterialTheme.typography.titleLarge.fit(t), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
