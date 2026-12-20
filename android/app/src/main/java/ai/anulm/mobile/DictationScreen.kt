@@ -79,7 +79,7 @@ private fun Round(vm: ChatViewModel, kid: KidViewModel, of: String) {
         return
     }
     val right = marks.count { it.value }
-    if (done) DrillHead(lang, words.size - right, words.size, null) else {
+    if (done) DrillHead(lang, words.size - right, words.size, null, tr(lang, "$right of ${words.size} words right!", "${words.size} में से $right शब्द सही!")) else {
         val t = tr(lang, "Look at each word in your notebook. Is it written just like this?", "कॉपी में हर शब्द देखो। क्या बिल्कुल ऐसे ही लिखा है?")
         Text(t, Modifier.fillMaxWidth().padding(vertical = 12.dp), style = MaterialTheme.typography.titleMedium.fit(t))
     }

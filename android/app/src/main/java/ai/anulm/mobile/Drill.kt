@@ -60,14 +60,14 @@ fun Drill(vm: ChatViewModel, items: List<LevelCheck.Item>, tone: Long, speech: L
     }
 }
 
-/** The head of a finished round: अनु, the stars, how many were right the first time and the [again] line, if any. */
+/** The head of a finished round: अनु, the stars, [t] (how many were right the first time) and the [again] line, if any. */
 @Composable
-fun DrillHead(lang: String, missed: Int, total: Int, again: String?) {
+fun DrillHead(lang: String, missed: Int, total: Int, again: String?,
+              t: String = tr(lang, "${total - missed} of $total right the first time!", "$total में से ${total - missed} पहली बार में सही!")) {
     val sounds = LocalSounds.current
     LaunchedEffect(Unit) { sounds?.play(Sound.DONE) }
     Anu(if (missed <= 2) AnuMood.CHEER else AnuMood.HELLO, Modifier.padding(top = 24.dp).size(140.dp), lang)
     Text("⭐".repeat(Games.stars(missed)), fontSize = Glyph.XL)
-    val t = tr(lang, "${total - missed} of $total right the first time!", "$total में से ${total - missed} पहली बार में सही!")
     Text(t, Modifier.padding(top = 10.dp), style = MaterialTheme.typography.headlineSmall.fit(t), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
     if (again != null) Text(again, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium.fit(again), textAlign = TextAlign.Center)
     Spacer(Modifier.height(16.dp))
