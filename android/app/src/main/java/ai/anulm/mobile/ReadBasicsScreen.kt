@@ -37,34 +37,36 @@ private const val CHECK = "check"
 
 private fun ReadBasics.Step.name(lang: String) = tr(lang, en, hi)
 
-/** "हिंदी पढ़ना सीखो" (ReadBasics.kt): the steps with the next one marked, the check, or one step's round. */
+fun learnToRead(of: String, lang: String) = if (of == "hi") tr(lang, "Learn to read Hindi", "हिंदी पढ़ना सीखो") else tr(lang, "Learn to read English", "अंग्रेज़ी पढ़ना सीखो")
+
+/** "पढ़ना सीखो" (ReadBasics.kt) in Hindi or English ([of]): the steps with the next one marked, the check, or one step's round. */
 @Composable
-fun ReadBasicsScreen(vm: ChatViewModel, kid: KidViewModel, id: String?) {
-    val steps = kid.readSteps
-    val step = steps.firstOrNull { it.id == id }
-    when { id == CHECK -> CheckView(vm, kid, steps); step != null -> RoundView(vm, kid, steps, step); else -> PathView(vm, kid, steps) }
+fun ReadBasicsScreen(vm: ChatViewModel, kid: KidViewModel, of: String, id: String?) {
+    val track = kid.readTrack(of)
+    val step = track.steps.firstOrNull { it.id == id }
+    when { id == CHECK -> CheckView(vm, kid, track); step != null -> RoundView(vm, kid, track, step); else -> PathView(vm, kid, track) }
 }
 
 @Composable
-private fun PathView(vm: ChatViewModel, kid: KidViewModel, steps: List<ReadBasics.Step>) {
-    val lang = vm.lang
-    val found = kid.readFound; val next = kid.readNext
+private fun PathView(vm: ChatViewModel, kid: KidViewModel, track: KidViewModel.ReadTrack) {
+    val lang = vm.lang; val of = track.of
+    val found = track.found; val next = track.next
     val quiet = MaterialTheme.colorScheme.surfaceContainerHigh; val ink = MaterialTheme.colorScheme.onSurface
     Column(Modifier.fillMaxSize()) {
-        KidTopBar(tr(lang, "Learn to read Hindi", "हिंदी पढ़ना सीखो"), lang, onBack = { kid.back() }, emoji = "📖")
+        KidTopBar(learnToRead(of, lang), lang, onBack = { kid.back() }, emoji = "📖")
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
             val lead = when {
                 found == null -> tr(lang, "First a few quick ones, so I know where to start. Listen and tap.", "पहले कुछ छोटे सवाल, ताकि पता चले कहाँ से शुरू करें। सुनो और टैप करो।")
-                next == null -> tr(lang, "You read words and sentences well. Now build your speed!", "तुम शब्द और वाक्य अच्छे से पढ़ ${kid.profile.g("लेते", "लेती")} हो। अब रफ़्तार बढ़ाओ!")
+                next == null -> tr(lang, "You read words and sentences well.", "तुम शब्द और वाक्य अच्छे से पढ़ ${kid.profile.g("लेते", "लेती")} हो।") + if (of == "hi") tr(lang, " Now build your speed!", " अब रफ़्तार बढ़ाओ!") else tr(lang, " Now talk in English!", " अब अंग्रेज़ी में बात करो!")
                 else -> tr(lang, "One small step at a time.", "एक-एक छोटा कदम।")
             }
             Text(lead, Modifier.padding(vertical = 10.dp), style = MaterialTheme.typography.bodyLarge.fit(lead), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (found == null) BigButton("👂", tr(lang, "Start", "शुरू करो"), { kid.go(Route.ReadBasics(CHECK)) }, Modifier.padding(vertical = 5.dp), bg = Color(READ_TONE), fg = Color.White,
+            if (found == null) BigButton("👂", tr(lang, "Start", "शुरू करो"), { kid.go(Route.ReadBasics(of, CHECK)) }, Modifier.padding(vertical = 5.dp), bg = Color(READ_TONE), fg = Color.White,
                 sub = tr(lang, "About 2 minutes", "करीब 2 मिनट"))
-            if (found != null && next == null) BigButton("⏱️", tr(lang, "Reading speed", "पढ़ने की रफ़्तार"), { kid.go(Route.Reading) }, Modifier.padding(vertical = 5.dp), bg = Color(READ_TONE), fg = Color.White)
-            steps.forEachIndexed { i, s ->
-                val now = found != null && s == next; val done = s.id in kid.readPassed || i < (found ?: 0)
-                BigButton(if (done) "✅" else s.emoji, s.name(lang), { kid.go(Route.ReadBasics(s.id)) }, Modifier.padding(vertical = 5.dp), bg = if (now) Color(READ_TONE) else quiet, fg = if (now) Color.White else ink,
+            if (found != null && next == null && of == "hi") BigButton("⏱️", tr(lang, "Reading speed", "पढ़ने की रफ़्तार"), { kid.go(Route.Reading) }, Modifier.padding(vertical = 5.dp), bg = Color(READ_TONE), fg = Color.White)
+            track.steps.forEachIndexed { i, s ->
+                val now = found != null && s == next; val done = s.id in track.passed || i < (found ?: 0)
+                BigButton(if (done) "✅" else s.emoji, s.name(lang), { kid.go(Route.ReadBasics(of, s.id)) }, Modifier.padding(vertical = 5.dp), bg = if (now) Color(READ_TONE) else quiet, fg = if (now) Color.White else ink,
                     sub = if (now) tr(lang, "Start here · 5 questions", "यहाँ से शुरू करो · 5 सवाल") else if (done) tr(lang, "Strong · play again any time", "पक्का · जब चाहो फिर खेलो") else null)
             }
             Spacer(Modifier.height(16.dp).navigationBarsPadding())
@@ -74,12 +76,12 @@ private fun PathView(vm: ChatViewModel, kid: KidViewModel, steps: List<ReadBasic
 
 /** One question: अनु says it (or the child reads the sentence), three ways to write it, and after a slip the right one again. */
 @Composable
-private fun Ask(vm: ChatViewModel, q: ReadBasics.Item, key: Any, onNext: (Boolean) -> Unit) {
+private fun Ask(vm: ChatViewModel, q: ReadBasics.Item, of: String, key: Any, onNext: (Boolean) -> Unit) {
     val lang = vm.lang
     val sounds = LocalSounds.current
     var picked by remember(key) { mutableStateOf<String?>(null) }
     val slip = picked != null && picked != q.answer
-    fun say() = vm.speaker.speak(READ_SPEECH, if (slip && q.text.isNotEmpty()) q.text + "\n" + q.answer else q.say, "hi")
+    fun say() = vm.speaker.speak(READ_SPEECH, if (slip && q.text.isNotEmpty()) q.text + "\n" + q.answer else q.say, of)
     LaunchedEffect(key) { say() }
     LaunchedEffect(key, picked) { if (picked != null) { sounds?.play(if (slip) Sound.WRONG else Sound.RIGHT); if (slip) say() else { delay(1100); onNext(true) } } }
     Column(Modifier.fillMaxWidth().padding(vertical = 12.dp).clip(Corner.XL).background(soft(READ_TONE)).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -108,24 +110,24 @@ private fun Ask(vm: ChatViewModel, q: ReadBasics.Item, key: Any, onNext: (Boolea
 }
 
 @Composable
-private fun CheckView(vm: ChatViewModel, kid: KidViewModel, steps: List<ReadBasics.Step>) {
-    val lang = vm.lang
+private fun CheckView(vm: ChatViewModel, kid: KidViewModel, track: KidViewModel.ReadTrack) {
+    val lang = vm.lang; val steps = track.steps
     var c by remember { mutableStateOf(ReadBasics.check(steps.size)) }
     var n by remember { mutableIntStateOf(0) }
     val sets = remember { steps.map { ReadBasics.round(it, n = ReadBasics.CHECK) } }
-    if (c.done) { LaunchedEffect(Unit) { kid.readChecked(c.found, steps.size); kid.replace(Route.ReadBasics()) }; return }
+    if (c.done) { LaunchedEffect(Unit) { track.checked(c.found); kid.replace(Route.ReadBasics(track.of)) }; return }
     Column(Modifier.fillMaxSize()) {
         KidTopBar(tr(lang, "Where do we start?", "कहाँ से शुरू करें?"), lang, onBack = { vm.speaker.stop(); kid.back() }, emoji = "👂")
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-            Ask(vm, sets[c.at][c.right], n) { ok -> c = ReadBasics.answer(c, ok); n++ }
+            Ask(vm, sets[c.at][c.right], track.of, n) { ok -> c = ReadBasics.answer(c, ok); n++ }
             Spacer(Modifier.height(16.dp).navigationBarsPadding())
         }
     }
 }
 
 @Composable
-private fun RoundView(vm: ChatViewModel, kid: KidViewModel, steps: List<ReadBasics.Step>, s: ReadBasics.Step) {
-    val lang = vm.lang
+private fun RoundView(vm: ChatViewModel, kid: KidViewModel, track: KidViewModel.ReadTrack, s: ReadBasics.Step) {
+    val lang = vm.lang; val steps = track.steps; val of = track.of
     var round by remember(s.id) { mutableIntStateOf(0) }
     var n by remember(s.id, round) { mutableIntStateOf(0) }
     var right by remember(s.id, round) { mutableIntStateOf(0) }
@@ -135,18 +137,18 @@ private fun RoundView(vm: ChatViewModel, kid: KidViewModel, steps: List<ReadBasi
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (n < items.size) {
                 FillBar(n / items.size.toFloat(), Color(READ_TONE), Modifier.fillMaxWidth().padding(vertical = 8.dp), track = soft(READ_TONE))
-                Ask(vm, items[n], "${s.id}$round/$n") { ok -> kid.skills.answered("reading:${s.id}", ok); if (ok) right++; n++ }
+                Ask(vm, items[n], of, "${s.id}$round/$n") { ok -> kid.skills.answered("reading:$of:${s.id}", ok); if (ok) right++; n++ }
             } else {
                 val ok = right >= ReadBasics.PASS
-                LaunchedEffect(s.id, round) { kid.readStepFinished(s, right) }
+                LaunchedEffect(s.id, round) { track.finished(s, right) }
                 Anu(if (ok) AnuMood.CHEER else AnuMood.HELLO, Modifier.padding(top = 24.dp).size(140.dp), lang)
                 val head = if (ok) tr(lang, "${s.en}: strong!", "${s.hi}: पक्का!") else tr(lang, "Good try! Once more and it will stick.", "अच्छी कोशिश! एक बार और, फिर पक्का हो जाएगा।")
                 Text(head, Modifier.padding(top = 12.dp), style = MaterialTheme.typography.headlineSmall.fit(head), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 val sub = tr(lang, "$right of ${items.size} right", "${items.size} में से $right सही")
                 Text(sub, Modifier.padding(top = 6.dp, bottom = 20.dp), style = MaterialTheme.typography.titleMedium.fit(sub), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 val next = steps.getOrNull(steps.indexOf(s) + 1)
-                if (ok && next != null) BigButton(next.emoji, tr(lang, "Next: ${next.en}", "अगला: ${next.hi}"), { kid.replace(Route.ReadBasics(next.id)) }, bg = Color(READ_TONE), fg = Color.White)
-                else if (ok) BigButton("⏱️", tr(lang, "Reading speed", "पढ़ने की रफ़्तार"), { kid.replace(Route.Reading) }, bg = Color(READ_TONE), fg = Color.White)
+                if (ok && next != null) BigButton(next.emoji, tr(lang, "Next: ${next.en}", "अगला: ${next.hi}"), { kid.replace(Route.ReadBasics(of, next.id)) }, bg = Color(READ_TONE), fg = Color.White)
+                else if (ok && of == "hi") BigButton("⏱️", tr(lang, "Reading speed", "पढ़ने की रफ़्तार"), { kid.replace(Route.Reading) }, bg = Color(READ_TONE), fg = Color.White)
                 else BigButton("🔁", tr(lang, "Once more", "एक बार और"), { round++ }, bg = Color(READ_TONE), fg = Color.White)
                 Spacer(Modifier.height(10.dp))
                 BigButton("🏠", tr(lang, "Home", "होम"), { kid.go(Route.Home) }, bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface)

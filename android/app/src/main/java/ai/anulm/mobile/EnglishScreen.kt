@@ -123,6 +123,7 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
                 "कैसे चलता है: कोई अभ्यास दबाओ। अनु बोलेगी, फिर माइक अपने-आप खुलेगा। तुम बोलो, सुझाव हिंदी में मिलेंगे। कुछ भी फ़ोन से बाहर नहीं जाता।")
             Text(how, Modifier.padding(horizontal = 22.dp, vertical = 18.dp), style = MaterialTheme.typography.bodyMedium.fit(how), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        item { LearnToRead(kid, "en", lang) }
         // C28: reading a Hindi story aloud is not English: its own heading
         item { SectionTitle(tr(lang, "Reading Hindi", "हिंदी पढ़ना"), Modifier.padding(horizontal = 18.dp)) }
         item {
@@ -134,17 +135,18 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
                     0xFF00897B) { kid.go(Route.Reading) }
             }
         }
-        item {
-            val next = if (kid.readFound != null) kid.readNext else null
-            Box(Modifier.padding(horizontal = 18.dp, vertical = 10.dp)) {
-                Mode("📖", tr(lang, "Learn to read Hindi", "हिंदी पढ़ना सीखो"),
-                    next?.let { tr(lang, "Next: ${it.en}", "अगला: ${it.hi}") } ?: tr(lang, "Letters, vowel signs, words, sentences", "अक्षर, मात्रा, शब्द, वाक्य"),
-                    0xFF00695C) { kid.go(Route.ReadBasics()) }
-            }
-        }
+        item { LearnToRead(kid, "hi", lang) }
         item { Spacer(Modifier.navigationBarsPadding()) }
     }
     }
+}
+
+/** "पढ़ना सीखो" in Hindi or English, with the step that comes next (ReadBasics.kt). */
+@Composable
+private fun LearnToRead(kid: KidViewModel, of: String, lang: String) = Box(Modifier.padding(horizontal = 18.dp, vertical = 10.dp)) {
+    val track = kid.readTrack(of)
+    Mode(if (of == "hi") "📖" else "🔤", learnToRead(of, lang), (if (track.found != null) track.next else null)?.let { tr(lang, "Next: ${it.en}", "अगला: ${it.hi}") }
+        ?: if (of == "hi") tr(lang, "Letters, vowel signs, words, sentences", "अक्षर, मात्रा, शब्द, वाक्य") else tr(lang, "Letters, words, sentences", "अक्षर, शब्द, वाक्य"), 0xFF00695C) { kid.go(Route.ReadBasics(of)) }
 }
 
 @Composable

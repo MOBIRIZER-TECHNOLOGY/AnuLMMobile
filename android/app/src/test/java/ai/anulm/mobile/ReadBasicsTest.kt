@@ -10,6 +10,8 @@ import org.junit.Test
 class ReadBasicsTest {
     private val steps = ReadBasics.parse(File("src/main/assets/read_basics_hi_v1.json").readText())
 
+    private val english = ReadBasics.parse(File("src/main/assets/read_basics_en_v1.json").readText())
+
     /** Spellings that sound the same when spoken must not both be choices. */
     private fun sound(t: String) = t.replace('ी', 'ि').replace('ू', 'ु').replace('ई', 'इ').replace('ऊ', 'उ').replace('ष', 'श').replace('ँ', 'ं').replace("ज़", "ज").replace("फ़", "फ")
 
@@ -34,6 +36,24 @@ class ReadBasicsTest {
         assertTrue(steps[3].items.all { '्' in it.answer })
     }
 
+    @Test fun everyEnglishItemHasOneRightChoice() {
+        assertEquals(listOf("letters", "words", "longer", "sentences"), english.map { it.id })
+        for (s in english) {
+            assertTrue("${s.id} ${s.items.size}", s.items.size >= 14)
+            assertEquals(s.items.size, s.items.map { it.say + it.text }.toSet().size)
+            for (i in s.items) {
+                assertEquals("${s.id} ${i.say}", 3, i.options.map { it.lowercase() }.toSet().size)
+                assertTrue(i.say, (i.say + i.text + i.options.joinToString("")).none { it in 'ऀ'..'ॿ' })
+                when (s.id) {
+                    "letters" -> assertTrue(i.say, i.answer.length == 1 && i.say.matches(Regex("${i.answer.uppercase()} for ${i.answer}.+")))
+                    "sentences" -> { assertTrue(i.text, i.answer.removePrefix("He ") in i.text); assertTrue(i.say.endsWith("?")) }
+                    "words" -> assertTrue(i.options.all { it.length in 3..4 } && i.answer == i.say)
+                    else -> assertEquals(i.answer, i.say)
+                }
+            }
+        }
+    }
+
     @Test fun theCheckFindsTheFirstStepThatIsHard() {
         for (can in 0..steps.size) {
             var c = ReadBasics.check(steps.size); var asked = 0
@@ -45,12 +65,13 @@ class ReadBasicsTest {
     }
 
     @Test fun aRoundHasDifferentItems() {
-        for (s in steps) repeat(50) { val r = ReadBasics.round(s, Random(it)); assertEquals(ReadBasics.ROUND, r.toSet().size); assertTrue(r.all { q -> q.answer in q.options }) }
+        for (s in steps + english) repeat(50) { val r = ReadBasics.round(s, Random(it)); assertEquals(ReadBasics.ROUND, r.toSet().size); assertTrue(r.all { q -> q.answer in q.options }) }
     }
 
     @Test fun whatIsFoundIsKept() {
-        val s = ReadBasics.Store(MapKeyValue())
+        val kv = MapKeyValue(); val s = ReadBasics.Store(kv, "hi")
         assertNull(s.found); s.found = 2; s.pass("words"); s.pass("joined"); assertEquals(2, s.found); assertEquals(setOf("words", "joined"), s.passed())
+        assertNull(ReadBasics.Store(kv, "en").found)
         s.clear(); assertNull(s.found); assertTrue(s.passed().isEmpty())
     }
 }

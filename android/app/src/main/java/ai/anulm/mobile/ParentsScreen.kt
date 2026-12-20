@@ -347,7 +347,8 @@ private fun skillName(id: String, vm: ChatViewModel, kid: KidViewModel, topics: 
     val packId = id.substringBefore(':'); val rest = id.substringAfter(':')
     if (packId == "words") return tr(lang, "English words", "अंग्रेज़ी शब्द") to (topics.firstOrNull { it.id == rest }?.let { if (lang == "hi") it.titleHi else it.title } ?: rest)
     if (packId == "basics") return tr(lang, "Maths basics", "गणित की बुनियाद") to (Basics.skill(rest)?.let { if (lang == "hi") it.hi else it.en } ?: rest)
-    if (packId == "reading") return tr(lang, "Reading Hindi", "हिंदी पढ़ना") to (kid.readSteps.firstOrNull { it.id == rest }?.let { if (lang == "hi") it.hi else it.en } ?: rest)
+    if (packId == "reading") { val of = rest.substringBefore(':'); val step = rest.substringAfter(':')
+        return (if (of == "en") tr(lang, "Reading English", "अंग्रेज़ी पढ़ना") else tr(lang, "Reading Hindi", "हिंदी पढ़ना")) to (kid.readTrack(of).steps.firstOrNull { it.id == step }?.let { if (lang == "hi") it.hi else it.en } ?: step) }
     val subject = kid.subject(packId)
     val group = subject?.let { tr(lang, "Class ${it.classNo} ", "कक्षा ${it.classNo} ") + it.name(lang) } ?: vm.pack(packId)?.titleIn(lang) ?: return null
     val ch = tr(lang, "Ch ", "अध्याय ")

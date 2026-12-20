@@ -4,9 +4,10 @@ import kotlin.random.Random
 import org.json.JSONObject
 
 /**
- * "हिंदी पढ़ना सीखो": reading taught from where the child is, in five steps: letters, matras, easy words, words with joined
- * letters, sentences (assets/read_basics_hi_v1.json, our own). In the first four अनु says it and the child taps how it is
- * written; in the last the child reads by themselves and answers. A short check finds the step to start at.
+ * "पढ़ना सीखो": reading taught from where the child is. Hindi in five steps: letters, matras, easy words, words with joined
+ * letters, sentences; English in four: letters, short words, longer words, sentences (assets/read_basics_<hi|en>_v1.json,
+ * our own). Before the sentences अनु says it and the child taps how it is written; in the last step the child reads by
+ * themselves and answers. A short check finds the step to start at.
  * No download and no microphone. Pure apart from [Store]: ReadBasicsTest.
  */
 object ReadBasics {
@@ -27,7 +28,7 @@ object ReadBasics {
                 val w = o.getJSONArray("wrong"); val ans = o.getString("answer")
                 Item(o.getString("say"), o.optString("text"), o.optString("emoji"), listOf(ans) + (0 until w.length()).map(w::getString), ans) } }) } }
     }
-    fun load(ctx: android.content.Context): List<Step> = parse(ctx.assets.open("read_basics_hi_v1.json").bufferedReader().readText())
+    fun load(ctx: android.content.Context, of: String): List<Step> = parse(ctx.assets.open("read_basics_${of}_v1.json").bufferedReader().readText())
 
     /** [n] different items of [s] in a new order, their choices shuffled. */
     fun round(s: Step, r: Random = Random.Default, n: Int = ROUND): List<Item> = s.items.shuffled(r).take(n).map { it.copy(options = it.options.shuffled(r)) }
@@ -46,12 +47,13 @@ object ReadBasics {
         return Check(low, high, if (ok) low else (high - 1).coerceAtLeast(low))
     }
 
-    class Store(private val kv: KeyValue) {
+    /** Kept for each language [of], "hi" or "en". */
+    class Store(private val kv: KeyValue, of: String) {
+        private val foundKey = "read_basics_found_$of"; private val passedKey = "read_basics_passed_$of"
         /** Steps passed in the check; null before it. */
-        var found: Int? get() = kv.getString(FOUND)?.toIntOrNull(); set(v) = kv.putString(FOUND, v?.toString())
-        fun passed(): Set<String> = kv.getString(PASSED).orEmpty().split(',').filter { it.isNotBlank() }.toSet()
-        fun pass(id: String) = kv.putString(PASSED, (passed() + id).joinToString(","))
-        fun clear() { found = null; kv.putString(PASSED, null) }
-        private companion object { const val FOUND = "read_basics_found"; const val PASSED = "read_basics_passed" }
+        var found: Int? get() = kv.getString(foundKey)?.toIntOrNull(); set(v) = kv.putString(foundKey, v?.toString())
+        fun passed(): Set<String> = kv.getString(passedKey).orEmpty().split(',').filter { it.isNotBlank() }.toSet()
+        fun pass(id: String) = kv.putString(passedKey, (passed() + id).joinToString(","))
+        fun clear() { found = null; kv.putString(passedKey, null) }
     }
 }

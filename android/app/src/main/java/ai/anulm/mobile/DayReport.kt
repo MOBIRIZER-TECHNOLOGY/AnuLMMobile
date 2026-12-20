@@ -67,7 +67,7 @@ object DayReport {
             DayLog.Kind.BASICS -> if (hi) "गणित की बुनियाद: ${e.hi}$score।" else "Maths basics: ${e.en}$score."
             DayLog.Kind.WORDS -> if (hi) "अंग्रेज़ी शब्द: ${e.hi}।" else "English words: ${e.en}."
             DayLog.Kind.TALK -> if (hi) "अंग्रेज़ी बातचीत: ${e.hi}$score।" else "English conversation: ${e.en}$score."
-            DayLog.Kind.LETTERS -> if (hi) "हिंदी पढ़ना: ${e.hi}$score।" else "Reading Hindi: ${e.en}$score."
+            DayLog.Kind.LETTERS -> if (hi) "पढ़ना सीखा: ${e.hi}$score।" else "Learning to read: ${e.en}$score."
             DayLog.Kind.GAME -> if (hi) "खेल: ${e.hi}$score।" else "Game: ${e.en}$score."
             DayLog.Kind.READING -> if (hi) "हिंदी पढ़ने की रफ़्तार: एक मिनट में ${e.right} शब्द।" else "Hindi reading speed: ${e.right} words a minute."
         }

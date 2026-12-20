@@ -12,7 +12,8 @@ The order of the open work is in docs/HANDOVER.md, "Open work".
 - [x] Level check, then teaching at the child's level in maths: "मेरी बुनियाद" (0.5.0)
 - [x] Word problems in "मेरी बुनियाद": the last two questions of a round, with how to tell which sum it is
 - [x] Reading Hindi at the child's level: a check of about 2 minutes, then letters, matras, easy words, joined letters, sentences (बोलो tab)
-- [ ] The same for reading English
+- [x] The same for reading English: letters, short words, longer words, sentences
+- [ ] Hear every spoken word of the reading steps once on a real phone, in both voices
 - [x] Talking अनु: the mouth follows the sound of her own voice, she thinks while a sentence is being made, and she is there in hands-free talk and onboarding
 - [x] Copy check from a photo: sums on lines and in columns with no question typed, the likely slip named (carry, borrow, table, sign)
 - [ ] The same with a real child's handwriting (needs a page and a person)

@@ -36,8 +36,8 @@ sealed interface Route {
     data object LevelCheck : Route
     /** "मेरी बुनियाद": the skills to make strong, or one of them when [skill] is set (BasicsScreen.kt). */
     data class Basics(val skill: String? = null) : Route
-    /** "हिंदी पढ़ना सीखो": the steps, the "check", or one step by its [id] (ReadBasicsScreen.kt). */
-    data class ReadBasics(val id: String? = null) : Route
+    /** "पढ़ना सीखो" in Hindi or English ([of]): the steps, the "check", or one step by its [id] (ReadBasicsScreen.kt). */
+    data class ReadBasics(val of: String = "hi", val id: String? = null) : Route
     /** "खेल": the games, or one of them: "teach", or "mystery" with the story's [id] (GamesScreen.kt). */
     data class Games(val game: String? = null, val id: String? = null) : Route
     /** "पढ़ने की रफ़्तार": a minute of reading aloud, words right per minute (ReadingScreen.kt). */
@@ -122,7 +122,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
                 "words" -> Route.Words(p.getOrNull(1))
                 "level" -> Route.LevelCheck
                 "basics" -> Route.Basics(p.getOrNull(1))
-                "readbasics" -> Route.ReadBasics(p.getOrNull(1))
+                "readbasics" -> Route.ReadBasics(p.getOrNull(1) ?: "hi", p.getOrNull(2))
                 "games" -> Route.Games(p.getOrNull(1), p.getOrNull(2))
                 "reading" -> Route.Reading
                 "chat" -> Route.Chat
@@ -156,7 +156,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
             is Route.Words -> if (r.topic == null) "words" else "words:${r.topic}"
             Route.LevelCheck -> "level"
             is Route.Basics -> if (r.skill == null) "basics" else "basics:${r.skill}"
-            is Route.ReadBasics -> listOfNotNull("readbasics", r.id).joinToString(":")
+            is Route.ReadBasics -> listOfNotNull("readbasics", r.of, r.id).joinToString(":")
             is Route.Games -> listOfNotNull("games", r.game, r.id).joinToString(":")
             Route.Reading -> "reading"
             Route.Chat -> "chat"
@@ -324,25 +324,30 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
     /** The study plan was removed (parents' section): "आज का पाठ" goes back to following where the child is. */
     fun planCleared() { store.kv.putString(StudyPlan.KEY, null); TodayPlan.replan(store.kv) }
 
-    fun readingCleared() { reading.clear(); readingVersion++; readBasics.clear(); readFound = null; readPassed = emptySet() }
+    fun readingCleared() { reading.clear(); readingVersion++; readHi.clear(); readEn.clear() }
 
-    /** "हिंदी पढ़ना सीखो" (ReadBasics.kt): the steps the check found fine, and those made strong since. */
-    val readSteps by lazy { ReadBasics.load(getApplication()) }
-    private val readBasics = ReadBasics.Store(store.kv)
-    var readFound by mutableStateOf(readBasics.found); private set
-    var readPassed by mutableStateOf(readBasics.passed()); private set
-    val readNext: ReadBasics.Step? get() = readSteps.drop(readFound ?: 0).firstOrNull { it.id !in readPassed }
-    fun readChecked(found: Int, of: Int) {
-        readBasics.found = found; readFound = found
-        studied()
-        events.log(EventType.LESSON_FINISHED, EventKey.LESSON_ID to "readcheck:$of", EventKey.STARS to found)
+    /** "पढ़ना सीखो" (ReadBasics.kt) in one language: its steps, how many the check found fine, and those made strong since. */
+    inner class ReadTrack(val of: String) {
+        val steps by lazy { ReadBasics.load(getApplication(), of) }
+        private val kept = ReadBasics.Store(store.kv, of)
+        var found by mutableStateOf(kept.found); private set
+        var passed by mutableStateOf(kept.passed()); private set
+        val next: ReadBasics.Step? get() = steps.drop(found ?: 0).firstOrNull { it.id !in passed }
+        fun checked(n: Int) {
+            kept.found = n; found = n
+            studied()
+            events.log(EventType.LESSON_FINISHED, EventKey.LESSON_ID to "readcheck:$of", EventKey.STARS to n)
+        }
+        fun finished(s: ReadBasics.Step, right: Int) {
+            if (right >= ReadBasics.PASS) { kept.pass(s.id); passed = kept.passed() }
+            dayLog.add(DayLog.Kind.LETTERS, "$of:${s.id}", (if (of == "hi") "हिंदी, " else "अंग्रेज़ी, ") + s.hi, (if (of == "hi") "Hindi, " else "English, ") + s.en, right, ReadBasics.ROUND)
+            studied()
+            events.log(EventType.LESSON_FINISHED, EventKey.LESSON_ID to "readbasics:$of:${s.id}", EventKey.STARS to right)
+        }
+        fun clear() { kept.clear(); found = null; passed = emptySet() }
     }
-    fun readStepFinished(s: ReadBasics.Step, right: Int) {
-        if (right >= ReadBasics.PASS) { readBasics.pass(s.id); readPassed = readBasics.passed() }
-        dayLog.add(DayLog.Kind.LETTERS, s.id, s.hi, s.en, right, ReadBasics.ROUND)
-        studied()
-        events.log(EventType.LESSON_FINISHED, EventKey.LESSON_ID to "readbasics:${s.id}", EventKey.STARS to right)
-    }
+    private val readHi = ReadTrack("hi"); private val readEn = ReadTrack("en")
+    fun readTrack(of: String) = if (of == "en") readEn else readHi
 
     /** The child's goals and study minutes (Goals.kt); [studyTime] is re-read after each tick so home's chip moves. */
     val goals = GoalStore(store.kv)

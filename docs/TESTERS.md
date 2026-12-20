@@ -36,7 +36,7 @@ After that everything works in airplane mode. What a child types, says or photog
 8. मेरा › बड़ों के लिए: the day's report, and your own PIN.
 9. Home › खेल: a mystery story, and "सिखाओ गुरुजी को" by voice: does अनु hear what the child explained?
 10. Settings: voice, speed, large letters, dark look.
-11. बोलो › हिंदी पढ़ना सीखो: is every spoken word clear, and is the first step the right one for the child?
+11. बोलो › हिंदी पढ़ना सीखो, अंग्रेज़ी पढ़ना सीखो: is every spoken word clear, and is the first step the right one for the child?
 
 ## What to send back
 
