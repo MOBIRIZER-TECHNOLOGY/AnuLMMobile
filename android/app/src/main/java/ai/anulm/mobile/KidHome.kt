@@ -155,8 +155,8 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     Column(Modifier.weight(1f)) {
                         val t = tr(lang, "Add your own book", "अपनी किताब जोड़ो")
                         Text(t, style = MaterialTheme.typography.titleLarge.fit(t), fontWeight = FontWeight.Bold, color = Color.White)
-                        val sub = if (mine > 0) tr(lang, "PDF or page photos · $mine in My books", "PDF या पन्नों की फ़ोटो · मेरी किताबें में $mine")
-                            else tr(lang, "PDF or page photos: Anu teaches from it", "PDF या पन्नों की फ़ोटो: अनु उसी से पढ़ाएगा")
+                        val sub = if (mine > 0) tr(lang, "Scan, PDF or photos · $mine in My books", "स्कैन, PDF या फ़ोटो · मेरी किताबें में $mine")
+                            else tr(lang, "Scan, PDF or photos: Anu teaches from it", "स्कैन, PDF या फ़ोटो: अनु उसी से पढ़ाएगा")
                         Text(sub, style = MaterialTheme.typography.bodySmall.fit(sub), color = Color.White)
                     }
                 }

@@ -63,7 +63,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         data class Unpacking(val doneMb: Long, val totalMb: Long) : Load
         data class Ready(val loadMs: Long, val mb: Long, val passages: Int) : Load
         data class Missing(val path: String) : Load
-        data class Failed(val error: String) : Load
+        /** [stopped]: not tried, because loading crashed the app before (ModelGuard); a grown-up can try again. */
+        data class Failed(val error: String, val stopped: Boolean = false) : Load
     }
 
     private val worker = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
@@ -494,6 +495,16 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Set by [retryModelLoad]: the next load is tried even after crashes. */
+    @Volatile private var retryModel = false
+
+    /** A grown-up's "try again" after the model was stopped for crashing the app (ModelGuard). */
+    fun retryModelLoad() {
+        if (load !is Load.Failed) return
+        retryModel = true; load = Load.Loading
+        viewModelScope.launch { loadModel() }
+    }
+
     private suspend fun loadModel() = withContext(worker) {
         val ctx = getApplication<Application>()
         try {
@@ -527,8 +538,14 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 multiStep = meta.optBoolean("multistep", false)
                 adapter = meta.optBoolean("adapter", false)
             }
+            // a load that crashed the app twice is not tried again by itself (ModelGuard): the rest of the app works
+            if (!ModelGuard.begin(ctx, retry = retryModel.also { retryModel = false })) {
+                set { load = Load.Failed(if (lang == "hi") "पिछली दो बार अनु के जागते समय ऐप बंद हो गया।" else "The app closed twice while Anu was waking up.", stopped = true) }
+                return@withContext
+            }
             val t0 = System.currentTimeMillis()
-            val a = Assistant(AnuLMEngine(f.absolutePath, tok, adapter = adapter), kb, templates, toolCalls, multiStep)
+            val a = try { Assistant(AnuLMEngine(f.absolutePath, tok, adapter = adapter), kb, templates, toolCalls, multiStep) }
+                finally { ModelGuard.end(ctx) }
             // tools switched off in the agent settings are left out of the tool-call grammar (Assistant.offTools)
             a.offTools = { AgentPrefs.TOOLS.filter { agentPrefs.mode(it) == AgentPrefs.Mode.OFF }.toSet() }
             if (packsOf == packClass) a.packs = loadedPacks else usePacks(a, packClass)

@@ -312,7 +312,12 @@ fun AnuApp(vm: ChatViewModel, kidBar: (@Composable (@Composable RowScope.() -> U
                 is ChatViewModel.Load.Unpacking -> LoadingView(lang, l)
                 is ChatViewModel.Load.Missing -> OfflineMode(vm, lang, l.path)
                 // B169: a child's words first; the technical reason stays below, small, for a grown-up
-                is ChatViewModel.Load.Failed -> Problem(if (lang == "hi") "अनु इस बार शुरू नहीं हो पाया" else "Anu could not start this time",
+                is ChatViewModel.Load.Failed -> if (l.stopped) Problem(
+                    if (lang == "hi") "अनु इस फ़ोन पर अभी नहीं जाग पाया" else "Anu could not wake up on this phone yet",
+                    (if (lang == "hi") "इसलिए अभी उसे नहीं जगाया। किताबें, पाठ, अभ्यास और शब्द उसके बिना भी चलते हैं। किसी बड़े को दिखाओ।\n\n"
+                        else "So Anu is resting for now. Books, lessons, practice and words work without Anu. Show a grown-up.\n\n") + l.error,
+                    vm, lang, retry = { vm.retryModelLoad() })
+                else Problem(if (lang == "hi") "अनु इस बार शुरू नहीं हो पाया" else "Anu could not start this time",
                     (if (lang == "hi") "ऐप बंद करके फिर खोलो। फिर भी न चले तो किसी बड़े को दिखाओ।\n\n" else "Close the app and open it again. If it still fails, show a grown-up.\n\n") + l.error, vm, lang)
                 is ChatViewModel.Load.Ready ->
                     // Hands-free voice: one big, calm screen (a thin bar at the bottom was easy to miss).
@@ -547,7 +552,7 @@ private fun OfflineMode(vm: ChatViewModel, lang: String, devPath: String) {
 }
 
 @Composable
-private fun Problem(title: String, body: String, vm: ChatViewModel, lang: String) {
+private fun Problem(title: String, body: String, vm: ChatViewModel, lang: String, retry: (() -> Unit)? = null) {
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { vm.importModel(it) }
     Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center) {
         Icon(Icons.Rounded.ErrorOutline, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(40.dp))
@@ -561,10 +566,13 @@ private fun Problem(title: String, body: String, vm: ChatViewModel, lang: String
             LinearProgressIndicator(Modifier.fillMaxWidth())
             Spacer(Modifier.height(8.dp))
             Text(busy, style = MaterialTheme.typography.bodySmall)
-        } else Button(onClick = { pick.launch(arrayOf("*/*")) }) {
-            Icon(Icons.Rounded.FolderOpen, null, Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(S.chooseModel.of(lang))
+        } else {
+            if (retry != null) { OutlinedButton(onClick = retry) { Text(if (lang == "hi") "फिर से जगाकर देखो" else "Try waking Anu again") }; Spacer(Modifier.height(8.dp)) }
+            Button(onClick = { pick.launch(arrayOf("*/*")) }) {
+                Icon(Icons.Rounded.FolderOpen, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(S.chooseModel.of(lang))
+            }
         }
     }
 }
