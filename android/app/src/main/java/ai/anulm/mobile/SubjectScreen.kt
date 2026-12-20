@@ -54,7 +54,7 @@ fun SubjectScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, act: Kid
     val rows = remember(ver, packId) { s.chapters.map { it to vm.progress.chapter(packId, it.no) } }
     val whole = KidProgressMath.subject(rows.map { (_, p) -> KidProgressMath.chapter(p.stepsDone, p.stepsTotal, p.bestPracticePct) })
 
-    val ls = androidx.compose.foundation.lazy.rememberLazyListState()
+    val ls = kid.listState(Route.Subject(packId))
     Box(Modifier.fillMaxSize()) {
     LazyColumn(Modifier.fillMaxSize(), state = ls, contentPadding = PaddingValues(bottom = 28.dp)) {
         item { Banner(s, lang, whole, onBack = { kid.back() }) }

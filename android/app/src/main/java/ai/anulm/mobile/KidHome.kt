@@ -81,26 +81,34 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
     val wroteToday = remember(kid.nav) { DiaryStore(ctx.filesDir).all().any { it.day == java.time.LocalDate.now().toEpochDay() } }
 
     Box(Modifier.fillMaxSize()) {
-        // Tablets (Adaptive.kt): on a wide screen the sections sit side by side, so today's lesson is on the first
-        // screen of a tablet on its side and not below the fold; a phone and an upright tablet keep one column.
-        val wide = LocalWidthClass.current == WidthClass.EXPANDED
+        // Tablets (Adaptive.kt): on a tablet the sections sit side by side, so today's lesson is on the first screen
+        // and not below the fold (C40: an upright tablet too); a phone keeps one column.
+        val wide = LocalWidthClass.current != WidthClass.COMPACT
         val header: @Composable () -> Unit = {
             Row(Modifier.statusBarsPadding().fillMaxWidth().padding(top = 10.dp).enter(0), verticalAlignment = Alignment.CenterVertically) {
                 TapCard({ kid.go(Route.Settings) }, shape = CircleShape, label = tr(lang, "My profile and settings", "मेरी प्रोफ़ाइल और सेटिंग")) { AvatarBubble(p.avatar, 58.dp, lang = lang) }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    val hi = tr(lang, "Hello 👋", "नमस्ते 👋")
-                    Text(hi, style = MaterialTheme.typography.labelLarge.fit(hi), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    val hello = p.name.ifBlank { tr(lang, "Friend", "दोस्त") }
-                    Text(hello, style = MaterialTheme.typography.headlineSmall.fit(hello), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (p.name.isNotBlank()) {
+                        val hi = tr(lang, "Hello 👋", "नमस्ते 👋")
+                        Text(hi, style = MaterialTheme.typography.labelLarge.fit(hi), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(p.name, style = MaterialTheme.typography.headlineSmall.fit(p.name), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    } else {
+                        // C72: no name yet: a way to add one, not "दोस्त" shown as if it were the name (अनु says hello below)
+                        val add = tr(lang, "Add name ✏️", "नाम लिखो ✏️")
+                        Text(add, style = MaterialTheme.typography.titleSmall.fit(add), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.clip(Corner.Pill).clickable(role = Role.Button) { kid.go(Route.Settings) }.padding(vertical = 6.dp))
+                    }
                     val sub = tr(lang, "Class ${p.classNo} · ${if (p.board == Profile.BOARD_BIHAR) "Bihar Board" else "CBSE"}",
                         "कक्षा ${p.classNo} · ${if (p.board == Profile.BOARD_BIHAR) "बिहार बोर्ड" else "CBSE"}")
                     // The class is one tap away, as a course switcher: a pill with ▾ that opens the class grid.
                     TapCard({ pickClass = true }, Modifier.padding(top = 2.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         shape = Corner.Pill, label = tr(lang, "$sub, change class", "$sub, कक्षा बदलो")) {
-                        // only the class on the pill, one line on a 360 dp phone too; the board is in the label and in Settings
-                        val pill = ClassArt.of(p.classNo).emoji + "  " + tr(lang, "Class ${p.classNo}", "कक्षा ${p.classNo}") + "  ▾"
-                        Text(pill, style = MaterialTheme.typography.labelLarge.fit(pill), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        // only the class on the pill, one line on a 360 dp phone too; the board is in the label and in Settings.
+                        // C23: no emoji, so "Class 6 ▾" keeps its ▾ in English too
+                        val pill = tr(lang, "Class ${p.classNo}", "कक्षा ${p.classNo}") + " ▾"
+                        Text(pill, style = MaterialTheme.typography.labelLarge.fit(pill), fontWeight = FontWeight.SemiBold, maxLines = 1,
                             color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
                     }
                 }
@@ -114,20 +122,27 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
             val say = remember(ver, subjects, kid.days, lang, p.name) {
                 val today = java.time.LocalDate.now()
                 val lastCh = last?.let { l -> kid.subject(l.packId)?.chapter(l.chapterNo)?.title(lang) }
+                // C8, C9: the chapter with the latest finished step or marked practice, and whether that was today
+                val studied = subjects.flatMap { s -> s.chapters.map { ch -> ch to vm.progress.chapter(s.packId, ch.no).lastStudied } }
+                    .filter { it.second > 0 }.maxByOrNull { it.second }
+                val doneToday = studied != null && Progress.day(studied.second) == today.toEpochDay()
                 val due = Review.Store(kid.store.kv).dueChapters(today.toEpochDay()).count { d -> subjects.any { it.packId == d.first } }
                 val step = if (subjects.isEmpty()) null else TodayPlan.today(kid.store.kv, last, subjects).steps.firstOrNull()
                 val stepTitle = step?.let { st -> kid.subject(st.packId)?.chapter(st.no)?.title(lang) }
-                AnuLines.greeting(p.name, java.time.LocalTime.now().hour, lang, lastCh, AnuLines.daysSince(kid.days, today), due,
-                    stepTitle, step?.kind == TodayPlan.Kind.REVIEW)
+                AnuLines.greeting(p.name, java.time.LocalTime.now().hour, lang,
+                    if (doneToday) studied?.first?.title(lang) else lastCh ?: studied?.first?.title(lang),
+                    AnuLines.daysSince(kid.days, today), due, stepTitle, step?.kind == TodayPlan.Kind.REVIEW, doneToday)
             }
             val dayKey = java.time.LocalDate.now().toEpochDay().toString()
             AnuCard(say, lang, Modifier.enter(1), auto = !kid.showTour && kid.splashDone && kid.store.kv.getString(ANU_HELLO_DAY) != dayKey,
                 onAutoSaid = { kid.store.kv.putString(ANU_HELLO_DAY, dayKey) })
             Spacer(Modifier.height(12.dp))
-            // wraps instead of scrolling: a chip cut at the edge ("My progres") does not look like it scrolls
+            // wraps instead of scrolling: a chip cut at the edge ("My progres") does not look like it scrolls. C69: with
+            // the diary chip, four chips sit 2 + 2 in both languages, not 3 + 1
+            val diary = !wroteToday && (mins > 0 || java.time.LocalDate.now() in kid.days)
             @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
             androidx.compose.foundation.layout.FlowRow(Modifier.enter(1), horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                verticalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = if (diary) 2 else Int.MAX_VALUE) {
                 StatChip("🔥", tr(lang, if (streak == 1) "1 day" else "$streak days", "$streak दिन"), soft(0xFFFF6D00), onSoft(0xFFFF6D00),
                     onClick = { kid.go(Route.Progress()) })
                 StatChip("⭐", tr(lang, if (stars == 1) "1 star" else "$stars stars", if (stars == 1) "1 सितारा" else "$stars सितारे"), soft(0xFFFFB627), onSoft(0xFFB37800), onClick = { kid.go(Route.Progress()) })
@@ -138,34 +153,36 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     else -> tr(lang, "$mins/$goal min", "$mins/$goal मिनट") }
                 StatChip("🎯", goalText, soft(GOAL_TONE), onSoft(GOAL_TONE), onClick = { kid.go(Route.MyGoals) })
                 // after some study, an invitation to write the day's page (once it is written, the chip goes)
-                if (!wroteToday && (mins > 0 || java.time.LocalDate.now() in kid.days))
-                    StatChip("📔", tr(lang, "Write today's diary", "आज की डायरी लिखो"), soft(DIARY_TONE), onSoft(DIARY_TONE), onClick = { kid.go(Route.MyDiary) })
+                if (diary) StatChip("📔", tr(lang, "Write today's diary", "आज की डायरी लिखो"), soft(DIARY_TONE), onSoft(DIARY_TONE), onClick = { kid.go(Route.MyDiary) })
             }
         }
-        val toolsBlock: @Composable () -> Unit = {
-            Spacer(Modifier.height(14.dp))
-            // मेरी किताबें first (Pawan, 19 Dec: the child brings the book; docs/review/AI_FIRST_PLAN.md)
+        val bookBlock: @Composable () -> Unit = {
+            Spacer(Modifier.height(10.dp))
+            // मेरी किताबें (Pawan, 19 Dec: the child brings the book; docs/review/AI_FIRST_PLAN.md). C6: a smaller card
+            // under the tools, so today's lesson comes first
             val mine = kid.shelf.books.count { it.kind != Book.SAMPLE }
-            TapCard({ kid.go(Route.Books) }, Modifier.depth(Corner.XL, Color(0xFF5E35B1), 8.dp).fillMaxWidth().enter(2),
+            TapCard({ kid.go(Route.Books) }, Modifier.depth(Corner.XL, Color(0xFF5E35B1), 6.dp).fillMaxWidth().enter(2),
                 brush = Brush.linearGradient(listOf(Color(0xFF4527A0), Color(0xFF6A1B9A))), shape = Corner.XL,
                 label = tr(lang, "Add your own book", "अपनी किताब जोड़ो")) {
-                Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("📚", fontSize = Glyph.XXL, modifier = Modifier.floating(2800, 4.dp, 3f))
-                    Spacer(Modifier.width(14.dp))
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("📚", fontSize = Glyph.L, modifier = Modifier.floating(2800, 3.dp, 3f))
+                    Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         val t = tr(lang, "Add your own book", "अपनी किताब जोड़ो")
-                        Text(t, style = MaterialTheme.typography.titleLarge.fit(t), fontWeight = FontWeight.Bold, color = Color.White)
+                        Text(t, style = MaterialTheme.typography.titleMedium.fit(t), fontWeight = FontWeight.Bold, color = Color.White)
                         val sub = if (mine > 0) tr(lang, "Scan, PDF or photos · $mine in My books", "स्कैन, PDF या फ़ोटो · मेरी किताबें में $mine")
-                            else tr(lang, "Scan, PDF or photos: Anu teaches from it", "स्कैन, PDF या फ़ोटो: अनु उसी से पढ़ाएगी")
+                            else tr(lang, "Scan, PDF or photos: Anu teaches it", "स्कैन, PDF या फ़ोटो: अनु उसी से पढ़ाएगी")   // C70
                         Text(sub, style = MaterialTheme.typography.bodySmall.fit(sub), color = Color.White)
                     }
                 }
             }
-            Spacer(Modifier.height(10.dp))
+        }
+        val toolsBlock: @Composable () -> Unit = {
+            Spacer(Modifier.height(14.dp))
             // UI point 9: the copy check, the job a child opens the app for most before an exam, is the one big
             // button; the other three tools stay one tap away under it.
             HeroButton(Icons.Rounded.PhotoCamera, tr(lang, "Check my copy", "कॉपी जाँचो"),
-                tr(lang, "Photo of your written answer: each line marked", "लिखे उत्तर की फ़ोटो: हर लाइन जँचेगी"),
+                tr(lang, "Photo of your written answer: ✓ or ✗ on each line", "लिखे उत्तर की फ़ोटो: हर लाइन पर ✓ या ✗"),   // C76: as on the जाँचो tab
                 0xFF2E7D32, Modifier.enter(2)) { act.chatTool("copy") }
             Spacer(Modifier.height(10.dp))
             val tools = listOf(
@@ -184,7 +201,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     brush = Brush.linearGradient(listOf(Color(0xFF00796B), Color(0xFF00897B))) /* white small text: 4.5:1 or more */, shape = Corner.XL,
                     label = tr(lang, "Find my level", "मेरा स्तर जाँचो")) {
                     Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("🎯", fontSize = Glyph.XXL, modifier = Modifier.floating(2600, 4.dp, 4f))
+                        Text("📏", fontSize = Glyph.XXL, modifier = Modifier.floating(2600, 4.dp, 4f))
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text(tr(lang, "Find my level", "मेरा स्तर जाँचो"), style = MaterialTheme.typography.titleMedium,
@@ -237,23 +254,24 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                 }
             }
         }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 28.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), state = kid.listState(Route.Home), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 28.dp)) {
             item { header() }
             if (wide) item {
                 Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                     Column(Modifier.weight(1f)) { anuBlock(); todayBlock() }
-                    Column(Modifier.weight(1f)) { toolsBlock(); levelBlock() }
+                    Column(Modifier.weight(1f)) { toolsBlock(); bookBlock(); levelBlock() }
                 }
             } else {
                 item { anuBlock() }
-                // The four tools a child uses most, one tap each, on the first screen (they were below every subject card,
-                // two screens down). Short labels so all four fit one row in Hindi too.
+                // C6: today's lesson, the main thing to do, straight under अनु: one big button for the day (review, the
+                // next lesson, its questions); it takes the place of "pick up where you left off", its first step anyway.
+                item { todayBlock() }
+                // The tools a child uses most, one tap each (they were below every subject card, two screens down).
+                // Short labels so they fit one row in Hindi too.
                 item { toolsBlock() }
+                item { bookBlock() }
                 // Teaching at the right level (research point 2): until the short maths check is done, it is offered here.
                 item { levelBlock() }
-                // Today's lesson: one big button for the day (review, the next lesson, its questions); it takes the place
-                // of "pick up where you left off", which is its first step anyway.
-                item { todayBlock() }
             }
             // Spoken English and the to-do list live in the बोलो and मेरा tabs; home keeps to study (UI point 16).
             item { subjectsBlock() }
@@ -302,7 +320,9 @@ fun SubjectCard(s: KidSubject, lang: String, fraction: Float, stars: Int, modifi
                 }
                 Spacer(Modifier.height(10.dp))
                 val name = s.name(lang)
-                Text(name, style = MaterialTheme.typography.titleLarge.fit(name), fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2)
+                // C71: one line, so the cards of a row are the same height ("सामाजिक विज्ञान" in a smaller size)
+                val nameStyle = if (name.length > 12) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge
+                Text(name, style = nameStyle.fit(name), fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val n = tr(lang, if (s.chapters.size == 1) "1 chapter" else "${s.chapters.size} chapters", "${s.chapters.size} अध्याय") + if (stars > 0) "  ⭐ $stars" else ""
                 Text(n, style = MaterialTheme.typography.bodySmall.fit(n), color = Color.White)
                 Spacer(Modifier.height(8.dp))
@@ -324,25 +344,32 @@ private fun TodayCard(plan: TodayPlan.Plan, kid: KidViewModel, lang: String, mod
         // the subject's icon, large and faint, in the corner (as on the subject cards)
         SubjectIcon(st.key, Modifier.size(150.dp).align(Alignment.TopEnd).offset(x = 36.dp, y = (-24).dp).alpha(0.16f))
         Column(Modifier.fillMaxWidth().padding(18.dp)) {
-            val head = "${s.name(lang)} · " + tr(lang, "${plan.done.size} of ${plan.steps.size} done", "${plan.steps.size} में से ${plan.done.size} पूरे")
+            // C74: "2 steps" until one is done; the chapter once here when every step is on it, not under each step
+            val n = plan.steps.size
+            val head = "${s.name(lang)} · " + if (plan.done.isEmpty()) tr(lang, if (n == 1) "1 step" else "$n steps", "$n कदम")
+                else tr(lang, "${plan.done.size} of $n done", "$n में से ${plan.done.size} पूरे")
             Text(head, style = MaterialTheme.typography.labelLarge.fit(head), color = white.copy(alpha = 0.9f))
+            val oneCh = plan.steps.map { it.packId to it.no }.distinct().size == 1
+            val chOf: (TodayPlan.Step) -> String? = { step -> kid.subject(step.packId)?.chapter(step.no)?.let { c -> tr(lang, "Ch ${c.no}: ", "अध्याय ${c.no}: ") + c.title(lang) } }
+            if (oneCh) chOf(plan.steps.first())?.let { t ->
+                Text(t, style = MaterialTheme.typography.titleMedium.fit(t), fontWeight = FontWeight.Bold, color = white, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
             Spacer(Modifier.height(4.dp))
             val go = if (plan.done.isEmpty()) tr(lang, "Start today's lesson", "आज का पाठ शुरू करो") else tr(lang, "Next step", "अगला कदम")
             for ((i, step) in plan.steps.withIndex()) {
                 val done = step.kind in plan.done
                 val now = step == next
-                val ch = kid.subject(step.packId)?.chapter(step.no)
                 val what = when (step.kind) {
                     TodayPlan.Kind.REVIEW -> tr(lang, "Revise: questions from the last lesson", "दोहराओ: पिछले पाठ के सवाल")
                     TodayPlan.Kind.LEARN -> tr(lang, "New lesson, in short steps", "नया पाठ, छोटे-छोटे हिस्सों में")
                     TodayPlan.Kind.QUIZ -> tr(lang, "Questions on the new lesson", "नए पाठ के सवाल")
                 }
-                // Pawan, 20 Dec: a child taps a step first, so every row starts the lesson like the button below,
-                // with a little press so the tap shows; nothing to start once today's steps are all done
+                // Pawan, 20 Dec: a child taps a step first, so the next step's row starts it like the button below, with
+                // a little press so the tap shows. C75: only that row; a later row does not start a different step
                 val src = remember { MutableInteractionSource() }
                 Row(Modifier.fillMaxWidth()
-                    .then(if (next != null) Modifier.pressScale(src).clip(Corner.M)
-                        .clickable(src, androidx.compose.material3.ripple(color = white), role = Role.Button, onClickLabel = go) { onStep(next) }
+                    .then(if (now) Modifier.pressScale(src).clip(Corner.M)
+                        .clickable(src, androidx.compose.material3.ripple(color = white), role = Role.Button, onClickLabel = go) { onStep(step) }
                     else Modifier)
                     .padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(36.dp).clip(CircleShape).background(if (done || now) white else white.copy(alpha = 0.25f)),
@@ -353,8 +380,7 @@ private fun TodayCard(plan: TodayPlan.Plan, kid: KidViewModel, lang: String, mod
                     Column(Modifier.weight(1f)) {   // B29: the tick marks a done step; no fading on the gradient
                         Text(what, style = MaterialTheme.typography.titleSmall.fit(what), color = white,
                             fontWeight = if (now) FontWeight.Bold else FontWeight.Medium)
-                        ch?.let { c ->
-                            val sub = tr(lang, "Ch ${c.no}: ", "अध्याय ${c.no}: ") + c.title(lang)
+                        if (!oneCh) chOf(step)?.let { sub ->
                             Text(sub, style = MaterialTheme.typography.bodySmall.fit(sub), color = white.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }

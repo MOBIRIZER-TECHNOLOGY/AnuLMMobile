@@ -66,7 +66,7 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
     val scenes = Anim.forChapter(packId, no)
     val title = ch.title(lang)
 
-    val ls = androidx.compose.foundation.lazy.rememberLazyListState()
+    val ls = kid.listState(Route.Chapter(packId, no))
     Box(Modifier.fillMaxSize()) {
     LazyColumn(Modifier.fillMaxSize(), state = ls, contentPadding = PaddingValues(bottom = 28.dp)) {
         item {

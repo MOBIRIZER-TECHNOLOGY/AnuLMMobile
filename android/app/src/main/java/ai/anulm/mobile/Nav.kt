@@ -195,7 +195,10 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
      *  the app in the background (a swipe from recents or a force stop starts at home, as it should). */
     var nav: NavState
         get() = navState
-        private set(n) { navState = n; saved[NAV_KEY] = ArrayList(n.stack.map(NavState::spec)) }
+        private set(n) { navState = n; saved[NAV_KEY] = ArrayList(n.stack.map(NavState::spec)); lists.keys.retainAll(n.stack.toSet()) }
+    /** C7: the list position of each screen on the back stack, so back lands where the child was, not at the top. */
+    private val lists = HashMap<Route, androidx.compose.foundation.lazy.LazyListState>()
+    fun listState(r: Route) = lists.getOrPut(r) { androidx.compose.foundation.lazy.LazyListState() }
     private var started = false
     /** Study days, re-read after [studied] so the streak chip moves at once. */
     var days by mutableStateOf(store.studiedDays()); private set

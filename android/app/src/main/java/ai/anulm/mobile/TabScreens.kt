@@ -61,11 +61,11 @@ fun CheckScreen(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
     Column(Modifier.fillMaxSize()) {
         KidTopBar(tr(lang, "Check", "जाँचो"), lang, onBack = null, icon = Icons.Rounded.FactCheck,
             say = tr(lang, "Check. Take a photo of your copy and every line is checked. Or scan a book page, or check an answer sheet.",
-                "जाँचो। अपनी कॉपी की फ़ोटो लो, हर लाइन जँचेगी। या किताब का पेज स्कैन करो, या टेस्ट पेपर हल करके जँचवाओ।"))
+                "जाँचो। अपनी कॉपी की फ़ोटो लो, हर लाइन जाँची जाएगी। या किताब का पेज स्कैन करो, या टेस्ट पेपर हल करके जँचवाओ।"))
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 24.dp)) {
             item {
                 HeroButton(Icons.Rounded.PhotoCamera, tr(lang, "Check my copy", "कॉपी जाँचो"),
-                    tr(lang, "Photo of your written answer: each line marked right or wrong", "लिखे उत्तर की फ़ोटो: हर लाइन पर सही या गलत"),
+                    tr(lang, "Photo of your written answer: ✓ or ✗ on each line", "लिखे उत्तर की फ़ोटो: हर लाइन पर ✓ या ✗"),   // C76: as on home
                     0xFF2E7D32, Modifier.enter(0)) { act.chatTool("copy") }
                 Spacer(Modifier.height(12.dp))
                 HubRow(Icons.Rounded.DocumentScanner, tr(lang, "Scan a book page", "किताब का पेज स्कैन करो"),
@@ -94,7 +94,7 @@ fun MeScreen(vm: ChatViewModel, kid: KidViewModel) {
     val p = kid.profile
     Column(Modifier.fillMaxSize()) {
         KidTopBar(tr(lang, "Me", "मेरा"), lang, onBack = null, icon = Icons.Rounded.Face,
-            say = tr(lang, "Me. My progress, my tasks, what I remember, settings, and a page for grown-ups.", "मेरा। मेरी प्रगति, मेरे काम, मुझे क्या याद है, सेटिंग, और बड़ों का पेज।"))
+            say = tr(lang, "Me. My progress, my tasks, what Anu remembers, settings, and a page for grown-ups.", "मेरा। मेरी प्रगति, मेरे काम, अनु को क्या याद है, सेटिंग, और बड़ों का पेज।"))
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 24.dp)) {
             item {
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp).enter(0), verticalAlignment = Alignment.CenterVertically) {

@@ -69,14 +69,16 @@ object AnuLines {
     }
 
     /**
-     * What अनु says on home: hello for the time of day, then what it remembers from this phone (the chapter last
+     * What अनु says on home: hello for the time of day, then what she remembers from this phone (the chapter last
      * studied and how long ago, reviews due today), then today's lesson. Rules over the child's own history, kept on
      * the phone; said by अनु, but nothing here is made up by a model.
      *
-     * [daysAgo]: days since the last study day (null: never studied). [lastTitle]: the chapter last opened.
-     * [due]: chapters due for review today. [today]: the title of today's first lesson step, [todayReview] if it is a review.
+     * [daysAgo]: days since the last study day (null: never studied). [lastTitle]: the chapter last studied or opened.
+     * [doneToday]: a step of it was finished (or its practice marked) today. [due]: chapters due for review today.
+     * [today]: the title of today's first lesson step, [todayReview] if it is a review.
      */
-    fun greeting(name: String, hour: Int, lang: String, lastTitle: String?, daysAgo: Int?, due: Int, today: String?, todayReview: Boolean): String {
+    fun greeting(name: String, hour: Int, lang: String, lastTitle: String?, daysAgo: Int?, due: Int, today: String?, todayReview: Boolean,
+                 doneToday: Boolean): String {
         val hi = lang == "hi"
         val who = name.trim().ifBlank { if (hi) "दोस्त" else "friend" }
         val hello = when (hour) {
@@ -85,12 +87,20 @@ object AnuLines {
             in 17..21 -> if (hi) "शुभ संध्या $who!" else "Good evening, $who!"
             else -> if (hi) "अरे $who, इतनी रात को? थोड़ा पढ़ेंगे, फिर सो जाना।" else "Hi $who, up late? A little study, then sleep."
         }
+        // C8: a study day with no chapter to name (practice from a scan, words) is still remembered, not "I'm Anu"
         val memory = when {
-            daysAgo == null || lastTitle == null -> if (hi) "मैं अनु हूँ, तुम्हारी पढ़ाई की दोस्त।" else "I'm Anu, your study friend."
-            daysAgo <= 0 -> if (hi) "आज तुमने $lastTitle पढ़ा, बढ़िया!" else "You studied $lastTitle today. Nice!"
-            daysAgo == 1 -> if (hi) "कल तुमने $lastTitle पढ़ा था।" else "Yesterday you studied $lastTitle."
-            daysAgo < 7 -> if (hi) "$daysAgo दिन पहले तुमने $lastTitle पढ़ा था।"
-                           else "You studied $lastTitle $daysAgo days ago."
+            daysAgo == null -> if (hi) "मैं अनु हूँ, तुम्हारी पढ़ाई की दोस्त।" else "I'm Anu, your study friend."
+            daysAgo <= 0 -> when {
+                // C9: praise only for a finished step; a lesson merely opened is "started"
+                lastTitle != null && doneToday -> if (hi) "आज तुमने $lastTitle पढ़ा, बढ़िया!" else "You studied $lastTitle today. Nice!"
+                lastTitle != null -> if (hi) "आज तुमने $lastTitle शुरू किया।" else "You started $lastTitle today."
+                else -> if (hi) "आज फिर मिले!" else "Good to see you again today!"
+            }
+            daysAgo == 1 -> if (lastTitle == null) (if (hi) "कल तुमने पढ़ाई की थी।" else "You studied yesterday.")
+                            else if (hi) "कल तुमने $lastTitle पढ़ा था।" else "Yesterday you studied $lastTitle."
+            daysAgo < 7 -> if (lastTitle == null) (if (hi) "$daysAgo दिन पहले तुमने पढ़ाई की थी।" else "You studied $daysAgo days ago.")
+                           else if (hi) "$daysAgo दिन पहले तुमने $lastTitle पढ़ा था।" else "You studied $lastTitle $daysAgo days ago."
+            lastTitle == null -> if (hi) "बहुत दिन बाद मिले! चलो फिर से शुरू करें।" else "Long time! Let's start again."
             else -> if (hi) "बहुत दिन बाद मिले! मुझे याद है, तुम $lastTitle पढ़ रहे थे।" else "Long time! I remember you were on $lastTitle."
         }
         val review = when {
@@ -102,7 +112,8 @@ object AnuLines {
             today == null -> if (hi) " आज क्या पढ़ें? कोई किताब का पन्ना दिखाओ या कुछ भी पूछो।" else " What shall we study? Show me a book page or ask anything."
             todayReview -> if (hi) " चलो, पहले $today दोहराते हैं!" else " Let's go over $today first!"
             today == lastTitle -> if (hi) " चलो, इसी में आगे बढ़ते हैं!" else " Let's carry on with it!"
-            else -> if (hi) " आज: $today। चलो आज इस पे बात करते हैं!" else " Today: $today. Let's talk about it!"
+            // C73: one "आज", and a lesson to start, not a chat
+            else -> if (hi) " आज का पाठ: $today। चलो शुरू करें!" else " Today's lesson: $today. Let's start!"
         }
         return "$hello $memory$review$next"
     }
