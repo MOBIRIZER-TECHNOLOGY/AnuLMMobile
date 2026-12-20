@@ -9,9 +9,9 @@ A study friend for school children that works on the phone, without internet, in
 
 ## Install
 
-1. Open the `AnuLM-….apk` file on the phone (from WhatsApp, Drive or Files).
-2. Android asks to allow installing from that app: allow it. If Play Protect warns about an unknown app, choose to install anyway.
-   This is a test build that did not come from the Play Store.
+1. Download the newest `AnuLM-….apk` from [GitHub Releases](https://github.com/MOBIRIZER-TECHNOLOGY/AnuLMMobile/releases) (98 MB) and open it on the phone.
+2. Android asks to allow installing from that app: allow it. Play Protect may warn about an unknown app, because this is a test build that
+   did not come from the Play Store. Go on only with a file from the page above; its SHA-256 is written there.
 3. A newer APK installs over the old one; progress stays.
 
 ## The first start

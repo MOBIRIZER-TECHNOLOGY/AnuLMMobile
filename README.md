@@ -9,7 +9,8 @@ repo and on the GPU PC. This README is the developer handover; the documents it 
 
 **Continuing this work? Start with [`docs/HANDOVER.md`](docs/HANDOVER.md)**: the state today, what is open and in which order, known
 bugs. For people who only try the app: [`docs/TESTERS.md`](docs/TESTERS.md). Demo steps: [`docs/DEMO_CHECKLIST.md`](docs/DEMO_CHECKLIST.md).
-Tester APKs are in `apk/` on the Mac (`apk/AnuLM-latest.apk`; list in [`apk/CHANGELOG.md`](apk/CHANGELOG.md)).
+Tester APKs: the one for everybody is the newest pre-release on [GitHub Releases](https://github.com/MOBIRIZER-TECHNOLOGY/AnuLMMobile/releases); every build is in `apk/` on the Mac
+(`apk/AnuLM-latest.apk`; list in [`apk/CHANGELOG.md`](apk/CHANGELOG.md)). It is a test build, not a store release.
 
 **Contents**
 - [1. Quick start](#1-quick-start-mac-or-linux-android)

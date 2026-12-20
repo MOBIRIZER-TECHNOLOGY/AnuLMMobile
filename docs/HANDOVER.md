@@ -9,7 +9,8 @@ out) and `docs/MAC_TODO.md` (history and the long plan). The model, its training
 | What | Where |
 |---|---|
 | Code | branch `mac/full-app-study` of MOBIRIZER-TECHNOLOGY/AnuLMMobile (public). Push only there, never `main` |
-| Tester APKs | `apk/` in the repo folder on the Mac (`AnuLM-latest.apk` is the newest; the list is `apk/CHANGELOG.md`). APKs are not in git |
+| Public tester APK | [GitHub Releases](https://github.com/MOBIRIZER-TECHNOLOGY/AnuLMMobile/releases), as a pre-release (Pawan, 20 Dec 2026). Each upload waits for his yes |
+| All tester APKs | `apk/` in the repo folder on the Mac (`AnuLM-latest.apk` is the newest; the list is `apk/CHANGELOG.md`). APKs are not in git |
 | Guide for testers | `docs/TESTERS.md` |
 | Demo steps and what was checked | `docs/DEMO_CHECKLIST.md` |
 | Every UI issue and its state | `docs/review/UI_ISSUES.md` |

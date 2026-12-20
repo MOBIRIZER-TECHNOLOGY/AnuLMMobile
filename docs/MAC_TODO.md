@@ -9,6 +9,12 @@ AAR stay out of git (`android/.gitignore`). Estimates are hours.
 Tester APKs go out about every hour from a tested commit (`android/tools/tester_apk.sh`, list in `apk/CHANGELOG.md`).
 The order of the open work is in docs/HANDOVER.md, "Open work".
 
+**First (Pawan, 20 Dec, night), before any new feature but the English word game:**
+
+- [x] Tester APK 0.6.1, README and this list pushed
+- [ ] The same APK as a GitHub pre-release
+- [ ] "Ready to teach children?": a short check on the OPPO and in tablet size, with a yes or no and the three biggest blockers
+
 - [x] Level check, then teaching at the child's level in maths: "मेरी बुनियाद" (0.5.0)
 - [x] Word problems in "मेरी बुनियाद": the last two questions of a round, with how to tell which sum it is
 - [x] Reading Hindi at the child's level: a check of about 2 minutes, then letters, matras, easy words, joined letters, sentences (बोलो tab)
