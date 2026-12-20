@@ -27,7 +27,7 @@ object ContentWidth {
 
     /** Reading screens (a lesson, practice, a chat, a quiz, the settings and lists); everything else is a hub. */
     fun of(r: Route): Dp = when (r) {
-        is Route.Learn, is Route.Practice, is Route.SheetCheck, Route.Chat, Route.Reading, is Route.Words, Route.LevelCheck, is Route.Basics, is Route.Games,
+        is Route.Learn, is Route.Practice, is Route.SheetCheck, Route.Chat, Route.Reading, is Route.Words, Route.LevelCheck, is Route.Basics, is Route.Games, is Route.ReadBasics,
         Route.Settings, Route.Parents, Route.Memory, Route.Todo, Route.MyGoals, Route.MyDiary, Route.Onboarding, is Route.Book -> READ
         else -> HUB
     }

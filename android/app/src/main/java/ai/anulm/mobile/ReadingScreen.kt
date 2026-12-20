@@ -216,6 +216,9 @@ private fun ResultView(s: ReadingMeter.Score, kid: KidViewModel, lang: String, c
         }
     }
     Spacer(Modifier.height(16.dp))
+    // reading slowly: the step that is hard first (ReadBasics.kt)
+    if (s.band == ReadingMeter.Band.START) { BigButton("📖", tr(lang, "Learn to read Hindi", "हिंदी पढ़ना सीखो"), { kid.go(Route.ReadBasics()) }, bg = Color(0xFF00695C), fg = Color.White,
+        sub = tr(lang, "Letters, vowel signs, words, sentences", "अक्षर, मात्रा, शब्द, वाक्य")); Spacer(Modifier.height(10.dp)) }
     BigButton("🔁", tr(lang, "Read the next story", "अगली कहानी पढ़ो"), onAgain, bg = Color(0xFF00897B), fg = Color.White)
     Spacer(Modifier.height(10.dp))
     BigButton("🏠", tr(lang, "Home", "होम"), onHome, bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface)

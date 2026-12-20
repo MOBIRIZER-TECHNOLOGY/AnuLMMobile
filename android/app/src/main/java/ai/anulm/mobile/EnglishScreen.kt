@@ -134,6 +134,14 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
                     0xFF00897B) { kid.go(Route.Reading) }
             }
         }
+        item {
+            val next = if (kid.readFound != null) kid.readNext else null
+            Box(Modifier.padding(horizontal = 18.dp, vertical = 10.dp)) {
+                Mode("📖", tr(lang, "Learn to read Hindi", "हिंदी पढ़ना सीखो"),
+                    next?.let { tr(lang, "Next: ${it.en}", "अगला: ${it.hi}") } ?: tr(lang, "Letters, vowel signs, words, sentences", "अक्षर, मात्रा, शब्द, वाक्य"),
+                    0xFF00695C) { kid.go(Route.ReadBasics()) }
+            }
+        }
         item { Spacer(Modifier.navigationBarsPadding()) }
     }
     }

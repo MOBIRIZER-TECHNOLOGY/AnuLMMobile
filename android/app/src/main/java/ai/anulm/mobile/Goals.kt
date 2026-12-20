@@ -78,6 +78,7 @@ object Goals {
         is Route.Words -> r.topic != null
         is Route.Basics -> r.skill != null
         is Route.Games -> r.game != null
+        is Route.ReadBasics -> r.id != null
         else -> false
     }
 
