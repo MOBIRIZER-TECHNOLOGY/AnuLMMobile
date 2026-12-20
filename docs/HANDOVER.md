@@ -71,7 +71,8 @@ grown-ups' page; tablets.
 1. **Feedback from testers:** crashes and broken flows first.
 2. Teaching at the child's level: maths is in (level check, then "मेरी बुनियाद"). Next: word problems in the basics, and the same for reading Hindi and English.
 3. The talking अनु (Lottie): the mouth follows the sound of her own voice, or the words of the phone's voice. Rive waits for a designer's `.riv`.
-4. Copy check from a photo with real handwriting: built, never tried with a child's own page.
+4. Copy check from a photo: a page of sums (on lines or in columns) needs no question typed (`CopySums.kt`); a sum read unsurely is shown
+   as unclear, never as wrong. Tried on seven pages made with handwriting fonts, never yet on a child's own page.
 5. English speaking practice: more conversations, and a score per sound.
 6. A short daily summary in voice for the parent, on the phone, behind a parent's own PIN (today a times-table question).
 7. Games: "गुरुजी को सिखाओ" (the child teaches अनु), a mystery story.

@@ -42,7 +42,7 @@ class MainActivity : ComponentActivity() {
         val dev = BuildConfig.DEBUG
         val bench = if (dev) intent.getStringExtra("bench") else null
         val devRun = dev && (bench != null || intent.hasExtra("dump") || intent.hasExtra("script") || intent.hasExtra("asr") || intent.hasExtra("voiceq") || intent.hasExtra("ttsbench") ||
-            intent.hasExtra("look") || intent.hasExtra("show") || intent.hasExtra("agent") || intent.hasExtra("fontscale") ||
+            intent.hasExtra("look") || intent.hasExtra("copy") || intent.hasExtra("show") || intent.hasExtra("agent") || intent.hasExtra("fontscale") ||
             intent.hasExtra("remindcheck") || intent.hasExtra("studynote") || intent.hasExtra("study") || intent.hasExtra("ragbench"))
         // adb test runs (bench, dump, script, asr) show over the lock screen, so the screen-on
         // flag above holds and the phone does not throttle or freeze the run. So does
@@ -79,6 +79,7 @@ class MainActivity : ComponentActivity() {
             intent.hasExtra("script") && savedInstanceState == null -> vm.runScript(intent.getStringExtra("script")!!)
             intent.hasExtra("asr") && savedInstanceState == null -> vm.runAsr(intent.getStringExtra("asr")!!)
             intent.hasExtra("voiceq") && savedInstanceState == null -> vm.runVoiceQuestion(intent.getStringExtra("voiceq")!!)
+            intent.hasExtra("copy") && savedInstanceState == null -> vm.runCopy(intent.getStringExtra("copy")!!)
             intent.hasExtra("look") && savedInstanceState == null -> vm.runLook(intent.getStringExtra("look")!!)
             // the 2 GB memory check: android/tools/phone_check/mem_check.sh
             intent.hasExtra("memcheck") && savedInstanceState == null -> vm.runMemCheck { kid.debugOpen(it) }

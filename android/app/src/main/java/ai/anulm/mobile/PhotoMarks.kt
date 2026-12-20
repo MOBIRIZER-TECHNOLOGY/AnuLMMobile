@@ -47,8 +47,8 @@ object PhotoMarks {
             c.drawRoundRect(r, pad * 2, pad * 2, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col; style = Paint.Style.STROKE; strokeWidth = stroke })
             if (b.kind == Kind.AFTER) continue   // no sign: "first fix the red line"
             // the sign in a filled circle just right of the line (inside the photo)
-            val h = (b.bottom - b.top).toFloat().coerceAtLeast(24f)
-            val rad = h * 0.6f
+            // a sum in columns is three lines high: its sign stays the size of a line's
+            val rad = ((b.bottom - b.top).toFloat().coerceAtLeast(24f) * 0.6f).coerceAtMost(minOf(out.width, out.height) / 26f)
             val cx = (r.right + rad + stroke).coerceAtMost(out.width - rad - 1)
             val cy = (b.top + b.bottom) / 2f
             c.drawCircle(cx, cy, rad, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col })

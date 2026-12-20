@@ -27,12 +27,14 @@ object Vision {
 
     /** Short side kept when decoding: twice the model's 248, so the bicubic resize still has detail. */
     private const val KEEP = 448
+    /** Short side kept to read handwriting. */
+    const val WRITING = 1100
 
     /** Halvings that keep the short side at least [KEEP]: a 50 MP photo decoded whole needs 200 MB,
      *  more than an app may use on a 4 GB phone (it failed with OutOfMemoryError). */
-    fun sampleSize(w: Int, h: Int): Int {
+    fun sampleSize(w: Int, h: Int, keep: Int = KEEP): Int {
         var s = 1
-        while (min(w, h) / (s * 2) >= KEEP) s *= 2
+        while (min(w, h) / (s * 2) >= keep) s *= 2
         return s
     }
 
@@ -40,21 +42,22 @@ object Vision {
         if (Build.VERSION.SDK_INT >= 28) decode(ImageDecoder.createSource(file))
         else legacy { BitmapFactory.decodeFile(file.absolutePath, it) } ?: error("cannot decode ${file.name}")
 
-    /** A photo from the picker. Call off the main thread: decoding takes up to a second. */
-    fun load(cr: ContentResolver, uri: Uri): Bitmap =
-        if (Build.VERSION.SDK_INT >= 28) decode(ImageDecoder.createSource(cr, uri))
-        else legacy { o -> cr.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it, null, o) } } ?: error("cannot decode photo")
+    /** A photo from the picker. [keep]: its short side stays at least this many pixels ([WRITING] to read handwriting).
+     *  Call off the main thread: decoding takes up to a second. */
+    fun load(cr: ContentResolver, uri: Uri, keep: Int = KEEP): Bitmap =
+        if (Build.VERSION.SDK_INT >= 28) decode(ImageDecoder.createSource(cr, uri), keep)
+        else legacy(keep) { o -> cr.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it, null, o) } } ?: error("cannot decode photo")
 
-    private fun decode(src: ImageDecoder.Source): Bitmap =
+    private fun decode(src: ImageDecoder.Source, keep: Int = KEEP): Bitmap =
         ImageDecoder.decodeBitmap(src) { d, info, _ ->
             d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE                   // also applies EXIF rotation
-            d.setTargetSampleSize(sampleSize(info.size.width, info.size.height))
+            d.setTargetSampleSize(sampleSize(info.size.width, info.size.height, keep))
         }
 
-    private fun legacy(read: (BitmapFactory.Options) -> Bitmap?): Bitmap? {
+    private fun legacy(keep: Int = KEEP, read: (BitmapFactory.Options) -> Bitmap?): Bitmap? {
         val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         read(o)
-        return read(BitmapFactory.Options().apply { inSampleSize = sampleSize(o.outWidth, o.outHeight) })
+        return read(BitmapFactory.Options().apply { inSampleSize = sampleSize(o.outWidth, o.outHeight, keep) })
     }
 
     /** Returns 3 x 224 x 224 floats in [-1, 1]. */

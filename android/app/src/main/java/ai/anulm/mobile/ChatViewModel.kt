@@ -1523,20 +1523,17 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** A photo of the student's written working for [typed] (or the last practice question): read on the
-     *  phone, then each line checked (CopyCheck). The marks are a practice estimate, worked out in code. */
+     *  phone, then each line checked (CopyCheck). The marks are a practice estimate, worked out in code.
+     *  With no question, the page says it: an equation at the top is the question, else each sum is checked (CopySums). */
     fun checkCopy(uri: android.net.Uri, typed: String, deleteAfter: Boolean = false) {
         if (busy) return
         val hi = lang == "hi"
-        val q = typed.trim().takeIf { it.isNotEmpty() }?.let { t -> allPractice.firstOrNull { it.question == t }
+        val asked = typed.trim().takeIf { it.isNotEmpty() }?.let { t -> allPractice.firstOrNull { it.question == t }
             ?: Practice("typed", lang, 2, t, CopyCheck.solve(t)) } ?: copyQuestion
-        if (q == null) {
-            voiceNote = if (hi) "पहले सवाल लिखें या फ़ोटो मेनू › अभ्यास प्रश्न लें" else "First type the question, or take one from photo menu › Practice question"
-            return
-        }
         busy = true
         viewModelScope.launch {
             val cr = getApplication<Application>().contentResolver
-            val bmp = try { withContext(Dispatchers.IO) { Vision.load(cr, uri) } } catch (e: Throwable) { null }
+            val bmp = try { withContext(Dispatchers.IO) { Vision.load(cr, uri, Vision.WRITING) } } catch (e: Throwable) { null }
             val lines = try { bmp?.let { withContext(Dispatchers.IO) { Ocr.lines(it) } } } catch (e: Throwable) { null }
             if (deleteAfter) withContext(Dispatchers.IO) { runCatching { cr.delete(uri, null, null) } }
             if (bmp == null || lines.isNullOrEmpty()) {
@@ -1546,19 +1543,44 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 busy = false
                 return@launch
             }
-            val r = CopyCheck.check(lines.map { it.text }, q.answers, q.marks, q.question, lines.map { it.confidence })
-            android.util.Log.i("AnuLM", "COPY confidence " + lines.joinToString { "%.2f".format(it.confidence) })
+            val page = if (asked == null) runCatching { withContext(Dispatchers.IO) { Ocr.sums(bmp) } }.getOrNull() else null
+            val q = asked ?: CopySums.equation(page?.first ?: lines)?.let { Practice("photo", lang, 2, it, CopyCheck.solve(it)) }
+            val mine = if (hi) "मेरी कॉपी जाँचें" else "Check my copy"
+            if (q == null) {
+                val sums = page?.let { CopySums.check(it.first, it.second) }.orEmpty()
+                android.util.Log.i("AnuLM", "COPY sums=${sums.joinToString { "${it.text} ${it.mark} ${it.slip ?: ""}" }}")
+                val t = if (sums.isEmpty()) (if (hi) "इस पन्ने पर मुझे कोई हिसाब नहीं मिला। सवाल नीचे लिखो (जैसे 2x + 3 = 11), फिर \"कॉपी जाँचो\" दबाओ।"
+                        else "I found no sums on this page. Type the question below (like 2x + 3 = 11), then press \"Check my copy\".") else CopySums.report(sums, hi)
+                val marked = if (sums.isEmpty()) null else runCatching { withContext(Dispatchers.Default) { PhotoMarks.draw(bmp, CopySums.boxes(sums)) } }.getOrNull()
+                messages.add(Msg(nextId++, user = true, text = mine, image = small(bmp)))
+                messages.add(Msg(nextId++, user = false, text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, lang, t), image = marked?.let(::small)))
+                busy = false
+                if (readAloud) speaker.speak(GUIDE_SPEECH, if (sums.isEmpty()) t else CopySums.spoken(sums, hi), lang)
+                persist()
+                return@launch
+            }
+            val read = if (q.id == "photo") page!!.first else lines   // an equation read from the page: checked as it was read
+            val r = CopyCheck.check(read.map { it.text }, q.answers, q.marks, q.question, read.map { it.confidence })
+            android.util.Log.i("AnuLM", "COPY confidence " + read.joinToString { "%.2f".format(it.confidence) })
             val head = if (hi) "कॉपी जाँच — ${q.question}\n(फ़ोटो से पढ़ी पंक्तियाँ; कोई शब्द गलत पढ़ा गया हो तो उस पर अंक नहीं कटे)\n\n"
                 else "Copy check — ${q.question}\n(lines read from the photo; a misread word costs no marks)\n\n"
             val t = head + CopyCheck.report(r, hi)
             // UI point 30: the marks on the photo itself, next to the lines the child wrote
-            val marked = runCatching { withContext(Dispatchers.Default) { PhotoMarks.draw(bmp, PhotoMarks.boxes(lines, r.lines.map { it.mark }, r.firstWrong)) } }.getOrNull()
-            messages.add(Msg(nextId++, user = true, text = if (hi) "मेरी कॉपी जाँचें" else "Check my copy", image = bmp))
-            messages.add(Msg(nextId++, user = false, text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, lang, t), image = marked))
+            val marked = runCatching { withContext(Dispatchers.Default) { PhotoMarks.draw(bmp, PhotoMarks.boxes(read, r.lines.map { it.mark }, r.firstWrong)) } }.getOrNull()
+            // a question done right is finished: the next photo is a new page
+            if (r.finalOk == true && r.firstWrong == null) copyQuestion = null
+            messages.add(Msg(nextId++, user = true, text = mine, image = small(bmp)))
+            messages.add(Msg(nextId++, user = false, text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, lang, t), image = marked?.let(::small)))
             busy = false   // only now: the marks are drawn off the main thread first (a second photo waits)
             if (readAloud) speaker.speak(GUIDE_SPEECH, CopyCheck.spoken(r, hi), lang)   // UI point 32
             persist()
         }
+    }
+
+    /** A photo read large, for the chat: no more than 800 pixels on its short side. */
+    private fun small(b: android.graphics.Bitmap): android.graphics.Bitmap {
+        val k = 800f / minOf(b.width, b.height)
+        return if (k >= 1) b else android.graphics.Bitmap.createScaledBitmap(b, (b.width * k).toInt(), (b.height * k).toInt(), true)
     }
 
     /** A photo, with an optional question from the input box: caption or short answer. */
@@ -1793,7 +1815,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         busy = true
         viewModelScope.launch {
             val cr = getApplication<Application>().contentResolver
-            val lines = try { withContext(Dispatchers.IO) { Ocr.lines(Vision.load(cr, uri)).map { it.text } } } catch (e: Throwable) { null }
+            val lines = try { withContext(Dispatchers.IO) { Ocr.lines(Vision.load(cr, uri, Vision.WRITING)).map { it.text } } } catch (e: Throwable) { null }
             busy = false
             if (lines.isNullOrEmpty()) {
                 voiceNote = if (hi) "कॉपी का लिखा पढ़ नहीं पाया। कॉपी सीधी रखकर, पास से और रोशनी में फिर से फ़ोटो लो।" else "I could not read the writing. Take the photo straight, close up and in good light, and try again."
@@ -1857,6 +1879,16 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         hearAndAnswer(withContext(Dispatchers.IO) { Mel.readWav(f) })
         val q = messages.lastOrNull { it.user }?.text.orEmpty()
         android.util.Log.i("AnuLM", "VOICEQ $name heard=\"$q\" total_ms=${System.currentTimeMillis() - t0} $lastLiveTiming")
+    }
+
+    /** Debug (`--es copy page.jpg`, a photo in the external files folder): the copy check with no question typed. */
+    fun runCopy(name: String) = viewModelScope.launch {
+        while (load is Load.Loading) kotlinx.coroutines.delay(200)
+        val f = File(getApplication<Application>().getExternalFilesDir(null), name)
+        val (lines, words) = withContext(Dispatchers.IO) { Ocr.sums(android.graphics.BitmapFactory.decodeFile(f.path)) }
+        for ((k, ls) in listOf("LINE" to lines, "WORD" to words)) for (l in ls) android.util.Log.i("AnuLM", "COPY $k ${l.left},${l.top} ${l.width}x${l.height} %.2f ${l.text}".format(l.confidence))
+        checkCopy(android.net.Uri.fromFile(f), ""); idleWait()
+        android.util.Log.i("AnuLM", "COPY DONE $name")
     }
 
     // ---------------------------------------------------------------- subjects and chapters
