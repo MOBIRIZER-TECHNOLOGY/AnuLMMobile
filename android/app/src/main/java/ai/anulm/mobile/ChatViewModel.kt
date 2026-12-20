@@ -1428,6 +1428,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     private fun talkEnd(scene: SpeakEnglish.Scene, said: List<SpeakEnglish.Said>) {
         val stars = SpeakEnglish.talkStars(said)
         if (stars > talkStars(scene.id)) speakPrefs.edit().putInt("talk_stars_${scene.id}", stars).apply()
+        DayLog(PrefsKeyValue.of(getApplication())).add(DayLog.Kind.TALK, scene.id, scene.titleHi, scene.title, said.count { it.first }, said.size)
         val t = SpeakEnglish.talkEnd(said)
         messages.add(Msg(nextId++, user = false, text = t, answer = Assistant.Answer(Assistant.Kind.NOTE, "hi", t)))
         persist()
@@ -2007,6 +2008,13 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     })
 
     /** A Learn step or practice set into the diary; never fails the session. */
+    /** Finished work on a chapter, for the grown-ups' daily report (DayReport.kt). */
+    private fun dayWork(kind: DayLog.Kind, packId: String, chapterNo: Int?, right: Int, of: Int) {
+        val c = chapterNo?.let { n -> chapters(packId).firstOrNull { it.no == n } }
+        val p = pack(packId) ?: return
+        DayLog(PrefsKeyValue.of(getApplication())).add(kind, "$packId:${chapterNo ?: 0}", c?.title("hi") ?: p.titleIn("hi"), c?.title("en") ?: p.titleIn("en"), right, of)
+    }
+
     private fun diary(packId: String, chapterNo: Int?, write: (String, String, Int, String, String) -> Unit) {
         runCatching {
             val n = chapterNo ?: return
@@ -2144,6 +2152,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val finished = n.results.size
             progress.learned(n.packId, n.chapterNo, finished, n.steps.size, n.stars, n.revisit.map { it.q })
             diary(n.packId, n.chapterNo) { pe, ph, c, ce, chh -> memory.learned(pe, ph, c, ce, chh, finished, n.steps.size, n.stars) }
+            if (finished > 0) dayWork(DayLog.Kind.LESSON, n.packId, n.chapterNo, 0, 0)
             keepLesson(if (finished == n.steps.size) null else n)
             if (finished == n.steps.size) TodayPlan.finished(PrefsKeyValue.of(getApplication()), n.packId, n.chapterNo, setOf(TodayPlan.Kind.LEARN))
         }
@@ -2185,6 +2194,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         if (l != null && BookLesson.bookId(l.packId) == null && l.results.isNotEmpty() && l.results.size < l.steps.size) {
             progress.learned(l.packId, l.chapterNo, l.results.size, l.steps.size, l.stars, l.revisit.map { it.q })
             diary(l.packId, l.chapterNo) { pe, ph, c, ce, chh -> memory.learned(pe, ph, c, ce, chh, l.results.size, l.steps.size, l.stars) }
+            if (l.results.isNotEmpty()) dayWork(DayLog.Kind.LESSON, l.packId, l.chapterNo, 0, 0)
         }
         speaker.stop(); lesson = null; learnHeard = null
         if (listening) { listening = false; level = 0f; runCatching { recorder.stop() } }
@@ -2280,6 +2290,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         progress.practised(s.packId, s.chapterNo, sc, of, m.filter { !it.ok }.map { it.q.topic.ifEmpty { it.q.q } }.distinct())
         s.chapterNo?.let { TodayPlan.finished(PrefsKeyValue.of(getApplication()), s.packId, it, setOf(TodayPlan.Kind.QUIZ, TodayPlan.Kind.REVIEW)) }
         diary(s.packId, s.chapterNo) { pe, ph, c, ce, chh -> memory.practised(pe, ph, c, ce, chh, sc, of) }
+        dayWork(DayLog.Kind.PRACTICE, s.packId, s.chapterNo, sc, of)
     }
 
     fun closePractice() { practiceSet = null }
@@ -2331,6 +2342,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             if (!example) {
                 progress.practised(s.packId, s.chapterNo, sc, of)
                 diary(s.packId, s.chapterNo) { pe, ph, c, ce, chh -> memory.practised(pe, ph, c, ce, chh, sc, of) }
+                dayWork(DayLog.Kind.PRACTICE, s.packId, s.chapterNo, sc, of)
             }
             android.util.Log.i("AnuLM", "SHEET lines=${lines.size} score=$sc/$of")
         }

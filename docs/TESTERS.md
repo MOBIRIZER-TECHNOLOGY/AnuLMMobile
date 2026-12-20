@@ -33,7 +33,8 @@ After that everything works in airplane mode. What a child types, says or photog
 5. My books: photos of two printed pages.
 6. Home › मेरा गणित का स्तर (about 3 minutes), then "पक्का करो": is the first skill the right one for the child?
 7. जाँचो › कॉपी जाँचो: a photo of a child's own page of sums, on lines or in columns. Is any right sum marked ✗, or a wrong one ✓?
-8. Settings: voice, speed, large letters, dark look.
+8. मेरा › बड़ों के लिए: the day's report, and your own PIN.
+9. Settings: voice, speed, large letters, dark look.
 
 ## What to send back
 

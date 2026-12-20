@@ -38,6 +38,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -78,7 +79,7 @@ fun ParentsScreen(vm: ChatViewModel, kid: KidViewModel) {
     Column(Modifier.fillMaxSize()) {
         KidTopBar(tr(lang, "For grown-ups", "बड़ों के लिए"), lang, onBack = { kid.back() }, icon = Icons.Rounded.FamilyRestroom,
             say = tr(lang, "For grown-ups: how your child is doing, chapter by chapter.", "बड़ों के लिए: बच्चा हर अध्याय में कैसा कर रहा है।"))
-        if (!open) GateView(lang) { open = true } else ParentsBody(vm, kid)
+        if (open) ParentsBody(vm, kid) else if (kid.parentPin.isSet) PinView(kid.parentPin, lang) { open = true } else GateView(lang) { open = true }
     }
 }
 
@@ -107,6 +108,79 @@ private fun GateView(lang: String, onOpen: () -> Unit) {
         Spacer(Modifier.height(12.dp))
         BigButton("🔓", tr(lang, "Open", "खोलें"), { tryOpen() }, Modifier.widthIn(max = 260.dp))
     }
+}
+
+/** The grown-up's own PIN. Forgotten: the phone's own lock (its PIN, pattern or finger) clears it; on a phone with no
+ *  lock the sum of [GateView] does. */
+@Composable
+private fun PinView(pin: ParentPin, lang: String, onOpen: () -> Unit) {
+    val ctx = LocalContext.current
+    var typed by remember { mutableStateOf("") }
+    var wrong by remember { mutableStateOf(false) }
+    var wait by remember { mutableIntStateOf(pin.wait) }
+    var sum by remember { mutableStateOf(false) }
+    LaunchedEffect(wait) { if (wait > 0) { kotlinx.coroutines.delay(1000); wait = pin.wait } }
+    val unlock = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
+        if (r.resultCode == android.app.Activity.RESULT_OK) { pin.clear(); onOpen() } }
+    if (sum) { GateView(lang) { pin.clear(); onOpen() }; return }
+    fun type(t: String) { typed = t.filter { it in '0'..'9' }.take(4); wrong = false
+        if (typed.length == 4) { if (pin.ok(typed)) onOpen() else { wrong = true; typed = ""; wait = pin.wait } } }
+    Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Spacer(Modifier.height(40.dp))
+        Text("🔒", style = MaterialTheme.typography.displayMedium)
+        Spacer(Modifier.height(12.dp))
+        val t = tr(lang, "Type your PIN", "अपना PIN डालिए")
+        Text(t, style = MaterialTheme.typography.titleLarge.fit(t), fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(14.dp))
+        val note = when { wait > 0 -> tr(lang, "Too many wrong tries. Wait $wait seconds.", "कई बार गलत PIN। $wait सेकंड रुकिए।"); wrong -> tr(lang, "Not right. Try again.", "सही नहीं। फिर से डालिए।"); else -> null }
+        OutlinedTextField(typed, ::type, Modifier.widthIn(max = 220.dp), label = { Text("PIN") }, singleLine = true, shape = Corner.M, isError = note != null, enabled = wait == 0,
+            supportingText = note?.let { { Text(it) } }, visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done))
+        TextButton(onClick = {
+            val km = ctx.getSystemService(android.app.KeyguardManager::class.java)
+            @Suppress("DEPRECATION")
+            val ask = if (km?.isDeviceSecure == true) km.createConfirmDeviceCredentialIntent(tr(lang, "Forgot the PIN", "PIN भूल गए"), tr(lang, "Open the phone's lock to remove the PIN.", "PIN हटाने के लिए फ़ोन का लॉक खोलिए।")) else null
+            if (ask != null) unlock.launch(ask) else sum = true
+        }) { Text(tr(lang, "Forgot the PIN?", "PIN भूल गए?")) }
+    }
+}
+
+/** Today's report, read aloud on a tap; yesterday's too when there was study (DayReport.kt). */
+@Composable
+private fun DayReportCard(vm: ChatViewModel, kid: KidViewModel) {
+    val lang = vm.lang; val hi = lang == "hi"
+    val today = java.time.LocalDate.now()
+    val log = remember { kid.dayLog.all() }
+    fun report(day: java.time.LocalDate): String {
+        val d = day.toEpochDay()
+        return DayReport.text(kid.profile.name, log.filter { it.day == d }, Goals.minutes(kid.studyTime, d), kid.dailyGoal, DayReport.streak(kid.days, day), day != today, hi)
+    }
+    @Composable fun one(id: Long, title: String, text: String) {
+        val on = vm.speaker.speaking == id
+        Column(Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(Corner.L).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(16.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium.fit(title), fontWeight = FontWeight.Bold)
+            Text(text, Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.bodyLarge.fit(text))
+            BigButton(if (on) "⏹️" else "🔊", if (on) tr(lang, "Stop", "रोकिए") else tr(lang, "Listen", "सुनिए"), { if (on) vm.speaker.stop() else vm.speaker.speak(id, text, lang) })
+        }
+    }
+    one(-51L, tr(lang, "Today's report", "आज की रिपोर्ट"), report(today))
+    val before = today.minusDays(1)
+    if (log.any { it.day == before.toEpochDay() } || Goals.minutes(kid.studyTime, before.toEpochDay()) > 0) one(-52L, tr(lang, "Yesterday's report", "कल की रिपोर्ट"), report(before))
+}
+
+/** The PIN's line: make one, change it or take it away. */
+@Composable
+private fun PinCard(pin: ParentPin, lang: String) {
+    var set by remember { mutableStateOf(pin.isSet) }
+    var asking by remember { mutableStateOf(false) }
+    var typed by remember { mutableStateOf("") }
+    InfoCard(if (set) tr(lang, "This page opens with your PIN.", "यह पेज आपके PIN से खुलता है।") else tr(lang, "Make your own 4-digit PIN, so only you open this page.", "अपना 4 अंकों का PIN बनाइए, ताकि यह पेज सिर्फ़ आप खोलें।"),
+        if (set) tr(lang, "Change", "बदलें") else tr(lang, "Make", "बनाएँ")) { typed = ""; asking = true }
+    if (asking) AlertDialog(onDismissRequest = { asking = false }, title = { Text(tr(lang, "Your PIN", "आपका PIN")) },
+        text = { OutlinedTextField(typed, { typed = it.filter { c -> c in '0'..'9' }.take(4) }, label = { Text(tr(lang, "4 digits", "4 अंक")) }, singleLine = true, shape = Corner.M,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done)) },
+        confirmButton = { TextButton(enabled = ParentPin.valid(typed), onClick = { pin.set(typed); set = true; asking = false }) { Text(tr(lang, "Save", "सहेजें")) } },
+        dismissButton = { TextButton(onClick = { if (set) { pin.clear(); set = false }; asking = false }) { Text(if (set) tr(lang, "Remove PIN", "PIN हटाएँ") else tr(lang, "Not now", "अभी नहीं")) } })
 }
 
 @Composable
@@ -138,6 +212,9 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
         val lead = tr(lang, "What the app knows about ${p.name.ifBlank { "your child" }}. Only on this phone, never sent anywhere.",
             "ऐप ${p.name.ifBlank { "बच्चे" }} के बारे में क्या जानता है। सिर्फ़ इसी फ़ोन पर, कहीं नहीं भेजा जाता।")
         Text(lead, style = MaterialTheme.typography.bodyMedium.fit(lead), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(12.dp))
+        DayReportCard(vm, kid)
+        PinCard(kid.parentPin, lang)
         Spacer(Modifier.height(12.dp))
         ContextMap(p, lang, mapNodes(skills, ParentView.levelNo(kid.level), plan != null, notes.size + told.size, wordStars.sumOf { it.second }, readings.lastOrNull()?.wcpm, lang))
 
@@ -260,7 +337,7 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
         confirmButton = { TextButton(onClick = {
             askAll = false
             vm.forgetAllMemory(everything = true); kid.planCleared(); kid.skills.forget(null); kid.reviews.forget(null); kid.clearLevel(); topics.forEach { kid.words.reset(it.id) }; kid.readingCleared()
-            kid.goalsCleared(); DiaryStore(ctx.filesDir).clear(); ver++
+            kid.goalsCleared(); kid.dayLog.clear(); DiaryStore(ctx.filesDir).clear(); ver++
         }) { Text(tr(lang, "Delete", "मिटाएँ"), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) } },
         dismissButton = { TextButton(onClick = { askAll = false }) { Text(tr(lang, "Keep", "रहने दें")) } })
 }

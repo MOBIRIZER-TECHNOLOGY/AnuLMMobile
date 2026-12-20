@@ -160,7 +160,7 @@ private fun WordsDone(lang: String, kid: KidViewModel, topic: Words.Topic, right
     val party = rememberCelebrator()
     val sounds = LocalSounds.current
     // a finished set always gets the "done" notes; all three stars also the confetti (which brings them)
-    LaunchedEffect(Unit) { kid.wordsFinished(topic.id, stars); if (stars == 3) party.fire(CelebrateKind.CONFETTI) else sounds?.play(Sound.DONE) }
+    LaunchedEffect(Unit) { kid.wordsFinished(topic, stars); if (stars == 3) party.fire(CelebrateKind.CONFETTI) else sounds?.play(Sound.DONE) }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Anu(if (stars == 3) AnuMood.CHEER else AnuMood.HELLO, Modifier.size(120.dp), lang)

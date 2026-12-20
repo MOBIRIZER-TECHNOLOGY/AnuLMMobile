@@ -274,6 +274,9 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
     /** The chapter opened last, for the "continue" card (not a study day by itself). */
     /** The skill map (Mastery), the same store as ChatViewModel.skills. */
     val skills = Mastery.Store(store.kv)
+    /** What was finished each day, and the grown-ups' PIN (DayReport.kt). */
+    val dayLog = DayLog(store.kv)
+    val parentPin = ParentPin(store.kv)
     val reviews = Review.Store(store.kv)
     /** Best stars per word topic ("शब्द सीखो"). */
     val words = ai.anulm.mobile.Words.Progress(store.kv)
@@ -295,6 +298,7 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
     fun basicsFinished(id: String, right: Int) {
         if (right >= Basics.PASS) { basics.pass(id); basicsPassed = basics.passed() }
         studied()
+        Basics.skill(id)?.let { dayLog.add(DayLog.Kind.BASICS, id, it.hi, it.en, right, Basics.ROUND) }
         events.log(EventType.LESSON_FINISHED, EventKey.LESSON_ID to "basics:$id", EventKey.STARS to right)
     }
     /** Reading-speed results (ReadingMeter.Log); re-read after each so the cards update. */
@@ -303,6 +307,7 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
     fun readingFinished(level: Int, s: ReadingMeter.Score) {
         reading.add(ReadingMeter.Entry(java.time.LocalDate.now().toEpochDay(), level, s.wcpm, s.accuracy))
         readingVersion++
+        dayLog.add(DayLog.Kind.READING, "hi", "पढ़ना", "Reading", s.wcpm, 0)
         studied()
         events.log(EventType.LESSON_FINISHED, EventKey.LESSON_ID to "reading:$level", EventKey.STARS to s.wcpm)
     }
@@ -326,10 +331,11 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
     /** The parents' "clear what the app knows". */
     fun goalsCleared() { goals.clear(); dailyGoal = 0; studyTime = emptyMap() }
     fun wordsOpened(topic: String) = events.log(EventType.LESSON_OPENED, EventKey.LESSON_ID to "words:$topic")
-    fun wordsFinished(topic: String, stars: Int) {
-        words.finished(topic, stars)
+    fun wordsFinished(topic: Words.Topic, stars: Int) {
+        words.finished(topic.id, stars)
+        dayLog.add(DayLog.Kind.WORDS, topic.id, topic.titleHi, topic.title, stars, 0)
         studied()
-        events.log(EventType.LESSON_FINISHED, EventKey.LESSON_ID to "words:$topic", EventKey.STARS to stars)
+        events.log(EventType.LESSON_FINISHED, EventKey.LESSON_ID to "words:${topic.id}", EventKey.STARS to stars)
     }
 
     fun markOpened(packId: String, chapterNo: Int) {

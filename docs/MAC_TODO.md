@@ -14,7 +14,7 @@ The order of the open work is in docs/HANDOVER.md, "Open work".
 - [x] Copy check from a photo: sums on lines and in columns with no question typed, the likely slip named (carry, borrow, table, sign)
 - [ ] The same with a real child's handwriting (needs a page and a person)
 - [x] English सीखो: the child's answer said better with the reason in Hindi, stars and sentences to remember, 14 conversations
-- [ ] The parent's short daily summary by voice, on the phone, behind a PIN
+- [x] The parent's short daily report, read aloud, on the phone, behind the parent's own PIN
 - [ ] Games: सिखाओ गुरुजी को, रहस्य कहानी
 
 ## The agreed plan (19 Dec 2026): work in this phase order
