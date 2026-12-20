@@ -28,6 +28,19 @@ Scores are on validation sets, never on test sets.
 The hashes match the v17 files already on the OPPO, and the Hugging Face URLs answer 200 with this size and etag.
 How to change it again: README §5.
 
+### A newer model on phones that already have one (20 Dec 2026, Pawan: "नया मॉडल आ गया … अपग्रेड")
+
+- The chat shows "✨ अनु का नया दिमाग़ आया है (vN)" with the size, **अपग्रेड करो** and **बाद में** (hidden 3 days).
+  The old model keeps answering while the new one downloads into `no_backup/model_dl_next`; when both checksums
+  pass, it takes `model_dl`'s place between answers and अनु reloads (`ModelUpdate.kt`).
+- A newer model reaches phones two ways: an app update with a higher `version` in `model_manifest.json`, or, with
+  no app update, a manifest of the same form at the `latest` url
+  (`https://huggingface.co/toonist/AnuLM-Omni-400M/resolve/main/latest.json`), which the app reads at most once a day
+  while it is open. **That file does not exist yet**: the PC puts it there when a model passes (for example v23),
+  with Pawan's yes. A phone whose model was copied in by hand (adb, like the OPPO) is never offered an upgrade.
+- Checked on the 2 GB emulator on 20 Dec: an older model in `model_dl`, a "v18" manifest served from the Mac; the card
+  showed, the download came in, the folders swapped, the model reloaded in 0.4 s, and the card went away.
+
 ### Download checked on the OPPO (19 Dec 2026)
 
 - **From the Mac:** the Hugging Face URL answers 200, 508,447,872 bytes, etag = the manifest's sha256. The file

@@ -250,8 +250,10 @@ object DevTools {
     /** `--es ttsbench <threads,threads>`: अनु's own voice (Kokoro, files in tts/kokoro) on this phone. Per thread
      *  count: load time, then per sentence (Hindi and English, textbook style) the time to make it, its length and
      *  the ratio (below 1 is faster than it plays), and the app's memory. The audio goes to files/ttsbench_*.wav. */
-    fun ttsBench(ctx: Context, threadList: String) {
-        val dir = KokoroFiles.dir(ctx)
+    /** [subdir]: another folder of Kokoro files under the external files folder (e.g. the fp32 model under the
+     *  int8 file name), to compare builds. */
+    fun ttsBench(ctx: Context, threadList: String, subdir: String? = null) {
+        val dir = subdir?.let { File(ctx.getExternalFilesDir(null), it) } ?: KokoroFiles.dir(ctx)
         val lex = KokoroLexicon(File(dir, KokoroFiles.LEXICON))
         val hi = listOf("पौधे अपना भोजन ख़ुद बनाते हैं।", "इसे प्रकाश संश्लेषण कहते हैं, और इसके लिए सूरज की रोशनी चाहिए।",
             "शाबाश! बिल्कुल सही। अब अगला सवाल करते हैं।", "3/4 का मतलब है चार में से तीन हिस्से।")

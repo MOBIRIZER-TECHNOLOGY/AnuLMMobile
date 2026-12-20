@@ -1,6 +1,8 @@
 {
   "version": "v17",
   "note": "The model AnuLM downloads for Offline mode: the v17 phone export in the public repo toonist/AnuLM-Omni-400M (v17/), pinned to commit 0a5868b so the files cannot change under these checksums. Switched from v11 on 19 Dec 2026 with Pawan's yes.",
+  "latest": "https://huggingface.co/toonist/AnuLM-Omni-400M/resolve/main/latest.json",
+  "latest_note": "Checked at most once a day while the app is open (ModelUpdate.kt). To offer a newer model to every phone without an app update, put a manifest of this same form, with a higher version, at that path.",
   "files": [
     {"name": "anulm.json", "url": "https://huggingface.co/toonist/AnuLM-Omni-400M/resolve/0a5868b37c17e7d41e6202bb3384a7b72eafd91a/v17/anulm.json",
      "sha256": "214b3b287f2e3a0428d72645f50f0cee08d0582f9e8f4bf724fc60ac1221e1d8", "size": 1040},

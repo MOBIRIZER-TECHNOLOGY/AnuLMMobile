@@ -319,15 +319,20 @@ fun AnuApp(vm: ChatViewModel, kidBar: (@Composable (@Composable RowScope.() -> U
                     vm, lang, retry = { vm.retryModelLoad() })
                 else Problem(if (lang == "hi") "अनु इस बार शुरू नहीं हो पाया" else "Anu could not start this time",
                     (if (lang == "hi") "ऐप बंद करके फिर खोलो। फिर भी न चले तो किसी बड़े को दिखाओ।\n\n" else "Close the app and open it again. If it still fails, show a grown-up.\n\n") + l.error, vm, lang)
-                is ChatViewModel.Load.Ready ->
-                    // Hands-free voice: one big, calm screen (a thin bar at the bottom was easy to miss).
-                    if (vm.live) LivePanel(vm, lang)
-                    else if (vm.messages.isEmpty()) { when {
-                        kidBar != null -> KidChatEmpty(vm, lang, suggest)
-                        vm.studyMode -> StudyHome(vm, lang, onPicker = { picker = it to null })
-                        else -> Welcome(lang, onAsk = { vm.ask(it) })
-                    } }
-                    else Chat(vm, lang, suggest)
+                is ChatViewModel.Load.Ready -> Column {
+                    // a newer model while this one keeps working (ModelUpdate)
+                    vm.upgrade?.let { if (!vm.live) UpgradeCard(it, lang, vm) }
+                    Box(Modifier.weight(1f)) {
+                        // Hands-free voice: one big, calm screen (a thin bar at the bottom was easy to miss).
+                        if (vm.live) LivePanel(vm, lang)
+                        else if (vm.messages.isEmpty()) { when {
+                            kidBar != null -> KidChatEmpty(vm, lang, suggest)
+                            vm.studyMode -> StudyHome(vm, lang, onPicker = { picker = it to null })
+                            else -> Welcome(lang, onAsk = { vm.ask(it) })
+                        } }
+                        else Chat(vm, lang, suggest)
+                    }
+                }
             }
         }
     }
@@ -548,6 +553,40 @@ private fun OfflineMode(vm: ChatViewModel, lang: String, devPath: String) {
             Spacer(Modifier.height(12.dp))
             Text("Developers: adb push anulm.pte $devPath", style = MaterialTheme.typography.bodySmall,
                  color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** A newer model is ready to download (Pawan, 20 Dec 2026): its size, progress while it comes in, and "later".
+ *  The model in use keeps answering meanwhile. */
+@Composable
+private fun UpgradeCard(u: ChatViewModel.Upgrade, lang: String, vm: ChatViewModel) {
+    val c = MaterialTheme.colorScheme
+    val hi = lang == "hi"
+    Surface(shape = Corner.L, color = c.primaryContainer, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+        Column(Modifier.padding(14.dp)) {
+            Text(if (hi) "✨ अनु का नया दिमाग़ आया है (${u.version})" else "✨ A new brain for Anu (${u.version})",
+                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = c.onPrimaryContainer)
+            val body = when {
+                u.running -> if (hi) "आ रहा है: ${u.doneMb} / ${u.totalMb} MB। तब तक अनु पुराने से जवाब देता रहेगा।"
+                             else "Coming in: ${u.doneMb} / ${u.totalMb} MB. Anu keeps answering with the old one meanwhile."
+                u.error != null -> u.error
+                else -> (if (hi) "बेहतर जवाब के लिए अपग्रेड करो: ${u.totalMb} MB, एक बार।" else "Upgrade for better answers: ${u.totalMb} MB, once.") +
+                    if (u.metered) (if (hi) " यह मोबाइल डेटा से आएगा; Wi-Fi हो तो अच्छा।" else " This uses mobile data; Wi-Fi is better.") else ""
+            }
+            Text(body, style = MaterialTheme.typography.bodyMedium.fit(body), color = c.onPrimaryContainer, modifier = Modifier.padding(top = 4.dp))
+            if (u.running) LinearProgressIndicator(progress = { if (u.totalMb > 0) u.doneMb.toFloat() / u.totalMb else 0f },
+                Modifier.fillMaxWidth().padding(top = 10.dp))
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
+                if (u.running) TextButton(onClick = { vm.pauseUpgrade() }, Modifier.heightIn(min = 48.dp)) { Text(if (hi) "रोको" else "Pause") }
+                else {
+                    TextButton(onClick = { vm.upgradeLater() }, Modifier.heightIn(min = 48.dp)) { Text(if (hi) "बाद में" else "Later") }
+                    Spacer(Modifier.width(8.dp))
+                    Button(onClick = { vm.startUpgrade() }, Modifier.heightIn(min = 48.dp)) {
+                        Text(if (u.doneMb > 0) (if (hi) "आगे लाओ" else "Resume") else (if (hi) "अपग्रेड करो" else "Upgrade"))
+                    }
+                }
+            }
         }
     }
 }

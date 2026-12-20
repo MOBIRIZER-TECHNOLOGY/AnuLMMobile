@@ -28,11 +28,33 @@ object ModelStore {
     /** The model Offline mode downloads. A debug build reads a developer's manifest from the external files
      *  folder first (model_manifest.json, e.g. pointing at a server on the PC through adb reverse). */
     fun manifest(ctx: Context): ModelManifest {
-        val dev = File(ctx.getExternalFilesDir(null), "model_manifest.json")
-        val text = if (BuildConfig.DEBUG && dev.isFile) dev.readText()
-                   else ctx.assets.open("model_manifest.json").bufferedReader().readText()
-        return ModelManifest.parse(text)
+        val bundled = ModelManifest.parse(manifestText(ctx))
+        return ModelUpdate.saved(ctx, bundled) ?: bundled
     }
+
+    private fun manifestText(ctx: Context): String {
+        val dev = File(ctx.getExternalFilesDir(null), "model_manifest.json")
+        return if (BuildConfig.DEBUG && dev.isFile) dev.readText()
+               else ctx.assets.open("model_manifest.json").bufferedReader().readText()
+    }
+
+    /** Asks the manifest's "latest" url for a newer model (ModelUpdate), at most once a day. */
+    fun checkLatest(ctx: Context): Boolean = runCatching {
+        val text = manifestText(ctx)
+        ModelUpdate.check(ctx, org.json.JSONObject(text).optString("latest"), ModelManifest.parse(text))
+    }.getOrDefault(false)
+
+    /** The newer model to offer when the model in use is an older download; null otherwise (none newer, or a
+     *  model copied in by hand, whose version is not known). */
+    fun upgrade(ctx: Context): ModelManifest? {
+        if (external(ctx).exists()) return null
+        val m = manifest(ctx); val d = downloadDir(ctx)
+        if (downloader().ready(m, d) || !older(d)) return null
+        return m.takeIf { ModelUpdate.version(d)?.let { v -> ModelUpdate.newer(m.version, v) } ?: true }
+    }
+
+    /** A whole model from an earlier manifest is in [d] (each file's checksum record written when it was done). */
+    private fun older(d: File) = File(d, "anulm.pte").isFile && File(d, "anulm.pte.sha256").isFile
 
     fun downloader() = ModelDownloader(freeBytes = { StatFs(it.path).availableBytes }, marginBytes = MARGIN)
     private fun unpackedDir(ctx: Context) = File(ctx.noBackupFilesDir, PACK_DIR)
@@ -51,7 +73,8 @@ object ModelStore {
         val f = File(unpackedDir(ctx), "anulm.pte")
         if (f.exists() && stamp(ctx).exists() && stamp(ctx).readText() == version(ctx)) return f
         val d = downloadDir(ctx)
-        return runCatching { if (downloader().ready(manifest(ctx), d)) File(d, "anulm.pte") else null }.getOrNull()
+        // an older model downloaded earlier keeps working until the newer one is in (upgrade)
+        return runCatching { if (downloader().ready(manifest(ctx), d) || older(d)) File(d, "anulm.pte") else null }.getOrNull()
     }
 
     /** Size of the packed model in bytes, or -1 when the pack stores it compressed. */

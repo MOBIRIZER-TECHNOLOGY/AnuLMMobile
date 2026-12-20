@@ -130,6 +130,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     var assistant: Assistant? = null; private set
 
     companion object {
+        /** "बाद में" on the new-model offer hides it this many days. */
+        const val UPGRADE_LATER_DAYS = 3
         /** Debug only (`--ez nomodel true`): act as if no model were on the phone, to see the download screen
          *  (the model files are not touched). Set by MainActivity before the view model is made. */
         @Volatile var debugNoModel = false
@@ -426,6 +428,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                             viewModelScope.launch(Dispatchers.Main) { download = download?.copy(doneMb = mb, totalMb = total / 1_000_000) } }
                     },
                     cancelled = { downloadStop })
+                ModelUpdate.stamp(ModelStore.downloadDir(ctx), ModelStore.manifest(ctx).version)
                 set { download = null; load = Load.Loading }
                 loadModel()
             } catch (e: DownloadException) {
@@ -442,6 +445,68 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Stops the download; what came in so far is kept and the next start resumes from there. */
     fun pauseDownload() { downloadStop = true }
+
+    /** A newer model to offer while the older one keeps working (ModelUpdate); null when there is none, or the
+     *  child said "later" in the last [UPGRADE_LATER_DAYS] days. done/total in decimal MB. */
+    data class Upgrade(val version: String, val doneMb: Long, val totalMb: Long, val running: Boolean = false,
+                       val error: String? = null, val metered: Boolean = false)
+    var upgrade by mutableStateOf<Upgrade?>(null); private set
+    @Volatile private var upgradeStop = false
+    private val upgradePrefs by lazy { getApplication<Application>().getSharedPreferences("model_update", android.content.Context.MODE_PRIVATE) }
+
+    /** Looks for a newer model (online at most once a day) once अनु is ready. */
+    private fun lookForUpgrade() = viewModelScope.launch(Dispatchers.IO) {
+        val ctx = getApplication<Application>()
+        if (online()) ModelStore.checkLatest(ctx)
+        val m = ModelStore.upgrade(ctx) ?: return@launch
+        if (System.currentTimeMillis() < upgradePrefs.getLong("later_until", 0)) return@launch
+        val have = ModelStore.downloader().have(m, ModelUpdate.nextDir(ctx))
+        val cm = ctx.getSystemService(android.net.ConnectivityManager::class.java)
+        set { upgrade = Upgrade(m.version, have / 1_000_000, m.totalBytes / 1_000_000, metered = cm?.isActiveNetworkMetered == true) }
+    }
+
+    /** "बाद में": the offer comes back after [UPGRADE_LATER_DAYS] days (or with a still newer model's app update). */
+    fun upgradeLater() {
+        upgradeStop = true
+        upgradePrefs.edit().putLong("later_until", System.currentTimeMillis() + UPGRADE_LATER_DAYS * 24 * 3600_000L).apply()
+        upgrade = null
+    }
+
+    fun pauseUpgrade() { upgradeStop = true }
+
+    /** Downloads the newer model beside the one in use, then puts it in its place and wakes अनु with it. */
+    fun startUpgrade() {
+        val u = upgrade ?: return
+        if (u.running) return
+        val ctx = getApplication<Application>()
+        if (!online()) { upgrade = u.copy(error = downloadProblem(null)); return }
+        upgradeStop = false
+        upgrade = u.copy(running = true, error = null)
+        viewModelScope.launch(Dispatchers.IO) {
+            val m = ModelStore.manifest(ctx); val next = ModelUpdate.nextDir(ctx)
+            try {
+                var shown = -1L
+                ModelStore.downloader().download(m, next, progress = { done, total ->
+                    val mb = done / 1_000_000
+                    if (mb / 4 != shown / 4) { shown = mb
+                        viewModelScope.launch(Dispatchers.Main) { upgrade = upgrade?.copy(doneMb = mb, totalMb = total / 1_000_000) } }
+                }, cancelled = { upgradeStop })
+                ModelUpdate.stamp(next, m.version)
+                // the new model takes the old one's place between answers
+                while (busy) kotlinx.coroutines.delay(500)
+                set { upgrade = null; load = Load.Loading }
+                withContext(worker) { assistant?.engine?.close(); assistant = null }
+                if (!ModelUpdate.swap(next, ModelStore.downloadDir(ctx))) android.util.Log.w("AnuLM", "model upgrade: could not swap folders")
+                loadModel()
+            } catch (e: DownloadException) {
+                val msg = if (e.kind == DownloadException.Kind.CANCELLED) null else downloadProblem(e)
+                set { upgrade = upgrade?.copy(running = false, error = msg) }
+            } catch (e: Exception) {
+                android.util.Log.w("AnuLM", "model upgrade failed", e)
+                set { upgrade = upgrade?.copy(running = false, error = downloadProblem(e)) }
+            }
+        }
+    }
 
     /** Progress text while model files are copied in from the phone's storage; null when idle. */
     var importing by mutableStateOf<String?>(null); private set
@@ -567,6 +632,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 load = Load.Ready(ms, f.length() / 1_000_000, kb.passages.size)
                 waitingPhoto?.let { (u, q, d) -> waitingPhoto = null; lookUri(u, q, d) }
             }
+            if (!debugNoModel) lookForUpgrade()
         } catch (e: Throwable) {
             events.error("model", e)
             // the error text can carry file paths: shown in full only in debug builds
