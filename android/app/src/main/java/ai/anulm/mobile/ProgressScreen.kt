@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -80,7 +81,10 @@ fun ProgressScreen(vm: ChatViewModel, kid: KidViewModel, packId: String?) {
                 val rows = vm.progress.let { pr -> s.chapters.map { it to pr.chapter(s.packId, it.no) } }
                 val f = KidProgressMath.subject(rows.map { (_, p) -> KidProgressMath.chapter(p.stepsDone, p.stepsTotal, p.bestPracticePct) })
                 item(key = s.packId) {
-                    Row(Modifier.padding(top = 22.dp, bottom = 8.dp).enter(2), verticalAlignment = Alignment.CenterVertically) {
+                    // C35: in the overview the subject's row opens the subject, where a chapter can be started
+                    Row(Modifier.padding(top = 22.dp, bottom = 8.dp).enter(2).clip(Corner.M)
+                        .then(if (subject == null) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) { kid.go(Route.Subject(s.packId)) } else Modifier),
+                        verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(40.dp).clip(Corner.S).background(subjectBrush(s.style)), contentAlignment = Alignment.Center) {
                             SubjectIcon(s.style.key, Modifier.size(24.dp))
                         }
@@ -94,12 +98,9 @@ fun ProgressScreen(vm: ChatViewModel, kid: KidViewModel, packId: String?) {
                         Text("${(f * 100).toInt()}%", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = onSoft(s.style.color))
                     }
                 }
-                // All chapters for one subject; for the overview only the ones started (a short, happy list).
+                // All chapters for one subject; for the overview only the ones started (a short, happy list). C35: none
+                // started says so once, in the cheer line above
                 val shown = if (subject != null) rows else rows.filter { (_, p) -> p.stepsDone > 0 || p.bestPracticePct >= 0 }
-                if (shown.isEmpty()) item(key = s.packId + "-none") {
-                    val t = tr(lang, "Not started yet: pick a chapter and press Learn!", "अभी शुरू नहीं किया: कोई अध्याय चुनो और 'सीखो' दबाओ!")
-                    Text(t, style = MaterialTheme.typography.bodyMedium.fit(t), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
                 items(shown, key = { s.packId + "-" + it.first.no }) { (ch, p) -> ChapterProgressRow(s, ch, p, lang) { kid.go(Route.Chapter(s.packId, ch.no)) } }
             }
             item { Spacer(Modifier.navigationBarsPadding()) }
@@ -130,13 +131,19 @@ private fun StreakCalendar(days: List<Pair<LocalDate, Boolean>>, lang: String, m
         Text(t, style = MaterialTheme.typography.titleSmall.fit(t), fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(10.dp))
         val letters = if (lang == "hi") listOf("सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि", "रवि") else listOf("M", "T", "W", "T", "F", "S", "S")
+        // C96: the weekday names once, over both weeks (the two weeks start on the same weekday)
+        Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for ((d, _) in days.take(7)) {
+                val l = letters[d.dayOfWeek.value - 1]
+                Text(l, Modifier.weight(1f), style = MaterialTheme.typography.labelMedium.fit(l), maxLines = 1, softWrap = false,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            }
+        }
         for (week in days.chunked(7)) {
             Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for ((d, on) in week) {
                     val today = d == LocalDate.now()
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        val l = letters[d.dayOfWeek.value - 1]
-                        Text(l, style = MaterialTheme.typography.labelMedium.fit(l), maxLines = 1, softWrap = false, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(CircleShape)
                             .background(if (on) Brush.linearGradient(listOf(Color(0xFFFF9800), Color(0xFFFF5722))) else Brush.linearGradient(listOf(soft(0xFF9E9E9E), soft(0xFF9E9E9E))))
                             .then(if (today) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape) else Modifier), contentAlignment = Alignment.Center) {   // today: a ring
@@ -149,7 +156,7 @@ private fun StreakCalendar(days: List<Pair<LocalDate, Boolean>>, lang: String, m
         }
         val msg = when {
             n == 0 -> tr(lang, "Every big journey starts with one day. Start today! 🌱", "हर बड़ा सफ़र एक दिन से शुरू होता है। आज से शुरू करो! 🌱")
-            n < 4 -> tr(lang, "Good start! A little every day works best. 🌟", "अच्छी शुरुआत! रोज़ थोड़ा-थोड़ा पढ़ना सबसे अच्छा है। 🌟")
+            n < 4 -> tr(lang, "Good start! A little every day. 🌟", "अच्छी शुरुआत! रोज़ थोड़ा पढ़ो। 🌟")   // C96: short, so 🌟 is not left alone
             else -> tr(lang, "Wow, you study often. Keep it up! 🏆", "वाह, तुम अक्सर पढ़ते हो। ऐसे ही करते रहो! 🏆")
         }
         Text(msg, style = MaterialTheme.typography.bodyMedium.fit(msg), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))

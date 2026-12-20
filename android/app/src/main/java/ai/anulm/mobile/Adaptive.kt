@@ -21,7 +21,8 @@ val LocalWidthClass = staticCompositionLocalOf { WidthClass.COMPACT }
 /** How wide a screen's content may grow on a big screen, centred: lines of reading stay short enough to follow, and
  *  the hubs (home, a subject, a chapter) keep their cards from stretching across a 10" tablet on its side. */
 object ContentWidth {
-    val READ = 760.dp
+    // C39: 640 dp keeps a line of a lesson or a question to about 70 characters on an 800 dp tablet
+    val READ = 640.dp
     val HUB = 960.dp
 
     /** Reading screens (a lesson, practice, a chat, a quiz, the settings and lists); everything else is a hub. */

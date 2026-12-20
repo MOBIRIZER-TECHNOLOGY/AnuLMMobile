@@ -170,7 +170,9 @@ private fun ResultView(s: ReadingMeter.Score, kid: KidViewModel, lang: String, c
             Spacer(Modifier.height(10.dp))
             LinearProgressIndicator(progress = { (s.wcpm / t.toFloat()).coerceIn(0f, 1f) }, Modifier.fillMaxWidth().height(10.dp).clip(Corner.Pill),
                 color = if (s.band == ReadingMeter.Band.MET) Color(0xFF2E7D32) else MaterialTheme.colorScheme.primary)
-            val g = tr(lang, "Class ${classNo.coerceAtMost(3)} target (NIPUN Bharat): $t a minute", "कक्षा ${classNo.coerceAtMost(3)} का लक्ष्य (निपुण भारत): $t प्रति मिनट")
+            // C38: from class 4 up the target is NIPUN's "by class 3", not "class 3" (a class 6 child is not told they are in class 3)
+            val g = if (classNo <= 3) tr(lang, "Class $classNo target (NIPUN Bharat): $t a minute", "कक्षा $classNo का लक्ष्य (निपुण भारत): $t प्रति मिनट")
+                    else tr(lang, "NIPUN Bharat target (by class 3): $t a minute", "निपुण भारत लक्ष्य (कक्षा 3 तक): $t प्रति मिनट")
             Text(g, style = MaterialTheme.typography.bodyMedium.fit(g), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
         }
         Spacer(Modifier.height(14.dp))

@@ -302,7 +302,11 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
     var studyTime by mutableStateOf(goals.time()); private set
     fun pickDailyGoal(minutes: Int) { goals.daily = minutes; dailyGoal = minutes }
     /** [secs] more of study today (KidShell's clock, on study screens only). */
-    fun studySeconds(secs: Int) { studyTime = goals.addSeconds(java.time.LocalDate.now().toEpochDay(), secs) }
+    fun studySeconds(secs: Int) {
+        studyTime = goals.addSeconds(java.time.LocalDate.now().toEpochDay(), secs)
+        // C34: a day with study minutes is a study day (streak and calendar), the same rule as the diary's "आज की पढ़ाई"
+        if (todayMinutes() > 0 && java.time.LocalDate.now() !in days) studied()
+    }
     fun todayMinutes(): Int = Goals.minutes(studyTime, java.time.LocalDate.now().toEpochDay())
     /** The parents' "clear what the app knows". */
     fun goalsCleared() { goals.clear(); dailyGoal = 0; studyTime = emptyMap() }

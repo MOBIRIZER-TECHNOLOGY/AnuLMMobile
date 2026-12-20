@@ -93,6 +93,8 @@ internal object LS {
     val paperHow = L("Write the answers on paper, each with its number (1. 2. 3. …), then take a photo of the page.",
         "उत्तर कागज़ पर लिखो, हर उत्तर के आगे उसका नंबर (1. 2. 3. …), फिर पेज की फ़ोटो लो।")
     val takePhoto = L("Take a photo", "फ़ोटो खींचो")
+    val paper = L("Test paper", "टेस्ट पेपर")
+    val solved = L("Solved them? Take a photo of your page", "हल कर लिया? अपने पेज की फ़ोटो खींचो")
     val gallery = L("From gallery", "गैलरी से")
     val example = L("Try the example sheet", "उदाहरण वाला पेज आज़माओ")
     val exampleNote = L("Example sheet: a child's answers with one or two mistakes.", "उदाहरण: एक बच्चे के उत्तर, एक-दो गलतियों के साथ।")
@@ -469,7 +471,10 @@ private fun PracticeShell(vm: ChatViewModel, lang: String, onClose: () -> Unit) 
     Box(Modifier.fillMaxSize().background(c.background)) {
         Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
             // the chapter alone, as in Learn: "Class 6 Science · Exploring Magnets" ran past one line
-            Header(s?.title?.substringAfter(" · ") ?: LS.practice.of(lang), lang, onClose = { if (s?.sheetMode == true) vm.closeSheet() else onClose() },
+            // C37: the paper check says "टेस्ट पेपर" with the subject or chapter, not only "कक्षा 6 विज्ञान"
+            val title = s?.title?.substringAfter(" · ")
+            Header(if (s?.sheetMode == true) LS.paper.of(lang) + " · " + title.orEmpty().replace(Regex("^(Class|कक्षा) \\d+ "), "")
+                   else title ?: LS.practice.of(lang), lang, onClose = { if (s?.sheetMode == true) vm.closeSheet() else onClose() },
                 say = s?.takeIf { !it.sheetMode }?.let { p -> p.marked?.let { totalSpoken(it, lang) }
                     ?: p.qs.joinToString("  ") { "${it.no}. " + it.q.replace("____", tr(lang, "blank", "खाली जगह")) } })
             when {
@@ -629,24 +634,62 @@ private fun SheetCheckBody(vm: ChatViewModel, s: ChatViewModel.PracticeState, la
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { u: Uri? -> if (u != null) vm.checkSheet(u) }
     val hasExample = vm.pack(s.packId)?.demo?.optJSONObject("answer_sheet")?.has(s.lang) == true
     val sheet = s.sheet
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item {
-            // Three short steps with pictures, not one long sentence (children read the steps, not a paragraph).
-            if (sheet == null) Surface(shape = Corner.L, color = c.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    for ((k, step) in listOf(
-                        Icons.Rounded.Edit to (if (lang == "hi") "कागज़ पर उत्तर लिखो, हर उत्तर के आगे उसका नंबर (1. 2. 3. …)" else "Write your answers on paper, each with its number (1. 2. 3. …)"),
-                        Icons.Rounded.PhotoCamera to (if (lang == "hi") "पूरे पेज की साफ़ फ़ोटो लो" else "Take a clear photo of the whole page"),
-                        Icons.Rounded.FactCheck to (if (lang == "hi") "मैं हर उत्तर जाँचकर नंबर दूँगी" else "I check each answer and give marks"),
-                    ).withIndex()) Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(36.dp).clip(CircleShape).background(c.primaryContainer), contentAlignment = Alignment.Center) {
-                            Icon(step.first, null, tint = c.onPrimaryContainer, modifier = Modifier.size(20.dp)) }
+    // C37: the questions to solve come first; the photo buttons wait in a bar at the bottom ("हल कर लिया? फ़ोटो खींचो")
+    Column(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (sheet == null) {
+            item {
+                Text((if (lang == "hi") "ये सवाल हल करो" else "Solve these") + " (${s.qs.size})",
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            }
+            items(s.qs, key = { it.no }) { q ->
+                Surface(shape = Corner.L, color = c.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.padding(14.dp)) {
+                        Box(Modifier.size(30.dp).clip(CircleShape).background(c.primary), contentAlignment = Alignment.Center) {
+                            Text("${q.no}", color = c.onPrimary, fontWeight = FontWeight.Bold) }
                         Spacer(Modifier.width(12.dp))
-                        Text("${k + 1}. ${step.second}", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        Column(Modifier.weight(1f)) {
+                            Text(q.q, style = MaterialTheme.typography.bodyLarge)
+                            if (q.kind == "mcq") Text(q.options.joinToString("   ·   "), style = MaterialTheme.typography.bodyMedium,
+                                color = c.primary, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+                        }
                     }
                 }
-            } else Text(LS.paperHow.of(lang), style = MaterialTheme.typography.bodyLarge)
-            Spacer(Modifier.height(12.dp))
+            }
+            item {
+                // Three short steps with pictures, not one long sentence (children read the steps, not a paragraph).
+                Surface(shape = Corner.L, color = c.surfaceContainerLow, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        for ((k, step) in listOf(
+                            Icons.Rounded.Edit to (if (lang == "hi") "कागज़ पर उत्तर लिखो, हर उत्तर के आगे उसका नंबर (1. 2. 3. …)" else "Write your answers on paper, each with its number (1. 2. 3. …)"),
+                            Icons.Rounded.PhotoCamera to (if (lang == "hi") "पूरे पेज की साफ़ फ़ोटो लो" else "Take a clear photo of the whole page"),
+                            Icons.Rounded.FactCheck to (if (lang == "hi") "मैं हर उत्तर जाँचकर नंबर दूँगी" else "I check each answer and give marks"),
+                        ).withIndex()) Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(36.dp).clip(CircleShape).background(c.primaryContainer), contentAlignment = Alignment.Center) {
+                                Icon(step.first, null, tint = c.onPrimaryContainer, modifier = Modifier.size(20.dp)) }
+                            Spacer(Modifier.width(12.dp))
+                            Text("${k + 1}. ${step.second}", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        } else {
+            item {
+                if (s.sheetExample) Text(LS.exampleNote.of(lang), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                s.sheetImage?.let { b -> val img = remember(b) { b.asImageBitmap() }
+                    Image(img, tr(lang, "Your answer sheet", "तुम्हारी उत्तर-पुस्तिका"), contentScale = ContentScale.FillWidth, modifier = Modifier.fillMaxWidth().heightIn(max = 260.dp).clip(Corner.M)) }
+                Spacer(Modifier.height(8.dp))
+                TotalCard(sheet, lang)
+            }
+            items(sheet, key = { "s" + it.q.no }) { m -> SheetRow(m, lang) }
+            item { TextButton(onClick = { vm.closeSheet() }) { Text(LS.backToSet.of(lang)) } }
+        }
+    }
+    Surface(color = c.surfaceContainerLow) {
+        Column(Modifier.fillMaxWidth().padding(12.dp)) {
+            if (sheet == null) Text(LS.solved.of(lang), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
+            else Text(LS.paperHow.of(lang), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 // B76: two lines allowed, so "फ़ोटो खींचो" / "From gallery" are never cut on a narrow phone or a large font
                 Button(onClick = takePhoto, enabled = !vm.busy, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
@@ -663,33 +706,8 @@ private fun SheetCheckBody(vm: ChatViewModel, s: ChatViewModel.PracticeState, la
                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 3.dp); Spacer(Modifier.width(12.dp))
                     Text(LS.reading.of(lang), style = MaterialTheme.typography.bodyLarge, color = c.onSecondaryContainer) } }
-            if (sheet == null) Text((if (lang == "hi") "ये सवाल हल करो" else "Solve these") + " (${s.qs.size})",
-                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 14.dp))
         }
-        if (sheet == null) items(s.qs, key = { it.no }) { q ->
-            Surface(shape = Corner.L, color = c.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(14.dp)) {
-                    Box(Modifier.size(30.dp).clip(CircleShape).background(c.primary), contentAlignment = Alignment.Center) {
-                        Text("${q.no}", color = c.onPrimary, fontWeight = FontWeight.Bold) }
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(q.q, style = MaterialTheme.typography.bodyLarge)
-                        if (q.kind == "mcq") Text(q.options.joinToString("   ·   "), style = MaterialTheme.typography.bodyMedium,
-                            color = c.primary, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
-                    }
-                }
-            }
-        } else {
-            item {
-                if (s.sheetExample) Text(LS.exampleNote.of(lang), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
-                s.sheetImage?.let { b -> val img = remember(b) { b.asImageBitmap() }
-                    Image(img, tr(lang, "Your answer sheet", "तुम्हारी उत्तर-पुस्तिका"), contentScale = ContentScale.FillWidth, modifier = Modifier.fillMaxWidth().heightIn(max = 260.dp).clip(Corner.M)) }
-                Spacer(Modifier.height(8.dp))
-                TotalCard(sheet, lang)
-            }
-            items(sheet, key = { "s" + it.q.no }) { m -> SheetRow(m, lang) }
-            item { TextButton(onClick = { vm.closeSheet() }) { Text(LS.backToSet.of(lang)) } }
-        }
+    }
     }
 }
 

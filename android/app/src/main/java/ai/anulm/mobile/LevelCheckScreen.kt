@@ -78,7 +78,7 @@ fun LevelCheckScreen(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
     val mic = rememberExplainedPermission(Manifest.permission.RECORD_AUDIO, lang, PermissionText.mic(lang)) { askFor?.let(listen) }
     DisposableEffect(Unit) { onDispose { if (vm.listening) vm.stopListening() } }
     Column(Modifier.fillMaxSize()) {
-        KidTopBar(tr(lang, "My maths level", "मेरा गणित का स्तर"), lang, onBack = { kid.back() }, emoji = "🎯",
+        KidTopBar(tr(lang, "My maths level", "मेरा गणित का स्तर"), lang, onBack = { kid.back() }, emoji = "📏",
             say = q?.let { tr(lang, it.q, it.qHi) })   // B127: replay in the top bar, as on other screens
         if (q == null) {
             val r = LevelCheck.result(items, s)

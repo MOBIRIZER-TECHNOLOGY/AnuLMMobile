@@ -10,7 +10,7 @@ class ParentViewTest {
     @Test fun gateIsAHardTimesTable() {
         for (seed in 0L..50L) {
             val g = ParentView.Gate.of(seed)
-            assertTrue(g.a in 6..9 && g.b in 6..9)
+            assertTrue(g.a in 12..19 && g.b in 12..19)
             assertTrue(g.ok(" ${g.a * g.b} "))
             assertFalse(g.ok("${g.a * g.b + 1}"))
             assertFalse(g.ok(""))

@@ -7,12 +7,13 @@ package ai.anulm.mobile
  * ParentsScreen.kt draws it.
  */
 object ParentView {
-    /** A grown-up check before the section opens: a times table a young child does not know yet (6..9 × 6..9). */
+    /** A grown-up check before the section opens. C29: two-digit × two-digit (12..19 × 12..19), which a class 3-8
+     *  child cannot answer at a glance the way a times table is known; a grown-up can work it out or use a calculator. */
     data class Gate(val a: Int, val b: Int) {
         val answer get() = a * b
         fun ok(typed: String) = typed.trim().toIntOrNull() == answer
         companion object {
-            fun of(seed: Long): Gate { val r = java.util.Random(seed); return Gate(6 + r.nextInt(4), 6 + r.nextInt(4)) }
+            fun of(seed: Long): Gate { val r = java.util.Random(seed); return Gate(12 + r.nextInt(8), 12 + r.nextInt(8)) }
         }
     }
 

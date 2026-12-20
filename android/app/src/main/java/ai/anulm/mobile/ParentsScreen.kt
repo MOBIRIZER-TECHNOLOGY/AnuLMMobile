@@ -101,11 +101,11 @@ private fun GateView(lang: String, onOpen: () -> Unit) {
         Spacer(Modifier.height(14.dp))
         OutlinedTextField(typed, { typed = it.filter(Char::isDigit).take(3); wrong = false }, Modifier.widthIn(max = 220.dp),
             label = { Text(tr(lang, "Answer", "जवाब")) }, singleLine = true, shape = Corner.M, isError = wrong,
-            supportingText = if (wrong) { { Text(tr(lang, "Not right. Try this one.", "सही नहीं। यह वाला करो।")) } } else null,
+            supportingText = if (wrong) { { Text(tr(lang, "Not right. Try this one.", "सही नहीं। यह वाला करें।")) } } else null,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { tryOpen() }))
         Spacer(Modifier.height(12.dp))
-        BigButton("🔓", tr(lang, "Open", "खोलो"), { tryOpen() }, Modifier.widthIn(max = 260.dp))
+        BigButton("🔓", tr(lang, "Open", "खोलें"), { tryOpen() }, Modifier.widthIn(max = 260.dp))
     }
 }
 
@@ -142,15 +142,16 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
         ContextMap(p, lang, mapNodes(skills, ParentView.levelNo(kid.level), plan != null, notes.size + told.size, wordStars.sumOf { it.second }, readings.lastOrNull()?.wcpm, lang))
 
         // ---------------------------------------------------------------- the child
+        // C30: the page speaks to the grown-up with आप, so its buttons do too (बदलें, जाँचें, देखें, नापें, जोड़ें)
         SectionTitle(tr(lang, "Child", "बच्चा"))
         val style = when (p.learnStyle) { LearnStyle.SHORT -> tr(lang, "short", "छोटा"); LearnStyle.STEPS -> tr(lang, "step by step", "कदम-कदम"); else -> tr(lang, "full", "पूरा") }
         val board = if (p.board == Profile.BOARD_BIHAR) tr(lang, "Bihar Board", "बिहार बोर्ड") else "CBSE"
         InfoCard(tr(lang, "Class ${p.classNo} · $board · answers: $style", "कक्षा ${p.classNo} · $board · जवाब: $style"),
-            tr(lang, "Change", "बदलो")) { kid.go(Route.Settings) }
+            tr(lang, "Change", "बदलें")) { kid.go(Route.Settings) }
 
         // ---------------------------------------------------------------- maths level
         SectionTitle(tr(lang, "Maths level", "गणित का स्तर"))
-        if (level == null) InfoCard(tr(lang, "Not checked yet (2 minutes).", "अभी जाँचा नहीं (2 मिनट)।"), tr(lang, "Check", "जाँचो")) { kid.go(Route.LevelCheck) }
+        if (level == null) InfoCard(tr(lang, "Not checked yet (about 3 minutes).", "अभी जाँचा नहीं (करीब 3 मिनट)।"), tr(lang, "Check", "जाँचें")) { kid.go(Route.LevelCheck) }
         else Line(level, "📏", 0xFF6C3CE0, lang, onEdit = { kid.go(Route.LevelCheck) }, onDelete = { kid.clearLevel() })
 
         // ---------------------------------------------------------------- skills
@@ -164,7 +165,7 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
 
         // ---------------------------------------------------------------- plan
         SectionTitle(tr(lang, "Study plan", "पढ़ाई का प्लान"))
-        if (plan == null) InfoCard(tr(lang, "No plan yet. In the chat: “make my plan”.", "अभी प्लान नहीं। चैट में: “मेरा प्लान बनाओ”।"), tr(lang, "Make", "बनाओ")) {
+        if (plan == null) InfoCard(tr(lang, "No plan yet. In the chat: “make my plan”.", "अभी प्लान नहीं। चैट में: “मेरा प्लान बनाओ”।"), tr(lang, "Make", "बनाएँ")) {
             kid.go(Route.Chat); vm.send(tr(lang, "make my plan", "मेरा प्लान बनाओ"))
         } else Line(plan.text.removePrefix("Study plan: ").removePrefix("पढ़ाई का प्लान: ").replace("; ", "\n"), "🗓️", 0xFF1E88E5, lang,
             onDelete = { vm.forgetMemory(plan.id); kid.planCleared() })
@@ -175,19 +176,19 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
         Quiet(tr(lang, "Kept on the phone with what the child told. For example: “gets nervous with fractions”, “exam on 20 March”.",
             "बच्चे की बताई बातों के साथ फ़ोन पर रहते हैं। जैसे: “भिन्न से घबराता है”, “परीक्षा 20 मार्च को है”।"))
         for (n in notes) Line(n.text, "📝", 0xFF00897B, lang, onEdit = { editing = n }, onDelete = { vm.forgetMemory(n.id) })
-        BigButton("➕", tr(lang, "Add a note", "नोट जोड़ो"), { adding = true }, bg = soft(0xFF00897B), fg = onSoft(0xFF00897B))
+        BigButton("➕", tr(lang, "Add a note", "नोट जोड़ें"), { adding = true }, bg = soft(0xFF00897B), fg = onSoft(0xFF00897B))
 
         // ---------------------------------------------------------------- what the child said
         SectionTitle(tr(lang, "What the child told the app", "बच्चे ने जो बताया") + if (told.isNotEmpty()) " (${told.size})" else "")
         if (told.isEmpty()) Quiet(tr(lang, "Nothing yet.", "अभी कुछ नहीं।"))
         for (f in told) Line(f.text, "💡", 0xFFFFA000, lang, onEdit = { editing = f }, onDelete = { vm.forgetMemory(f.id) })
         InfoCard(tr(lang, "Study diary and past questions: $diaryCount ${if (diaryCount == 1) "line" else "lines"}.", "पढ़ाई की डायरी और पूछे सवाल: $diaryCount ${if (diaryCount == 1) "लाइन" else "लाइनें"}।"),
-            tr(lang, "See", "देखो")) { kid.go(Route.Memory) }
+            tr(lang, "See", "देखें")) { kid.go(Route.Memory) }
 
         // ---------------------------------------------------------------- reading speed
         SectionTitle(tr(lang, "Reading speed", "पढ़ने की रफ़्तार"))
         if (readings.isEmpty()) InfoCard(tr(lang, "Not measured yet: a minute of reading a Hindi story.", "अभी नापी नहीं: एक मिनट हिंदी कहानी पढ़नी है।"),
-            tr(lang, "Measure", "नापो")) { kid.go(Route.Reading) }
+            tr(lang, "Measure", "नापें")) { kid.go(Route.Reading) }
         else {
             val fmt = java.time.format.DateTimeFormatter.ofPattern(if (hi) "d MMMM" else "d MMM", if (hi) java.util.Locale("hi", "IN") else java.util.Locale.ENGLISH)
             val t = ReadingMeter.target(p.classNo)
@@ -218,7 +219,7 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
                 // the diary's words are the child's: only how often it is written
                 tr(lang, "Diary: written on $written of the last 7 days (what it says is the child's own and is not shown here).",
                     "डायरी: पिछले 7 में से $written दिन लिखी (उसमें क्या लिखा है, वह बच्चे का अपना है, यहाँ नहीं दिखता)।"))
-            InfoCard(lines.joinToString("\n"), tr(lang, "See", "देखो")) { kid.go(Route.MyGoals) }
+            InfoCard(lines.joinToString("\n"), tr(lang, "See", "देखें")) { kid.go(Route.MyGoals) }
         }
 
         // ---------------------------------------------------------------- words
@@ -243,7 +244,7 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
         }
 
         Spacer(Modifier.height(18.dp))
-        BigButton("🗑️", tr(lang, "Clear what the app knows", "ऐप की जानकारी मिटाओ"), { askAll = true }, bg = soft(0xFFE53935), fg = onSoft(0xFFE53935),
+        BigButton("🗑️", tr(lang, "Clear what the app knows", "ऐप की जानकारी मिटाएँ"), { askAll = true }, bg = soft(0xFFE53935), fg = onSoft(0xFFE53935),
             sub = tr(lang, "Notes, plan, level, skills, goals, diaries. Name, class and downloads stay.", "नोट, प्लान, स्तर, कौशल, लक्ष्य, डायरी। नाम, कक्षा और डाउनलोड बने रहेंगे।"))
         Spacer(Modifier.height(24.dp))
         Spacer(Modifier.navigationBarsPadding())
@@ -260,8 +261,8 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
             askAll = false
             vm.forgetAllMemory(everything = true); kid.planCleared(); kid.skills.forget(null); kid.reviews.forget(null); kid.clearLevel(); topics.forEach { kid.words.reset(it.id) }; kid.readingCleared()
             kid.goalsCleared(); DiaryStore(ctx.filesDir).clear(); ver++
-        }) { Text(tr(lang, "Delete", "मिटाओ"), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) } },
-        dismissButton = { TextButton(onClick = { askAll = false }) { Text(tr(lang, "Keep", "रहने दो")) } })
+        }) { Text(tr(lang, "Delete", "मिटाएँ"), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) } },
+        dismissButton = { TextButton(onClick = { askAll = false }) { Text(tr(lang, "Keep", "रहने दें")) } })
 }
 
 /** A skill id for a person: (subject, "अध्याय 2 · topic"), or (शब्द, topic); null when its pack is not loaded. */
@@ -284,7 +285,8 @@ private fun mapNodes(skills: List<ParentView.SkillRow>, level: Int?, plan: Boole
     for ((g, rows) in skills.groupBy { it.group }.entries.take(4)) {
         val c = ParentView.counts(rows)
         val style = SubjectStyle.ALL.firstOrNull { g.contains(it.hi) || g.contains(it.en) }
-        out += MapNode(style?.emoji ?: "🔤", g.substringAfter(' ').substringAfter(' ').ifBlank { g },
+        // C98: only "कक्षा 6 " comes off the front; "अंग्रेज़ी शब्द" stays whole
+        out += MapNode(style?.emoji ?: "🔤", g.replace(Regex("^(Class|कक्षा) \\d+ "), "").ifBlank { g },
             "✅${c[Mastery.Level.STRONG] ?: 0} 🌱${c[Mastery.Level.LEARNING] ?: 0} 🔁${c[Mastery.Level.WEAK] ?: 0}", style?.color ?: 0xFFE65100)
     }
     out += MapNode("📏", tr(lang, "Level", "स्तर"), level?.let { tr(lang, "class $it", "कक्षा $it") }
@@ -375,7 +377,7 @@ private fun SkillLine(r: ParentView.SkillRow, lang: String, onDelete: () -> Unit
         }
         Text(badge, Modifier.clip(Corner.Pill).background(soft(tone)).padding(horizontal = 10.dp, vertical = 3.dp),
             style = MaterialTheme.typography.labelMedium.fit(badge), color = onSoft(tone), fontWeight = FontWeight.SemiBold)
-        IconButton(onClick = onDelete, Modifier.semantics { contentDescription = tr(lang, "Delete: ", "मिटाओ: ") + r.name }) {
+        IconButton(onClick = onDelete, Modifier.semantics { contentDescription = tr(lang, "Delete: ", "मिटाएँ: ") + r.name }) {
             Icon(Icons.Rounded.DeleteOutline, null, tint = MaterialTheme.colorScheme.error)
         }
     }
@@ -391,10 +393,10 @@ private fun Line(text: String, emoji: String?, tint: Long, lang: String, onEdit:
                 Spacer(Modifier.width(10.dp))
             }
             Text(text, Modifier.weight(1f).padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium.fit(text))
-            if (onEdit != null) IconButton(onClick = onEdit, Modifier.semantics { contentDescription = tr(lang, "Change: ", "बदलो: ") + text }) {
+            if (onEdit != null) IconButton(onClick = onEdit, Modifier.semantics { contentDescription = tr(lang, "Change: ", "बदलें: ") + text }) {
                 Icon(Icons.Rounded.Edit, null, tint = MaterialTheme.colorScheme.primary)
             }
-            IconButton(onClick = onDelete, Modifier.semantics { contentDescription = tr(lang, "Delete: ", "मिटाओ: ") + text }) {
+            IconButton(onClick = onDelete, Modifier.semantics { contentDescription = tr(lang, "Delete: ", "मिटाएँ: ") + text }) {
                 Icon(Icons.Rounded.DeleteOutline, null, tint = MaterialTheme.colorScheme.error)
             }
         }
@@ -419,11 +421,11 @@ private fun Quiet(text: String) =
 private fun NoteDialog(start: String, lang: String, onDone: (String) -> Unit, onCancel: () -> Unit) {
     var t by remember { mutableStateOf(start) }
     AlertDialog(onDismissRequest = onCancel,
-        title = { Text(if (start.isEmpty()) tr(lang, "Add a note", "नोट जोड़ो") else tr(lang, "Change note", "नोट बदलो")) },
+        title = { Text(if (start.isEmpty()) tr(lang, "Add a note", "नोट जोड़ें") else tr(lang, "Change note", "नोट बदलें")) },
         text = { OutlinedTextField(t, { t = it.take(ParentView.NOTE_MAX) }, Modifier.fillMaxWidth(), minLines = 2, shape = Corner.M,
             supportingText = { Text("${t.length}/${ParentView.NOTE_MAX}") }) },
-        confirmButton = { TextButton(onClick = { onDone(t) }, enabled = ParentView.note(t) != null) { Text(tr(lang, "Save", "सहेजो"), fontWeight = FontWeight.Bold) } },
-        dismissButton = { TextButton(onClick = onCancel) { Text(tr(lang, "Cancel", "रहने दो")) } })
+        confirmButton = { TextButton(onClick = { onDone(t) }, enabled = ParentView.note(t) != null) { Text(tr(lang, "Save", "सहेजें"), fontWeight = FontWeight.Bold) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(tr(lang, "Cancel", "रहने दें")) } })
 }
 
 /** What is downloaded or stored, with sizes: the model, the Hindi ear, the study packs and the app's memory. */
