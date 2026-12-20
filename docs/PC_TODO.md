@@ -62,3 +62,14 @@ Pronunciation step 2 (the phoneme adapter) runs the next night, if CMUdict is ap
 - Study question sets: every Class 7-10 row was read. 191 of 1,127 rows (17%) were wrong, garbled or above level and
   were dropped; 936 are left (Class 10: 370, Classes 7-9: 566). Classes 1-5 wait for the quality check on the GPU.
 - StoryWeaver story text needs a sign-in, so nothing was downloaded (docs/OPEN_BOOK_GAPS.md).
+
+## Future scope (Pawan, 20 Dec 2026: do these on 21-22 Dec, not now)
+
+Three ideas from Koog, JetBrains' agent library. Koog itself is not added: it is heavy, and its on-device part is for LiteRT, not our ExecuTorch. It is said to be
+Apache 2.0: check that before copying any code, and keep its licence notice. File names and sizes below come from another session's reading; not checked here.
+
+- [ ] **Fewer tools per screen** (about half a day). Each screen offers the model only the tools that make sense there, built on our existing off-list.
+  Measure on the tool-choice bench, Hinglish included. (Koog: `AIAgentSubgraph.kt`, `ToolSelectionStrategy`)
+- [ ] **Check, then one retry** (about 1 day). A fixed rule, not the model, checks the result; if a needed detail is missing or the answer is not from the book page,
+  try the next-best option once. (Koog: `SubgraphWithRetry.kt`)
+- [ ] **Test kit from wrong phone answers** (about 1 day). Each wrong answer seen on a phone becomes a test with the model's output faked, so it cannot come back. (Koog: `agents-test`, `getMockExecutor`)
