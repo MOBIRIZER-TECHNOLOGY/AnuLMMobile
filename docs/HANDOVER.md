@@ -84,4 +84,7 @@ grown-ups' page; tablets.
 - English by voice goes through the model's own ear, which is weak on short words.
 - अनु's voice takes 2–3 times the length of the speech to make on the OPPO.
 - Without the book packs the model hardly knows school subjects; such answers are marked "पक्का नहीं".
+- Facts outside the books are often invented ("Who invented the telephone?" got a wrong name on v23 and on v24). They are marked "पक्का नहीं".
+- A question can find a nearby passage instead of its own ("When do we use an instead of a?" finds pronouns, not articles). The answer then
+  says it is only the nearest thing in the book (`AnswerBank.covers`).
 - A practice handed in mostly blank still ticks today's step.

@@ -188,7 +188,7 @@ folder per version (`docs/MODEL_VERSIONS.md` has scores and dates).
    - The manifest is pinned to one Hugging Face commit, so the files cannot change under the checksums.
    - After the download, everything runs offline.
 
-**What the manifest points at today:** **v23**, folder `v23/` at commit `6ec85e8`. `anulm.pte` sha256 is `393dc5bf…`; the full table is in `docs/MODEL_VERSIONS.md`. It was v11 until 19 Dec 2026.
+**What the manifest points at today:** **v24**, folder `v24/` at commit `fa19120`. `anulm.pte` sha256 is `9689eaa7…`; the full table is in `docs/MODEL_VERSIONS.md`. It was v11 until 19 Dec 2026.
 
 **To change the model version that phones download:**
 1. Find the version's folder and commit on Hugging Face (`docs/MODEL_VERSIONS.md`).
@@ -320,6 +320,7 @@ It needs Xcode 16+ on a Mac.
 | Doc | About |
 |---|---|
 | `docs/HANDOVER.md`, `docs/TESTERS.md` | Where the work stands and what is next; the guide for testers |
+| `docs/E2E_CHECK_2026-12-20.md` | The end-to-end check on the OPPO: ears, voice, relevance of answers |
 | `docs/PRODUCTION.md` | Privacy, permissions, store build, release checklist |
 | `docs/ADAPTIVE_TUTOR.md` | Safe chat, context graph, plan, learning style, parents' section |
 | `docs/CLASS_PACKS.md`, `docs/LANGUAGE_PACKS.md` | Pack format and how a class is loaded |

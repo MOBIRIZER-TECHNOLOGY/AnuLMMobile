@@ -41,7 +41,7 @@ class MainActivity : ComponentActivity() {
         // extras, so no other app can start a benchmark or write test files through this activity.
         val dev = BuildConfig.DEBUG
         val bench = if (dev) intent.getStringExtra("bench") else null
-        val devRun = dev && (bench != null || intent.hasExtra("dump") || intent.hasExtra("script") || intent.hasExtra("asr") || intent.hasExtra("voiceq") ||
+        val devRun = dev && (bench != null || intent.hasExtra("dump") || intent.hasExtra("script") || intent.hasExtra("asr") || intent.hasExtra("voiceq") || intent.hasExtra("ttsbench") ||
             intent.hasExtra("look") || intent.hasExtra("show") || intent.hasExtra("agent") || intent.hasExtra("fontscale") ||
             intent.hasExtra("remindcheck") || intent.hasExtra("studynote") || intent.hasExtra("study") || intent.hasExtra("ragbench"))
         // adb test runs (bench, dump, script, asr) show over the lock screen, so the screen-on

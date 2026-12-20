@@ -8,7 +8,7 @@ No new features from here on; only bugs, speed, stability and this demo. Kept up
 | what | state |
 |---|---|
 | App | debug build of `mac/full-app-study` (install: `adb install -r app/build/outputs/apk/debug/app-debug.apk`; the child's data stays) |
-| Model | **v23** in `Android/data/ai.anulm.mobile/files/anulm.pte` (sha256 `393dc5bf…7d3c`, checked on the phone). A new phone downloads v23 itself (since 24dac88). |
+| Model | **v24** in `Android/data/ai.anulm.mobile/files/anulm.pte` (sha256 `9689eaa7…2cbb8`, checked on the phone; v23 is next to it as `anulm.pte.v23`). A new phone downloads v24 itself (since 0.4.1). |
 | अनु's voice (Kokoro) | `files/tts/kokoro/` on the OPPO (148 MB, copied by adb). A new phone downloads it after the model on Wi-Fi, or from Settings. Until then the phone's own voice speaks. |
 | Hindi ear | IndicConformer, on the OPPO (`files/asr_hi_conformer/`, 137 MB). A new phone downloads it the first time (needs the internet once). |
 | Class packs | in the APK (class 6 maths, science, English, Hindi; class 10 maths Hindi). |
@@ -41,11 +41,11 @@ Each step: what to tap, what should happen, and where it was last checked.
 
 - **Voice reply speed:** अनु's own voice (Kokoro) takes 2–3× the length of the speech to make it on this phone. The
   first words now come after a short first piece, but a long answer still has pauses. The phone's voice is quicker.
-- **Word problems:** right now in Hindi, Hinglish and English (20 Dec: 14 of 14 on the OPPO with v23, number words or digits; "बारह आम…
+- **Word problems:** right now in Hindi, Hinglish and English (20 Dec: 14 of 14 on the OPPO with v23 and with v24, number words or digits; "बारह आम…
   पाँच खा लिए" gives 7). Longer stories with several steps can still go wrong.
 - **Hindi ear:** IndicConformer now (half the errors of the old ear); it can still miss a word now and then.
 - **English by voice** uses the model's own ear: weak on short words ("attract" → "trac").
-- **v23:** timers are weaker than v17; school answers are good only from the book packs (keep "किताब + मेरी जानकारी").
+- **v24:** school answers are good only from the book packs (keep "किताब + मेरी जानकारी").
 - **Camera flows** (page scan, कॉपी जाँचो) need a printed or written page; check them by hand before the demo.
 
 ## Left before the demo

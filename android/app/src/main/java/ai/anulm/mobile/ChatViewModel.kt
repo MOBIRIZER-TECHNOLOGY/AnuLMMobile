@@ -97,7 +97,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val say = if (it.kind == Assistant.Kind.CARD || it.kind == Assistant.Kind.ACT) text else Speaker.brief(text)
             // The first sentence was read while the model was still writing: only the rest is queued.
             if (early != null && say.startsWith(early)) say.removePrefix(early).trim().takeIf { r -> r.isNotEmpty() }?.let { r -> speaker.speakMore(id, r, it.lang) }
-            else speaker.speak(id, (if (it.kind == Assistant.Kind.FREE) unsure(it.lang) else "") + say, it.lang)
+            else if (!speaker.speak(id, (if (it.kind == Assistant.Kind.FREE) unsure(it.lang) else "") + say, it.lang)) note(noVoice(it.lang), "tts")
         } }
     }
 
@@ -558,7 +558,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             }
             importing = null
             if (err != null) load = Load.Failed(err)
-            else { assistant?.engine?.close(); assistant = null; load = Load.Loading; loadModel() }
+            else {
+                load = Load.Loading
+                withContext(worker) { assistant?.engine?.close() }
+                assistant = null; loadModel()
+            }
         }
     }
 
@@ -2635,7 +2639,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     override fun onCleared() {
         liveVoice?.stop()
         speaker.shutdown()
-        assistant?.engine?.close()
+        // The model may be in the middle of an answer on the worker, and closing it there and then throws. So the
+        // answer is told to stop, and the model is closed on the worker, after it.
+        stopFlag.set(true)
+        val engine = assistant?.engine
+        worker.executor.execute { runCatching { engine?.close() } }
         worker.close()
     }
 }

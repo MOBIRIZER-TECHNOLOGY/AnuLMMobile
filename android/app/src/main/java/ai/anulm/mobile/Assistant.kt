@@ -90,6 +90,8 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     companion object {
         const val NOT_IN_BOOK_HI = "यह किताब में नहीं मिला।"
         const val NOT_IN_BOOK_EN = "I could not find this in the book."
+        const val NEAR_HI = "इसका सीधा जवाब किताब में नहीं मिला। किताब में इससे मिलती-जुलती बात यह है:"
+        const val NEAR_EN = "I could not find a direct answer in the book. The nearest thing it says is:"
 
         /** The "book only" reply when the books have nothing (the SDK's RagGraph.book words), in the question's language. */
         fun notInBook(lang: String): Answer =
@@ -209,6 +211,9 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         // "Remember that …", "what did I study yesterday?", "when is my exam?": the phone's own memory (StudyMemory).
         memory?.let { m -> runCatching { m.reply(q, lang == "hi") }.getOrNull()?.let { return Answer(Kind.NOTE, lang, it) } }
         (Calc.solve(q) ?: Calc.solve(Agent.wordsToOps(Spoken.spoken(q))))?.let { return Answer(Kind.CALC, lang, it) }
+        ExamWorry.reply(q, lang == "hi")?.let { return Answer(Kind.NOTE, lang, it) }
+        // HCF, LCM, a rectangle's perimeter, "is 9 prime?": the model guesses at these, code does not (MathFacts).
+        MathFacts.solve(q, lang == "hi")?.let { return Answer(Kind.CALC, lang, it) }
         // A trig ratio, a current from V and R, a quadratic's zeroes: worked out in code (Anim.solved).
         runCatching { Anim.solved(q, lang) }.getOrNull()?.let { return Answer(Kind.CALC, lang, it) }
         // A word problem, with the adapter that learnt calculator steps: the model picks the numbers and the
@@ -230,7 +235,9 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         val plan = kb.plan(q)
         return when (plan.mode) {
             "card" -> Answer(Kind.CARD, plan.lang, plan.hits.joinToString("\n\n") { it.text }, cards = plan.hits)
-            "read" -> read(plan)
+            // No checked answer, and the passage lacks what was asked about ("the capital of Japan" found India's):
+            // the model's own answer, marked unsure, instead of a blank one over the wrong passage.
+            "read" -> read(plan).let { if (it.grounded || AnswerBank.covers(q, plan.hits[0].text)) it else free(q, plan.lang, onPartial, stop) }
             else -> free(q, plan.lang, onPartial, stop)
         }
     }
@@ -325,7 +332,12 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         if (a.isNotBlank() && kb.grounded(a, whole)) return Answer(Kind.READ, lang, a, source = whole, grounded = true, modelText = a, stats = st)
         // The reader's span failed its check: the sentences that fit the question best, so the child still gets
         // a written answer (the book's words), with the passage below.
-        return Answer(Kind.READ, lang, AnswerBank.sentences(q, best.chunk.text), source = bookOnly, grounded = true, modelText = a, stats = st)
+        // When the passage lacks a word the question is about ("राष्ट्रीय पक्षी" found a passage on the national flag), it is
+        // the nearest thing in the book and not the answer, and it says so.
+        val near = AnswerBank.sentences(q, best.chunk.text)
+        val text = if (AnswerBank.covers(q, "${best.chunk.chapter} ${best.chunk.text}")) near
+            else (if (lang == "hi") NEAR_HI else NEAR_EN) + "\n" + near
+        return Answer(Kind.READ, lang, text, source = bookOnly, grounded = true, modelText = a, stats = st)
     }
 
     /** Our own Q&A in the packs (StudyPack.bank, AnswerBank): the chapter-level row for "an example from

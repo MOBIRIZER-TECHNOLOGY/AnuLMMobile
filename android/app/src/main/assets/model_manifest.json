@@ -1,12 +1,12 @@
 {
-  "version": "v23",
-  "note": "The model AnuLM downloads for Offline mode: the v23 phone export in the public repo toonist/AnuLM-Omni-400M (v23/), pinned to commit 6ec85e8 so the files cannot change under these checksums. v17 from 19 Dec, v23 from 20 Dec 2026 (Pawan: “B23 डाल दो”).",
+  "version": "v24",
+  "note": "The model AnuLM downloads for Offline mode: the v24 phone export in the public repo toonist/AnuLM-Omni-400M (v24/), pinned to commit fa19120 so the files cannot change under these checksums. v17 from 19 Dec, v23 and then v24 from 20 Dec 2026 (14 of 14 sums and the Class 6 questions right on the OPPO: docs/E2E_CHECK_2026-12-20.md).",
   "latest": "https://huggingface.co/toonist/AnuLM-Omni-400M/resolve/main/latest.json",
   "latest_note": "Checked at most once a day while the app is open (ModelUpdate.kt). To offer a newer model to every phone without an app update, put a manifest of this same form, with a higher version, at that path.",
   "files": [
-    {"name": "anulm.json", "url": "https://huggingface.co/toonist/AnuLM-Omni-400M/resolve/6ec85e8507c27360f5239821dff0c69f50b63b6b/v23/anulm.json",
-     "sha256": "89bb55c6263f9733729c0e249535ac11fced755bb65505e329041266bba0a719", "size": 1040},
-    {"name": "anulm.pte", "url": "https://huggingface.co/toonist/AnuLM-Omni-400M/resolve/6ec85e8507c27360f5239821dff0c69f50b63b6b/v23/anulm.pte",
-     "sha256": "393dc5bf62ab63a9fa4a2645642dd2b814c2ad7add0f08b91ff908d2092b7d3c", "size": 508447872}
+    {"name": "anulm.json", "url": "https://huggingface.co/toonist/AnuLM-Omni-400M/resolve/fa1912057ee0f3ac42527cc7a408f7dbe58847c4/v24/anulm.json",
+     "sha256": "0573922dc45ec4847ce4e6d99207608d48467a1bb9373f1526cbe2812466aaa4", "size": 1040},
+    {"name": "anulm.pte", "url": "https://huggingface.co/toonist/AnuLM-Omni-400M/resolve/fa1912057ee0f3ac42527cc7a408f7dbe58847c4/v24/anulm.pte",
+     "sha256": "9689eaa74f640cafb7903ed88424ad95a176defd148a5e2883ad64c43cb2cbb8", "size": 508447872}
   ]
 }

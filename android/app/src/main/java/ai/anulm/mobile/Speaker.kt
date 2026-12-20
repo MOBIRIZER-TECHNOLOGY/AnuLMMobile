@@ -76,6 +76,7 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
             @Suppress("OVERRIDE_DEPRECATION") override fun onError(id: String) { onError(id, TextToSpeech.ERROR) }
             override fun onError(id: String, code: Int) {
                 synthDone.remove(id)?.let { it(false); return }
+                android.util.Log.w("AnuVoice", "phone voice failed: $code")
                 val l = speakingLang; onDone(id); main.post { onFail(l) } }
             override fun onStop(id: String, interrupted: Boolean) { onDone(id) }
         })
@@ -156,6 +157,7 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
         if (!ready) return false
         val voice = voiceFor(lang) ?: return false
         tts.voice = voice
+        android.util.Log.i("AnuVoice", "phone voice ${voice.name} for $lang")
         tts.setSpeechRate(rate)
         val say = clean(text).take(TextToSpeech.getMaxSpeechInputLength() - 1)
         if (say.isEmpty()) return false

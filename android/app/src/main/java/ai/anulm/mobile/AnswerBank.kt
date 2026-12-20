@@ -66,6 +66,25 @@ object AnswerBank {
         b.startsWith(a) && (a.length >= 4 || (a.length >= 2 && a.first() in 'ऀ'..'ॿ' && b.length - a.length <= 2))
     }
 
+    /** Question words and everyday verbs, which a passage that answers the question need not have. */
+    private val LIGHT = ("or who whom whose what which where why how many much use used using make makes made take takes keep say says " +
+        "know see look need want tell bring put go goes come comes work works different between kind kinds type types name names " +
+        "कौन कौनसा सा सी से क्या क्यों कहाँ कैसे कैसा कैसी कितने कितनी कितना करूँ करूं करें करो करते करता करना करती किया लाएँ लाएं लाओ रखें रखो " +
+        "लगता लगती लगे मिल मिलता मिलती मिलते गए गया गई चाहे बनता बनती बनते होना क्यूँ काम फ़र्क फर्क अंतर प्रकार नाम")
+        .split(' ').flatMap { PageText.words(it) }.map(::stem).toSet()
+
+    /** One of these is enough here; [Roman.isHinglish] asks for two ("Koyla renewable hai ya non-renewable?"). */
+    private val HINGLISH = Regex("""(?i)\b(?:hai|hain|kya|kyun|kyon|mein|hota|hoti|hote|kaise|kaun)\b""")
+
+    /** [text] speaks of what [q] is about: fewer than a third of the question's words are missing from it. A Hinglish
+     *  question is not judged: its words are in another script. */
+    fun covers(q: String, text: String): Boolean {
+        if (Roman.isHinglish(q) || HINGLISH.containsMatchIn(q)) return true
+        val doc = terms(text)
+        val about = terms(q).filter { it !in LIGHT }
+        return about.count { !found(it, doc) } * 3 < about.size || about.isEmpty()
+    }
+
     private val PART = Regex("""(?<=[?।.!])\s+""")
 
     /** The bank row whose question is closest to [q] in [lang], or null when none is close enough (see above).
