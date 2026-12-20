@@ -15,7 +15,7 @@ The order of the open work is in docs/HANDOVER.md, "Open work".
 - [ ] The same with a real child's handwriting (needs a page and a person)
 - [x] English सीखो: the child's answer said better with the reason in Hindi, stars and sentences to remember, 14 conversations
 - [x] The parent's short daily report, read aloud, on the phone, behind the parent's own PIN
-- [ ] Games: सिखाओ गुरुजी को, रहस्य कहानी
+- [x] Games: सिखाओ गुरुजी को (the child explains, अनु asks about what is missing), रहस्य कहानी (3 stories, each clue a small question)
 
 ## The agreed plan (19 Dec 2026): work in this phase order
 

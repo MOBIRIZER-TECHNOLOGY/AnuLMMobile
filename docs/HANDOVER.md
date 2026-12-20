@@ -75,7 +75,7 @@ grown-ups' page; tablets.
    as unclear, never as wrong. Tried on seven pages made with handwriting fonts, never yet on a child's own page.
 5. English speaking practice: 14 conversations, usual slips said better by rule (`BetterEnglish.kt`). Next: a score per sound.
 6. The parent's daily report in voice behind their own PIN: done (`DayReport.kt`). Next: a week's view.
-7. Games: "गुरुजी को सिखाओ" (the child teaches अनु), a mystery story.
+7. Games (`Games.kt`): "सिखाओ गुरुजी को" and three mystery stories are in. Next: more stories (`assets/mystery_v1.json`) and questions with key points for other classes.
 8. More class packs (from the PC); the iPhone app (`docs/CROSS_PLATFORM.md`).
 9. `mobile/knowledge/knowledge.py` on the PC needs the two matching rules of commit 908cc8c (`Knowledge.kt`: "moon" is not "moong"; "first" counts only with "aid").
 

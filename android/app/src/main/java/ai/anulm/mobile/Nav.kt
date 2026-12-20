@@ -36,6 +36,8 @@ sealed interface Route {
     data object LevelCheck : Route
     /** "मेरी बुनियाद": the skills to make strong, or one of them when [skill] is set (BasicsScreen.kt). */
     data class Basics(val skill: String? = null) : Route
+    /** "खेल": the games, or one of them: "teach", or "mystery" with the story's [id] (GamesScreen.kt). */
+    data class Games(val game: String? = null, val id: String? = null) : Route
     /** "पढ़ने की रफ़्तार": a minute of reading aloud, words right per minute (ReadingScreen.kt). */
     data object Reading : Route
     /** "शब्द सीखो": the word topics, or one topic's quiz when [topic] is set (WordsScreen.kt). */
@@ -118,6 +120,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
                 "words" -> Route.Words(p.getOrNull(1))
                 "level" -> Route.LevelCheck
                 "basics" -> Route.Basics(p.getOrNull(1))
+                "games" -> Route.Games(p.getOrNull(1), p.getOrNull(2))
                 "reading" -> Route.Reading
                 "chat" -> Route.Chat
                 "books" -> Route.Books
@@ -150,6 +153,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
             is Route.Words -> if (r.topic == null) "words" else "words:${r.topic}"
             Route.LevelCheck -> "level"
             is Route.Basics -> if (r.skill == null) "basics" else "basics:${r.skill}"
+            is Route.Games -> listOfNotNull("games", r.game, r.id).joinToString(":")
             Route.Reading -> "reading"
             Route.Chat -> "chat"
             Route.Books -> "books"
@@ -178,6 +182,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
             is Route.Words -> if (r.topic == null) 2 else 3
             Route.LevelCheck, Route.Reading -> 2
             is Route.Basics -> if (r.skill == null) 2 else 3
+            is Route.Games -> if (r.game == null) 2 else 3
             else -> 3
         }
     }
@@ -330,6 +335,19 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
     fun todayMinutes(): Int = Goals.minutes(studyTime, java.time.LocalDate.now().toEpochDay())
     /** The parents' "clear what the app knows". */
     fun goalsCleared() { goals.clear(); dailyGoal = 0; studyTime = emptyMap() }
+    /** The games (Games.kt): best stars of a story, and what was played, for the daily report. */
+    fun gameStars(story: String): Int = store.kv.getInt("game_stars_$story", 0)
+    fun storySolved(s: Games.Story, stars: Int) {
+        if (stars > gameStars(s.id)) store.kv.putInt("game_stars_${s.id}", stars)
+        dayLog.add(DayLog.Kind.GAME, s.id, s.title.hi, s.title.en, 0, 0)
+        studied()
+        events.log(EventType.LESSON_FINISHED, EventKey.LESSON_ID to "mystery:${s.id}", EventKey.STARS to stars)
+    }
+    fun taught(r: Games.Round) {
+        dayLog.add(DayLog.Kind.GAME, "teach:${r.q.id}", "अनु को सिखाया, ${r.q.chapter}", "taught Anu, ${r.q.chapter}", r.found.size, r.q.points.size)
+        studied()
+        events.log(EventType.LESSON_FINISHED, EventKey.LESSON_ID to "teach:${r.q.id}", EventKey.STARS to r.stars)
+    }
     fun wordsOpened(topic: String) = events.log(EventType.LESSON_OPENED, EventKey.LESSON_ID to "words:$topic")
     fun wordsFinished(topic: Words.Topic, stars: Int) {
         words.finished(topic.id, stars)

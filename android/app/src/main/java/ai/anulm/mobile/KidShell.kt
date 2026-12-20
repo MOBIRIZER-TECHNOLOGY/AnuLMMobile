@@ -136,6 +136,7 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
                 Route.MyGoals -> GoalsScreen(vm, kid)
                 Route.MyDiary -> DiaryScreen(vm, kid)
                 Route.LevelCheck -> LevelCheckScreen(vm, kid, actions)
+                is Route.Games -> when (r.game) { "teach" -> TeachScreen(vm, kid); "mystery" -> MysteryScreen(vm, kid, r.id.orEmpty()); else -> GamesScreen(vm, kid) }
                 is Route.Basics -> if (r.skill == null) BasicsPathScreen(vm, kid) else BasicsScreen(vm, kid, r.skill)
                 is Route.Words -> if (r.topic == null) WordTopicsScreen(vm, kid) else WordQuizScreen(vm, kid, r.topic)
                 Route.Chat -> ChatPlace(vm, kid)
@@ -162,7 +163,7 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
       // अनु at the side while anything is read aloud (AnuTalk.kt); home shows its own अनु card
       Box(Modifier.fillMaxSize().padding(end = 10.dp, bottom = 120.dp), contentAlignment = Alignment.BottomEnd) {
           // also hidden where the screen has its own speaker buttons under the dock's corner (UI C5): words, level check, practice
-          val ownSpeakers = nav.top is Route.Words || nav.top == Route.LevelCheck || nav.top is Route.Basics || nav.top is Route.Practice || vm.practiceSet != null || vm.live   // hands-free talk shows अनु itself
+          val ownSpeakers = nav.top is Route.Words || nav.top == Route.LevelCheck || nav.top is Route.Basics || nav.top is Route.Games || nav.top is Route.Practice || vm.practiceSet != null || vm.live   // hands-free talk shows अनु itself
           AnuDock(vm.speaker, vm.listening, lang, hidden = kid.devChat || nav.top == Route.Home || nav.top == Route.Onboarding || ownSpeakers)
       }
       // first-run tour over the home screen, then the opening over everything on a cold start (Welcome.kt)

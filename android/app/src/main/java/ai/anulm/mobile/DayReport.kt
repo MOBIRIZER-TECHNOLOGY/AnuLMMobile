@@ -8,7 +8,7 @@ import java.security.SecureRandom
 /** What the child finished each day, for the grown-ups' daily report: kept on this phone only, the last [KEEP_DAYS] days.
  *  Scores and names of lessons, nothing the child said or wrote. */
 class DayLog(private val kv: KeyValue) {
-    enum class Kind { LESSON, PRACTICE, BASICS, WORDS, TALK, READING }
+    enum class Kind { LESSON, PRACTICE, BASICS, WORDS, TALK, READING, GAME }
     /** [right] of [of]; for READING [right] is words a minute and [of] is 0. */
     data class Entry(val day: Long, val kind: Kind, val key: String, val hi: String, val en: String, val right: Int, val of: Int)
 
@@ -67,6 +67,7 @@ object DayReport {
             DayLog.Kind.BASICS -> if (hi) "गणित की बुनियाद: ${e.hi}$score।" else "Maths basics: ${e.en}$score."
             DayLog.Kind.WORDS -> if (hi) "अंग्रेज़ी शब्द: ${e.hi}।" else "English words: ${e.en}."
             DayLog.Kind.TALK -> if (hi) "अंग्रेज़ी बातचीत: ${e.hi}$score।" else "English conversation: ${e.en}$score."
+            DayLog.Kind.GAME -> if (hi) "खेल: ${e.hi}$score।" else "Game: ${e.en}$score."
             DayLog.Kind.READING -> if (hi) "हिंदी पढ़ने की रफ़्तार: एक मिनट में ${e.right} शब्द।" else "Hindi reading speed: ${e.right} words a minute."
         }
     }

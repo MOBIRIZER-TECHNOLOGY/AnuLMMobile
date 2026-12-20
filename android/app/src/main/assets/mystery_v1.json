@@ -1,0 +1,452 @@
+{
+ "src": "anulm_written",
+ "licence": "Own work (AnuLM team), see edtech/licences.json",
+ "about": "Mystery stories: each clue is a small question whose answer rules one suspect out; the last one left is the answer. calc: the sum behind a number, checked by GamesTest.",
+ "stories": [
+  {
+   "id": "laddoo",
+   "emoji": "🍬",
+   "title": {
+    "hi": "गायब लड्डू",
+    "en": "The missing laddoos"
+   },
+   "intro": {
+    "hi": "दादी ने मेले के लिए लड्डू बनाए थे, पर थाली से कुछ लड्डू गायब हैं! चार पर शक है। सुराग पढ़ो और पता लगाओ।",
+    "en": "Grandmother made laddoos for the fair, but some are missing from the plate! There are four suspects. Read the clues and find out."
+   },
+   "suspects": [
+    {
+     "id": "monkey",
+     "emoji": "🐒",
+     "name": {
+      "hi": "बंटी बंदर",
+      "en": "Bunty the monkey"
+     }
+    },
+    {
+     "id": "cat",
+     "emoji": "🐱",
+     "name": {
+      "hi": "मिनी बिल्ली",
+      "en": "Mini the cat"
+     }
+    },
+    {
+     "id": "parrot",
+     "emoji": "🦜",
+     "name": {
+      "hi": "मिट्ठू तोता",
+      "en": "Mitthu the parrot"
+     }
+    },
+    {
+     "id": "mouse",
+     "emoji": "🐭",
+     "name": {
+      "hi": "चीकू चूहा",
+      "en": "Chiku the mouse"
+     }
+    }
+   ],
+   "clues": [
+    {
+     "tale": {
+      "hi": "दादी ने 24 लड्डू बनाए थे। थाली में 15 बचे हैं। मिट्ठू तोता एक बार में एक ही लड्डू उठा पाता है, और वह सिर्फ़ 2 बार आया था।",
+      "en": "Grandmother made 24 laddoos. 15 are left on the plate. Mitthu the parrot can carry only one at a time, and he came only twice."
+     },
+     "q": {
+      "hi": "कितने लड्डू गायब हैं?",
+      "en": "How many laddoos are missing?"
+     },
+     "options": [
+      {
+       "hi": "9",
+       "en": "9"
+      },
+      {
+       "hi": "11",
+       "en": "11"
+      },
+      {
+       "hi": "39",
+       "en": "39"
+      }
+     ],
+     "answer": 0,
+     "out": "parrot",
+     "why": {
+      "hi": "24 - 15 = 9 लड्डू गायब हैं। मिट्ठू तो सिर्फ़ 2 ले जा सकता था।",
+      "en": "24 - 15 = 9 are missing. Mitthu could have taken only 2."
+     },
+     "calc": "24-15"
+    },
+    {
+     "tale": {
+      "hi": "फ़र्श पर पंजों के 36 निशान हैं। हर कदम पर 4 निशान पड़ते हैं। चीकू चूहे का बिल रसोई से 50 कदम दूर है।",
+      "en": "There are 36 paw marks on the floor. Each step leaves 4 marks. Chiku the mouse lives 50 steps away from the kitchen."
+     },
+     "q": {
+      "hi": "निशान कितने कदम के हैं?",
+      "en": "How many steps do the marks make?"
+     },
+     "options": [
+      {
+       "hi": "32",
+       "en": "32"
+      },
+      {
+       "hi": "9",
+       "en": "9"
+      },
+      {
+       "hi": "40",
+       "en": "40"
+      }
+     ],
+     "answer": 1,
+     "out": "mouse",
+     "why": {
+      "hi": "36 ÷ 4 = 9 कदम। चीकू को तो 50 कदम चलने पड़ते।",
+      "en": "36 ÷ 4 = 9 steps. Chiku would have needed 50."
+     },
+     "calc": "36/4"
+    },
+    {
+     "tale": {
+      "hi": "शाम 4 बजे सारे लड्डू थे, 5 बजे कुछ गायब मिले। मिनी बिल्ली 3:30 बजे सोई और पूरे 2 घंटे सोती रही।",
+      "en": "At 4 o'clock all the laddoos were there; at 5 some were gone. Mini the cat fell asleep at 3:30 and slept for 2 full hours."
+     },
+     "q": {
+      "hi": "मिनी कितने बजे जागी?",
+      "en": "When did Mini wake up?"
+     },
+     "options": [
+      {
+       "hi": "4:30",
+       "en": "4:30"
+      },
+      {
+       "hi": "6:00",
+       "en": "6:00"
+      },
+      {
+       "hi": "5:30",
+       "en": "5:30"
+      }
+     ],
+     "answer": 2,
+     "out": "cat",
+     "why": {
+      "hi": "3:30 से 2 घंटे बाद 5:30 बजे। लड्डू गायब हुए, तब मिनी सो रही थी।",
+      "en": "2 hours after 3:30 is 5:30. Mini was asleep when the laddoos went."
+     }
+    }
+   ],
+   "end": {
+    "hi": "बंटी बंदर ने ही लड्डू उठाए थे! उसने छत पर अपने दोस्तों में बराबर बाँटे थे। उसने दादी से माफ़ी माँगी, और दादी ने उसे एक लड्डू और दे दिया।",
+    "en": "It was Bunty the monkey! He had shared the laddoos equally with his friends on the roof. He said sorry, and Grandmother gave him one more."
+   },
+   "ask": {
+    "hi": "तो बताओ, लड्डू किसने उठाए?",
+    "en": "So who took the laddoos?"
+   }
+  },
+  {
+   "id": "bell",
+   "emoji": "🔔",
+   "title": {
+    "hi": "स्कूल की घंटी कहाँ गई?",
+    "en": "Where did the school bell go?"
+   },
+   "intro": {
+    "hi": "सुबह प्रार्थना का समय हुआ, पर स्कूल की घंटी अपनी जगह पर नहीं है! किसने हटाई? सुराग देखो।",
+    "en": "It is time for assembly, but the school bell is not in its place! Who moved it? Look at the clues."
+   },
+   "suspects": [
+    {
+     "id": "crow",
+     "emoji": "🐦",
+     "name": {
+      "hi": "कालू कौआ",
+      "en": "Kalu the crow"
+     }
+    },
+    {
+     "id": "gardener",
+     "emoji": "👨‍🌾",
+     "name": {
+      "hi": "माली काका",
+      "en": "The gardener"
+     }
+    },
+    {
+     "id": "goat",
+     "emoji": "🐐",
+     "name": {
+      "hi": "चुन्नी बकरी",
+      "en": "Chunni the goat"
+     }
+    },
+    {
+     "id": "wind",
+     "emoji": "🌬️",
+     "name": {
+      "hi": "तेज़ हवा",
+      "en": "The strong wind"
+     }
+    }
+   ],
+   "clues": [
+    {
+     "tale": {
+      "hi": "घंटी का वज़न 3 किलो है। कालू कौआ ज़्यादा से ज़्यादा 500 ग्राम उठा सकता है।",
+      "en": "The bell weighs 3 kilograms. Kalu the crow can lift 500 grams at most."
+     },
+     "q": {
+      "hi": "3 किलो में कितने ग्राम होते हैं?",
+      "en": "How many grams are there in 3 kilograms?"
+     },
+     "options": [
+      {
+       "hi": "300",
+       "en": "300"
+      },
+      {
+       "hi": "3000",
+       "en": "3000"
+      },
+      {
+       "hi": "30",
+       "en": "30"
+      }
+     ],
+     "answer": 1,
+     "out": "crow",
+     "why": {
+      "hi": "1 किलो में 1000 ग्राम, इसलिए 3 किलो में 3000 ग्राम। कालू इतना नहीं उठा सकता।",
+      "en": "1 kilogram is 1000 grams, so 3 are 3000 grams. Kalu cannot lift that."
+     },
+     "calc": "3*1000"
+    },
+    {
+     "tale": {
+      "hi": "घंटी 2 मीटर की ऊँचाई पर टँगी थी। चुन्नी बकरी पिछले पैरों पर खड़ी होकर 120 सेंटीमीटर तक पहुँचती है।",
+      "en": "The bell hung 2 metres high. Chunni the goat, standing on her back legs, reaches 120 centimetres."
+     },
+     "q": {
+      "hi": "2 मीटर में कितने सेंटीमीटर होते हैं?",
+      "en": "How many centimetres are there in 2 metres?"
+     },
+     "options": [
+      {
+       "hi": "20",
+       "en": "20"
+      },
+      {
+       "hi": "2000",
+       "en": "2000"
+      },
+      {
+       "hi": "200",
+       "en": "200"
+      }
+     ],
+     "answer": 2,
+     "out": "goat",
+     "why": {
+      "hi": "1 मीटर में 100 सेंटीमीटर, इसलिए 2 मीटर में 200। चुन्नी 80 सेंटीमीटर नीचे रह जाती है।",
+      "en": "1 metre is 100 centimetres, so 2 are 200. Chunni falls 80 centimetres short."
+     },
+     "calc": "2*100"
+    },
+    {
+     "tale": {
+      "hi": "तेज़ हवा रात 10 बजे से रात 1 बजे तक चली। चौकीदार ने सुबह 6 बजे घंटी अपनी जगह पर देखी थी।",
+      "en": "The strong wind blew from 10 at night to 1 at night. The watchman saw the bell in its place at 6 in the morning."
+     },
+     "q": {
+      "hi": "हवा कितने घंटे चली?",
+      "en": "For how many hours did the wind blow?"
+     },
+     "options": [
+      {
+       "hi": "3",
+       "en": "3"
+      },
+      {
+       "hi": "9",
+       "en": "9"
+      },
+      {
+       "hi": "11",
+       "en": "11"
+      }
+     ],
+     "answer": 0,
+     "out": "wind",
+     "why": {
+      "hi": "10 से 12 तक 2 घंटे, फिर 1 घंटा और: 3 घंटे। हवा 1 बजे रुक गई, और घंटी 6 बजे भी वहीं थी।",
+      "en": "From 10 to 12 is 2 hours, and 1 more: 3 hours. The wind stopped at 1, and the bell was still there at 6."
+     },
+     "calc": "2+1"
+    }
+   ],
+   "end": {
+    "hi": "माली काका ने घंटी उतारी थी, उसे चमकाने के लिए! चोरी नहीं, अच्छा काम था। किसी पर शक करने से पहले पूछ लेना अच्छा है।",
+    "en": "The gardener had taken the bell down to polish it! It was not stolen, it was a kind job. It is good to ask before you suspect anyone."
+   },
+   "ask": {
+    "hi": "तो बताओ, घंटी किसने हटाई?",
+    "en": "So who moved the bell?"
+   }
+  },
+  {
+   "id": "map",
+   "emoji": "🗺️",
+   "title": {
+    "hi": "नाना का पुराना नक्शा",
+    "en": "Grandfather's old map"
+   },
+   "intro": {
+    "hi": "नाना के संदूक में एक पुराना नक्शा मिला। उसमें लिखा है कि गाँव में कहीं एक ख़ज़ाना छिपा है! चार जगहें हैं। सही जगह ढूँढो।",
+    "en": "An old map turned up in Grandfather's trunk. It says a treasure is hidden somewhere in the village! There are four places. Find the right one."
+   },
+   "suspects": [
+    {
+     "id": "well",
+     "emoji": "💧",
+     "name": {
+      "hi": "गहरा कुआँ",
+      "en": "The deep well"
+     }
+    },
+    {
+     "id": "boat",
+     "emoji": "⛵",
+     "name": {
+      "hi": "पुरानी नाव",
+      "en": "The old boat"
+     }
+    },
+    {
+     "id": "mill",
+     "emoji": "🏚️",
+     "name": {
+      "hi": "आटा चक्की",
+      "en": "The flour mill"
+     }
+    },
+    {
+     "id": "tree",
+     "emoji": "🌳",
+     "name": {
+      "hi": "पीपल का पेड़",
+      "en": "The peepal tree"
+     }
+    }
+   ],
+   "clues": [
+    {
+     "tale": {
+      "hi": "नक्शे पर लिखा है: \"ख़ज़ाना घर से 40 कदम के भीतर है।\" घर से कुएँ तक 12-12 कदम के 5 टुकड़े हैं।",
+      "en": "The map says: \"The treasure is within 40 steps of the house.\" From the house to the well there are 5 stretches of 12 steps each."
+     },
+     "q": {
+      "hi": "कुआँ घर से कितने कदम दूर है?",
+      "en": "How many steps is the well from the house?"
+     },
+     "options": [
+      {
+       "hi": "17",
+       "en": "17"
+      },
+      {
+       "hi": "50",
+       "en": "50"
+      },
+      {
+       "hi": "60",
+       "en": "60"
+      }
+     ],
+     "answer": 2,
+     "out": "well",
+     "why": {
+      "hi": "5 × 12 = 60 कदम। यह 40 से ज़्यादा है।",
+      "en": "5 × 12 = 60 steps. That is more than 40."
+     },
+     "calc": "5*12"
+    },
+    {
+     "tale": {
+      "hi": "नक्शे पर लिखा है: \"ख़ज़ाना घर के उत्तर में है।\" नाना ने बताया: सुबह उगते सूरज की ओर मुँह करके खड़े हो जाओ। पुरानी नाव तुम्हारे दाएँ हाथ की ओर है।",
+      "en": "The map says: \"The treasure is to the north of the house.\" Grandfather said: stand facing the rising sun. The old boat is on your right-hand side."
+     },
+     "q": {
+      "hi": "उगते सूरज की ओर मुँह हो, तो दायाँ हाथ किस दिशा में होता है?",
+      "en": "When you face the rising sun, which direction is on your right?"
+     },
+     "options": [
+      {
+       "hi": "दक्षिण",
+       "en": "South"
+      },
+      {
+       "hi": "उत्तर",
+       "en": "North"
+      },
+      {
+       "hi": "पश्चिम",
+       "en": "West"
+      }
+     ],
+     "answer": 0,
+     "out": "boat",
+     "why": {
+      "hi": "सूरज पूर्व में उगता है। पूर्व की ओर मुँह हो तो दाएँ दक्षिण और बाएँ उत्तर। नाव दक्षिण में है, उत्तर में नहीं।",
+      "en": "The sun rises in the east. Facing east, south is on the right and north on the left. The boat is to the south, not the north."
+     }
+    },
+    {
+     "tale": {
+      "hi": "नक्शा साल 1950 में बना था, और तब ख़ज़ाने की जगह पहले से मौजूद थी। आटा चक्की पर लिखा है: \"1950 के 15 साल बाद बनी।\"",
+      "en": "The map was made in the year 1950, and the treasure's place was already there. The flour mill has a sign: \"Built 15 years after 1950.\""
+     },
+     "q": {
+      "hi": "चक्की किस साल बनी थी?",
+      "en": "In which year was the mill built?"
+     },
+     "options": [
+      {
+       "hi": "1935",
+       "en": "1935"
+      },
+      {
+       "hi": "1965",
+       "en": "1965"
+      },
+      {
+       "hi": "1955",
+       "en": "1955"
+      }
+     ],
+     "answer": 1,
+     "out": "mill",
+     "why": {
+      "hi": "1950 + 15 = 1965। नक्शा बना, तब चक्की थी ही नहीं।",
+      "en": "1950 + 15 = 1965. When the map was made, there was no mill."
+     },
+     "calc": "1950+15"
+    }
+   ],
+   "end": {
+    "hi": "ख़ज़ाना पीपल के पेड़ के नीचे था: एक डिब्बे में नाना की बचपन की कहानियों की किताबें! नाना बोले, \"असली ख़ज़ाना यही है।\"",
+    "en": "The treasure was under the peepal tree: a box of Grandfather's storybooks from when he was a child! \"This is the real treasure,\" he said."
+   },
+   "ask": {
+    "hi": "तो बताओ, ख़ज़ाना कहाँ है?",
+    "en": "So where is the treasure?"
+   }
+  }
+ ]
+}

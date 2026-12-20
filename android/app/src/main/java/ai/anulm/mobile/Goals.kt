@@ -77,6 +77,7 @@ object Goals {
         is Route.Learn, is Route.Practice, is Route.SheetCheck, is Route.Scene, is Route.Book, Route.Chat, Route.Reading, Route.LevelCheck -> true
         is Route.Words -> r.topic != null
         is Route.Basics -> r.skill != null
+        is Route.Games -> r.game != null
         else -> false
     }
 

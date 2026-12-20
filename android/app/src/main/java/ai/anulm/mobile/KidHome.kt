@@ -217,6 +217,19 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                 }
             }
         }
+        val gamesBlock: @Composable () -> Unit = {
+            Spacer(Modifier.height(14.dp))
+            TapCard({ kid.go(Route.Games()) }, Modifier.fillMaxWidth(), color = soft(GAMES_TONE), shape = Corner.XL, label = tr(lang, "Games", "खेल")) {
+                Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("🎮", fontSize = Glyph.XXL)
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(tr(lang, "Games", "खेल"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = onSoft(GAMES_TONE))
+                        Text(tr(lang, "Teach Anu · solve a mystery", "अनु को सिखाओ · रहस्य सुलझाओ"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        }
         val todayBlock: @Composable () -> Unit = {
             if (subjects.isNotEmpty()) {
                 val plan = remember(ver, subjects, kid.nav) { TodayPlan.today(kid.store.kv, last, subjects, hard = kid.profile.hardSubject) }
@@ -261,7 +274,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
             if (wide) item {
                 Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                     Column(Modifier.weight(1f)) { anuBlock(); todayBlock() }
-                    Column(Modifier.weight(1f)) { toolsBlock(); bookBlock(); levelBlock() }
+                    Column(Modifier.weight(1f)) { toolsBlock(); bookBlock(); levelBlock(); gamesBlock() }
                 }
             } else {
                 item { anuBlock() }
@@ -273,7 +286,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                 item { toolsBlock() }
                 item { bookBlock() }
                 // Teaching at the right level (research point 2): until the short maths check is done, it is offered here.
-                item { levelBlock() }
+                item { levelBlock(); gamesBlock() }
             }
             // Spoken English and the to-do list live in the बोलो and मेरा tabs; home keeps to study (UI point 16).
             item { subjectsBlock() }
