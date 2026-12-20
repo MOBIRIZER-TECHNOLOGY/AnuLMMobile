@@ -2255,7 +2255,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                              val sheet: List<ai.anulm.mobile.Practice.Marked>? = null, val sheetLines: List<String> = emptyList(),
                              val sheetImage: android.graphics.Bitmap? = null, val sheetExample: Boolean = false, val ms: Long = 0,
                              /** Showing the answer-sheet check (write on paper, photo, marks) rather than the in-app answers. */
-                             val sheetMode: Boolean = false) {
+                             val sheetMode: Boolean = false,
+                             /** Where each question is from, when the set is the questions missed before (MissedQuestions.kt). */
+                             val missed: Map<Int, MissedQuestions.Ref> = emptyMap(),
+                             /** The same set again, its right answers just seen. */
+                             val retry: Boolean = false) {
         /** Enough was answered to count as today's practice. */
         val enough: Boolean get() = ai.anulm.mobile.Practice.enough(answers.count { it.value.isNotBlank() }, qs.size)
     }
@@ -2272,6 +2276,15 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         practiceSet = PracticeState(p.id, lang, chapterNo, "${p.titleIn(lang)} · ${ch?.title(lang) ?: ""}", qs, ms = System.currentTimeMillis() - t0)
         return practiceSet
     }
+
+    /** A set of the questions missed before ([refs]). */
+    fun startMissed(refs: List<MissedQuestions.Ref>, lang: String) {
+        val r = MissedQuestions.round(refs, ::pack)
+        if (r.gone.isNotEmpty()) missed.forget(r.gone)
+        practiceSet = if (r.qs.isEmpty()) null else PracticeState("", lang, null, if (lang == "hi") "छूटे हुए सवाल" else "Questions I missed", r.qs, missed = r.from)
+        if (r.qs.isEmpty()) voiceNote = if (lang == "hi") "अभी कोई छूटा हुआ सवाल नहीं है। शाबाश!" else "No missed questions right now. Well done!"
+    }
+    private val missed get() = MissedQuestions.Store(PrefsKeyValue.of(getApplication()))
 
     /** A practice set from page lines (a scanned page's, else [lines]); [packId] gives the subject's key words. */
     fun startPracticeFromPage(packId: String?, lang: String = this.lang, lines: List<String> = pageRaw): PracticeState? {
@@ -2312,6 +2325,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val m = s.qs.map { q -> ai.anulm.mobile.Practice.mark(q, s.answers[q.no].orEmpty(), s.lang) }
         practiceSet = s.copy(marked = m)
         val (sc, of) = ai.anulm.mobile.Practice.total(m)
+        missed.mark(m.filter { it.given.isNotBlank() && !it.unclear }.mapNotNull { a ->
+            (s.missed[a.q.no] ?: s.chapterNo?.let { MissedQuestions.ref(s.packId, it, s.lang, a.q) })?.let { it to a.ok } }.toMap(), s.retry)
+        if (s.missed.isNotEmpty()) { DayLog(PrefsKeyValue.of(getApplication())).add(DayLog.Kind.PRACTICE, "missed", "छूटे हुए सवाल", "questions missed before", sc, of); return }
         progress.practised(s.packId, s.chapterNo, sc, of, m.filter { !it.ok }.map { it.q.topic.ifEmpty { it.q.q } }.distinct())
         if (s.enough) s.chapterNo?.let { TodayPlan.finished(PrefsKeyValue.of(getApplication()), s.packId, it, setOf(TodayPlan.Kind.QUIZ, TodayPlan.Kind.REVIEW)) }
         diary(s.packId, s.chapterNo) { pe, ph, c, ce, chh -> memory.practised(pe, ph, c, ce, chh, sc, of) }
@@ -2324,7 +2340,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     fun practiceContinue() { practiceSet = practiceSet?.copy(marked = null) }
 
     /** After the marks: the same set from the start (UI C4). */
-    fun practiceRetry() { practiceSet = practiceSet?.copy(marked = null, answers = emptyMap()) }
+    fun practiceRetry() { practiceSet = practiceSet?.copy(marked = null, answers = emptyMap(), retry = true) }
 
     /** The answer-sheet check for the set on screen, or for the demo sheet's set of [packId] when none is open. */
     fun openSheet(packId: String, lang: String = this.lang) {

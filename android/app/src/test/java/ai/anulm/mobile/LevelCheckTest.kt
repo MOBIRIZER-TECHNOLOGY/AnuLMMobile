@@ -46,6 +46,11 @@ class LevelCheckTest {
         fun heard(said: String, vararg o: String) = LevelCheck.heard(LevelCheck.Item("s", 0, "", "", "", "", o.toList(), ""), said)
         for ((said, want) in listOf("उत्तर जवाहर लाल नेहरू है" to "जवाहरलाल नेहरू", "उत्तर भीमराव आम्बेडकर है" to "भीमराव आंबेडकर", "उत्तर सावित्री बाई फुले हैं" to "सावित्रीबाई फुले", "उत्तर छता है" to "छत्ता", "उत्तर बर्गद है" to "बरगद", "उत्तर कुत्ता घर है" to "कुत्ताघर"))
             assertEquals(said, want, heard(said, want, "सरदार पटेल", "घोंसला"))
+        assertEquals("अंडाकार", heard("उत्तर अंजाकार है", "अंडाकार", "वृत्त", "आयत")); assertEquals("वृत्त", heard("उत्तर वृत हैं", "अंडाकार", "वृत्त", "वर्ग"))
+        assertNull(heard("उत्तर शदभुज हैं", "षट्भुज", "पंचभुज", "वृत्त"))
+        for ((said, want) in listOf("उत्तर एक बचा तीन है" to "1/3", "उत्तर तीन बटाचार है" to "3/4", "उत्तर दो बटा पाच है" to "2/5", "उत्तर पांच बटा आथ है" to "5/8", "उत्तर एक बटा साथ है" to "1/7"))
+            assertEquals(said, want, heard(said, want, "6/7", "1/2"))
+        assertNull(heard("उत्तर एक बचा है", "1/3", "2/3", "3/1"))
         for (said in listOf("उत्तर बल हैं", "उत्तर जला है", "उत्तर है", "उत्तर बाग है")) assertNull(said, heard(said, "बिल", "जाला", "बाघ"))
     }
 }

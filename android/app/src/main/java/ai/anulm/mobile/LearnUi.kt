@@ -473,6 +473,13 @@ fun PracticeScreen(vm: ChatViewModel, packId: String, chapterNo: Int?, lang: Str
     PracticeShell(vm, lang) { vm.closePractice(); onClose() }
 }
 
+/** "छूटे हुए सवाल": a set of the questions missed before ([refs], once their packs are there: [ready]). */
+@Composable
+fun MissedScreen(vm: ChatViewModel, refs: List<MissedQuestions.Ref>, ready: Boolean, lang: String, onClose: () -> Unit) {
+    LaunchedEffect(lang, ready) { if (ready && vm.practiceSet?.let { it.missed.isNotEmpty() && it.lang == lang } != true) vm.startMissed(refs, lang) }
+    PracticeShell(vm, lang) { vm.closePractice(); onClose() }
+}
+
 @Composable
 private fun PracticeShell(vm: ChatViewModel, lang: String, onClose: () -> Unit) {
     val s = vm.practiceSet
@@ -520,7 +527,7 @@ private fun PracticeBody(vm: ChatViewModel, s: ChatViewModel.PracticeState, lang
             if (marked != null) item { TotalCard(marked, lang) }
             items(s.qs, key = { it.no }) { q ->
                 val m = marked?.getOrNull(q.no - 1)
-                QuestionCard(q, lang, m, s.answers[q.no].orEmpty(), enabled = marked == null) { vm.practiceAnswer(q.no, it) }
+                QuestionCard(q, lang, m, s.answers[q.no].orEmpty(), enabled = marked == null, from = s.missed[q.no]?.let { r -> vm.chapters(r.packId).firstOrNull { it.no == r.chapterNo }?.title(lang) }) { vm.practiceAnswer(q.no, it) }
             }
         }
         Surface(color = c.surfaceContainerLow) {
@@ -534,6 +541,9 @@ private fun PracticeBody(vm: ChatViewModel, s: ChatViewModel.PracticeState, lang
                     dismissButton = { TextButton(onClick = { askBlanks = false }) { Text(LS.doRest.of(lang), fontWeight = FontWeight.Bold) } })
                 if (marked != null) {
                     if (!s.enough && s.chapterNo != null) Text(tr(lang, "Answer at least half of them, then today's practice is done.", "कम से कम आधे सवाल करो, तब आज का अभ्यास पूरा होगा।"),
+                        Modifier.padding(start = 8.dp, bottom = 8.dp), style = MaterialTheme.typography.bodyMedium)
+                    else if (marked.any { !it.ok && it.given.isNotBlank() } && (s.missed.isNotEmpty() || s.chapterNo != null)) Text(
+                        tr(lang, "What was missed waits on the home page: \"Questions I missed\".", "जो छूटा, वह होम पर \"छूटे हुए सवाल\" में मिलेगा।"),
                         Modifier.padding(start = 8.dp, bottom = 8.dp), style = MaterialTheme.typography.bodyMedium)
                     // C4: after the marks, a way on: the blanks, or the whole set again
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -555,7 +565,7 @@ private fun PracticeBody(vm: ChatViewModel, s: ChatViewModel.PracticeState, lang
                         Icon(Icons.Rounded.FactCheck, null); Spacer(Modifier.width(8.dp)); Text(LS.submit.of(lang), style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                OutlinedButton(onClick = { vm.openSheet(s.packId, s.lang) }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 50.dp), shape = Corner.Pill) {
+                if (s.missed.isEmpty()) OutlinedButton(onClick = { vm.openSheet(s.packId, s.lang) }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 50.dp), shape = Corner.Pill) {
                     Icon(Icons.Rounded.DocumentScanner, null); Spacer(Modifier.width(8.dp)); Text(LS.onPaper.of(lang))
                 }
             }
@@ -599,7 +609,7 @@ private fun TotalCard(m: List<Practice.Marked>, lang: String) {
 }
 
 @Composable
-private fun QuestionCard(q: Practice.Q, lang: String, m: Practice.Marked?, value: String, enabled: Boolean, onAnswer: (String) -> Unit) {
+private fun QuestionCard(q: Practice.Q, lang: String, m: Practice.Marked?, value: String, enabled: Boolean, from: String? = null, onAnswer: (String) -> Unit) {
     val c = MaterialTheme.colorScheme
     // part marks in a dark amber: the bright star amber on white was 1.8:1. A question left empty is "not tried
     // yet", as the score card says, so it stays plain: no red, no cross.
@@ -621,6 +631,7 @@ private fun QuestionCard(q: Practice.Q, lang: String, m: Practice.Marked?, value
                     if (m.ok) tr(lang, "right", "सही") else tr(lang, "needs fixing", "सुधारना है"), tint = border) }
             }
             Spacer(Modifier.height(8.dp))
+            if (from != null) Text(from, Modifier.padding(bottom = 4.dp), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
             Text(q.q, style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(8.dp))
             // Each option a big card with a letter (A B C / क ख ग): easy to hit, easy to see which is chosen; once

@@ -217,6 +217,24 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                 }
             }
         }
+        val missedBlock: @Composable () -> Unit = {
+            val n = remember(ver, kid.nav, subjects, lang) { kid.missedQuestions(lang).size }
+            if (n > 0) {
+                val title = tr(lang, "Questions I missed", "छूटे हुए सवाल")
+                Spacer(Modifier.height(14.dp))
+                TapCard({ kid.go(Route.Missed) }, Modifier.fillMaxWidth(), color = soft(MISSED_TONE), shape = Corner.XL, label = title) {
+                    Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("🔁", fontSize = Glyph.XXL)
+                        Spacer(Modifier.width(14.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = onSoft(MISSED_TONE))
+                            Text(if (n == 1) tr(lang, "Do one again, and make it strong", "1 सवाल फिर से करो, पक्का हो जाएगा") else tr(lang, "Do $n again, and make them strong", "$n सवाल फिर से करो, पक्के हो जाएँगे"),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+        }
         val gamesBlock: @Composable () -> Unit = {
             val game = remember(ver, kid.nav) { kid.gameToday().first }
             Spacer(Modifier.height(14.dp))
@@ -275,7 +293,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
             if (wide) item {
                 Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                     Column(Modifier.weight(1f)) { anuBlock(); todayBlock() }
-                    Column(Modifier.weight(1f)) { toolsBlock(); bookBlock(); levelBlock(); gamesBlock() }
+                    Column(Modifier.weight(1f)) { toolsBlock(); bookBlock(); missedBlock(); levelBlock(); gamesBlock() }
                 }
             } else {
                 item { anuBlock() }
@@ -287,7 +305,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                 item { toolsBlock() }
                 item { bookBlock() }
                 // Teaching at the right level (research point 2): until the short maths check is done, it is offered here.
-                item { levelBlock(); gamesBlock() }
+                item { missedBlock(); levelBlock(); gamesBlock() }
             }
             // Spoken English and the to-do list live in the बोलो and मेरा tabs; home keeps to study (UI point 16).
             item { subjectsBlock() }
@@ -298,6 +316,7 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
     }
 }
 
+private const val MISSED_TONE = 0xFFE65100
 /** The day (epoch day) अनु last greeted on its own; once a day is enough. */
 private const val ANU_HELLO_DAY = "anu_hello_day"
 

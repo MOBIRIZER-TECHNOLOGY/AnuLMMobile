@@ -71,6 +71,8 @@ object LevelCheck {
     fun heard(item: Item, said: String): String? {
         val t = said.trim().trimEnd('।', '.', '?', '!')
             .replace(Regex("""\s+(?:बटा|बट्टा|by|upon|over)\s+""", RegexOption.IGNORE_CASE), "/")
+            // as the ear writes it: "एक बचा तीन", "तीन बटाचार", "पांच बटा आथ" (heard 20 Dec 2026); only where a fraction is asked for
+            .let { s -> if (item.options.none { '/' in it }) s else s.replace(Regex("""\s+(?:बटा|बचा|बता+)\s*"""), "/").replace(Regex("""/आथ(?=\s|$)"""), "/आठ").replace(Regex("""/साथ(?=\s|$)"""), "/सात") }
         if (Regex("""^(?:दोनों\s+)?(?:बराबर|समान|equal|both\s+(?:are\s+)?equal|same)(?:\s+(?:है|हैं|हैं।))?$""", RegexOption.IGNORE_CASE).matches(t))
             item.options.firstOrNull { it == "=" }?.let { return it }
         // "तीन/चार" spoken as words on both sides: each side a number
@@ -90,10 +92,14 @@ object LevelCheck {
         val far = BARE.map { Learn.edits(w, it) }; val best = far.min()
         return far.indices.filter { far[it] == best }.singleOrNull()?.takeIf { best == 0 || best == 1 && BARE[it][0] == w[0] }
     }
-    /** The one option that is all that was said but for "उत्तर … है", written apart or with another spelling: "जवाहर लाल", "आम्बेडकर", "छता". */
+    /** The one option that is all that was said but for "उत्तर … है", written apart, with another spelling or one wrong letter: "जवाहर लाल", "आम्बेडकर", "छता". */
     private fun spelled(options: List<String>, said: String): String? {
         fun key(t: String) = bare(t.split(' ').filter { it !in SAID_WITH }.joinToString("").replace(Regex("म्(?=[पफबभ])"), "ं"))
-        val k = key(said); return if (k.length < 3) null else options.filter { key(it) == k }.singleOrNull()
+        val k = key(said); if (k.length < 3) return null
+        options.filter { key(it) == k }.singleOrNull()?.let { return it }
+        // one wrong letter in a long word ("अंजाकार"), when no other option is near
+        val far = options.map { Learn.edits(k, key(it)) }
+        return if (k.length >= 5 && far.count { it <= 2 } == 1) options[far.indexOf(far.min())].takeIf { far.min() == 1 } else null
     }
     private val SAID_WITH = setOf("", "उत्तर", "जवाब", "है", "हैं")
     /** Without the nasal signs and the halant, a doubled letter once, and छः as छह: where the ear's spelling wavers. */

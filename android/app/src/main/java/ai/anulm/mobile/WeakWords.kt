@@ -2,7 +2,7 @@ package ai.anulm.mobile
 
 import kotlin.random.Random
 
-/** What the child missed comes first the next time, until it is right: for the dictation and the word games. Pure: WeakWordsTest. */
+/** What the child missed comes first the next time, until it is right: for the dictation, the word games and the practice questions. Pure: WeakWordsTest. */
 object WeakWords {
     /** At most this many of the ones missed before: the rest are fresh, so a round is never only failures. */
     const val AGAIN = 3
@@ -14,7 +14,7 @@ object WeakWords {
     }
 
     /** Those to come again: the ones missed now go to the end, the ones got right leave. */
-    fun after(before: List<String>, marks: Map<String, Boolean>): List<String> = before.filter { it !in marks } + marks.filterValues { !it }.keys
+    fun <T> after(before: List<T>, marks: Map<T, Boolean>): List<T> = before.filter { it !in marks } + marks.filterValues { !it }.keys
 
     class Store(private val kv: KeyValue, private val key: String) {
         val weak: List<String> get() = kv.getString(key).orEmpty().split('|').filter { it.isNotBlank() }

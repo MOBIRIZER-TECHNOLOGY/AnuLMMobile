@@ -58,6 +58,8 @@ sealed interface Route {
     data object Chat : Route
     data class Learn(val packId: String, val no: Int) : Route
     data class Practice(val packId: String, val no: Int?) : Route
+    /** "छूटे हुए सवाल": the practice questions missed before, of all subjects (MissedQuestions.kt). */
+    data object Missed : Route
     data class SheetCheck(val packId: String) : Route
     /** "See it move": the chapter's live animations, starting at scene [index]. */
     data class Scene(val packId: String, val no: Int, val index: Int = 0) : Route
@@ -139,6 +141,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
                 "chapter" -> p.getOrNull(1)?.let { id -> n(2)?.let { Route.Chapter(id, it) } }
                 "learn" -> p.getOrNull(1)?.let { id -> n(2)?.let { Route.Learn(id, it) } }
                 "practice" -> p.getOrNull(1)?.let { id -> Route.Practice(id, n(2)) }
+                "missed" -> Route.Missed
                 "sheet" -> p.getOrNull(1)?.let { Route.SheetCheck(it) }
                 "scene" -> p.getOrNull(1)?.let { id -> n(2)?.let { Route.Scene(id, it, n(3) ?: 0) } }
                 else -> null
@@ -175,6 +178,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
             is Route.Chapter -> "chapter:${r.packId}:${r.no}"
             is Route.Learn -> "learn:${r.packId}:${r.no}"
             is Route.Practice -> if (r.no == null) "practice:${r.packId}" else "practice:${r.packId}:${r.no}"
+            Route.Missed -> "missed"
             is Route.SheetCheck -> "sheet:${r.packId}"
             is Route.Scene -> "scene:${r.packId}:${r.no}:${r.index}"
         }
@@ -388,6 +392,8 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
         dayLog.add(DayLog.Kind.PRACTICE, "copywork", "कॉपी में लिखे हिसाब", "sums in the notebook", lines.count { it.mark == CopyCheck.Mark.RIGHT }, read)
         studied()
     }
+    /** The practice questions missed before in the subjects of the child's class. */
+    fun missedQuestions(lang: String) = MissedQuestions.Store(store.kv).all.filter { r -> r.lang == lang && classSubjects.any { it.packId == r.packId } }
     /** The words missed before in a dictation or a step of a word game (WeakWords.kt). */
     fun missedWords(key: String) = WeakWords.Store(store.kv, key)
     /** The words of a dictation (Dictation.kt), the ones missed before first; then what the child marked. */

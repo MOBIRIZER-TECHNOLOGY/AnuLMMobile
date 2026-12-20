@@ -149,6 +149,7 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
                         onScene = if (Anim.forChapter(r.packId, r.no).isNotEmpty()) { { actions.scene(r.packId, r.no) } } else null)
                 }
                 is Route.Practice -> NeedsPack(vm, kid, r.packId) { PracticeScreen(vm, r.packId, r.no, lang, onClose = { kid.back() }) }
+                Route.Missed -> kid.missedQuestions(lang).let { refs -> MissedScreen(vm, refs, kid.loaded && refs.all { vm.pack(it.packId) != null }, lang) { kid.back() } }
                 is Route.SheetCheck -> NeedsPack(vm, kid, r.packId) { SheetCheckScreen(vm, r.packId, lang, onClose = { kid.back() }) }
                 is Route.Scene -> ScenePlayer(vm, kid, r.packId, r.no, r.index)
                 Route.Books -> BooksScreen(vm, kid)

@@ -79,6 +79,8 @@ grown-ups' page; tablets.
 8. More class packs (from the PC); the iPhone app (`docs/CROSS_PLATFORM.md`).
 9. `mobile/knowledge/knowledge.py` on the PC needs the two matching rules of commit 908cc8c (`Knowledge.kt`: "moon" is not "moong"; "first" counts only with "aid").
 
+10. "छूटे हुए सवाल" (`MissedQuestions.kt`): practice questions got wrong come again from the home page until they are right. Games keep their own misses (`WeakWords.kt`).
+
 ## Known bugs and limits
 
 - Sums from a unit price ("एक किलो 20 का, तीन किलो कितने का?") often subtract. For the next model; so is a sum without punctuation (`HeardSum` adds it).
