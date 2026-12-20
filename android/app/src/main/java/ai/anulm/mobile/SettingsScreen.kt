@@ -128,6 +128,13 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
                     val vn = tr(lang, "Anu's own voice is not on this phone yet, so the phone's voice reads for now.",
                         "अनु की अपनी आवाज़ अभी इस फ़ोन पर नहीं है, इसलिए अभी फ़ोन की आवाज़ पढ़ती है।")
                     Text(vn, style = MaterialTheme.typography.bodySmall.fit(vn), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+                    val vd = vm.voiceDownload
+                    if (vd.startsWith("error: ")) Text(vd.removePrefix("error: "), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 6.dp))
+                    androidx.compose.material3.Button({ vm.getVoice() }, Modifier.fillMaxWidth().padding(top = 8.dp), enabled = !vd.endsWith("%")) {
+                        Text(if (vd.endsWith("%")) tr(lang, "Anu's voice is coming… $vd", "अनु की आवाज़ आ रही है… $vd")
+                             else tr(lang, "Get Anu's voice (148 MB)", "अनु की आवाज़ डाउनलोड करो (148 MB)"))
+                    }
                 }
                 GroupLabel(tr(lang, "Voice speed", "आवाज़ की रफ़्तार"))
                 Choice(listOf(Profile.SPEED_SLOW to tr(lang, "🐢 Slow", "🐢 धीमी"), Profile.SPEED_NORMAL to tr(lang, "🚶 Normal", "🚶 सामान्य"),

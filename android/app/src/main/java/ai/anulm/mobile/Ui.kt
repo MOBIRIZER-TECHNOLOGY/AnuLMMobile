@@ -507,6 +507,11 @@ private fun OfflineMode(vm: ChatViewModel, lang: String, devPath: String) {
         Text(if (hi) "अनु इसी फ़ोन पर जवाब देती है, बिना इंटरनेट के। बस एक बार डाउनलोड करो ($total MB), फिर इंटरनेट नहीं चाहिए। तुम्हारे सवाल, आवाज़ और फ़ोटो कहीं नहीं जाते।"
              else "Anu answers on this phone, with no internet. Download once ($total MB), then no internet is needed. Your questions, voice and photos go nowhere.",
              style = MaterialTheme.typography.bodyMedium)
+        if (!vm.speaker.anuVoiceHere()) {
+            Spacer(Modifier.height(6.dp))
+            Text(if (hi) "Wi-Fi पर उसके बाद अनु की अपनी आवाज़ भी आएगी (148 MB)।" else "On Wi-Fi, Anu's own voice comes after it (148 MB).",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         Spacer(Modifier.height(16.dp))
         if (d != null && !d.running) { DownloadNeeds(d, hi); Spacer(Modifier.height(16.dp)) }
         when {
@@ -526,7 +531,7 @@ private fun OfflineMode(vm: ChatViewModel, lang: String, devPath: String) {
             }
             else -> {
                 if (d.metered) {
-                    Text(if (hi) "आप मोबाइल डेटा पर हैं। ${d.totalMb} MB के लिए वाई-फ़ाई बेहतर है।"
+                    Text(if (hi) "अभी मोबाइल डेटा चल रहा है। ${d.totalMb} MB के लिए Wi-Fi बेहतर है।"
                          else "You are on mobile data. Wi-Fi is better for ${d.totalMb} MB.", style = MaterialTheme.typography.bodySmall)
                     Spacer(Modifier.height(8.dp))
                 }
@@ -534,8 +539,8 @@ private fun OfflineMode(vm: ChatViewModel, lang: String, devPath: String) {
                 Button(onClick = { vm.startDownload() }) {
                     Icon(Icons.Rounded.CloudDownload, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
                     Text(when {
-                        d.doneMb > 0 -> if (hi) "जारी रखें (${d.doneMb} / ${d.totalMb} MB)" else "Resume (${d.doneMb} / ${d.totalMb} MB)"
-                        else -> if (hi) "मॉडल डाउनलोड करें (${d.totalMb} MB)" else "Download the model (${d.totalMb} MB)"
+                        d.doneMb > 0 -> if (hi) "आगे डाउनलोड करो (${d.doneMb} / ${d.totalMb} MB)" else "Resume (${d.doneMb} / ${d.totalMb} MB)"
+                        else -> if (hi) "अनु को डाउनलोड करो (${d.totalMb} MB)" else "Download Anu (${d.totalMb} MB)"
                     })
                 }
             }

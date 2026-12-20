@@ -7,6 +7,10 @@ the device.
 This repo holds the Android app and the on-device SDK. The model, its training and its data live in the main AnuLM
 repo and on the GPU PC. This README is the developer handover; the documents it links go deeper.
 
+**Continuing this work? Start with [`docs/HANDOVER.md`](docs/HANDOVER.md)**: the state today, what is open and in which order, known
+bugs. For people who only try the app: [`docs/TESTERS.md`](docs/TESTERS.md). Demo steps: [`docs/DEMO_CHECKLIST.md`](docs/DEMO_CHECKLIST.md).
+Tester APKs are in `apk/` on the Mac (`apk/AnuLM-latest.apk`; list in [`apk/CHANGELOG.md`](apk/CHANGELOG.md)).
+
 **Contents**
 - [1. Quick start](#1-quick-start-mac-or-linux-android)
 - [2. Repository map](#2-repository-map)
@@ -72,6 +76,7 @@ Pack ids look like `class6_science` (`Nav.kt`).
 | Build | Command | Notes |
 |---|---|---|
 | Release | `./gradlew :app:assembleRelease` | Signed with `android/keystore.properties`, which is not in git; without it the debug key is used. Starts in about 0.6 s on the test phone |
+| Tester APK | `zsh android/tools/tester_apk.sh "what is new"` (from the repo folder) | Tests, release build, copy in `apk/` with a changelog line. Raise the version first |
 | Store bundle | `./gradlew copyModel :app:bundleRelease` (`-PanulmModel=<path to .pte>`) | `app-release.aab` carries the model in the install-time asset pack `model_pack` |
 | Bundle on a phone | `./gradlew copyModel installBundle` | Installs it the way Play would |
 
@@ -79,7 +84,7 @@ Pack ids look like `class6_science` (`Nav.kt`).
 
 | Path | What |
 |---|---|
-| `android/app` | The app: kid screens, chat, copy check, voice, Learn/Practice, parents' section. JVM tests are in `src/test` (61 files, about 400 tests) |
+| `android/app` | The app: kid screens, chat, copy check, voice, Learn/Practice, parents' section. JVM tests are in `src/test` (over 500 tests) |
 | `android/anulm-sdk` | The SDK the app calls: ExecuTorch model runtime (`AnuLMEngine`), tool-call grammar (`decode/`), graph runner (`graph/`), pack store (SQLite FTS5 + sqlite-vec, C in `src/main/cpp`, `rag/`), `MemoryStore`, `ModelDownloader` |
 | `android/anulm-study` | On-device event log (class chosen, chapter opened, timings; never questions or answers) and its Settings screen. See its README |
 | `android/model_pack` | Install-time asset pack that carries `anulm.pte` in a store bundle. The file itself is not in git |
@@ -120,7 +125,7 @@ is; the list below is the map.
 - `KidShell` (the kid app)
 - `Nav.kt` (routes, `KidViewModel`, debug routes)
 - `TabScreens` (the जाँचो and मेरा tabs)
-- `Onboarding`, `Welcome` (splash and tour)
+- `VoiceOnboarding` + `OnboardHear` (the first start, by voice), `Onboarding` (class grid, buddies), `Welcome` (splash and tour)
 - `Permissions` (says why before Android's own box)
 
 **Kid screens**
@@ -142,7 +147,7 @@ is; the list below is the map.
 - `Ui.kt` (chat screen)
 - `ChatViewModel`
 - `Assistant`, `Agent`, `AgentPrefs`, `AgentCheck`
-- `MultiStep`, `ToolCall`, `Tools`, `CalcSteps`, `HintFirst`, `KidSafety`, `Knowledge`, `AnswerBank`, `Roman` (Hinglish), `Spoken` (number words)
+- `MultiStep`, `ToolCall`, `Tools`, `CalcSteps`, `HintFirst`, `KidSafety`, `Knowledge`, `AnswerBank`, `Roman` (Hinglish), `Spoken` and `NumWords` (number words)
 
 **Memory and parents**
 - `StudyMemory` (facts, diary, plan, parent notes on the SDK's `MemoryStore`)
@@ -150,7 +155,8 @@ is; the list below is the map.
 
 **Voice**
 - `Speaker` (TTS, karaoke via `Karaoke`), `Recorder`, `LiveVoice`, `Vad`, `SpeechGate`, `HeardCheck`
-- `StreamingAsr` (Hindi ear, sherpa-onnx)
+- `IndicConformer` (Hindi ear, ONNX Runtime), `StreamingAsr` (the older one, sherpa-onnx)
+- `NeuralSpeech`, `TtsEngine`, `HindiG2p`, `VoiceText` (अनु's own voice, Kokoro)
 
 **Search**
 - `StudyPack` (packs)
@@ -176,7 +182,7 @@ folder per version (`docs/MODEL_VERSIONS.md` has scores and dates).
    ```
    The "Choose model file" option in the chat menu writes the same place.
 2. **The install-time asset pack** (`model_pack`), when the app came from the store bundle (§1).
-3. **Offline-mode download.** When there is no model, the chat shows "मॉडल डाउनलोड करें".
+3. **Offline-mode download.** When there is no model, the chat shows "अनु को डाउनलोड करो".
    - It is one tap, not automatic. It warns on mobile data and resumes after a break.
    - The SDK's `ModelDownloader` fetches exactly the files in `app/src/main/assets/model_manifest.json` and checks each one's size and SHA-256.
    - The manifest is pinned to one Hugging Face commit, so the files cannot change under the checksums.
@@ -198,7 +204,8 @@ folder per version (`docs/MODEL_VERSIONS.md` has scores and dates).
 5. Debug builds read `files/model_manifest.json` on the phone instead, if it is there. Use it to try a manifest without rebuilding.
 
 **Other downloads**
-- The Hindi ear (indic-lekhan, 28.5 MB, CC BY 4.0) downloads the first time Hindi voice is used. Its manifest is `assets/asr_manifest.json`.
+- The Hindi ear (IndicConformer, 137 MB, Apache-2.0) downloads the first time Hindi voice is used. Its manifest is `assets/asr_conformer_manifest.json`.
+- अनु's voice (Kokoro, 148 MB, Apache-2.0) follows the model on Wi-Fi, or from Settings › किसकी आवाज़. Its manifest is `assets/kokoro_manifest.json`.
 - The meaning-search model is listed in `assets/embed_manifest.json`.
 
 ## 6. Study packs and other content
@@ -220,7 +227,7 @@ Packs and content come from the PC side; the hand-over format is in `docs/PC_MAC
 
 ## 7. Tests and on-phone checks
 
-**Unit tests:** `./gradlew :app:testDebugUnitTest`. That is about 400 JVM tests, all green on `mac/full-app-study`; 2 are skipped when the PC's files are missing. They cover:
+**Unit tests:** `./gradlew :app:testDebugUnitTest`. That is over 500 JVM tests, all green on `mac/full-app-study`; 2 are skipped when the PC's files are missing. They cover:
 - the agent's golden plans, the multi-step loop and the tool-call grammar;
 - calculator steps;
 - answer judging, mastery, progress, today's plan and study plan;
@@ -257,7 +264,7 @@ All of this stays on the phone (`docs/LOGGING.md`, `docs/SDK_LOGGING.md`):
 
 **Nothing leaves the phone**
 - No analytics, no server, no accounts.
-- The only network use is downloading the model, the Hindi ear and the meaning-search model, all named in manifests and checked by SHA-256.
+- The only network use is downloading the model, the Hindi ear, अनु's voice and the meaning-search model, all named in manifests and checked by SHA-256.
 - Pooled analytics across children is designed but **not built**. Anything that would send data off the phone needs Pawan's yes and a privacy note first.
 
 **Child data stays on the device**
@@ -312,6 +319,7 @@ It needs Xcode 16+ on a Mac.
 
 | Doc | About |
 |---|---|
+| `docs/HANDOVER.md`, `docs/TESTERS.md` | Where the work stands and what is next; the guide for testers |
 | `docs/PRODUCTION.md` | Privacy, permissions, store build, release checklist |
 | `docs/ADAPTIVE_TUTOR.md` | Safe chat, context graph, plan, learning style, parents' section |
 | `docs/CLASS_PACKS.md`, `docs/LANGUAGE_PACKS.md` | Pack format and how a class is loaded |

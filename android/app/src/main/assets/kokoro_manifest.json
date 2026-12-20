@@ -1,0 +1,30 @@
+{
+  "version": "kokoro-int8-v1.0",
+  "note": "Anu's voice: Kokoro v1.0 int8 for sherpa-onnx (Apache-2.0), from its public source csukuangfj/kokoro-int8-multi-lang-v1_0, pinned to commit 57adb37 so the files cannot change under these checksums. Same files as the ones tested on the OPPO; see docs/VOICE_KOKORO.md.",
+  "files": [
+    {
+      "name": "model.int8.onnx",
+      "url": "https://huggingface.co/csukuangfj/kokoro-int8-multi-lang-v1_0/resolve/57adb37fc0e8d4bd430cfc1b8f8c2294945b9af2/model.int8.onnx",
+      "sha256": "75635ea3b85a32d00094dcdd61a258aba87c160f7c264c304a7b3ae9d734195e",
+      "size": 114202993
+    },
+    {
+      "name": "voices.bin",
+      "url": "https://huggingface.co/csukuangfj/kokoro-int8-multi-lang-v1_0/resolve/57adb37fc0e8d4bd430cfc1b8f8c2294945b9af2/voices.bin",
+      "sha256": "1c5a5b983d3d50d8586d437a51f3faa2da7919ce76a013c081e65671a3447c29",
+      "size": 28200960
+    },
+    {
+      "name": "tokens.txt",
+      "url": "https://huggingface.co/csukuangfj/kokoro-int8-multi-lang-v1_0/resolve/57adb37fc0e8d4bd430cfc1b8f8c2294945b9af2/tokens.txt",
+      "sha256": "6ebb6bb288f20f3ae8d004d3c2ca27697da27c037d75e81a60e2a6a663f95425",
+      "size": 687
+    },
+    {
+      "name": "lexicon-us-en.txt",
+      "url": "https://huggingface.co/csukuangfj/kokoro-int8-multi-lang-v1_0/resolve/57adb37fc0e8d4bd430cfc1b8f8c2294945b9af2/lexicon-us-en.txt",
+      "sha256": "7daaab53a181be9885b853a8582bf1838186317e5dadacbcef9c426d6fa0da14",
+      "size": 5956885
+    }
+  ]
+}

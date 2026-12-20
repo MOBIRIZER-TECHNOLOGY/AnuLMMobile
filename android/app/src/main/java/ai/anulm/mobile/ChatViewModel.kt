@@ -431,6 +431,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 ModelUpdate.stamp(ModelStore.downloadDir(ctx), ModelStore.manifest(ctx).version)
                 set { download = null; load = Load.Loading }
                 loadModel()
+                // the download screen says so: on Wi-Fi अनु's own voice comes next
+                if (!start.metered) set { getVoice() }
             } catch (e: DownloadException) {
                 android.util.Log.w("AnuLM", "model download stopped", e)
                 val msg = if (e.kind == DownloadException.Kind.CANCELLED) null else if (e.kind == DownloadException.Kind.NOT_ALLOWED) e.message else downloadProblem(e)
@@ -1448,6 +1450,30 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     }
     /** Meaning search (EmbeddingGemma, 193 MB, optional): "off", "downloading 40%", "on", or an error line. */
     var betterSearch by mutableStateOf("off"); private set
+
+    /** अनु's own voice (Kokoro, 148 MB): "" not asked for, "40%" coming in, "on", or "error: ..." in plain words. */
+    var voiceDownload by mutableStateOf(""); private set
+
+    /** Downloads अनु's voice (checksummed, resumable); until it is in, the phone's voice reads. */
+    fun getVoice() {
+        if (voiceDownload.endsWith("%") || speaker.anuVoiceHere()) return
+        if (!online()) { voiceDownload = "error: " + downloadProblem(null); return }
+        voiceDownload = "0%"
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val ctx = getApplication<android.app.Application>()
+                val m = ai.anulm.sdk.ModelManifest.parse(ctx.assets.open("kokoro_manifest.json").bufferedReader().readText())
+                var shown = -1L
+                ModelStore.downloader().download(m, KokoroFiles.dir(ctx).apply { mkdirs() }, progress = { done, total ->
+                    val pct = if (total > 0) done * 100 / total else 0
+                    if (pct != shown) { shown = pct; viewModelScope.launch(Dispatchers.Main) { if (voiceDownload.endsWith("%")) voiceDownload = "$pct%" } } })
+                set { voiceDownload = "on"; speaker.voice = speaker.voice }   // loads it if अनु's voice is the chosen one
+            } catch (e: Throwable) {
+                android.util.Log.w("AnuLM", "voice download failed", e)
+                set { voiceDownload = "error: " + downloadProblem(e) }
+            }
+        }
+    }
 
     /** Downloads the meaning-search model (checksummed, resumable) and turns it on. */
     fun getBetterSearch() {

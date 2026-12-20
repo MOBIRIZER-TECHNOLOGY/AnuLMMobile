@@ -1,0 +1,87 @@
+# Handover: the Android app (20 Dec 2026)
+
+For a developer or another AI assistant who continues this app. Read this page, then `README.md` (how the code is laid
+out) and `docs/MAC_TODO.md` (history and the long plan). The model, its training and its data are the PC's side:
+`docs/PC_HANDOVER.md` on branch `pc/sdk-model`.
+
+## Where things are
+
+| What | Where |
+|---|---|
+| Code | branch `mac/full-app-study` of MOBIRIZER-TECHNOLOGY/AnuLMMobile (public). Push only there, never `main` |
+| Tester APKs | `apk/` in the repo folder on the Mac (`AnuLM-latest.apk` is the newest; the list is `apk/CHANGELOG.md`). APKs are not in git |
+| Guide for testers | `docs/TESTERS.md` |
+| Demo steps and what was checked | `docs/DEMO_CHECKLIST.md` |
+| Every UI issue and its state | `docs/review/UI_ISSUES.md` |
+
+**Not in git, needed to build all of it:** `android/app/libs/sherpa-onnx-static-link-onnxruntime-2.0.4.aar` (42 MB), from
+`v16/` of the Hugging Face repo `toonist/AnuLM-Omni-400M`. Without it the app builds, but without अनु's own voice and the old Hindi ear.
+
+## Build, run, test
+
+```
+cd android
+export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"   # Mac
+sh ./gradlew :app:testDebugUnitTest          # all JVM tests; must pass before every commit
+sh ./gradlew :app:assembleDebug              # app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb shell am start -n ai.anulm.mobile/.MainActivity --es kid home --es lang hi   # opens one screen (debug only)
+cd .. && zsh android/tools/tester_apk.sh "what is new"                            # a tester APK in apk/
+```
+
+- **Signing:** without `android/keystore.properties` the release APK carries this Mac's debug key
+  (`~/.android/debug.keystore`). That is fine for testers, not for a store. **Keep that file:** an APK built with another
+  key does not install over the old one.
+- **The emulator** on an Apple-silicon Mac cannot run the model; use it for screens (`--ez nomodel true`) and a real
+  phone for answers, ears and voice.
+- **Checks by script on a phone** (debug): `--es script <jsonl>` asks rows `{"id","q","study":true}`, `--es voiceq <wav>` asks a
+  recorded question, `--es asr <jsonl>` runs the ears. Results are `<file>.out.jsonl` in the app's external files folder.
+
+## Models and where they come from
+
+All are fetched by the app from a pinned commit and checked by SHA-256. The first two need a tap; the voice follows the model on Wi-Fi.
+
+| What | Manifest in `assets/` | Source | Size | Licence |
+|---|---|---|---|---|
+| The model | `model_manifest.json` | Hugging Face `toonist/AnuLM-Omni-400M`, folder per version | 508 MB | ours |
+| Hindi ear, IndicConformer | `asr_conformer_manifest.json` | `nmukthap/vertexvoice-indic` `hi/` | 137 MB | Apache-2.0 |
+| अनु's voice, Kokoro v1.0 int8 | `kokoro_manifest.json` | `csukuangfj/kokoro-int8-multi-lang-v1_0` | 148 MB | Apache-2.0 |
+| Meaning search (optional) | `embed_manifest.json` | see the manifest | 193 MB | see the manifest |
+
+A new model version: `README.md` §5. Scores and hashes: `docs/MODEL_VERSIONS.md`.
+
+## Rules that must not be broken
+
+1. What a child types, says or photographs never leaves the phone. No account, no analytics, no server.
+2. No NCERT, Bihar Board or UP Board text in the app. Packs are our own writing.
+3. The safety lines (`KidSafety.kt`) change only with Pawan's yes.
+4. Never in git: models, the AAR, APKs, keys, anything from a child's phone. The repo is public.
+5. `main`, stores and any upload wait for Pawan's yes.
+
+## What works
+
+Voice-first onboarding; lessons, practice, test papers and copy check for the bundled class packs; today's plan, goals,
+diary, stars; chat by text and voice with answers from the book and their source; sums through a calculator step; words,
+speaking and reading speed in English and Hindi; the child's own books from photos or PDF; level check in maths; the
+grown-ups' page; tablets.
+
+## Open work, in this order
+
+1. **Feedback from testers:** crashes and broken flows first.
+2. Level check, then teaching at the child's level (today: maths only, Class 2–6 items; no lessons below Class 6).
+3. The talking अनु: the mouth follows the words already (Lottie); Rive waits for a designer's `.riv`.
+4. Copy check from a photo with real handwriting: built, never tried with a child's own page.
+5. English speaking practice: more conversations, and a score per sound.
+6. A short daily summary in voice for the parent, on the phone, behind a parent's own PIN (today a times-table question).
+7. Games: "गुरुजी को सिखाओ" (the child teaches अनु), a mystery story.
+8. More class packs (from the PC); the iPhone app (`docs/CROSS_PLATFORM.md`).
+9. `mobile/knowledge/knowledge.py` on the PC needs the two matching rules of commit 908cc8c (`Knowledge.kt`: "moon" is not "moong"; "first" counts only with "aid").
+
+## Known bugs and limits
+
+- Hands-free talk takes other people's talk in the room for questions.
+- The Hindi ear misses some short answers ("छठी", a lone "गणित") and can get a name wrong; onboarding asks back and has buttons.
+- English by voice goes through the model's own ear, which is weak on short words.
+- अनु's voice takes 2–3 times the length of the speech to make on the OPPO.
+- Without the book packs the model hardly knows school subjects; such answers are marked "पक्का नहीं".
+- A practice handed in mostly blank still ticks today's step.

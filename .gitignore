@@ -29,3 +29,6 @@ keystore.properties
 .env
 .env.*
 google-services.json
+
+# Release mappings (to read a crash from a tester APK); they stay next to the APKs
+apk/mapping/

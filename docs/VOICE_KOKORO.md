@@ -40,8 +40,9 @@ still slower than speech, and takes twice the memory, so the app uses int8.
 
 - Files, not in the APK: model.int8.onnx 114.2 MB, voices.bin 28.2 MB, lexicon-us-en.txt 6.0 MB, tokens.txt 1 KB:
   **148 MB** on the phone (the download, `kokoro-int8-multi-lang-v1_0.tar.bz2`, is 132 MB).
-- Where: `/sdcard/Android/data/ai.anulm.mobile/files/tts/kokoro/`. Today they are copied with adb; an in-app download
-  needs the files hosted (for example next to the model on Hugging Face), which needs Pawan's yes.
+- Where: `/sdcard/Android/data/ai.anulm.mobile/files/tts/kokoro/`. The app downloads them
+  (`assets/kokoro_manifest.json`, since 20 Dec) from their public source, `csukuangfj/kokoro-int8-multi-lang-v1_0` on Hugging Face
+  at commit 57adb37: the same files, byte for byte, as the ones tested on the OPPO. No upload of our own is needed.
 - Licence: **Apache-2.0** (Kokoro-82M weights and the sherpa-onnx export; the lexicon comes with the export).
   Commercial use and redistribution are allowed; keep the licence text and the notice.
 
@@ -50,4 +51,4 @@ still slower than speech, and takes twice the memory, so the app uses int8.
 1. Speed: fp32 does not fix it (above). Supertonic (estimated RTF 0.5–1.0) is the other choice that could stream
    sentence by sentence on this phone; Kokoro could stay for phones and tablets with faster chips.
 2. Memory with the LLM loaded: the voice adds 300–400 MB on a 3.5 GB phone; not yet measured together.
-3. Host the voice files and download them from the app, like the model (needs Pawan's yes to upload).
+3. ~~Host the voice files~~ Done 20 Dec: downloaded from their public source.
