@@ -26,3 +26,13 @@ repeated lines play from the kept sentences at once.
 2. Book search picked a weak passage for "कैसे बनाते हैं" (meaning search is off on this phone: keyword only).
 3. Kokoro on this phone is slow for a live talk; the phone's voice is quicker. Pawan's choice stands (अनु's own voice);
    the phone's voice is one tap away in Settings.
+
+## Again with the new Hindi ear (IndicConformer, 81cd399)
+
+| question (spoken) | ear heard | answer |
+|---|---|---|
+| मेरे पास बारह आम थे, मैंने पाँच खा लिए, कितने बचे? | मेरे पास बारह आम थे मैंने पांच खा लिए कितने बचे (exact) | "दस" (wrong: 7) |
+
+The ear is right now; the sum is the model's. Typed, the same question gives "दस" on v23 and on v17 (with digits:
+"यह मुझे नहीं पता।"), while the English one is right on v23 through the calculator step ("12 - 5 = 7"; v17: 60).
+So it is not a v23 regression: Hindi word problems do not reach the calculator step. Point for the PC.

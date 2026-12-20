@@ -10,7 +10,7 @@ No new features from here on; only bugs, speed, stability and this demo. Kept up
 | App | debug build of `mac/full-app-study` (install: `adb install -r app/build/outputs/apk/debug/app-debug.apk`; the child's data stays) |
 | Model | **v23** in `Android/data/ai.anulm.mobile/files/anulm.pte` (sha256 `393dc5bf…7d3c`, checked on the phone). A new phone downloads v23 itself (since 24dac88). |
 | अनु's voice (Kokoro) | `files/tts/kokoro/` on the OPPO (148 MB, copied by adb). Not downloadable yet: needs the files on HF (asked Pawan). Without them the phone's own voice speaks. |
-| Hindi ear | downloads itself the first time (28 MB, needs the internet once). On the OPPO already. |
+| Hindi ear | IndicConformer, on the OPPO (`files/asr_hi_conformer/`, 137 MB). A new phone downloads it the first time (needs the internet once). |
 | Class packs | in the APK (class 6 maths, science, English, Hindi; class 10 maths Hindi). |
 | Phone | charged; sound on (silent mode mutes the lesson sounds by design); unlocked by Pawan. To show "no internet", Pawan turns on airplane mode himself. |
 
@@ -40,7 +40,10 @@ Each step: what to tap, what should happen, and where it was last checked.
 
 - **Voice reply speed:** अनु's own voice (Kokoro) takes 2–3× the length of the speech to make it on this phone. The
   first words now come after a short first piece, but a long answer still has pauses. The phone's voice is quicker.
-- **Hindi ear:** it can mishear a word ("खा लिए" → "खाली"). A better open ear (IndicConformer) is being measured.
+- **Hindi word problems:** v23 (and v17) get Hindi sums wrong: "मेरे पास बारह आम थे, मैंने पाँच खा लिए, कितने बचे?" →
+  "दस" (with digits: "यह मुझे नहीं पता"). The English one is right with the calculator step ("12 - 5 = 7"). Show
+  maths in English, or a book question in Hindi. Point for the PC: Hindi word problems through the calculator step.
+- **Hindi ear:** IndicConformer now (half the errors of the old ear); it can still miss a word now and then.
 - **English by voice** uses the model's own ear: weak on short words ("attract" → "trac").
 - **v23:** timers are weaker than v17; school answers are good only from the book packs (keep "किताब + मेरी जानकारी").
 - **Camera flows** (page scan, कॉपी जाँचो) need a printed or written page; check them by hand before the demo.
