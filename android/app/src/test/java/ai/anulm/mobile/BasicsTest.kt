@@ -17,7 +17,7 @@ class BasicsTest {
             "add", "add_carry", "add_frac", "dec" -> n[0] + n[1]
             "sub", "sub_borrow" -> n[0] - n[1]
             "tables", "mul", "big_mul" -> n[0] * n[1]
-            "div", "long_div" -> n[0] / n[1]
+            "div", "long_div" -> maxOf(n[0], n[1]) / minOf(n[0], n[1])
             "frac" -> maxOf(n[0], n[1])
             "lcm" -> generateSequence(1) { it + 1 }.first { it % n[0].toInt() == 0 && it % n[1].toInt() == 0 }.toDouble()
             "pct" -> n[0] * n[1] / 100
@@ -27,8 +27,8 @@ class BasicsTest {
 
     @Test fun everyQuestionIsRightWithThreeDifferentChoices() {
         val r = Random(7)
-        for (s in Basics.SKILLS) repeat(400) {
-            val t = Basics.task(s, r)
+        for (s in Basics.SKILLS) repeat(800) { i ->
+            val t = Basics.task(s, r, story = i % 2 == 1)
             assertEquals("${s.id} ${t.item.q}", solve(s.id, t.item.q), num(t.item.answer), 1e-9)
             assertEquals("${s.id} ${t.item.options}", 3, t.item.options.toSet().size)
             assertTrue(t.item.answer in t.item.options)
@@ -49,10 +49,24 @@ class BasicsTest {
             for (i in 1 until p.size step 2) { val x = num(p[i + 1]); v = when (p[i]) { "+" -> v + x; "-" -> v - x; "×" -> v * x; else -> v / x } }
             return v
         }
-        for (s in Basics.SKILLS) repeat(300) {
-            for (st in Basics.task(s, r).steps) for (text in listOf(st.hi, st.en)) for (m in eq.findAll(text)) {
+        for (s in Basics.SKILLS) repeat(600) { i ->
+            for (st in Basics.task(s, r, story = i % 2 == 1).steps) for (text in listOf(st.hi, st.en)) for (m in eq.findAll(text)) {
                 assertEquals("${s.id}: $text", value(m.groupValues[1]), value(m.groupValues[2]), 1e-9)
             }
+        }
+    }
+
+    /** The numbers of the story are those of the sum, in both languages, and the sum taken by mistake is a choice. */
+    @Test fun storiesTellTheSameSum() {
+        val r = Random(5); val num = Regex("""\d+(?:[./]\d+)?""")
+        fun numbers(t: String) = num.findAll(t).map { it.value }.toList().sorted()
+        val told = Basics.SKILLS.filter { s -> Basics.task(s, r, story = true).item.q.length > 30 }.map { it.id }
+        assertEquals(listOf("add", "sub", "add_carry", "sub_borrow", "tables", "mul", "div", "big_mul", "long_div", "add_frac", "dec", "pct"), told)
+        for (id in told) repeat(200) {
+            val t = Basics.task(Basics.skill(id)!!, r, story = true); val n = numbers(t.item.q)
+            assertEquals(2, n.size); assertEquals(n, numbers(t.item.qHi)); assertTrue('{' !in t.item.q + t.item.qHi + t.steps.joinToString { it.hi + it.en })
+            assertTrue(t.item.qHi, t.item.qHi.none { it in 'A'..'Z' || it in 'a'..'z' })
+            if (id.startsWith("sub")) assertTrue("${n[0].toInt() + n[1].toInt()}" in t.item.options)
         }
     }
 

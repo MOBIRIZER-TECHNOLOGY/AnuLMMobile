@@ -5,11 +5,13 @@ import kotlin.random.Random
 /**
  * "बुनियाद पक्की करो": the basics of Classes 2-6 that the level check ([LevelCheck]) finds missing, taught from there
  * up. One skill at a time: a worked example, then [ROUND] fresh questions made in code, each with its own worked
- * steps when the child slips. [PASS] right the first time and the next skill opens. Pure apart from [Store].
+ * steps when the child slips. The last [STORIES] of a round are word problems, where the child first has to see which
+ * sum it is ([BasicsStories]). [PASS] right the first time and the next skill opens. Pure apart from [Store].
  */
 object Basics {
     const val ROUND = 5
     const val PASS = 4
+    const val STORIES = 2
 
     data class Text2(val hi: String, val en: String)
     /** A question with the steps that solve it. The question is a [LevelCheck.Item], so it is tapped or spoken as there. */
@@ -115,10 +117,11 @@ object Basics {
     }
     private tailrec fun gcd(a: Int, b: Int): Int = if (b == 0) a else gcd(b, a % b)
 
-    /** A fresh question of [s], not one of [seen] while there are others. */
-    fun task(s: Skill, r: Random = Random.Default, seen: Set<String> = emptySet()): Task {
-        var m = s.make(r)
-        for (i in 0 until 20) { if (m.q.en !in seen) break; m = s.make(r) }
+    /** A fresh question of [s], not one of [seen] while there are others; a word problem with [story], where the skill has them. */
+    fun task(s: Skill, r: Random = Random.Default, seen: Set<String> = emptySet(), story: Boolean = false): Task {
+        fun make() = s.make(r).let { if (story) BasicsStories.tell(s.id, it, r) ?: it else it }
+        var m = make()
+        for (i in 0 until 20) { if (m.q.en !in seen) break; m = make() }
         val options = (listOf(m.answer) + m.wrong.filter { it != m.answer && !it.startsWith("-") }.distinct().take(2)).shuffled(r)
         return Task(LevelCheck.Item("b_${s.id}:${m.q.en}", s.level, s.en, s.hi, m.q.en, m.q.hi, options, m.answer), m.steps)
     }

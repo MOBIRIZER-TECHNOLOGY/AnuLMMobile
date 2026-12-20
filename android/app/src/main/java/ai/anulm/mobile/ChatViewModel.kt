@@ -2328,7 +2328,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         return viewModelScope.launch {
             val t0 = System.currentTimeMillis()
             val cr = getApplication<Application>().contentResolver
-            val bmp = try { withContext(Dispatchers.IO) { Vision.load(cr, uri) } } catch (e: Throwable) { null }
+            val bmp = try { withContext(Dispatchers.IO) { Vision.load(cr, uri, Vision.WRITING) } } catch (e: Throwable) { null }
             val lines = try { bmp?.let { withContext(Dispatchers.IO) { Ocr.lines(it).map { l -> l.text } } } } catch (e: Throwable) { null }
             if (deleteAfter) withContext(Dispatchers.IO) { runCatching { cr.delete(uri, null, null) } }
             busy = false

@@ -79,7 +79,7 @@ fun BasicsScreen(vm: ChatViewModel, kid: KidViewModel, id: String) {
     var picked by remember(round) { mutableStateOf<String?>(null) }
     val tasks = remember(round) {
         val seen = HashSet<String>()
-        List(Basics.ROUND + 1) { Basics.task(skill, seen = seen).also { seen.add(it.item.q) } }
+        List(Basics.ROUND + 1) { i -> Basics.task(skill, seen = seen, story = i > Basics.ROUND - Basics.STORIES).also { seen.add(it.item.q) } }
     }
     if (n >= Basics.ROUND) {
         val ok = right >= Basics.PASS
