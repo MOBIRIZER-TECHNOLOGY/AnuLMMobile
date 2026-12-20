@@ -43,18 +43,9 @@ object CopyWork {
         if ('=' !in t) return null
         val no = NUMBERED.find(t)?.groupValues?.get(1)?.toIntOrNull()
         val left = t.substringBefore('=').replace(NUMBERED, "").filter { !it.isWhitespace() }.lowercase().replace('x', '×').replace('t', '+').replace('–', '-')
-        val far = asks.map { distance(left, it.replace(" ", "")) }
+        val far = asks.map { Learn.edits(left, it.replace(" ", "")) }
         val best = far.min(); val i = far.indexOf(best)
         return i.takeIf { far.count { it == best } == 1 && (best <= 1 || best == 2 && no == i + 1) }
-    }
-
-    /** How many characters to change, add or drop to make [a] into [b]. */
-    private fun distance(a: String, b: String): Int {
-        var row = IntArray(b.length + 1) { it }
-        for (i in a.indices) { val next = IntArray(b.length + 1); next[0] = i + 1
-            for (j in b.indices) next[j + 1] = minOf(row[j] + if (a[i] == b[j]) 0 else 1, row[j + 1] + 1, next[j] + 1)
-            row = next }
-        return row[b.length]
     }
 
     /** A second photo of the same page: what it does not show clearly stays as it was. */

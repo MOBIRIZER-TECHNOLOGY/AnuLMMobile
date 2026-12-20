@@ -83,9 +83,9 @@ fun LevelCheckScreen(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
 }
 
 /** A maths question with its choices, to tap or to say (the level check and the basics). [picked] is the child's
- *  choice, shown right or wrong; [match] finds the choice in what was said; [onPick] is called once per question. */
+ *  choice, shown right or wrong; [match] finds the choice in what was said; [prompt] is the words of the microphone button; [onPick] is called once per question. */
 @Composable
-fun ChoiceQuestion(vm: ChatViewModel, q: LevelCheck.Item, picked: String?, tone: Long, match: (LevelCheck.Item, String) -> String? = LevelCheck::heard, onPick: (String) -> Unit) {
+fun ChoiceQuestion(vm: ChatViewModel, q: LevelCheck.Item, picked: String?, tone: Long, match: (LevelCheck.Item, String) -> String? = LevelCheck::heard, prompt: String? = null, onPick: (String) -> Unit) {
     val lang = vm.lang
     val speaker = LocalReplay.current
     // the spoken answer: what the ear heard, shown so the child sees what अनु understood
@@ -122,7 +122,7 @@ fun ChoiceQuestion(vm: ChatViewModel, q: LevelCheck.Item, picked: String?, tone:
     if (picked != null) return
     Spacer(Modifier.height(10.dp))
     val on = vm.listening
-    val sayIt = if (on) tr(lang, "Listening… tap to stop", "सुन रही हूँ… रोकने के लिए टैप करो") else tr(lang, "Say the answer", "उत्तर बोलकर बताओ")
+    val sayIt = if (on) tr(lang, "Listening… tap to stop", "सुन रही हूँ… रोकने के लिए टैप करो") else prompt ?: tr(lang, "Say the answer", "उत्तर बोलकर बताओ")
     OutlinedButton({ if (on) vm.stopListening() else { askFor = q; mic() } }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
         Icon(Icons.Rounded.Mic, null, tint = if (on) Color(tone) else MaterialTheme.colorScheme.primary)
         Spacer(Modifier.width(8.dp))

@@ -214,7 +214,8 @@ object Learn {
         return if (d[best] <= 0.34 && second - d[best] >= 0.2) Pick.One(best) else Pick.None
     }
 
-    private fun edits(a: String, b: String): Int {
+    /** How many characters to change, add or drop to make [a] into [b]. */
+    fun edits(a: String, b: String): Int {
         var prev = IntArray(b.length + 1) { it }
         for (i in 1..a.length) {
             val cur = IntArray(b.length + 1); cur[0] = i

@@ -91,7 +91,8 @@ private fun Quiz(vm: ChatViewModel, kid: KidViewModel, n: Int, onLines: () -> Un
     var round by remember { mutableIntStateOf(0) }
     val asks = remember(round) { Tables.round(n) }
     val items = remember(round) { asks.map { Tables.ask(n, it) } }
-    Drill(vm, items, TABLES_TONE, TABLE_SPEECH, why = { "${Tables.line(n, asks[it])}\n${Tables.say(n, asks[it], hi)}" }, say = { Tables.say(n, asks[it], hi) }) { missed ->
+    Drill(vm, items, TABLES_TONE, TABLE_SPEECH, why = { "${Tables.line(n, asks[it])}\n${Tables.say(n, asks[it], hi)}" }, say = { Tables.say(n, asks[it], hi) },
+        match = { q, said -> Tables.heard(n, q, said) }, prompt = { Tables.start(n, asks[it], hi).let { s -> tr(lang, "Say it: \"$s …\"", "बोलो: \"$s …\"") } }) { missed ->
         LaunchedEffect(round) { kid.drillDone("table_$n", "$n का पहाड़ा", "the table of $n", items.size - missed.size, items.size) }
         DrillHead(lang, missed.size, items.size, if (missed.isEmpty()) null else tr(lang, "Look at these again: ", "इन्हें फिर देखो: ") + missed.joinToString(", ") { Tables.line(n, asks[it]) })
         if (n < Tables.ALL.last) BigButton("➡️", tr(lang, "Table of ${n + 1}", "${n + 1} का पहाड़ा"), { kid.replace(Route.Games("tables", "${n + 1}")) }, bg = Color(TABLES_TONE), fg = Color.White)

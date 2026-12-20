@@ -1,5 +1,6 @@
 package ai.anulm.mobile
 
+import ai.anulm.mobile.LevelCheck.bare
 import kotlin.random.Random
 
 /**
@@ -68,15 +69,15 @@ object Clock {
     }
 
     // ---------------------------------------------------------------- the spoken answer
-    private val FILLER = "बजे बजा बजकर बज कर मिनट है हैं घड़ी में समय o'clock oclock clock o minutes minute past it's it is the time".split(' ').map(Answers::soft).toSet()
+    private val FILLER = "बजे बजा बजकर बसकर बज कर मिनट है हैं घड़ी में समय o'clock oclock clock o minutes minute past it's it is the time".split(' ').map(::bare).toSet()
     private val TENS = mapOf("twenty" to 20, "thirty" to 30, "forty" to 40, "fifty" to 50)
-    private val NUMBER = Answers.HI_0_99.take(60).withIndex().associate { Answers.soft(it.value) to it.index } +
+    private val NUMBER = Answers.HI_0_99.take(60).withIndex().associate { bare(it.value) to it.index } + ("छ" to 6) +
         "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(' ').withIndex().associate { it.value to it.index + 1 } + TENS
 
     /** "साढ़े तीन बजे हैं" and "half past three" as [word, number]: the words that matter, numbers as digits. */
     private fun plain(said: String): List<String> {
         val out = ArrayList<String>(); var tens = false
-        for (w in Answers.soft(said).split(Regex("""[\s:.,?!।-]+"""))) {
+        for (w in bare(said).split(Regex("""[\s:.,?!।-]+"""))) {
             if (w.isEmpty() || w in FILLER) continue
             val n = NUMBER[w] ?: w.toIntOrNull()
             if (tens && n != null && n < 10) { out[out.lastIndex] = "${out.last().toInt() + n}"; tens = false; continue }

@@ -38,6 +38,7 @@ class ClockTest {
         assertEquals("डेढ़ बजे", Clock.heard(b, "डेढ़ बजा है")); assertEquals("ढाई बजे", Clock.heard(b, "ढाई")); assertEquals("पौने 1 बजे", Clock.heard(b, "पौने एक"))
         val c = q(t(3, 20), t(4, 15), t(2, 20))
         assertEquals("3:20", Clock.heard(c, "तीन बजकर बीस मिनट")); assertEquals("सवा 4 बजे", Clock.heard(c, "quarter past four"))
+        assertEquals("साढ़े 5 बजे", Clock.heard(q(t(5, 30), t(6, 30)), "साढ़े पाच बजे")); assertEquals("6 बजे", Clock.heard(q(t(6, 0), t(5, 0)), "छः बजे"))
         assertEquals("3:45", "पौने 4 बजे", Clock.heard(q(t(3, 45)), "three forty five"))
     }
 }
