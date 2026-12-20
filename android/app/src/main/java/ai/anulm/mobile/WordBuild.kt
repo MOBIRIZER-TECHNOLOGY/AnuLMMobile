@@ -35,9 +35,13 @@ object WordBuild {
 
     /** [ROUND] words of two pieces or more from the [steps] with words in them, up to the one after those [found] fine. */
     fun round(steps: List<ReadBasics.Step>, found: Int?, r: Random = Random.Default): List<Puzzle> {
-        val words = steps.filter { it.id != "letters" && it.id != "sentences" }
-        val upTo = ((found ?: 0)).coerceIn(1, words.size)
-        return words.take(upTo).flatMap { it.items }.filter { pieces(it.answer).size >= 2 }.shuffled(r).take(ROUND).map { puzzle(it, r) }
+        return words(steps, found).filter { pieces(it.answer).size >= 2 }.shuffled(r).take(ROUND).map { puzzle(it, r) }
+    }
+
+    /** The words a child who reads up to step [found] can write: those of the easiest step with words at least. */
+    fun words(steps: List<ReadBasics.Step>, found: Int?): List<ReadBasics.Item> {
+        val with = steps.filter { it.id != "letters" && it.id != "sentences" }
+        return with.take((found ?: 0).coerceIn(1, with.size)).flatMap { it.items }
     }
 
     /** The places of [put] that hold the right piece. */

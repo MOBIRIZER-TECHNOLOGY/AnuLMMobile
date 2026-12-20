@@ -38,6 +38,8 @@ sealed interface Route {
     data class Basics(val skill: String? = null) : Route
     /** "कॉपी में हल करो": sums for the notebook, checked from a photo (CopyWorkScreen.kt). */
     data object CopyWork : Route
+    /** "इमला": words to write in the notebook, in Hindi or English ([of]); without it, the choice (DictationScreen.kt). */
+    data class Dictation(val of: String? = null) : Route
     /** "पढ़ना सीखो" in Hindi or English ([of]): the steps, the "check", or one step by its [id] (ReadBasicsScreen.kt). */
     data class ReadBasics(val of: String = "hi", val id: String? = null) : Route
     /** "खेल": the games, or one of them: "teach", "shop", "build" with the language as [id], "tables" and "clock" with the table or the step as [id] or all of them, or "mystery" with the story's (GamesScreen.kt). */
@@ -125,6 +127,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
                 "level" -> Route.LevelCheck
                 "basics" -> Route.Basics(p.getOrNull(1))
                 "copywork" -> Route.CopyWork
+                "dictation" -> Route.Dictation(p.getOrNull(1))
                 "readbasics" -> Route.ReadBasics(p.getOrNull(1) ?: "hi", p.getOrNull(2))
                 "games" -> Route.Games(p.getOrNull(1), p.getOrNull(2))
                 "reading" -> Route.Reading
@@ -160,6 +163,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
             Route.LevelCheck -> "level"
             is Route.Basics -> if (r.skill == null) "basics" else "basics:${r.skill}"
             Route.CopyWork -> "copywork"
+            is Route.Dictation -> listOfNotNull("dictation", r.of).joinToString(":")
             is Route.ReadBasics -> listOfNotNull("readbasics", r.of, r.id).joinToString(":")
             is Route.Games -> listOfNotNull("games", r.game, r.id).joinToString(":")
             Route.Reading -> "reading"
@@ -193,6 +197,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
             is Route.Games -> if (r.game == null) 2 else 3
             is Route.ReadBasics -> if (r.id == null) 2 else 3
             Route.CopyWork -> 2
+            is Route.Dictation -> if (r.of == null) 2 else 3
             else -> 3
         }
     }
@@ -382,6 +387,14 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
         val read = lines.count { it.mark != CopyCheck.Mark.UNCLEAR }; if (read == 0) return
         dayLog.add(DayLog.Kind.PRACTICE, "copywork", "कॉपी में लिखे हिसाब", "sums in the notebook", lines.count { it.mark == CopyCheck.Mark.RIGHT }, read)
         studied()
+    }
+    /** The words of a dictation (Dictation.kt), the ones missed before first; then what the child marked. */
+    fun dictationWords(of: String): List<ReadBasics.Item> = readTrack(of).let { t -> Dictation.round(WordBuild.words(t.steps, t.found), Dictation.Store(store.kv, of).weak) }
+    fun dictationDone(of: String, marks: Map<String, Boolean>) {
+        Dictation.Store(store.kv, of).let { it.weak = Dictation.weak(it.weak, marks) }
+        dayLog.add(DayLog.Kind.PRACTICE, "dictation:$of", if (of == "hi") "हिंदी इमला" else "अंग्रेज़ी इमला", if (of == "hi") "Hindi dictation" else "English dictation", marks.count { it.value }, marks.size)
+        studied()
+        events.log(EventType.LESSON_FINISHED, EventKey.LESSON_ID to "dictation:$of", EventKey.STARS to Games.stars(marks.count { !it.value }))
     }
     /** The games (Games.kt): best stars of a story, and what was played, for the daily report. */
     fun gameStars(story: String): Int = store.kv.getInt("game_stars_$story", 0)

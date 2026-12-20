@@ -137,6 +137,7 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
                 Route.MyDiary -> DiaryScreen(vm, kid)
                 Route.LevelCheck -> LevelCheckScreen(vm, kid, actions)
                 Route.CopyWork -> CopyWorkScreen(vm, kid)
+                is Route.Dictation -> DictationScreen(vm, kid, r.of)
                 is Route.ReadBasics -> ReadBasicsScreen(vm, kid, r.of, r.id)
                 is Route.Games -> when (r.game) { "teach" -> TeachScreen(vm, kid); "build" -> WordBuildScreen(vm, kid, r.id ?: "hi"); "shop" -> ShopScreen(vm, kid); "clock" -> ClockScreen(vm, kid, Clock.step(r.id)); "tables" -> TablesScreen(vm, kid, r.id?.toIntOrNull()?.takeIf { it in Tables.ALL }); "mystery" -> MysteryScreen(vm, kid, r.id.orEmpty()); else -> GamesScreen(vm, kid) }
                 is Route.Basics -> if (r.skill == null) BasicsPathScreen(vm, kid) else BasicsScreen(vm, kid, r.skill)

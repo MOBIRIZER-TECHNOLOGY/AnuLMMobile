@@ -17,6 +17,7 @@ The order of the open work is in docs/HANDOVER.md, "Open work".
 - [x] Talking अनु: the mouth follows the sound of her own voice, she thinks while a sentence is being made, and she is there in hands-free talk and onboarding
 - [x] Copy check from a photo: sums on lines and in columns with no question typed, the likely slip named (carry, borrow, table, sign)
 - [x] "कॉपी में हल करो": 8 sums at the child's level for the notebook, each found on the photo and checked
+- [x] इमला: 6 words said by अनु, written in the notebook, compared by the child; missed words come again
 - [ ] The same with a real child's handwriting (needs a page and a person)
 - [x] English सीखो: the child's answer said better with the reason in Hindi, stars and sentences to remember, 14 conversations
 - [x] The parent's short daily report, read aloud, on the phone, behind the parent's own PIN

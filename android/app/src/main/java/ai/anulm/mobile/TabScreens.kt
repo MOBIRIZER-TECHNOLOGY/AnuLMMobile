@@ -71,6 +71,9 @@ fun CheckScreen(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                 HubRow(Icons.Rounded.Edit, tr(lang, "Solve in your notebook", "कॉपी में हल करो"),
                     tr(lang, "8 sums at your level, then a photo checks them", "तुम्हारे स्तर के 8 सवाल, फिर फ़ोटो से जाँच"), COPYWORK_TONE, Modifier.enter(1)) { kid.go(Route.CopyWork) }
                 Spacer(Modifier.height(10.dp))
+                HubRow(Icons.Rounded.Hearing, tr(lang, "Dictation", "इमला लिखो"),
+                    tr(lang, "Anu says a word, you write it", "अनु शब्द बोलेगी, तुम लिखना"), DICTATION_TONE, Modifier.enter(1)) { kid.go(Route.Dictation()) }
+                Spacer(Modifier.height(10.dp))
                 HubRow(Icons.Rounded.DocumentScanner, tr(lang, "Scan a book page", "किताब का पेज स्कैन करो"),
                     tr(lang, "Read it aloud, ask about it", "सुनो और उस पर सवाल पूछो"), 0xFF00838F, Modifier.enter(1)) { act.chatTool("scan") }
             }

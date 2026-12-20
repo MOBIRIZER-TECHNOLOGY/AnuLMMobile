@@ -38,6 +38,7 @@ After that everything works in airplane mode. What a child types, says or photog
 10. Settings: voice, speed, large letters, dark look.
 11. बोलो › हिंदी पढ़ना सीखो, अंग्रेज़ी पढ़ना सीखो: is every spoken word clear, and is the first step the right one for the child?
 12. जाँचो › कॉपी में हल करो: a child writes the 8 sums in a notebook; how many does the photo find, and is every mark right?
+13. जाँचो › इमला लिखो: is every word clear enough to write? Does the child mark honestly with the right word in front?
 
 ## What to send back
 

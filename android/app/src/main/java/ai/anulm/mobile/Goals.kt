@@ -74,7 +74,7 @@ object Goals {
     /** The screens whose time counts towards the daily goal: learning, practice, words, reading, a scene, a book,
      *  questions to अनु. Menus (home, a subject, a chapter's page, settings) do not. */
     fun counts(r: Route): Boolean = when (r) {
-        is Route.Learn, is Route.Practice, is Route.SheetCheck, is Route.Scene, is Route.Book, Route.Chat, Route.Reading, Route.LevelCheck, Route.CopyWork -> true
+        is Route.Learn, is Route.Practice, is Route.SheetCheck, is Route.Scene, is Route.Book, Route.Chat, Route.Reading, Route.LevelCheck, Route.CopyWork, is Route.Dictation -> true
         is Route.Words -> r.topic != null
         is Route.Basics -> r.skill != null
         is Route.Games -> r.game != null
