@@ -84,9 +84,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 
 // ------------------------------------------------------------------ words on screen
 internal data class L(val en: String, val hi: String) { fun of(lang: String) = if (lang == "hi") hi else en }
@@ -499,10 +499,11 @@ private fun OfflineMode(vm: ChatViewModel, lang: String, devPath: String) {
         Text(if (hi) "ऑफ़लाइन मोड" else "Offline mode", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(8.dp))
         // B170: short, in the तुम voice, no jargon
-        Text(if (hi) "अनु इसी फ़ोन पर जवाब देता है, बिना इंटरनेट के। बस एक बार डाउनलोड करो ($total MB), फिर इंटरनेट नहीं चाहिए। तुम्हारे सवाल, आवाज़ और फ़ोटो कहीं नहीं जाते। इसके लिए फ़ोन में कम से कम 4 GB RAM चाहिए।"
-             else "Anu answers on this phone, with no internet. Download once ($total MB), then no internet is needed. Your questions, voice and photos go nowhere. It needs a phone with at least 4 GB of RAM.",
+        Text(if (hi) "अनु इसी फ़ोन पर जवाब देता है, बिना इंटरनेट के। बस एक बार डाउनलोड करो ($total MB), फिर इंटरनेट नहीं चाहिए। तुम्हारे सवाल, आवाज़ और फ़ोटो कहीं नहीं जाते।"
+             else "Anu answers on this phone, with no internet. Download once ($total MB), then no internet is needed. Your questions, voice and photos go nowhere.",
              style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(16.dp))
+        if (d != null && !d.running) { DownloadNeeds(d, hi); Spacer(Modifier.height(16.dp)) }
         when {
             d == null -> {}
             d.placeholder -> Text(if (hi) "डाउनलोड अभी तैयार नहीं है। नीचे से फ़ाइल चुनो।"
@@ -547,6 +548,31 @@ private fun OfflineMode(vm: ChatViewModel, lang: String, devPath: String) {
             Spacer(Modifier.height(12.dp))
             Text("Developers: adb push anulm.pte $devPath", style = MaterialTheme.typography.bodySmall,
                  color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** What the download needs (Needs.kt), each checked against this phone: a tick, or a warning that says what to do. */
+@Composable
+private fun DownloadNeeds(d: ChatViewModel.Download, hi: Boolean) {
+    val ctx = LocalContext.current
+    val c = MaterialTheme.colorScheme
+    val rows = remember(d.doneMb, d.totalMb, d.error) { Needs.phone(ctx).let { (mem, free) -> Needs.rows(mem, free, d.totalMb, d.doneMb, hi) } }
+    Surface(shape = Corner.L, color = c.surfaceContainerLow, modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+        Column(Modifier.padding(16.dp)) {
+            Text(if (hi) "डाउनलोड के लिए क्या चाहिए" else "What the download needs", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            rows.forEach { r ->
+                Spacer(Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.Top) {
+                    Icon(when (r.ok) { true -> Icons.Rounded.CheckCircle; false -> Icons.Rounded.WarningAmber; null -> Icons.Rounded.Info },
+                        null, Modifier.size(20.dp), tint = when (r.ok) { true -> c.tertiary; false -> c.error; null -> c.onSurfaceVariant })
+                    Spacer(Modifier.width(10.dp))
+                    Column {
+                        Text(r.need, style = MaterialTheme.typography.bodyMedium)
+                        r.here?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = if (r.ok == false) c.error else c.onSurfaceVariant) }
+                    }
+                }
+            }
         }
     }
 }

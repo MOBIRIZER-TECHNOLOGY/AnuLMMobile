@@ -113,7 +113,8 @@ What is in place, how it was checked, and what is still needed before a public r
    library.
 3. **The store listing states the minimum: a phone or tablet with 4 GB of RAM** (Pawan, 20 Dec 2026), and its
    screenshots include a tablet. The app's download
-   screen says the same. Phones under 4 GB are not blocked: the study screens work without the model, and
+   screen says the same, in a "डाउनलोड के लिए क्या चाहिए" card (`Needs.kt`): 4 GB RAM, free space, internet once,
+   each checked against the phone (`docs/review/screens/phase2/download_needs_hi.jpg`). Phones under 4 GB are not blocked: the study screens work without the model, and
    ModelGuard keeps a model that crashes while loading from taking the app down.
 4. **A privacy policy** for the store listing. It is short, because nothing is collected or sent.
    The Data safety form should still declare microphone and on-device notes.
