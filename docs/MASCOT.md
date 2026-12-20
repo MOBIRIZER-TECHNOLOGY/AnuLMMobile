@@ -20,6 +20,12 @@ in the file and loops on its own; `Anu(mood)` plays that marker, so every screen
 | SPEAK (`speak`) | the side dock and home card while the voice reads | talks and gestures; the mouth follows the words |
 | IDLE (`idle`) | (spare) | stands, breathes, blinks |
 
+**More life (20 Dec, Pawan: "एनिमेशन … इसको और बढ़िया करो").** In every mood the body squashes a little as it
+bobs down and stretches as it comes up; the cheer crouches before the jump and squashes as it lands; in idle and
+hello the eyes look to one side, then the other, then back at the child, and hello ends with a quick double
+blink; the cheeks turn pink and glow while अनु talks, says hello or cheers; talking bobs twice as quickly; the two
+leaves of the sprout flutter on their own. Same markers and `speak_mouth` group; the file is now 104 KB.
+
 **The mouth while speaking.** The group `speak_mouth` is scaled from code each frame (Lottie dynamic properties,
 `LottieArt.mouthScale`): when the voice reports a word, the mouth opens to that word's sound, as before; between
 words, or with a voice that reports none, the file's own talking loop runs.

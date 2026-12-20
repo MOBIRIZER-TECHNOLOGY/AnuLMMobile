@@ -222,13 +222,24 @@ def eyes(state, t0, n):
             # eyes shut in a smile
             out.append(group("eye", [arc([c[0], c[1] + 0.4 * r], r, r, 200, 340), stroke(INK, 0.022 * S)]))
             continue
-        # a blink near the end of each loop
+        # a blink near the end of each loop; hello blinks twice, quickly, like a wink to the child
         b = t0 + n - 14
-        blink = keys([(t0, [100, 100]), (b, [100, 100]), (b + 2, [100, 12]), (b + 4, [100, 100])], ease=LINEAR)
+        bk = [(t0, [100, 100]), (b, [100, 100]), (b + 2, [100, 12]), (b + 4, [100, 100])]
+        if state == "hello":
+            bk += [(b + 6, [100, 100]), (b + 8, [100, 12]), (b + 10, [100, 100])]
+        blink = keys(bk, ease=LINEAR)
+        # idle and hello: the eyes look to one side, then the other, then back at the child
+        if state in ("idle", "hello"):
+            d = 0.012 * S
+            at = lambda dx: [round(c[0] + dx, 1), c[1]]
+            look_k = keys([(t0, at(0)), (t0 + 8, at(-d)), (t0 + 24, at(-d)), (t0 + 32, at(d)), (t0 + 46, at(d)),
+                           (t0 + 52, at(0)), (t0 + n, at(0))])
+        else:
+            look_k = c
         out.append(group("eye", [
             group("shine", [ellipse([c[0] + 0.25 * r, c[1] - 0.35 * r], [0.64 * r, 0.64 * r]), fill(WHITE)]),
             group("ball", [ellipse(c, [1.6 * r, 2 * r]), fill(INK)]),
-        ], p=c, a=c, s=blink))
+        ], p=look_k, a=c, s=blink))
     return out
 
 
@@ -267,14 +278,20 @@ def anu_state(c, state, t0, n):
     ip, op = t0, t0 + n
     pivot = px(0.5, 0.85)
 
-    # the whole body bobs and leans on one invisible rig; a cheer is a jump
+    # the whole body bobs and leans on one invisible rig, squashing a little as it goes down and stretching as it
+    # comes up (a soft, breathing body); a cheer crouches first, jumps, and squashes as it lands
     if state == "cheer":
-        dy = keys([(t0, 0), (t0 + n // 2, -0.10 * S), (t0 + n, 0)])
+        dy = keys([(t0, 0), (t0 + 4, 0.012 * S), (t0 + n // 2, -0.10 * S), (t0 + n - 4, 0.012 * S), (t0 + n, 0)])
+        sq = keys([(t0, [100, 100]), (t0 + 4, [110, 88]), (t0 + 8, [95, 107]), (t0 + n // 2, [98, 103]),
+                   (t0 + n - 4, [108, 91]), (t0 + n, [100, 100])])
     else:
-        dy = keys(wave(t0, n, 0.015 * S, -0.015 * S))
+        cycles = 2 if state == "speak" else 1          # talking bounces a little quicker
+        bob = wave(t0, n, 0.015 * S, -0.015 * S, cycles)
+        dy = keys(bob)
+        sq = keys([(t, [103, 97] if v > 0 else [98, 102]) for t, v in bob])
     py = {"a": 1, "k": [dict(k, s=[pivot[0], pivot[1] + k["s"][0]]) for k in dy["k"]]}
     tilt = {"oops": wave(t0, n, -6, -5), "think": wave(t0, n, 4, 5), "listen": wave(t0, n, 5, 2)}.get(state, wave(t0, n, 2, -2))
-    rig = c.layer(f"{state} rig", None, ip, op, null=True, p=py, a=pivot, r=keys(tilt))
+    rig = c.layer(f"{state} rig", None, ip, op, null=True, p=py, a=pivot, r=keys(tilt), s=sq)
 
     # around the body, on top: thinking dots, cheering sparks, or the sound coming in while listening
     around = []
@@ -307,10 +324,14 @@ def anu_state(c, state, t0, n):
     if around:
         c.layer(f"{state} around", around, ip, op)
 
-    face = eyes(state, t0, n) + mouth_shapes(state, t0, n) + [
-        group("cheeks", [ellipse(px(0.34, 0.56), [0.07 * S, 0.07 * S]), ellipse(px(0.66, 0.56), [0.07 * S, 0.07 * S]),
-                         fill(MARIGOLD, 55)]),
-    ]
+    # the cheeks glow warmer and a little bigger while अनु talks, says hello or cheers
+    warm = state in ("speak", "hello", "cheer")
+    cheeks = []
+    for cx in (0.34, 0.66):
+        cc = px(cx, 0.56)
+        cheeks.append(group("cheek", [ellipse(cc, [0.07 * S, 0.07 * S]), fill(PINK if warm else MARIGOLD, 45 if warm else 55)],
+                            p=cc, a=cc, s=keys([(t, [v, v]) for t, v in wave(t0, n, 100, 115, 2)]) if warm else None))
+    face = eyes(state, t0, n) + mouth_shapes(state, t0, n) + [group("cheeks", cheeks)]
     c.layer(f"{state} face", face, ip, op, parent=rig)
     c.layer(f"{state} plate", [group("plate", [rect(px(0.5, 0.53), px(0.46, 0.38), 0.18 * S), fill(CREAM)])], ip, op, parent=rig)
     c.layer(f"{state} body", [
@@ -320,8 +341,11 @@ def anu_state(c, state, t0, n):
     ], ip, op, parent=rig)
     base, top = px(0.5, 0.22), px(0.5, 0.11)
     c.layer(f"{state} sprout", [group("sprout", [
-        group("leaf2", [ellipse([top[0] + 0.05 * S, top[1]], px(0.1, 0.06)), fill(LEAF, 85)], p=top, a=top, r=30),
-        group("leaf1", [ellipse([top[0] - 0.065 * S, top[1]], px(0.13, 0.07)), fill(LEAF)], p=top, a=top, r=-35),
+        # each leaf flutters on its own, a little out of step with the stem
+        group("leaf2", [ellipse([top[0] + 0.05 * S, top[1]], px(0.1, 0.06)), fill(LEAF, 85)], p=top, a=top,
+              r=keys(wave(t0, n, 30, 40, 2))),
+        group("leaf1", [ellipse([top[0] - 0.065 * S, top[1]], px(0.13, 0.07)), fill(LEAF)], p=top, a=top,
+              r=keys(wave(t0, n, -35, -27, 2))),
         group("stem", [line(base, top), stroke(LEAF, 0.025 * S)]),
     ], p=base, a=base, r=keys(wave(t0, n, -6, 6)))], ip, op, parent=rig)
     la, ra = arm_angles(state, t0, n)
