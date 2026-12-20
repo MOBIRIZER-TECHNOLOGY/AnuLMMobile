@@ -17,3 +17,4 @@ Mac and are not in git; `AnuLM-latest.apk` is always the newest. How to install:
 | 0.5.6 (13) | 20 Dec 2026 20:30 | 756e02c | 98 MB | Games: build a word from tiles, times tables (say the whole line), read the clock; spoken numbers are understood better |
 | 0.5.7 (14) | 20 Dec 2026 20:51 | e4b4722 | 98 MB | Dictation (इमला), the shop with notes and coins, three more mystery stories; Back in the tables goes to the lines |
 | 0.5.8 (15) | 20 Dec 2026 21:34 | 74e3a4c | 98 MB | नए खेल: कैलेंडर देखो (कल, परसों, महीने, महीने का पन्ना) और नाप-तौल (सही इकाई, पाव और डेढ़ किलो, स्केल और जग)। पढ़ना सीखो में छोटी कहानियाँ। बोलकर बताई संख्या, दिन और कक्षा ज़्यादा सही समझी जाती है। रोज़ की रिपोर्ट में पाठ पहले, खेल बाद में। |
+| 0.5.9 (16) | 20 Dec 2026 22:14 | bdd0567 | 98 MB | खेल की नई स्क्रीन: गणित और भाषा अलग, सबसे ऊपर आज का खेल। तीन नए खेल: शब्दों का खेल (उल्टे शब्द, मुहावरे), अंग्रेज़ी शब्दों का खेल, भारत को जानो। आज का अभ्यास तभी पूरा, जब कम से कम आधे सवाल किए हों। |
