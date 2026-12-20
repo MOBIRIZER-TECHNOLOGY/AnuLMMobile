@@ -68,6 +68,11 @@ class ReadBasicsTest {
         for (s in steps + english) repeat(50) { val r = ReadBasics.round(s, Random(it)); assertEquals(ReadBasics.ROUND, r.toSet().size); assertTrue(r.all { q -> q.answer in q.options }) }
     }
 
+    @Test fun aWordIsSpokenInASentence() {
+        assertEquals("यह शब्द है: किताब।", ReadBasics.cue(steps[1].items[0], "hi")); assertEquals("The word is cat.", ReadBasics.cue(english[1].items[0], "en"))
+        assertEquals("क से कबूतर", ReadBasics.cue(steps[0].items[0], "hi")); assertEquals(steps[4].items[0].say, ReadBasics.cue(steps[4].items[0], "hi"))
+    }
+
     @Test fun whatIsFoundIsKept() {
         val kv = MapKeyValue(); val s = ReadBasics.Store(kv, "hi")
         assertNull(s.found); s.found = 2; s.pass("words"); s.pass("joined"); assertEquals(2, s.found); assertEquals(setOf("words", "joined"), s.passed())

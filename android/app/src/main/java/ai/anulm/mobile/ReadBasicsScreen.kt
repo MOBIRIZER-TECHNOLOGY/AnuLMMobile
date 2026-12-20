@@ -81,7 +81,7 @@ private fun Ask(vm: ChatViewModel, q: ReadBasics.Item, of: String, key: Any, onN
     val sounds = LocalSounds.current
     var picked by remember(key) { mutableStateOf<String?>(null) }
     val slip = picked != null && picked != q.answer
-    fun say() = vm.speaker.speak(READ_SPEECH, if (slip && q.text.isNotEmpty()) q.text + "\n" + q.answer else q.say, of)
+    fun say() = vm.speaker.speak(READ_SPEECH, if (slip && q.text.isNotEmpty()) q.text + "\n" + q.answer else ReadBasics.cue(q, of), of)
     LaunchedEffect(key) { say() }
     LaunchedEffect(key, picked) { if (picked != null) { sounds?.play(if (slip) Sound.WRONG else Sound.RIGHT); if (slip) say() else { delay(1100); onNext(true) } } }
     Column(Modifier.fillMaxWidth().padding(vertical = 12.dp).clip(Corner.XL).background(soft(READ_TONE)).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {

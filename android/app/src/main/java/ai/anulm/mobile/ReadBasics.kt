@@ -30,6 +30,10 @@ object ReadBasics {
     }
     fun load(ctx: android.content.Context, of: String): List<Step> = parse(ctx.assets.open("read_basics_${of}_v1.json").bufferedReader().readText())
 
+    /** What is spoken for [q] in the language [of]. A word alone is half a second of sound and easily misheard: in a short
+     *  sentence the app's own ear got 47 of 84 words, alone 13 (20 Dec 2026). */
+    fun cue(q: Item, of: String): String = if (' ' in q.say) q.say else if (of == "hi") "यह शब्द है: ${q.say}।" else "The word is ${q.say}."
+
     /** [n] different items of [s] in a new order, their choices shuffled. */
     fun round(s: Step, r: Random = Random.Default, n: Int = ROUND): List<Item> = s.items.shuffled(r).take(n).map { it.copy(options = it.options.shuffled(r)) }
 
