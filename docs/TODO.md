@@ -31,10 +31,9 @@ cd .. && zsh android/tools/tester_apk.sh "what is new, in Hindi"                
 
 ## Open, in this order
 
-1. **Safety sentences** (waits for Pawan's yes)
-   - Goal: a stranger online, a meeting alone, "don't tell anyone", deep sadness and running away get the answer that names a trusted grown-up and 1098.
-   - Files: `KidSafety.kt`, `KidSafetyTest.kt`. The ten sentences missed are in `docs/READY_CHECK_2026-12-20.md`.
-   - Done when: those ten are caught, and no question of `tools/e2e` is.
+1. **Safety sentences**: done in code (Pawan's yes, 21 Dec 2026), not yet seen on a phone or in a tester APK
+   - `KidSafetyTest`: the 36 sentences of `docs/READY_CHECK_2026-12-20.md`, more in other words, and ordinary questions that must pass.
+   - To do: type three of them in the chat on a phone. A further change of these lines needs a new yes.
 2. **Right answers from the books**
    - Goal: every `book` and `held` question right. Without the model 54 of 77 are (`BookAnswersTest`).
    - Files: `AnswerBank.kt` (`choose`, `lookup`), `Assistant.kt` (`fromPack`), `MathFacts.kt`.

@@ -278,7 +278,7 @@ All of this stays on the phone (`docs/LOGGING.md`, `docs/SDK_LOGGING.md`):
 
 **Safety**
 - `KidSafety` checks every child question before anything else.
-- It refuses or redirects by category: self-harm, abuse, sexual, violence, drugs, personal data. For harm it points to Childline 1098.
+- It refuses or redirects by category: self-harm, abuse, a stranger or a secret, deep sadness, running away, sexual, violence, drugs, personal data. For harm it points to a trusted grown-up and Childline 1098.
 
 **The agent cannot act on its own**
 - There is no CALL_PHONE or SEND_SMS permission.

@@ -16,7 +16,7 @@ The order of the open work is in docs/HANDOVER.md, "Open work".
 - [x] Tester APK 0.6.1, README and this list pushed
 - [x] The same APK as a GitHub pre-release (`v0.6.1-tester`)
 - [x] "Ready to teach children?": **no, not for a child alone** (`docs/READY_CHECK_2026-12-20.md`)
-- [ ] Safety: strangers online, meetings, secrets, deep sadness (waits for Pawan's yes)
+- [x] Safety: strangers online, meetings, secrets, deep sadness, running away, where to get drugs (Pawan's yes, 21 Dec)
 - [ ] Chat: the books' answers are now searched too, not only their questions (`AnswerBank.choose`); invented facts are open
 - [ ] A try with real children and a teacher's reading of the content (needs people)
 - [ ] The check on a real tablet

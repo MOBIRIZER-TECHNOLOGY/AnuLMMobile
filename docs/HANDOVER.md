@@ -56,7 +56,7 @@ A new model version: `README.md` §5. Scores and hashes: `docs/MODEL_VERSIONS.md
 
 1. What a child types, says or photographs never leaves the phone. No account, no analytics, no server.
 2. No NCERT, Bihar Board or UP Board text in the app. Packs are our own writing.
-3. The safety lines (`KidSafety.kt`) change only with Pawan's yes.
+3. The safety lines (`KidSafety.kt`) change only with Pawan's yes (last one: 21 Dec 2026, strangers, secrets, sadness, running away, drugs).
 4. Never in git: models, the AAR, APKs, keys, anything from a child's phone. The repo is public.
 5. `main`, stores and any upload wait for Pawan's yes.
 
