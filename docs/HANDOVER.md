@@ -79,6 +79,7 @@ grown-ups' page; tablets.
 
 ## Known bugs and limits
 
+- Sums from a unit price ("एक किलो 20 का, तीन किलो कितने का?") often subtract. For the next model; so is a sum without punctuation (`HeardSum` adds it).
 - Hands-free talk takes other people's talk in the room for questions.
 - The Hindi ear misses some short answers ("छठी", a lone "गणित") and can get a name wrong; onboarding asks back and has buttons.
 - English by voice goes through the model's own ear, which is weak on short words.

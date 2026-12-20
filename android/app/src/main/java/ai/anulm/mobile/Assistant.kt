@@ -221,7 +221,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         // packs, whose nearest passage is no answer to a sum ("Reena is shorter than Meena…" found a passage on
         // shadows); a pack's own sample question still gets its worked answer.
         // Number words become digits first ("बारह आम थे, पाँच खा लिए"): the model learnt sums with digits only (NumWords).
-        val sum = NumWords.toDigits(q)
+        val sum = HeardSum.digits(q)
         if (toolCalls && CalcSteps.isWordProblem(sum)) {
             packQuestion(q)?.let { return it }
             reason(sum, lang)?.let { return it }
