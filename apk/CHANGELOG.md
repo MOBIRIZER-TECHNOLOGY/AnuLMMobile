@@ -15,3 +15,4 @@ Mac and are not in git; `AnuLM-latest.apk` is always the newest. How to install:
 | 0.5.4 (11) | 20 Dec 2026 19:48 | 37e2eb6 | 98 MB | Words to read are said in a short sentence, so they are clearer; three more mystery stories; the week's report for parents |
 | 0.5.5 (12) | 20 Dec 2026 19:58 | eec7b15 | 98 MB | Solve in your notebook: 8 sums at the child's level, then a photo checks each one; clearer words in the word quiz |
 | 0.5.6 (13) | 20 Dec 2026 20:30 | 756e02c | 98 MB | Games: build a word from tiles, times tables (say the whole line), read the clock; spoken numbers are understood better |
+| 0.5.7 (14) | 20 Dec 2026 20:51 | e4b4722 | 98 MB | Dictation (इमला), the shop with notes and coins, three more mystery stories; Back in the tables goes to the lines |
