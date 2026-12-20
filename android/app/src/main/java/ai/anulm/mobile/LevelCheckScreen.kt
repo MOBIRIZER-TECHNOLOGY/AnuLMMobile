@@ -31,11 +31,23 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.DisposableEffect
+import android.Manifest
 
 private const val LEVEL_TONE = 0xFF00897B
 private const val LEVEL_SPEECH = -41L
 
-/** "गणित का स्तर": the short level check (LevelCheck.kt), one question at a time, read aloud; then the level found. */
+/** "गणित का स्तर": the short level check (LevelCheck.kt), one question at a time, read aloud; the child taps or says
+ *  the answer (Phase 2: a spoken check); then the level found, and the reading part (the reading meter) next. */
 @Composable
 fun LevelCheckScreen(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
     val lang = vm.lang
@@ -45,17 +57,38 @@ fun LevelCheckScreen(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
     var picked by remember { mutableStateOf<String?>(null) }
     val q = LevelCheck.next(items, s)
     val speaker = LocalReplay.current
+    // the spoken answer: what the ear heard, shown so the child sees what अनु understood
+    var heard by remember { mutableStateOf<String?>(null) }
+    var unclear by remember { mutableStateOf(false) }
+    var micNote by remember { mutableStateOf<String?>(null) }
+    // a turn of the ear that ends with no words (too short or too soft) says so here, not only in the chat
+    var waiting by remember { mutableStateOf(false) }
+    LaunchedEffect(vm.listening, vm.busy) {
+        if (waiting && !vm.listening && !vm.busy) { waiting = false
+            if (heard == null && picked == null) micNote = tr(lang, "I couldn't hear that clearly. Say it again a little louder, or tap your answer.",
+                "मुझे साफ़ सुनाई नहीं दिया। थोड़ा ज़ोर से फिर बोलो, या उत्तर पर टैप करो।") }
+    }
+    val listen = { item: LevelCheck.Item ->
+        speaker?.stop(); micNote = null; heard = null
+        if (vm.listenTo(lang) { t -> if (t.isNotBlank() && !LevelCheck.noise(t)) { micNote = null; heard = t.trim()
+                val o = LevelCheck.heard(item, t); unclear = o == null; if (o != null && picked == null) picked = o } }) waiting = true
+        else micNote = tr(lang, "The microphone could not start. Tap your answer.", "माइक शुरू नहीं हुआ। उत्तर पर टैप करो।")
+    }
+    var askFor by remember { mutableStateOf<LevelCheck.Item?>(null) }
+    val mic = rememberExplainedPermission(Manifest.permission.RECORD_AUDIO, lang, PermissionText.mic(lang)) { askFor?.let(listen) }
+    DisposableEffect(Unit) { onDispose { if (vm.listening) vm.stopListening() } }
     Column(Modifier.fillMaxSize()) {
         KidTopBar(tr(lang, "My maths level", "मेरा गणित का स्तर"), lang, onBack = { kid.back() }, emoji = "🎯",
             say = q?.let { tr(lang, it.q, it.qHi) })   // B127: replay in the top bar, as on other screens
         if (q == null) {
             val r = LevelCheck.result(items, s)
             LaunchedEffect(r) { kid.levelFound(r) }
-            LevelResult(r, kid.profile.classNo, lang, onPlan = { act.askAnything(); vm.send(tr(lang, "Make my plan", "मेरा प्लान बनाओ")) }, onHome = { kid.go(Route.Home) })
+            LevelResult(r, kid.profile.classNo, lang, onReading = { kid.replace(Route.Reading) },
+                onPlan = { act.askAnything(); vm.send(tr(lang, "Make my plan", "मेरा प्लान बनाओ")) }, onHome = { kid.go(Route.Home) })
             return@Column
         }
         val text = tr(lang, q.q, q.qHi)
-        LaunchedEffect(q.id) { picked = null; speaker?.speak(LEVEL_SPEECH, text, lang) }
+        LaunchedEffect(q.id) { picked = null; heard = null; unclear = false; micNote = null; speaker?.speak(LEVEL_SPEECH, text, lang) }
         LaunchedEffect(picked) { if (picked != null) { delay(1500); s = LevelCheck.answer(s, q, picked!!) } }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
             FillBar((s.asked.size / 8f).coerceAtMost(1f), Color(LEVEL_TONE), Modifier.fillMaxWidth().padding(vertical = 8.dp), track = soft(LEVEL_TONE))   // B128
@@ -69,15 +102,28 @@ fun LevelCheckScreen(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
             }
             Column(Modifier.selectableGroup()) { q.options.forEachIndexed { k, o ->
                 val st = when { picked == null -> OptionState.IDLE; o == q.answer -> OptionState.RIGHT; o == picked -> OptionState.WRONG; else -> OptionState.IDLE }
-                AnswerOption(o, optionLetter(k, lang), st, selected = picked == o, enabled = picked == null, lang = lang) { picked = o }
+                AnswerOption(o, optionLetter(k, lang), st, selected = picked == o, enabled = picked == null, lang = lang) { if (vm.listening) vm.stopListening(); picked = o }
             } }
+            Spacer(Modifier.height(10.dp))
+            val on = vm.listening
+            val sayIt = if (on) tr(lang, "Listening… tap to stop", "सुन रहा हूँ… रोकने के लिए टैप करो") else tr(lang, "Say the answer", "उत्तर बोलकर बताओ")
+            OutlinedButton({ if (on) vm.stopListening() else { askFor = q; mic() } }, Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = picked == null) {
+                Icon(Icons.Rounded.Mic, null, tint = if (on) Color(LEVEL_TONE) else MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(8.dp))
+                Text(sayIt, style = MaterialTheme.typography.titleMedium.fit(sayIt))
+            }
+            (micNote ?: heard?.let { h -> if (unclear) tr(lang, "I heard \"$h\". Say it again, or tap your answer.", "मैंने सुना \"$h\"। फिर से बोलो, या उत्तर पर टैप करो।")
+                    else tr(lang, "I heard \"$h\".", "मैंने सुना \"$h\"।") })?.let { t ->
+                Text(t, Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium.fit(t),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             Spacer(Modifier.navigationBarsPadding())
         }
     }
 }
 
 @Composable
-private fun LevelResult(r: LevelCheck.Result, classNo: Int, lang: String, onPlan: () -> Unit, onHome: () -> Unit) {
+private fun LevelResult(r: LevelCheck.Result, classNo: Int, lang: String, onReading: () -> Unit, onPlan: () -> Unit, onHome: () -> Unit) {
     val (skillHi, skillEn) = r.missedSkill?.split("|")?.let { parts -> parts[0] to parts.getOrElse(1) { parts[0] } } ?: (null to null)
     Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Anu(if (r.level >= classNo) AnuMood.CHEER else AnuMood.HELLO, Modifier.size(140.dp), lang)
@@ -94,7 +140,10 @@ private fun LevelResult(r: LevelCheck.Result, classNo: Int, lang: String, onPlan
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.height(24.dp))
-        BigButton("🗓️", tr(lang, "Make my plan", "मेरा प्लान बनाओ"), onPlan, bg = Color(LEVEL_TONE), fg = Color.White)
+        // the second part of the check: reading aloud (the reading meter, about 2 minutes)
+        BigButton("📖", tr(lang, "Now read aloud for me (2 min)", "अब पढ़कर सुनाओ (2 मिनट)"), onReading, bg = Color(LEVEL_TONE), fg = Color.White)
+        Spacer(Modifier.height(10.dp))
+        BigButton("🗓️", tr(lang, "Make my plan", "मेरा प्लान बनाओ"), onPlan, bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface)
         Spacer(Modifier.height(10.dp))
         BigButton("🏠", tr(lang, "Home", "होम"), onHome, bg = MaterialTheme.colorScheme.surfaceContainerHigh, fg = MaterialTheme.colorScheme.onSurface)
     }

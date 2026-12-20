@@ -66,6 +66,29 @@ object LevelCheck {
         }
     }
 
+    /** The option a spoken answer names ("सात", "बयालीस", "ख", "तीन बटा चार", "बराबर"), or null when it names none or
+     *  more than one (then the child says it again or taps). The level check is spoken (Phase 2 plan). */
+    fun heard(item: Item, said: String): String? {
+        val t = said.trim().trimEnd('।', '.', '?', '!')
+            .replace(Regex("""\s+(?:बटा|बट्टा|by|upon|over)\s+""", RegexOption.IGNORE_CASE), "/")
+        if (Regex("""^(?:दोनों\s+)?(?:बराबर|समान|equal|both\s+(?:are\s+)?equal|same)(?:\s+(?:है|हैं|हैं।))?$""", RegexOption.IGNORE_CASE).matches(t))
+            item.options.firstOrNull { it == "=" }?.let { return it }
+        // "तीन/चार" spoken as words on both sides: each side a number
+        val frac = Regex("""^(.+?)/(.+)$""").find(t)?.let { m ->
+            val a = Answers.answerNumbers(m.groupValues[1]).singleOrNull(); val b = Answers.answerNumbers(m.groupValues[2]).singleOrNull()
+            if (a != null && b != null) "${Learn.fmt(a)}/${Learn.fmt(b)}" else null
+        }
+        (frac?.let { f -> item.options.firstOrNull { it == f } })?.let { return it }
+        return (Learn.option(item.options, t) as? Learn.Pick.One)?.let { item.options[it.i] }
+    }
+
+    /** The ear's guess at room noise, not words: four or more bits, most of them one or two letters ("si f i h i w i").
+     *  Shown as "not heard clearly" rather than as something the child said. */
+    fun noise(said: String): Boolean {
+        val bits = said.trim().split(Regex("""\s+""")).filter { it.isNotEmpty() }
+        return bits.size >= 4 && bits.count { b -> b.count { it.isLetterOrDigit() } <= 2 && b.toIntOrNull() == null } * 10 >= bits.size * 6
+    }
+
     /** The level found: the highest passed (1 when none), and the skill of the first missed question. */
     fun result(items: List<Item>, s: State): Result =
         Result(s.passed.maxOrNull() ?: (MIN - 1), s.missed?.let { id -> items.firstOrNull { it.id == id }?.let { it.skillHi + "|" + it.skill } })

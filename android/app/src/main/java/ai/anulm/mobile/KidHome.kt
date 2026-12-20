@@ -182,14 +182,16 @@ fun KidHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                 Spacer(Modifier.height(14.dp))
                 TapCard({ kid.go(Route.LevelCheck) }, Modifier.depth(Corner.XL, Color(0xFF00897B), 8.dp).fillMaxWidth(),
                     brush = Brush.linearGradient(listOf(Color(0xFF00796B), Color(0xFF00897B))) /* white small text: 4.5:1 or more */, shape = Corner.XL,
-                    label = tr(lang, "Find my maths level", "मेरा गणित का स्तर जाँचो")) {
+                    label = tr(lang, "Find my level", "मेरा स्तर जाँचो")) {
                     Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("🎯", fontSize = Glyph.XXL, modifier = Modifier.floating(2600, 4.dp, 4f))
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(tr(lang, "Find my maths level", "मेरा गणित का स्तर जाँचो"), style = MaterialTheme.typography.titleMedium,
+                            Text(tr(lang, "Find my level", "मेरा स्तर जाँचो"), style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold, color = Color.White)
-                            Text(tr(lang, "2 minutes · so I teach from where you are", "2 मिनट · ताकि वहीं से पढ़ाऊँ जहाँ तुम हो"),
+                            // Phase 2: about 5 minutes in all, spoken: maths (say or tap), then reading aloud
+                            Text(tr(lang, "5 minutes: maths, then reading aloud · so I teach from where you are",
+                                "5 मिनट: गणित, फिर पढ़कर सुनाना · ताकि वहीं से पढ़ाऊँ जहाँ तुम हो"),
                                 style = MaterialTheme.typography.bodySmall, color = Color.White)
                         }
                     }
