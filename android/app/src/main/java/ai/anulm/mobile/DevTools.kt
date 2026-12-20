@@ -194,7 +194,7 @@ object DevTools {
                     // The app's Hindi ear (indic-lekhan); "" with ear_missing when its files are not on the phone.
                     val t0 = System.nanoTime()
                     val t = hindi?.invoke(audio)
-                    r.put("hyp", t.orEmpty()).put("seconds", (System.nanoTime() - t0) / 1e9).put("ear", if (hindi == null) "missing" else "indic-lekhan")
+                    r.put("hyp", t.orEmpty()).put("seconds", (System.nanoTime() - t0) / 1e9).put("ear", if (hindi == null) "missing" else "hindi")
                 } else {
                     val h = a.hear(audio)
                     r.put("hyp", h.text).put("seconds", h.seconds).put("mel_ms", h.melMs).put("enc_ms", h.encMs)

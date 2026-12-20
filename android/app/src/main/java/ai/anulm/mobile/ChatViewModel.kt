@@ -929,9 +929,19 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     /** Hindi ear: indic-lekhan (sherpa-onnx), used for hands-free turns when the language is Hindi and its
      *  files are on the phone (private asr_hi, or asr_hi in the external files dir for a dev push).
      *  Twice as accurate as the model's own ear on Hindi (WER 24% vs 45%) and ~100x faster; see
-     *  docs/REVIEW_indic_lekhan_asr.md. English and Hinglish stay on the model's ear. */
-    private var hindiEar: SherpaEngine? = null
+     *  docs/REVIEW_indic_lekhan_asr.md. English and Hinglish stay on the model's ear.
+     *  IndicConformer is used instead when its files are on the phone (half the word errors of indic-lekhan on
+     *  FLEURS Hindi, docs/HINDI_EAR_EVAL.md). */
+    private var hindiEar: AsrEngine? = null
     private var hindiEarLoading = false
+    /** Which Hindi ear is loaded, for the logs. */
+    private var hindiEarName = "indic-lekhan"
+
+    private fun conformerDir(): java.io.File? {
+        val ctx = getApplication<android.app.Application>()
+        return listOfNotNull(java.io.File(ctx.filesDir, IndicConformerFiles.DIR), ctx.getExternalFilesDir(null)?.let { java.io.File(it, IndicConformerFiles.DIR) })
+            .firstOrNull { IndicConformerFiles.missing(it).isEmpty() }
+    }
 
     private fun hindiDir(): java.io.File? {
         val ctx = getApplication<android.app.Application>()
@@ -939,7 +949,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             .firstOrNull { IndicLekhanFiles.missing(it).isEmpty() }
     }
 
-    /** Loads the Hindi ear, downloading its 28.5 MB first (checksummed, resumable) if it is not on the phone. */
+    /** Loads the Hindi ear: IndicConformer if it is on the phone, else indic-lekhan if that is (an older install),
+     *  else IndicConformer is downloaded first (137 MB, checksummed, resumable). */
     private fun prepareHindiEar() {
         if (hindiEar != null || hindiEarLoading) return
         if (NativeGuard.translated) { android.util.Log.i("AnuLM", "hindi ear off: arm translation (emulator)"); return }
@@ -947,16 +958,18 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val ctx = getApplication<android.app.Application>()
-                var dir = hindiDir()
-                if (dir == null) {
-                    val m = ai.anulm.sdk.ModelManifest.parse(ctx.assets.open("asr_manifest.json").bufferedReader().readText())
-                    val d = java.io.File(ctx.filesDir, "asr_hi").apply { mkdirs() }
+                val lekhan = hindiDir()
+                var cd = conformerDir()
+                if (cd == null && lekhan == null) {
+                    val m = ai.anulm.sdk.ModelManifest.parse(ctx.assets.open("asr_conformer_manifest.json").bufferedReader().readText())
+                    val d = java.io.File(ctx.filesDir, IndicConformerFiles.DIR).apply { mkdirs() }
                     ModelStore.downloader().download(m, d)
-                    dir = d
+                    cd = d
                 }
                 val t0 = System.currentTimeMillis()
-                hindiEar = SherpaEngine(dir)
-                android.util.Log.i("AnuLM", "hindi ear ready in ${System.currentTimeMillis() - t0} ms from $dir")
+                if (cd != null) { hindiEar = IndicConformerEngine(cd); hindiEarName = "indic-conformer" }
+                else { hindiEar = SherpaEngine(lekhan!!); hindiEarName = "indic-lekhan" }
+                android.util.Log.i("AnuLM", "hindi ear $hindiEarName ready in ${System.currentTimeMillis() - t0} ms from ${cd ?: lekhan}")
             } catch (e: Throwable) {
                 android.util.Log.w("AnuLM", "hindi ear not ready: ${e.message}")
             } finally { hindiEarLoading = false }
@@ -1010,7 +1023,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val heardMs = System.currentTimeMillis() - t0
             busy = false
             val text = (hi ?: h?.text)?.trim().orEmpty()
-            lastEar = if (hi != null) "indic-lekhan" else "model"
+            lastEar = if (hi != null) hindiEarName else "model"
             if (text.isEmpty() || !live) { liveVoice?.paused = false; liveState = "listening"; return@launch }
             // A lone "यह" or a stray "*" (room noise): ask again, in the app's language, instead of answering it.
             if (HeardCheck.tooLittle(text)) {
@@ -1539,7 +1552,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         while (assistant == null && load is Load.Loading) kotlinx.coroutines.delay(200)
         val a = assistant ?: return@launch
         busy = true
-        // Rows marked "ear":"hindi" go through the app's Hindi ear (indic-lekhan), as a Hindi voice turn does.
+        // Rows marked "ear":"hindi" go through the app's Hindi ear (IndicConformer or indic-lekhan), as a Hindi voice turn does.
         prepareHindiEar()
         var waited = 0
         while (hindiEar == null && hindiEarLoading && waited < 120_000) { kotlinx.coroutines.delay(200); waited += 200 }
@@ -2488,7 +2501,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 val heardText = (if (l == "hi") withContext(Dispatchers.Default) { hearHindi(audio) } else null)
                     ?: runCatching { withContext(worker) { assistant!!.hear(audio).text } }.getOrDefault("")
                 val v = Learn.judge(s0, heardText)
-                log("LEARN_VOICE ${p.id} $l said=\"${s0.answer}\" heard=\"$heardText\" verdict=$v ear=${if (l == "hi" && hindiEar != null) "indic-lekhan" else "model"} " +
+                log("LEARN_VOICE ${p.id} $l said=\"${s0.answer}\" heard=\"$heardText\" verdict=$v ear=${if (l == "hi" && hindiEar != null) hindiEarName else "model"} " +
                     "synth_ms=${th - tv} hear_ms=${System.currentTimeMillis() - th}")
             } else log("LEARN_VOICE ${p.id} $l skipped (no voice or no ear)")
             closeLearn()

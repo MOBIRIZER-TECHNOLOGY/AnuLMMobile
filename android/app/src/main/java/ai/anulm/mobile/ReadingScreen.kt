@@ -138,8 +138,8 @@ fun ReadingScreen(vm: ChatViewModel, kid: KidViewModel) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant)   // no button that does nothing
                     else if (ready) BigButton("🎤", tr(lang, "Start reading", "पढ़ना शुरू करो"), { mic() }, bg = Color(0xFF00796B), fg = Color.White)
                     else if (failed) Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(tr(lang, "The Hindi ear could not be got ready on this phone. It needs the internet once to download (about 28 MB).",
-                            "हिंदी कान इस फ़ोन पर तैयार नहीं हो पाया। पहली बार इसे डाउनलोड करने के लिए इंटरनेट चाहिए (लगभग 28 MB)।"),
+                        Text(tr(lang, "The Hindi ear could not be got ready on this phone. It needs the internet once to download (about 140 MB).",
+                            "हिंदी कान इस फ़ोन पर तैयार नहीं हो पाया। पहली बार इसे डाउनलोड करने के लिए इंटरनेट चाहिए (लगभग 140 MB)।"),
                             color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                         Spacer(Modifier.height(10.dp))
                         BigButton("🔄", tr(lang, "Try again", "फिर कोशिश करो"), { vm.meterPrepare(); tries++ })

@@ -433,8 +433,9 @@ private fun downloads(ctx: android.content.Context, lang: String): List<Pair<Str
     fun du(f: File?): Long = if (f == null || !f.exists()) 0 else if (f.isFile) f.length() else f.listFiles()?.sumOf { du(it) } ?: 0
     val none = tr(lang, "not on phone", "फ़ोन पर नहीं")
     val model = runCatching { ModelStore.find(ctx) }.getOrNull()
-    val ear = listOfNotNull(File(ctx.filesDir, IndicLekhanFiles.DIR), ctx.getExternalFilesDir(null)?.let { File(it, IndicLekhanFiles.DIR) })
-        .firstOrNull { IndicLekhanFiles.missing(it).isEmpty() }
+    val roots = listOfNotNull(ctx.filesDir, ctx.getExternalFilesDir(null))
+    val ear = roots.map { File(it, IndicConformerFiles.DIR) }.firstOrNull { IndicConformerFiles.missing(it).isEmpty() }
+        ?: roots.map { File(it, IndicLekhanFiles.DIR) }.firstOrNull { IndicLekhanFiles.missing(it).isEmpty() }
     val own = File(ctx.filesDir, "packs").listFiles { f -> f.name.endsWith(".pack") }.orEmpty().toList()
     val bundled = runCatching { ctx.assets.list("packs") }.getOrNull().orEmpty().filter { it.endsWith(".pack") }
     val packBytes = own.sumOf { it.length() } + bundled.sumOf { n -> assetSize(ctx, "packs/$n") }

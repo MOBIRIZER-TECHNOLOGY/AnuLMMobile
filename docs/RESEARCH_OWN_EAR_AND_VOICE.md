@@ -16,7 +16,7 @@ Pawan (20 Dec): "जैसे हम कोकोरो यूज कर रह�
   OPPO (2.4–3.5 s to make 1 s of speech).
 - **Recommendation:** keep IndicConformer and Kokoro for the demo and launch, as decided ("सिर्फ़ एलएलएम अपना हो").
   On the PC, try a Hindi **ear adapter** for AnuLM (like the v23 tools adapter), and switch to it only if it beats
-  IndicConformer on the same test set at a similar speed. Do not train AnuLM to speak.
+  IndicConformer (11.9% word errors on FLEURS Hindi) on the same test set at a similar speed. Do not train AnuLM to speak.
 
 ## What AnuLM-Omni is today (v23, `anulm.json`)
 
@@ -33,8 +33,8 @@ It takes text, sound and pictures **in**, and gives only **text out**.
 
 | | AnuLM's own ear (today) | indic-lekhan (in the app today) | IndicConformer (being measured) |
 |---|---|---|---|
-| Hindi word errors | 44.5% (PRODUCTION.md) | measuring | measuring (FLEURS Hindi, same clips) |
-| speed on the OPPO, 2–3 s clip | encoder 0.2–2.3 s + decoding 0.5–1.6 s | ~0.25 s | ~0.1–0.2 s on the Mac; phone to measure |
+| Hindi word errors | 44.5% (PRODUCTION.md, another set) | 23.6% (FLEURS Hindi dev) | **11.9%** (same clips; docs/HINDI_EAR_EVAL.md) |
+| speed on the OPPO, 2–4 s clip | encoder 0.2–2.3 s + decoding 0.5–1.6 s | ~0.25 s | 0.2–0.6 s |
 | extra size | 0 (already in the 508 MB) | 28 MB | 137 MB |
 | licence | ours | CC BY 4.0 | Apache-2.0 / MIT |
 
@@ -77,6 +77,6 @@ separate model, but ours, and as fast as Kokoro.
 
 | when | ear | voice |
 |---|---|---|
-| demo (now) | indic-lekhan in the app; IndicConformer if the measure says it is clearly better | Kokoro (hf_alpha), phone voice as fallback |
+| demo (now) | IndicConformer (half the errors of indic-lekhan) | Kokoro (hf_alpha), phone voice as fallback |
 | next month (PC) | AnuLM Hindi ear adapter, tested on the same set as IndicConformer | Kokoro; look at a faster voice for long answers |
 | later | switch to AnuLM's ear if it wins | our own StyleTTS2 voice, if a recorded voice is wanted |

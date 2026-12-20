@@ -1,0 +1,36 @@
+{
+  "version": "indicconformer-hi-int8",
+  "note": "Hindi speech recogniser IndicConformer (AI4Bharat), the per-language int8 ONNX pack nmukthap/vertexvoice-indic hi/ (Apache-2.0), pinned to commit 10c4d4b so the files cannot change under these checksums. Half the word errors of indic-lekhan on FLEURS Hindi; see docs/HINDI_EAR_EVAL.md.",
+  "files": [
+    {
+      "name": "model.int8.opt.onnx",
+      "url": "https://huggingface.co/nmukthap/vertexvoice-indic/resolve/10c4d4be11a187fc515840f290b6a11d9d66412f/hi/model.int8.opt.onnx",
+      "sha256": "e89805df29cae7d85e471ef6ed3e03a86a01e86803e016609fb55820cecbc1ab",
+      "size": 739021
+    },
+    {
+      "name": "model.int8.opt.onnx.data",
+      "url": "https://huggingface.co/nmukthap/vertexvoice-indic/resolve/10c4d4be11a187fc515840f290b6a11d9d66412f/hi/model.int8.opt.onnx.data",
+      "sha256": "9d38db03fd5eee4f9c78d86ffa00a62c6355719fe48775da1f485dd340369e76",
+      "size": 136498688
+    },
+    {
+      "name": "vocab.txt",
+      "url": "https://huggingface.co/nmukthap/vertexvoice-indic/resolve/10c4d4be11a187fc515840f290b6a11d9d66412f/hi/vocab.txt",
+      "sha256": "152e58dc9469feb8f74fb006245616ad7cd91b3f7a5ace72ec53f970db10c981",
+      "size": 2700
+    },
+    {
+      "name": "mel_filters.json",
+      "url": "https://huggingface.co/nmukthap/vertexvoice-indic/resolve/10c4d4be11a187fc515840f290b6a11d9d66412f/hi/mel_filters.json",
+      "sha256": "a48de194763e82cd45915888d9b56c2f6f9f9fc219a7983847c00a21440e0c93",
+      "size": 110971
+    },
+    {
+      "name": "hanning_window.json",
+      "url": "https://huggingface.co/nmukthap/vertexvoice-indic/resolve/10c4d4be11a187fc515840f290b6a11d9d66412f/hi/hanning_window.json",
+      "sha256": "1feb80a8f0196c78af4513f5fe7ca7bf9b0a9764e53d078c6a7af960d8efda5b",
+      "size": 8087
+    }
+  ]
+}
