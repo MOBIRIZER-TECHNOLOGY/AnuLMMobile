@@ -97,12 +97,18 @@ fun Onboarding(vm: ChatViewModel, kid: KidViewModel, onDone: (Profile) -> Unit) 
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     when (s) {
-                        OnboardStep.LANG -> LangStep(lang) { vm.lang = it; go(s.next()) }
+                        OnboardStep.LANG -> LangStep(lang, onNext = { go(s.next()) }) { vm.lang = it; go(s.next()) }
                         OnboardStep.BOARD -> BoardStep(lang, p.board) { p = p.copy(board = it); go(s.next()) }
                         OnboardStep.CLASS -> ClassStep(lang, p.classNo, KidCatalog.classesWithPacks(kid.subjects), kid.loaded) { p = p.copy(classNo = it); go(s.next()) }
-                        OnboardStep.NAME -> NameStep(lang, p, onChange = { p = it }) { party.fire(CelebrateKind.CONFETTI); onDone(p) }
+                        OnboardStep.NAME -> NameStep(lang, p, soon = kid.loaded && p.classNo !in KidCatalog.classesWithPacks(kid.subjects)) { p = it }
                     }
                 }
+            }
+            // C32: the last step's button stays in view under the scrolling page, not below the edge of a 720×1600 phone
+            if (step == OnboardStep.NAME) {
+                val focus = LocalFocusManager.current
+                BigButton("🚀", tr(lang, "Let's start!", "चलो शुरू करो!"), { focus.clearFocus(); party.fire(CelebrateKind.CONFETTI); onDone(p) },
+                    Modifier.padding(horizontal = 24.dp, vertical = 10.dp), bg = Color(0xFF13804F), fg = Color.White)   // Leaf with white was 3.4:1
             }
         }
         CelebrationHost(party)
@@ -111,7 +117,7 @@ fun Onboarding(vm: ChatViewModel, kid: KidViewModel, onDone: (Profile) -> Unit) 
 
 @Composable
 private fun StepDots(at: Int, n: Int, modifier: Modifier, lang: String) {
-    Row(modifier.semantics(mergeDescendants = true) { contentDescription = tr(lang, "Step ${at + 1} of $n", "चरण ${at + 1} / $n") },
+    Row(modifier.semantics(mergeDescendants = true) { contentDescription = tr(lang, "Step ${at + 1} of $n", "कदम ${at + 1} / $n") },
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
         for (i in 0 until n) {
             val on = i == at
@@ -139,7 +145,7 @@ private fun Question(title: String, sub: String? = null) {
 }
 
 @Composable
-private fun LangStep(lang: String, onPick: (String) -> Unit) {
+private fun LangStep(lang: String, onNext: () -> Unit, onPick: (String) -> Unit) {
     Mascot(lang = lang)
     Question("नमस्ते! Hello!", "अपनी भाषा चुनो · Choose your language")
     for ((code, big, small, emoji, color) in listOf(
@@ -154,6 +160,8 @@ private fun LangStep(lang: String, onPick: (String) -> Unit) {
         }
         Spacer(Modifier.height(14.dp))
     }
+    // C92: one language is ticked already; a plain "next" goes on with it (no need to tap the ticked card again)
+    BigButton("➡️", tr(lang, "Next", "आगे"), onNext)
 }
 
 private data class Five(val a: String, val b: String, val c: String, val d: String, val e: Long)
@@ -199,14 +207,16 @@ fun ClassGrid(lang: String, cls: Int, ready: Set<Int>, loaded: Boolean, onPick: 
             Box(Modifier.fillMaxSize().background(look.brush)) {
                 // the class's picture, large and faint behind, as on the subject cards
                 Text(look.emoji, fontSize = Glyph.Hero, modifier = Modifier.align(Alignment.BottomEnd).offset(x = 14.dp, y = 12.dp).alpha(0.22f))
-                Column(Modifier.fillMaxSize().padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = if (soon) 22.dp else 6.dp)
+                // C89: the same room for the "soon" band on every tile, so the numbers of a row line up
+                Column(Modifier.fillMaxSize().padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 22.dp)
                     .then(if (cls == c) Modifier.border(3.dp, Color.White, Corner.L) else Modifier)
                     .semantics { selected = cls == c }.padding(horizontal = 2.dp, vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     Text(look.emoji, fontSize = Glyph.M, lineHeight = 26.sp)
                     Text("$c", style = MaterialTheme.typography.headlineMedium.copy(lineHeight = 30.sp), fontWeight = FontWeight.Black, color = Color.White)
+                    // B159; C89: two lines kept on every tile, so a row is one height
                     Text(words, style = MaterialTheme.typography.labelSmall.fit(words), color = Color.White, fontWeight = FontWeight.SemiBold,
-                        maxLines = 2, lineHeight = 14.sp, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, textAlign = TextAlign.Center)   // B159
+                        minLines = 2, maxLines = 2, lineHeight = 14.sp, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                 }
                 // "soon" as a band along the bottom, clear of the picture and the number
                 if (soon) Text(tr(lang, "soon", "जल्द"), style = MaterialTheme.typography.labelSmall.fit(tr(lang, "soon", "जल्द")), fontWeight = FontWeight.Bold,
@@ -223,12 +233,20 @@ fun ClassGrid(lang: String, cls: Int, ready: Set<Int>, loaded: Boolean, onPick: 
 }
 
 @Composable
-private fun NameStep(lang: String, p: Profile, onChange: (Profile) -> Unit, onDone: () -> Unit) {
+private fun NameStep(lang: String, p: Profile, soon: Boolean, onChange: (Profile) -> Unit) {
     val focus = LocalFocusManager.current
-    AvatarBubble(p.avatar, 96.dp, lang = lang)
-    Spacer(Modifier.height(12.dp))
+    // C93: अनु asks the question; the chosen buddy shows small beside the name
+    Mascot(lang = lang)
     Question(tr(lang, "What should I call you?", "मैं तुम्हें क्या बुलाऊँ?"), tr(lang, "Your name stays on this phone.", "तुम्हारा नाम इसी फ़ोन पर रहता है।"))
+    if (soon) {
+        // C33: a class with no chapters yet is said once, before the child lands on an empty home
+        val t = tr(lang, "Class ${p.classNo} chapters are not here yet, but you can ask anything. To pick another class, tap ←.",
+            "कक्षा ${p.classNo} के अध्याय अभी नहीं आए हैं, पर कुछ भी पूछना हो तो पूछो। दूसरी कक्षा चुननी है तो ← दबाओ।")
+        Text(t, style = MaterialTheme.typography.bodyMedium.fit(t), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 14.dp))
+    }
     OutlinedTextField(p.name, { onChange(p.copy(name = it.take(Profile.NAME_MAX + 5))) }, Modifier.fillMaxWidth(),
+        leadingIcon = { AvatarBubble(p.avatar, 36.dp, lang = lang) },
         label = { Text(tr(lang, "Name (you can skip)", "नाम (छोड़ भी सकते हो)")) }, singleLine = true,
         textStyle = MaterialTheme.typography.titleMedium.fit(p.name + "अ"), shape = Corner.L,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
@@ -238,8 +256,6 @@ private fun NameStep(lang: String, p: Profile, onChange: (Profile) -> Unit, onDo
     Text(pick, style = MaterialTheme.typography.titleMedium.fit(pick), fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
     Spacer(Modifier.height(10.dp))
     AvatarPicker(p.avatar, lang) { onChange(p.copy(avatar = it)) }
-    Spacer(Modifier.height(24.dp))
-    BigButton("🚀", tr(lang, "Let's start!", "चलो शुरू करो!"), { focus.clearFocus(); onDone() }, bg = Color(0xFF13804F), fg = Color.White)   // Leaf with white was 3.4:1
     // A31: no "Skip the name" at the bottom edge: it did what "Let's start!" does, and the field already says the name can be left out
     Spacer(Modifier.height(16.dp))
 }

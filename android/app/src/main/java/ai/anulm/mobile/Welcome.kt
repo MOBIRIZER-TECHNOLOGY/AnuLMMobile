@@ -182,7 +182,7 @@ fun KidTour(lang: String, onDone: () -> Unit) {
                 }
             }
             val last = pager.currentPage == TOUR.lastIndex
-            BigButton(if (last) "🚀" else "➡️", if (last) tr(lang, "Let's go!", "चलो शुरू करें!") else tr(lang, "Next", "आगे"),
+            BigButton(if (last) "🚀" else "➡️", if (last) tr(lang, "Let's go!", "चलो शुरू करो!")   /* C91: as in onboarding */ else tr(lang, "Next", "आगे"),
                 { if (last) onDone() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
                 Modifier.padding(horizontal = 24.dp).padding(bottom = 16.dp), bg = Color(TOUR[pager.currentPage].tone), fg = Color.White)
         }
