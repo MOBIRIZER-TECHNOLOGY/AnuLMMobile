@@ -26,7 +26,7 @@ sealed interface Route {
     /** Progress of one subject, or of every subject of the class when [packId] is null. */
     data class Progress(val packId: String? = null) : Route
     data object Settings : Route
-    /** "What I remember": the facts the child told and the study diary, to see and delete (MemoryScreen.kt). */
+    /** "What Anu remembers": the facts the child told and the study diary, to see and delete (MemoryScreen.kt). */
     data object Memory : Route
     /** "बड़ों के लिए": behind a grown-up check, what the app knows about the child, to change (ParentsScreen.kt). */
     data object Parents : Route

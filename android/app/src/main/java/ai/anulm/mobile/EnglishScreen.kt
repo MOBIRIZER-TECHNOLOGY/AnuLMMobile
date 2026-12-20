@@ -45,7 +45,7 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
     val lang = vm.lang
     val blue = 0xFF1E88E5
     fun open(go: () -> Unit) { if (!vm.busy) { vm.closeDemo(); vm.closeScope(); vm.clear() }; kid.go(Route.Chat); go() }
-    val ls = androidx.compose.foundation.lazy.rememberLazyListState()
+    val ls = kid.listState(Route.English)
     // B85: the tab roots share one bar (the tab's icon and name, "read again", no back arrow), as जाँचो and मेरा do;
     // the blue banner is now a card under it
     Column(Modifier.fillMaxSize()) {
@@ -59,10 +59,14 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
                 Column(Modifier.padding(start = 8.dp, end = 20.dp, bottom = 20.dp)) {
                     Spacer(Modifier.height(18.dp))
                     Row(Modifier.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("🗣️", fontSize = Glyph.XXL, modifier = Modifier.clearAndSetSemantics {})
+                        // C78: on a light circle, as on the subject cards (blue on the blue gradient was nearly invisible)
+                        Box(Modifier.size(64.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.25f)), contentAlignment = Alignment.Center) {
+                            Text("🗣️", fontSize = Glyph.XL, modifier = Modifier.clearAndSetSemantics {})
+                        }
                         Spacer(Modifier.width(14.dp))
                         Column {
-                            Text(tr(lang, "Learn English", "भाषा सीखो · English"), style = MaterialTheme.typography.headlineMedium,
+                            val t = tr(lang, "Learn English", "English सीखो")   // C27: one line, no "·" left hanging
+                            Text(t, style = MaterialTheme.typography.headlineMedium.fit(t), maxLines = 1,
                                 fontWeight = FontWeight.Bold, color = Color.White)
                             Text(tr(lang, "By speaking · free · works offline", "बोलकर · मुफ़्त · बिना इंटरनेट"),
                                 style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.9f))
@@ -83,11 +87,12 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
         item { SectionTitle(tr(lang, "Speak", "बोलकर अभ्यास"), Modifier.padding(horizontal = 18.dp)) }
         item {
             Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Mode("🔊", tr(lang, "Listen and say", "सुनो और बोलो"), tr(lang, "Hear a sentence, say it after the phone", "फ़ोन से वाक्य सुनो, फिर वैसे ही बोलो"), blue) {
+                Mode("🔊", tr(lang, "Listen and say", "सुनो और बोलो"), tr(lang, "Hear a sentence from Anu, say it after her", "अनु से वाक्य सुनो, फिर वैसे ही बोलो"), blue) {
                     open { vm.speakPractice("repeat") } }
                 Mode("🔁", tr(lang, "Hindi to English", "हिंदी से English"), tr(lang, "See it in Hindi, say it in English", "हिंदी में पढ़ो, English में बोलो"), 0xFF7C4DFF) {
                     open { vm.speakPractice("translate") } }
-                Mode("💬", tr(lang, "Talk (free-style)", "बातचीत (फ़्री-स्टाइल)"), tr(lang, "The phone talks to you; answer in your own words", "फ़ोन तुमसे बात करेगा, अपने शब्दों में जवाब दो"), 0xFF00A884) {
+                // C79: अनु talks, as everywhere else in the app (not "the phone")
+                Mode("💬", tr(lang, "Talk (free-style)", "बातचीत (फ़्री-स्टाइल)"), tr(lang, "Anu talks to you; answer in your own words", "अनु तुमसे बात करेगी, अपने शब्दों में जवाब दो"), 0xFF00A884) {
                     open { vm.startTalk() } }
             }
         }
@@ -111,9 +116,20 @@ fun EnglishScreen(vm: ChatViewModel, kid: KidViewModel) {
             }
         }
         item {
-            val how = tr(lang, "How it works: tap a practice; the phone speaks, then the microphone opens by itself. Speak, and you get tips in Hindi. Nothing leaves the phone.",
-                "कैसे चलता है: कोई अभ्यास दबाओ। फ़ोन बोलेगा, फिर माइक अपने-आप खुलेगा। तुम बोलो, सुझाव हिंदी में मिलेंगे। कुछ भी फ़ोन से बाहर नहीं जाता।")
+            val how = tr(lang, "How it works: tap a practice; Anu speaks, then the microphone opens by itself. Speak, and you get tips in Hindi. Nothing leaves the phone.",
+                "कैसे चलता है: कोई अभ्यास दबाओ। अनु बोलेगी, फिर माइक अपने-आप खुलेगा। तुम बोलो, सुझाव हिंदी में मिलेंगे। कुछ भी फ़ोन से बाहर नहीं जाता।")
             Text(how, Modifier.padding(horizontal = 22.dp, vertical = 18.dp), style = MaterialTheme.typography.bodyMedium.fit(how), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        // C28: reading a Hindi story aloud is not English: its own heading
+        item { SectionTitle(tr(lang, "Reading Hindi", "हिंदी पढ़ना"), Modifier.padding(horizontal = 18.dp)) }
+        item {
+            val last = kid.reading.last()
+            Box(Modifier.padding(horizontal = 18.dp)) {
+                Mode("⏱️", tr(lang, "Reading speed", "पढ़ने की रफ़्तार"),
+                    last?.let { tr(lang, "Last time: ${it.wcpm} words a minute", "पिछली बार: ${it.wcpm} शब्द प्रति मिनट") }
+                        ?: tr(lang, "Read a Hindi story for a minute", "एक मिनट हिंदी कहानी पढ़ो"),
+                    0xFF00897B) { kid.go(Route.Reading) }
+            }
         }
         item { Spacer(Modifier.navigationBarsPadding()) }
     }
@@ -163,10 +179,5 @@ private fun WordsEntry(lang: String, kid: KidViewModel, modifier: Modifier) {
         Mode("🔤", tr(lang, "Learn words", "शब्द सीखो"),
             tr(lang, "${topics.size} topics · ${topics.sumOf { it.words.size }} words · $got stars", "${topics.size} टॉपिक · ${topics.sumOf { it.words.size }} शब्द · $got सितारे"),
             0xFF7C4DFF) { kid.go(Route.Words()) }
-        val last = kid.reading.last()
-        Mode("⏱️", tr(lang, "Reading speed", "पढ़ने की रफ़्तार"),
-            last?.let { tr(lang, "Last time: ${it.wcpm} words a minute", "पिछली बार: ${it.wcpm} शब्द प्रति मिनट") }
-                ?: tr(lang, "Read a Hindi story for a minute", "एक मिनट हिंदी कहानी पढ़ो"),
-            0xFF00897B) { kid.go(Route.Reading) }
     }
 }

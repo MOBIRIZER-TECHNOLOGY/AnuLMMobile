@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
@@ -173,11 +174,12 @@ private fun MoodRow(lang: String, mood: Int, onPick: (Int) -> Unit) {
         val q = tr(lang, "How was today?", "आज का दिन कैसा रहा?")
         Text(q, style = MaterialTheme.typography.titleMedium.fit(q), fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        // C22: the five tiles one height, though "कुछ खास नहीं" takes two lines
+        Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Max).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Diary.MOODS.forEachIndexed { i, (emoji, en, hi) ->
                 val on = mood == i
                 val word = tr(lang, en, hi)
-                Column(Modifier.weight(1f).clip(Corner.L)
+                Column(Modifier.weight(1f).fillMaxHeight().clip(Corner.L)
                     .background(if (on) soft(DIARY_TONE) else MaterialTheme.colorScheme.surfaceContainerLow)
                     .border(if (on) 2.dp else 0.dp, if (on) Color(DIARY_TONE) else Color.Transparent, Corner.L)
                     .selectable(on, role = Role.RadioButton) { onPick(i) }.semantics { contentDescription = word }

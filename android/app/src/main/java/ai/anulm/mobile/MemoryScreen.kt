@@ -46,7 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 /**
- * "What I remember / मुझे क्या याद है" (Settings → this): everything the app's memory holds (StudyMemory), on this
+ * "What Anu remembers / अनु को क्या याद है" (Settings → this): everything the app's memory holds (StudyMemory), on this
  * phone only. The facts the child asked it to keep ("याद रखना कि …") and the study diary (one line per chapter and
  * day of Learn or practice), newest first. A bin on each line deletes it (with "undo"); "Delete everything" asks
  * first, then deletes the facts and the diary. Stars and progress are not memory and stay.
@@ -68,7 +68,7 @@ fun MemoryScreen(vm: ChatViewModel, kid: KidViewModel) {
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { vm.dropUndo() } }
 
     Column(Modifier.fillMaxSize()) {
-        KidTopBar(tr(lang, "What I remember", "मुझे क्या याद है"), lang, onBack = { kid.back() }, icon = Icons.Rounded.Psychology,
+        KidTopBar(tr(lang, "What Anu remembers", "अनु को क्या याद है"), lang, onBack = { kid.back() }, icon = Icons.Rounded.Psychology,
             say = tr(lang, "What Anu remembers about you. You can delete anything.", "अनु को तुम्हारे बारे में क्या याद है। कुछ भी हटा सकते हो।"))
         vm.memoryUndo.firstOrNull()?.let { gone ->
             Surface(color = MaterialTheme.colorScheme.inverseSurface, shape = Corner.M,

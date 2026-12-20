@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -71,8 +72,9 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
     LazyColumn(Modifier.fillMaxSize(), state = ls, contentPadding = PaddingValues(bottom = 28.dp)) {
         item {
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)).background(subjectBrush(st))) {
-                Text("${ch.no}", fontSize = 140.sp, fontWeight = FontWeight.Black, color = Color.White.copy(alpha = 0.14f),
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 12.dp).clearAndSetSemantics {})   // B38: decoration, not read aloud
+                // B38: decoration, not read aloud. C25: smaller and set low, so it stays under the top bar's buttons
+                Text("${ch.no}", fontSize = 112.sp, fontWeight = FontWeight.Black, color = Color.White.copy(alpha = 0.14f),
+                    modifier = Modifier.align(Alignment.BottomEnd).offset(y = 36.dp).padding(end = 12.dp).clearAndSetSemantics {})
                 Column(Modifier.statusBarsPadding().padding(bottom = 20.dp)) {
                     Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { kid.back() }) {
@@ -123,7 +125,7 @@ fun ChapterScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int,
                 Spacer(Modifier.height(12.dp))
                 val acts = listOf(
                     Act(Icons.Rounded.Edit, tr(lang, "Practice", "अभ्यास"), tr(lang, "Questions with marks", "अंकों वाले सवाल"), 0xFFFF7043) { act.practice(packId, no) },
-                    Act(Icons.AutoMirrored.Rounded.Assignment, tr(lang, "Test paper", "टेस्ट पेपर"), tr(lang, "Solve on paper, then a photo", "कागज़ पर हल करो, फिर फ़ोटो"), 0xFF43A047) { act.sheet(packId) },
+                    Act(Icons.AutoMirrored.Rounded.Assignment, tr(lang, "Test paper", "टेस्ट पेपर"), tr(lang, "Solve on paper", "कागज़ पर हल करो") /* C26: one line, so the tiles of a row match */, 0xFF43A047) { act.sheet(packId) },
                     Act(Icons.AutoMirrored.Rounded.Chat, tr(lang, "Ask about it", "इस पर पूछो"), tr(lang, "Only this chapter", "सिर्फ़ यह अध्याय"), 0xFF7C4DFF) { act.chapterChat(packId, no) },
                     Act(Icons.Rounded.Insights, tr(lang, "My progress", "मेरी प्रगति"), tr(lang, "Stars and scores", "सितारे और अंक"), 0xFF1E88E5) { kid.go(Route.Progress(packId)) },
                 )

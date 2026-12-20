@@ -67,7 +67,8 @@ fun SubjectScreen(vm: ChatViewModel, kid: KidViewModel, packId: String, act: Kid
                 // short labels so the three fit one row (the long ones pushed "प्रगति" to a row of its own); one name for the
                 // board-style sheet everywhere: "टेस्ट पेपर"
                 StatChip("📝", tr(lang, "Test paper", "टेस्ट पेपर"), soft(0xFF43A047), onSoft(0xFF43A047)) { act.sheet(packId) }
-                StatChip("📊", tr(lang, "Progress", "प्रगति"), soft(0xFF5E35B1), onSoft(0xFF5E35B1)) { kid.go(Route.Progress(packId)) }
+                // C24: "Stats" in English too, so the three chips share one row in both languages
+                StatChip("📊", tr(lang, "Stats", "प्रगति"), soft(0xFF5E35B1), onSoft(0xFF5E35B1)) { kid.go(Route.Progress(packId)) }
             }
         }
         item { SectionTitle(tr(lang, "Chapters", "अध्याय"), Modifier.padding(horizontal = 18.dp)) }

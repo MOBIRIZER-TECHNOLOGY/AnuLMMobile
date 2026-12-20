@@ -1,5 +1,7 @@
 package ai.anulm.mobile
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.selected
@@ -26,7 +28,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -71,9 +72,13 @@ fun ScenePlayer(vm: ChatViewModel, kid: KidViewModel, packId: String, no: Int, s
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             KidTopBar(s.chapter(no)?.title(lang) ?: s.title(lang), lang, onBack = { kid.back() }, subject = st) {
-                IconButton(onClick = { sound = !sound; prefs.edit().putBoolean(SceneSound.KEY, sound).apply(); if (!sound) vm.speaker.stop() }, Modifier.size(48.dp)) {
-                    Icon(if (sound) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,
-                        if (sound) tr(lang, "Sound on", "आवाज़ चालू") else tr(lang, "Sound off", "आवाज़ बंद"))
+                // C18: the switch says what it is in words, so it is not taken for the "फिर सुनाओ" speaker of other screens
+                androidx.compose.material3.TextButton(onClick = { sound = !sound; prefs.edit().putBoolean(SceneSound.KEY, sound).apply(); if (!sound) vm.speaker.stop() },
+                    Modifier.heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 8.dp)) {
+                    Icon(if (sound) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff, null, Modifier.size(22.dp))
+                    Spacer(Modifier.width(4.dp))
+                    val t = if (sound) tr(lang, "Sound on", "आवाज़ चालू") else tr(lang, "Sound off", "आवाज़ बंद")
+                    Text(t, style = MaterialTheme.typography.labelLarge.fit(t), maxLines = 1)
                 }
             }
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {

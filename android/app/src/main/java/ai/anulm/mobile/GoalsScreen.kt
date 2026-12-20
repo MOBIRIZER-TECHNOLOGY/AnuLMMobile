@@ -248,13 +248,13 @@ private fun AddGoal(lang: String, draft: String, onDraft: (String) -> Unit, by: 
         Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((b, label) in listOf(Goals.By.WEEK to tr(lang, "This week", "इस हफ़्ते"), Goals.By.MONTH to tr(lang, "This month", "इस महीने"),
-                Goals.By.NONE to tr(lang, "No date", "कोई तारीख नहीं"))) {
+                Goals.By.NONE to tr(lang, "No date", "तारीख नहीं"))) {   // C21: one line, like the other two
                 val on = b == by
                 Box(Modifier.weight(1f).heightIn(min = 48.dp).clip(Corner.Pill)
                     .background(if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh)
                     .selectable(on, role = Role.RadioButton) { onBy(b) }.padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
                     Text(label, style = MaterialTheme.typography.labelLarge.fit(label), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-                        color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, maxLines = 2)
+                        color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, maxLines = 1)
                 }
             }
         }

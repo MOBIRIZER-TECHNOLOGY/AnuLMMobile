@@ -90,7 +90,7 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
                 Choice(listOf("hi" to "हिंदी", "en" to "English"), lang) { vm.lang = it }
                 GroupLabel(tr(lang, "Look", "रंग-रूप"))
                 Choice(listOf(Profile.LOOK_BRIGHT to tr(lang, "☀️ Bright", "☀️ उजला"), Profile.LOOK_DARK to tr(lang, "🌙 Dark", "🌙 गहरा"),
-                    Profile.LOOK_PHONE to tr(lang, "📱 Phone", "📱 फ़ोन जैसा")), p.look) { save(kid.profile.copy(look = it, name = name)) }
+                    Profile.LOOK_PHONE to tr(lang, "📱 Same as phone", "📱 फ़ोन जैसा")), p.look) { save(kid.profile.copy(look = it, name = name)) }
                 GroupLabel(tr(lang, "Effects", "चमक-दमक"))
                 Choice(listOf(Lite.AUTO to tr(lang, "📱 Auto", "📱 अपने-आप"), Lite.OFF to tr(lang, "✨ Full", "✨ पूरी"),
                     Lite.ON to tr(lang, "🍃 Lite", "🍃 हल्की")), p.effects) { save(kid.profile.copy(effects = it, name = name)) }
@@ -106,17 +106,23 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
                 Choice(listOf("on" to tr(lang, "🔊 Always", "🔊 हमेशा"), "off" to tr(lang, "Only when I speak", "जब मैं बोलूँ")),
                     if (p.readAloud) "on" else "off") { save(kid.profile.copy(readAloud = it == "on", name = name)) }
                 GroupLabel(tr(lang, "How I like answers", "जवाब कैसे चाहिए"))
+                // C19: "कदम से" fits one line, like "पूरा" and "छोटा" ("कदम-कदम" left its emoji on a line of its own)
                 Choice(listOf(LearnStyle.FULL to tr(lang, "📖 Full", "📖 पूरा"), LearnStyle.SHORT to tr(lang, "⚡ Short", "⚡ छोटा"),
-                    LearnStyle.STEPS to tr(lang, "🪜 Steps", "🪜 कदम-कदम")), p.learnStyle) { save(kid.profile.copy(learnStyle = it, name = name)) }
+                    LearnStyle.STEPS to tr(lang, "🪜 Steps", "🪜 कदम से")), p.learnStyle) { save(kid.profile.copy(learnStyle = it, name = name)) }
                 GroupLabel(tr(lang, "Whose voice", "किसकी आवाज़"))
+                // C20: while अनु's voice files are not on the phone, her chips say so and the phone's voice, the one that
+                // reads, shows as chosen
+                val anuHere = vm.speaker.anuVoiceHere()
+                val missing = if (anuHere) null else tr(lang, "(not on this phone)", "(इस फ़ोन पर नहीं)")
                 Choice(listOf(Profile.VOICE_ANU to tr(lang, "🌸 Anu", "🌸 अनु"), Profile.VOICE_ANU2 to tr(lang, "🌼 Anu 2", "🌼 अनु 2"),
-                    Profile.VOICE_PHONE to tr(lang, "📱 Phone's", "📱 फ़ोन की")), p.voice) { v ->
+                    Profile.VOICE_PHONE to tr(lang, "📱 Phone's", "📱 फ़ोन की")), if (anuHere) p.voice else Profile.VOICE_PHONE,
+                    notes = if (missing == null) emptyMap() else mapOf(Profile.VOICE_ANU to missing, Profile.VOICE_ANU2 to missing)) { v ->
                     save(kid.profile.copy(voice = v, name = name))
                     vm.speaker.voice = v
                     // a sample in the new voice (the phone's says it while अनु's is still loading)
                     vm.speaker.speak(SCREEN_SPEECH, tr(lang, "Hello! This is how I sound.", "नमस्ते! मेरी आवाज़ ऐसी है।"), lang)
                 }
-                if (p.voice != Profile.VOICE_PHONE && !vm.speaker.anuVoiceHere()) {
+                if (p.voice != Profile.VOICE_PHONE && !anuHere) {
                     val vn = tr(lang, "Anu's own voice is not on this phone yet, so the phone's voice reads for now.",
                         "अनु की अपनी आवाज़ अभी इस फ़ोन पर नहीं है, इसलिए अभी फ़ोन की आवाज़ पढ़ती है।")
                     Text(vn, style = MaterialTheme.typography.bodySmall.fit(vn), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
@@ -159,7 +165,7 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
                 bg = soft(0xFF00897B), fg = onSoft(0xFF00897B),
                 sub = tr(lang, "What the app knows about your child: see, add, change, remove.", "ऐप बच्चे के बारे में क्या जानता है: देखें, जोड़ें, बदलें, हटाएँ।"))
             Spacer(Modifier.height(10.dp))
-            BigButton("🧠", tr(lang, "What I remember", "मुझे क्या याद है"), { save(kid.profile.copy(name = name)); kid.go(Route.Memory) },
+            BigButton("🧠", tr(lang, "What Anu remembers", "अनु को क्या याद है"), { save(kid.profile.copy(name = name)); kid.go(Route.Memory) },
                 bg = soft(0xFF7E57C2), fg = onSoft(0xFF7E57C2),
                 sub = tr(lang, "See and delete what you told me and your study diary.", "तुम्हारी बताई बातें और पढ़ाई की डायरी देखो और मिटाओ।"))
             Spacer(Modifier.height(10.dp))
@@ -214,20 +220,24 @@ private fun GroupLabel(text: String) {
 
 /** A row of big pills, one chosen. */
 @Composable
-private fun Choice(options: List<Pair<String, String>>, chosen: String, onPick: (String) -> Unit) {
+private fun Choice(options: List<Pair<String, String>>, chosen: String, notes: Map<String, String> = emptyMap(), onPick: (String) -> Unit) {
     // a long label ("🪜 कदम-दर-कदम") takes two lines and the row keeps one height: with one line only the OPPO
     // showed just the icon of the chosen chip
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for ((key, label) in options) {
             val on = key == chosen
+            val note = notes[key]
             TapCard({ onPick(key) }, Modifier.weight(1f).fillMaxHeight(), color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow,
-                shape = Corner.L, label = label) {
+                shape = Corner.L, label = if (note == null) label else "$label $note") {
                 Box(Modifier.fillMaxSize().heightIn(min = 52.dp).semantics { selected = on }
                     .then(if (!on) Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, Corner.L) else Modifier)
                     .padding(horizontal = 6.dp),
                     contentAlignment = Alignment.Center) {
-                    Text(label, style = MaterialTheme.typography.titleMedium.fit(label), fontWeight = FontWeight.Bold,
-                        color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, maxLines = 2, textAlign = TextAlign.Center)
+                    val fg = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(label, style = MaterialTheme.typography.titleMedium.fit(label), fontWeight = FontWeight.Bold, color = fg, maxLines = 2, textAlign = TextAlign.Center)
+                        if (note != null) Text(note, style = MaterialTheme.typography.bodySmall.fit(note), color = fg, maxLines = 2, textAlign = TextAlign.Center)
+                    }
                 }
             }
         }

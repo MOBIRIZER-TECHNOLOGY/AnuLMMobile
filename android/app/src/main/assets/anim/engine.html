@@ -10,7 +10,7 @@ canvas{display:block;width:100%;height:auto;flex:none;touch-action:manipulation}
 #dots i{width:8px;height:8px;border-radius:4px;background:#d6d3e0;display:block;transition:width .25s,background .25s}
 #dots i.done{background:#b39ddb}
 #dots i.on{background:#6c3ce0;width:22px}
-#bar{flex:none;display:flex;align-items:flex-start;justify-content:center;gap:10px;padding:2px 8px 10px}
+#bar{flex:none;display:flex;align-items:flex-end;justify-content:center;gap:10px;padding:2px 8px 10px}
 #bar .b{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:58px}
 #bar .b span{font-size:13px;line-height:1.2;color:#4a4458;text-align:center}
 body.dark{background:#1c1b1f}
@@ -35,7 +35,7 @@ body.dark #err{color:#ffb4ab}
 <div id="dots"></div>
 <div id="bar">
   <div class="b"><button id="again" aria-label="Play again"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button><span id="l-again" aria-hidden="true"></span></div>
-  <div class="b"><button id="prev" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M6 6h2.2v12H6zm3.6 6L18 18V6z"/></svg></button><span id="l-prev" aria-hidden="true"></span></div>
+  <div class="b"><button id="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 6h2.2v12H6zm3.6 6L18 18V6z"/></svg></button><span id="l-prev" aria-hidden="true"></span></div>
   <div class="b"><button id="pp" aria-label="Pause"></button><span id="l-pp" aria-hidden="true"></span></div>
   <div class="b"><button id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M15.8 6H18v12h-2.2zM6 18l8.4-6L6 6z"/></svg></button><span id="l-next" aria-hidden="true"></span></div>
 </div>
@@ -577,7 +577,9 @@ const T = {
       {items: sq.concat(sqn), say: both(`बिंदुओं के वर्ग: ${[...Array(k)].map((_, i) => (i + 1) * (i + 1)).join(", ")}। ये वर्ग संख्याएँ हैं, जैसे ${k} × ${k} = ${k * k}।`,
                                         `Dots in squares: ${[...Array(k)].map((_, i) => (i + 1) * (i + 1)).join(", ")}. These are square numbers, like ${k} × ${k} = ${k * k}.`)},
       {items: big.concat([{t: "text", text: `${b} + ${a} = ${m * m}`, at: [8.6, 1.6], c: "c", size: 30, bold: true, delay: 0.6},
-                          {t: "text", text: both("दो पास-पास की त्रिकोणीय संख्याएँ", "two triangular numbers side by side"), at: [8.6, 0.4], c: "ink", size: 14, delay: 0.8}]),
+                          // C88: two lines at 20, so the caption reads (about 14 px on a phone) and stays clear of the dots
+                          {t: "text", text: both("दो पास-पास की", "two triangular numbers"), at: [8.6, 0.75], c: "ink", size: 20, delay: 0.8},
+                          {t: "text", text: both("त्रिकोणीय संख्याएँ", "side by side"), at: [8.6, 0.0], c: "ink", size: 20, delay: 0.8}]),
         say: both(`${b} नारंगी बिंदु और ${a} बैंगनी बिंदु मिलकर ${m} × ${m} का वर्ग बनाते हैं: ${b} + ${a} = ${m * m}।`,
                   `${b} orange dots and ${a} purple dots fit together into a ${m} × ${m} square: ${b} + ${a} = ${m * m}.`)},
     ]};
@@ -758,8 +760,9 @@ function go(i, now) {
 function bridge(fn, ...a) { try { if (window.AnuAnim && AnuAnim[fn]) AnuAnim[fn](...a); } catch (e) {} }
 const ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>', ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 // The buttons' words, in the scene's language (B193: a tip in small print used to explain them)
-const WORDS = {en: {again: "Again", prev: "Back", next: "Next", pause: "Pause", play: "Play"},
-               hi: {again: "फिर से", prev: "पीछे", next: "आगे", pause: "रोको", play: "चलाओ"}};
+// C17: "पिछला" / "Previous", not "पीछे" / "Back", the word of the top bar's back arrow (leave the screen)
+const WORDS = {en: {again: "Again", prev: "Previous", next: "Next", pause: "Pause", play: "Play"},
+               hi: {again: "फिर से", prev: "पिछला", next: "आगे", pause: "रोको", play: "चलाओ"}};
 const word = k => (WORDS[LANG] || WORDS.en)[k];
 function setPP(on) {
   const b = document.getElementById("pp"); b.innerHTML = on ? ICON_PAUSE : ICON_PLAY;
