@@ -162,7 +162,7 @@ fun TeachScreen(vm: ChatViewModel, kid: KidViewModel) {
     var typed by remember(all, n) { mutableStateOf("") }
     var micNote by remember(all, n) { mutableStateOf<String?>(null) }
     val r = round
-    val anu = when { r == null -> tr(lang, "The books are opening…", "किताबें खुल रही हैं…"); r.tries == 0 -> tr(lang, "Teacher, I don't understand this: ", "गुरुजी, मुझे यह समझ नहीं आया: ") + r.q.question + tr(lang, " Please explain!", " मुझे समझाओ!"); else -> Games.reply(r, hi) }
+    val anu = when { r == null -> tr(lang, "The books are opening…", "किताबें खुल रही हैं…"); r.tries == 0 -> tr(lang, "Teacher, I don't understand this: ", "गुरुजी, मुझे यह समझ नहीं आया: ") + Games.spoken(r.q.question) + tr(lang, " Please explain!", " मुझे समझाओ!"); else -> Games.reply(r, hi) }
     LaunchedEffect(r?.q?.id, r?.tries) { if (r != null) speaker?.speak(GAME_SPEECH, anu, lang) }
     LaunchedEffect(r?.over) { if (r?.over == true) kid.taught(r) }
     fun teach(t: String) { val cur = round ?: return; if (t.isBlank() || cur.over) return; said = t.trim(); typed = ""; micNote = null; round = Games.teach(cur, t) }
@@ -175,7 +175,7 @@ fun TeachScreen(vm: ChatViewModel, kid: KidViewModel) {
             AnuTalking(vm.speaker.speaking == GAME_SPEECH, vm.speaker, Modifier.size(140.dp), if (r?.done == true) AnuMood.CHEER else AnuMood.THINK, vm.listening, lang)
             Panel(anu, strong = r?.tries == 0)
             if (r == null) return@Column
-            if (r.tries > 0) Note(tr(lang, "The question: ", "सवाल: ") + r.q.question)
+            if (r.tries > 0) Note(tr(lang, "The question: ", "सवाल: ") + Games.spoken(r.q.question))
             // what she has understood so far
             Row(Modifier.padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(tr(lang, "Anu understood:", "अनु को समझ आया:"), style = MaterialTheme.typography.labelLarge)

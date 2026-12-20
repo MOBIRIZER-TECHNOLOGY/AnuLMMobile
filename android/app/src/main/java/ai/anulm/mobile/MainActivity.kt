@@ -64,6 +64,7 @@ class MainActivity : ComponentActivity() {
         // Debug only: `--es lang hi|en` sets the screen language first (screenshots of both).
         if (dev && savedInstanceState == null) intent.getStringExtra("lang")?.takeIf { it == "hi" || it == "en" }?.let { vm.lang = it }
         if (dev && savedInstanceState == null) intent.getStringExtra("kid")?.let { kid.debugOpen(it) }
+        if (dev && savedInstanceState == null) intent.getStringExtra("workphoto")?.let { vm.workPhoto = java.io.File(getExternalFilesDir(null), it) }
         // Debug only: `--es readwav <file>` (in the external files folder) is read by the reading meter instead of the mic.
         if (dev) intent.getStringExtra("readwav")?.let { vm.meterWav = java.io.File(getExternalFilesDir(null), it) }
         when {

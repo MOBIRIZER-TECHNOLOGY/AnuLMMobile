@@ -50,6 +50,10 @@ class GamesTest {
         }
     }
 
+    @Test fun theQuestionAsksToTell() {
+        assertEquals("चार लक्षण बताओ।", Games.spoken("चार लक्षण लिखो।")); assertEquals("नाम बताइए।", Games.spoken("नाम लिखिए।"))
+    }
+
     @Test fun afterFourGoesTheAnswerIsShown() {
         var r = Games.Round(q); repeat(Games.TRIES) { r = Games.teach(r, "मुझे नहीं पता") }
         assertTrue(r.over && !r.done); assertEquals(1, r.stars)

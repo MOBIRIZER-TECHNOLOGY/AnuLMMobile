@@ -72,6 +72,18 @@ object CopySums {
         }
     }
 
+    /** A sum the app gave itself, [a] [op] [b], with the answer read as [got]: only the answer can be misread. Null when no number was read. */
+    fun known(a: Int, op: Char, b: Int, got: String, line: Ocr.Line): Sum? {
+        val (d, sure) = number(got.replace(" ", "")) ?: return null
+        val n = d.toInt(); val right = work(a, op, b); val slip = slip(a, op, b, n)
+        val mark = when {
+            n == right -> CopyCheck.Mark.RIGHT
+            !sure || line.confidence < FAINT || line.confidence < CopyCheck.UNSURE && (slip == Slip.OTHER || right in misreads(n)) -> CopyCheck.Mark.UNCLEAR
+            else -> CopyCheck.Mark.WRONG
+        }
+        return Sum("$a $op $b = $n", mark, slip.takeIf { mark == CopyCheck.Mark.WRONG }, line)
+    }
+
     /** Below this a reading is a guess. */
     private const val FAINT = 0.45f
 
@@ -165,7 +177,7 @@ object CopySums {
     private fun right(s: List<Sum>) = s.count { it.mark == CopyCheck.Mark.RIGHT }
     private fun judged(s: List<Sum>) = s.count { it.mark != CopyCheck.Mark.UNCLEAR }
 
-    private fun hint(s: Slip?, hi: Boolean) = when (s) {
+    fun hint(s: Slip?, hi: Boolean) = when (s) {
         Slip.CARRY -> if (hi) "हासिल जोड़ना याद रहा?" else "Did you add the carry?"
         Slip.BORROW -> if (hi) "जहाँ ऊपर का अंक छोटा है, वहाँ उधार लिया?" else "Where the top digit is smaller, did you borrow?"
         Slip.SIGN -> if (hi) "चिह्न फिर से देखो: क्या करना है?" else "Look at the sign again: what does it ask?"

@@ -91,6 +91,8 @@ fun WordQuizScreen(vm: ChatViewModel, kid: KidViewModel, topicId: String) {
     var right by remember(quiz) { mutableIntStateOf(0) }
     LaunchedEffect(topicId) { kid.wordsOpened(topicId) }
     fun say(en: String) = vm.speaker.speak(WORD_SPEECH, en, "en")
+    // in a short sentence a word is heard more surely than alone (ReadBasics.cue)
+    fun sayWord(en: String) = say("The word is $en.")
     val sounds = LocalSounds.current
     val title = tr(lang, topic.title, topic.titleHi)
 
@@ -103,7 +105,7 @@ fun WordQuizScreen(vm: ChatViewModel, kid: KidViewModel, topicId: String) {
         if (at >= quiz.size) { WordsDone(lang, kid, topic, right, quiz.size, onAgain = { seed = System.currentTimeMillis() }, onMore = { kid.back() }); return@Column }
         val q = quiz[at]
         // the English word is heard as soon as it is on screen (English → Hindi), or once answered (Hindi → English)
-        LaunchedEffect(q) { if (!q.toEnglish) say(q.word.en) }
+        LaunchedEffect(q) { if (!q.toEnglish) sayWord(q.word.en) }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
             // B111: the app's own bar (no end dot) and "3 / 10" in words
             Text(tr(lang, "Word ${at + 1} of ${quiz.size}", "शब्द ${at + 1} / ${quiz.size}"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -115,14 +117,14 @@ fun WordQuizScreen(vm: ChatViewModel, kid: KidViewModel, topicId: String) {
                 verticalAlignment = Alignment.CenterVertically) {
                 Text(q.prompt, Modifier.weight(1f), style = MaterialTheme.typography.displaySmall.fit(q.prompt), fontWeight = FontWeight.Bold,
                     color = onSoft(WORDS_TONE))
-                if (!q.toEnglish) IconButton({ say(q.word.en) }) { Icon(Icons.AutoMirrored.Rounded.VolumeUp, tr(lang, "Hear it", "सुनो"), tint = Color(WORDS_TONE)) }
+                if (!q.toEnglish) IconButton({ sayWord(q.word.en) }) { Icon(Icons.AutoMirrored.Rounded.VolumeUp, tr(lang, "Hear it", "सुनो"), tint = Color(WORDS_TONE)) }
             }
             Column(Modifier.selectableGroup()) { q.choices.forEachIndexed { i, c ->
                 val st = when { picked == null -> OptionState.IDLE; i == q.answer -> OptionState.RIGHT; i == picked -> OptionState.WRONG; else -> OptionState.IDLE }
                 AnswerOption(c, optionLetter(i, lang), st, selected = picked == i, enabled = picked == null, lang = lang) {
                     picked = i; if (i == q.answer) right++; kid.skills.answered("words:${topic.id}", i == q.answer)
                     sounds?.play(if (i == q.answer) Sound.RIGHT else Sound.WRONG)
-                    kid.reviews.answered("words:${topic.id}", Review.grade(i == q.answer), java.time.LocalDate.now().toEpochDay()); say(q.word.en)
+                    kid.reviews.answered("words:${topic.id}", Review.grade(i == q.answer), java.time.LocalDate.now().toEpochDay()); sayWord(q.word.en)
                 }
             } }
             // A30: अनु under the choices while the child thinks, instead of an empty half screen

@@ -72,7 +72,7 @@ grown-ups' page; tablets.
 2. Teaching at the child's level: maths is in (level check, then "मेरी बुनियाद"). The last two questions of a round are word problems (`BasicsStories.kt`). Reading: a check, then five steps in Hindi and four in English (`ReadBasics.kt`, `assets/read_basics_<hi|en>_v1.json`).
 3. The talking अनु (Lottie): the mouth follows the sound of her own voice, or the words of the phone's voice. Rive waits for a designer's `.riv`.
 4. Copy check from a photo: a page of sums (on lines or in columns) needs no question typed (`CopySums.kt`); a sum read unsurely is shown
-   as unclear, never as wrong. Tried on seven pages made with handwriting fonts, never yet on a child's own page.
+   as unclear, never as wrong. "कॉपी में हल करो" (`CopyWork.kt`) gives 8 sums and looks for each on the page. Tried on nine pages made with handwriting fonts, never yet on a child's own page.
 5. English speaking practice: 14 conversations, usual slips said better by rule (`BetterEnglish.kt`). Next: a score per sound.
 6. The parent's daily report in voice behind their own PIN: done, with the week's (`DayReport.kt`).
 7. Games (`Games.kt`): "सिखाओ गुरुजी को" and six mystery stories are in. Next: more stories (`assets/mystery_v1.json`) and questions with key points for other classes.

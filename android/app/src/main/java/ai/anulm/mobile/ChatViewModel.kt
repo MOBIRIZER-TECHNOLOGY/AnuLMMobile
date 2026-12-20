@@ -1613,6 +1613,28 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Debug only (`--es workphoto <file>`): a page used in place of the camera on "कॉपी में हल करो". */
+    var workPhoto by mutableStateOf<java.io.File?>(null)
+
+    /** The notebook page with the sums of [asks] (CopyWork.kt): the lines, or why the photo could not be read. */
+    fun checkCopyWork(uri: android.net.Uri, asks: List<String>, deleteAfter: Boolean, done: (List<CopyWork.Line>?, String?) -> Unit) {
+        if (busy) return
+        val hi = lang == "hi"
+        busy = true
+        viewModelScope.launch {
+            val cr = getApplication<Application>().contentResolver
+            val bmp = runCatching { withContext(Dispatchers.IO) { Vision.load(cr, uri, Vision.WRITING) } }.getOrNull()
+            val page = bmp?.let { b -> runCatching { withContext(Dispatchers.IO) { Ocr.sums(b) } }.getOrNull() }
+            if (deleteAfter) withContext(Dispatchers.IO) { runCatching { cr.delete(uri, null, null) } }
+            val why = if (page != null) null else bmp?.let { p -> runCatching { withContext(Dispatchers.Default) { PhotoQuality.advice(PhotoQuality.problem(p), lang) } }.getOrNull() }
+                ?: if (hi) "पन्ना पढ़ नहीं पाई। कॉपी सीधी रखकर, पास से और रोशनी में फिर से फ़ोटो लो।" else "I could not read the page. Take the photo straight, close up and in good light."
+            val lines = page?.let { CopyWork.match(asks, CopySums.check(it.first, it.second), it.first) }
+            android.util.Log.i("AnuLM", "COPYWORK ${lines?.joinToString { "${it.ask}: ${it.mark} ${it.sum?.slip ?: ""}" }}")
+            busy = false
+            done(lines, why)
+        }
+    }
+
     /** A photo read large, for the chat: no more than 800 pixels on its short side. */
     private fun small(b: android.graphics.Bitmap): android.graphics.Bitmap {
         val k = 800f / minOf(b.width, b.height)

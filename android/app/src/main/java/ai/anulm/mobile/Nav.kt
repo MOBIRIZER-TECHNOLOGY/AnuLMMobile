@@ -36,6 +36,8 @@ sealed interface Route {
     data object LevelCheck : Route
     /** "मेरी बुनियाद": the skills to make strong, or one of them when [skill] is set (BasicsScreen.kt). */
     data class Basics(val skill: String? = null) : Route
+    /** "कॉपी में हल करो": sums for the notebook, checked from a photo (CopyWorkScreen.kt). */
+    data object CopyWork : Route
     /** "पढ़ना सीखो" in Hindi or English ([of]): the steps, the "check", or one step by its [id] (ReadBasicsScreen.kt). */
     data class ReadBasics(val of: String = "hi", val id: String? = null) : Route
     /** "खेल": the games, or one of them: "teach", or "mystery" with the story's [id] (GamesScreen.kt). */
@@ -122,6 +124,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
                 "words" -> Route.Words(p.getOrNull(1))
                 "level" -> Route.LevelCheck
                 "basics" -> Route.Basics(p.getOrNull(1))
+                "copywork" -> Route.CopyWork
                 "readbasics" -> Route.ReadBasics(p.getOrNull(1) ?: "hi", p.getOrNull(2))
                 "games" -> Route.Games(p.getOrNull(1), p.getOrNull(2))
                 "reading" -> Route.Reading
@@ -156,6 +159,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
             is Route.Words -> if (r.topic == null) "words" else "words:${r.topic}"
             Route.LevelCheck -> "level"
             is Route.Basics -> if (r.skill == null) "basics" else "basics:${r.skill}"
+            Route.CopyWork -> "copywork"
             is Route.ReadBasics -> listOfNotNull("readbasics", r.of, r.id).joinToString(":")
             is Route.Games -> listOfNotNull("games", r.game, r.id).joinToString(":")
             Route.Reading -> "reading"
@@ -188,6 +192,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
             is Route.Basics -> if (r.skill == null) 2 else 3
             is Route.Games -> if (r.game == null) 2 else 3
             is Route.ReadBasics -> if (r.id == null) 2 else 3
+            Route.CopyWork -> 2
             else -> 3
         }
     }
@@ -363,6 +368,21 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
     fun todayMinutes(): Int = Goals.minutes(studyTime, java.time.LocalDate.now().toEpochDay())
     /** The parents' "clear what the app knows". */
     fun goalsCleared() { goals.clear(); dailyGoal = 0; studyTime = emptyMap() }
+    /** The sums to solve in the notebook (CopyWork.kt): those given before, or new ones at the child's level. */
+    fun copyAsks(fresh: Boolean = false): List<String> {
+        val kept = CopyWork.Store(store.kv)
+        if (fresh || kept.asks.isEmpty()) {
+            val path = basicsPath
+            val strong = Basics.SKILLS.filter { if (level == null) it.level <= (profile.classNo - 2).coerceAtLeast(2) else it.level <= profile.classNo && (it !in path || it.id in basicsPassed) }
+            kept.asks = CopyWork.make(basicsNext, strong)
+        }
+        return kept.asks
+    }
+    fun copyWorkDone(lines: List<CopyWork.Line>) {
+        val read = lines.count { it.mark != CopyCheck.Mark.UNCLEAR }; if (read == 0) return
+        dayLog.add(DayLog.Kind.PRACTICE, "copywork", "कॉपी में लिखे हिसाब", "sums in the notebook", lines.count { it.mark == CopyCheck.Mark.RIGHT }, read)
+        studied()
+    }
     /** The games (Games.kt): best stars of a story, and what was played, for the daily report. */
     fun gameStars(story: String): Int = store.kv.getInt("game_stars_$story", 0)
     fun storySolved(s: Games.Story, stars: Int) {
