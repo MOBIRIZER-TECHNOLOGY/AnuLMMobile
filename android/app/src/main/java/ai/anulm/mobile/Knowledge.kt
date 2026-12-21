@@ -83,13 +83,19 @@ class Knowledge(json: String) {
 
     // ------------------------------------------------------------ search and plan
     private val NAMED = Regex("""(?i)\b(?:is|are|was|were|be)\s+called\b|\bcalled\s*[?.!]*\s*$""")
+    /** "shared equally among", "share between": dividing, as in a sum. It brought the "never share your UPI PIN" card
+     *  ("share" is one of its keys) for "ninety six toffees are shared equally among 8 children, how many does each get"
+     *  (spoken check, 22 Dec 2026). Only "share" stops counting; "share my UPI PIN" still finds the card. */
+    private val DIVIDED = Regex("""(?i)\bshar(?:e|ed|es|ing)\s+(?:\w+\s+){0,3}?(?:equally|evenly|among|amongst|between)\b|\b(?:equally|evenly)\s+shar""")
 
     fun search(question: String, k: Int = 3): List<Pair<Double, Passage>> {
         val lang = langOf(question)
         // "first" counts only in "first aid": alone it brought a first-aid card for "who walked on the moon first"
         // "called" as in "what is 0° longitude called?" is "named": it brought the UPI-scam card ("caller", "phone call")
         val named = NAMED.containsMatchIn(question)
-        val qs = terms(question).distinct().let { if ("aid" in it) it else it - "first" }.filter { !(named && it.startsWith("call")) }
+        val divided = DIVIDED.containsMatchIn(question)
+        val qs = terms(question).distinct().let { if ("aid" in it) it else it - "first" }
+            .filter { !(named && it.startsWith("call")) && !(divided && it.startsWith("shar")) }
         val scored = ArrayList<Pair<Double, Passage>>()
         for (p in passages) {
             if (p.lang != lang) continue
