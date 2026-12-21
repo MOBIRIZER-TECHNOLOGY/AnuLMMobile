@@ -1,0 +1,176 @@
+package ai.anulm.mobile
+
+import java.text.Normalizer
+import kotlin.math.log10
+
+/**
+ * A Hindi question typed in English letters, written in Devanagari with the packs' own words, so the books can be searched for it:
+ * "gehu ki jad kaisi hoti hai" -> "गेहूँ की जड़ कैसी होती है". Both sides are cut to the same rough sound (the vowel a and nasals dropped,
+ * e = i, o = u, sh = s, w = v); among words that sound alike the closest spelling wins, then the more frequent word. A word the packs do not
+ * have stays as typed. No model. The vocabulary is the Hindi text of the packs and their answer bank.
+ *
+ * PC twin: edtech/packs/rag_eval/hinglish.py in the AnuLM repo; HinglishTest checks that both give the same text.
+ */
+class Hinglish(hindi: Sequence<String>, english: Sequence<String>) {
+    private class Word(val text: String, val spelt: String, val count: Int)
+    private val bySound: Map<String, List<Word>>
+    private val englishWords: Set<String> = english.flatMap { t -> LATIN.findAll(t).map { it.value.lowercase() } }.filter { it.length >= 4 }.toSet()
+
+    init {
+        val n = HashMap<String, Int>()
+        for (t in hindi) for (m in DEVA.findAll(t)) { val w = nfc(m.value); n[w] = (n[w] ?: 0) + 1 }
+        val out = HashMap<String, ArrayList<Word>>()
+        for ((w, k) in n) { val s = spell(w); if (s.isNotEmpty()) out.getOrPut(sound(s)) { ArrayList() } += Word(w, s, k) }
+        bySound = out
+    }
+
+    fun convert(q: String): String = LATIN.replace(q) { word(it.value) }
+
+    private fun word(w: String): String {
+        val low = w.lowercase()
+        FIXED[low]?.let { return it }
+        // an English word of the packs; SI, HCF, MLA
+        if (low in englishWords || (w.length > 1 && w.all { it in 'A'..'Z' })) return w
+        val a = latin(w)
+        return bySound[sound(a)]?.minWithOrNull(compareBy<Word> { distance(a, it.spelt) - log10(it.count.toDouble()) }.thenByDescending { it.count }.thenBy { it.text })?.text ?: w
+    }
+
+    companion object {
+        private val MARKERS = ("hai hain ka ki ke ko se mein pe aur kya kyu kyun kyo kyon kaise kaisa kaisi kaun kaunsa kaunsi kaunse kis kise kisne kisko " +
+            "kisse kiska kiski kiske kab kahan kaha kitna kitni kitne hota hoti hote hua hui hue tha thi karta karti karte karna karne karo kiya kehte kahte " +
+            "sabse batao bataiye samjhao matlab wala wali nahi nahin ye yeh wo woh uska uski iska iski unka apna apni apne liye chahiye").split(' ').toSet()
+        private val FIXED = mapOf("gaon" to "गाँव", "kaunsa" to "कौन सा", "kaunsi" to "कौन सी", "kaunse" to "कौन से")
+        private val CONS = "कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसहळ".toList()
+            .zip("k kh g gh n c c j jh n t th d dh n t th d dh n p f b bh m y r l v s s s h l".split(' ')).toMap()
+        private val SIGN = mapOf('ा' to "a", 'ि' to "i", 'ी' to "i", 'ु' to "u", 'ू' to "u", 'ृ' to "ri", 'े' to "e", 'ै' to "ai", 'ो' to "o", 'ौ' to "au", 'ॉ' to "o", 'ॅ' to "e")
+        private val VOWEL = mapOf('अ' to "a", 'आ' to "a", 'इ' to "i", 'ई' to "i", 'उ' to "u", 'ऊ' to "u", 'ऋ' to "ri", 'ए' to "e", 'ऐ' to "ai", 'ओ' to "o", 'औ' to "au", 'ऑ' to "o")
+        private val DEVA = Regex("[\u0900-\u0963\u0971-\u097F]+")
+        private val LATIN = Regex("[A-Za-z]+")
+        private val ALIKE = listOf("chh" to "c", "ch" to "c", "ph" to "f", "sh" to "s", "w" to "v", "z" to "j", "q" to "k", "x" to "ks", "ee" to "i", "oo" to "u", "aa" to "a")
+
+        /** No Devanagari, and two Hindi question or joining words (one in a line of four words or fewer). */
+        fun isHinglish(q: String): Boolean {
+            if (DEVA.containsMatchIn(q)) return false
+            val ws = LATIN.findAll(q).map { it.value.lowercase() }.toList()
+            val n = ws.count { it in MARKERS }
+            return n >= 2 || (n == 1 && ws.size <= 4)
+        }
+
+        private fun nfc(t: String) = Normalizer.normalize(t, Normalizer.Form.NFC)
+
+        private fun spell(word: String): String {
+            // NFC keeps the letters with a dot below (क़ ड़) as letter + dot; the dot is not heard here
+            val w = nfc(word).map { if (it in '\u0958'..'\u095F') Normalizer.normalize(it.toString(), Normalizer.Form.NFD)[0] else it }.filter { it != '\u093C' }
+            val out = StringBuilder()
+            for ((i, c) in w.withIndex()) {
+                val k = CONS[c]
+                if (k != null) {
+                    val next = w.getOrNull(i + 1)
+                    out.append(k)
+                    if (next != null && next !in SIGN && next != '\u094D') out.append('a')
+                } else out.append(SIGN[c] ?: VOWEL[c] ?: if (c == '\u0902' || c == '\u0901') "n" else "")
+            }
+            return out.toString()
+        }
+
+        private fun latin(word: String): String = ALIKE.fold(word.lowercase()) { w, (a, b) -> w.replace(a, b) }
+
+        private val END_NASAL = Regex("(?<=[aeiou])[nm]$")
+        private val M_IS_N = Regex("m(?=[bp])")
+        private val Y_AFTER_I = Regex("(?<=i)y")
+        private val TWICE = Regex("(.)\\1+")
+
+        private fun sound(word: String): String {
+            val w = word.replace(END_NASAL, "").replace(M_IS_N, "n")
+            return (w.take(1) + w.drop(1).replace("a", "")).replace(Y_AFTER_I, "").replace('e', 'i').replace('o', 'u').replace(TWICE, "$1")
+        }
+
+        private fun distance(a: String, b: String): Int {
+            val row = IntArray(b.length + 1) { it }
+            for (i in 1..a.length) {
+                var prev = row[0]; row[0] = i
+                for (j in 1..b.length) {
+                    val up = row[j]
+                    row[j] = minOf(up + 1, row[j - 1] + 1, prev + if (a[i - 1] != b[j - 1]) 1 else 0)
+                    prev = up
+                }
+            }
+            return row[b.length]
+        }
+    }
+}
+
+/**
+ * One search over all the packs a question is asked of. Before 20 December 2026 each pack was ranked alone and the hits were put together by their
+ * rank, so the best passage of the wrong book counted as much as the right one. Here all passages are ranked together: BM25 and, with the question's
+ * vector [StudyPack.searchHybrid]'s cosine, fused by reciprocal rank. PC twin: edtech/packs/rag_eval/sweep.py (Pool).
+ */
+class BookSearch(val packs: List<StudyPack>) {
+    class Found(val pack: StudyPack, val hit: StudyPack.Hit)
+
+    private val hinglish by lazy {
+        Hinglish(packs.asSequence().flatMap { p -> p.chunks.asSequence().filter { it.lang == "hi" }.map { "${it.text} ${it.topic} ${it.chapter}" } +
+            p.bank.asSequence().filter { it.lang == "hi" }.map { "${it.question} ${it.answer}" } },
+            packs.asSequence().flatMap { p -> p.chunks.asSequence().filter { it.lang == "en" }.map { it.text } })
+    }
+
+    /** The question as it is searched: a Hinglish one in Devanagari, any other as it is. */
+    fun asked(q: String): String = if (packs.isNotEmpty() && Hinglish.isHinglish(q)) hinglish.convert(q) else q
+
+    private val all = packs.flatMap { p -> p.chunks.indices.map { p to it } }
+    private val docs: List<Map<String, Int>> = all.map { (p, i) ->
+        val c = p.chunks[i]
+        val m = HashMap<String, Int>()
+        for (w in StudyPack.tokens(c.text)) m[w] = (m[w] ?: 0) + 1
+        for (w in StudyPack.tokens(c.keys + " " + c.topic + " " + c.chapter)) m[w] = (m[w] ?: 0) + 2
+        m
+    }
+    private val df = HashMap<String, Int>().also { d -> docs.forEach { m -> m.keys.forEach { d[it] = (d[it] ?: 0) + 1 } } }
+    private val avg = docs.map { it.values.sum() }.average().coerceAtLeast(1.0)
+
+    private fun words(qw: Set<String>, k: Int, minShared: Int): List<Pair<Int, Double>> {
+        val n = docs.size.toDouble()
+        return docs.mapIndexedNotNull { i, m ->
+            if (qw.isEmpty() || qw.count { it in m } < minShared) return@mapIndexedNotNull null
+            val len = m.values.sum()
+            i to qw.sumOf { w ->
+                val tf = m[w] ?: return@sumOf 0.0
+                kotlin.math.ln(1 + (n - df.getValue(w) + 0.5) / (df.getValue(w) + 0.5)) * tf * 2.2 / (tf + 1.2 * (0.25 + 0.75 * len / avg))
+            }
+        }.sortedByDescending { it.second }.take(k)
+    }
+
+    /** The [k] best passages for [q] (already [asked]); [queryVec] is the Embedder's vector of the same text, or null: words only. */
+    fun hits(q: String, queryVec: FloatArray?, k: Int = 5): List<Found> {
+        val qw = StudyPack.query(q)
+        val cos = HashMap<Int, Double>()
+        if (queryVec != null) {
+            var base = 0
+            for (p in packs) {
+                val e = p.embedding; val m = p.vectors
+                if (e != null && m != null && p.hasVectors() && queryVec.size >= e.dims)
+                    for ((i, c) in VecMath.top(m, e.dims, VecMath.truncate(queryVec, e.dims), p.chunks.size)) cos[base + i] = c.toDouble()
+                base += p.chunks.size
+            }
+        }
+        val kw = words(qw, if (cos.isEmpty()) k else DEPTH, if (cos.isEmpty()) 2 else 1)
+        val order = if (cos.isEmpty()) kw else VecMath.rrf(listOf(kw.map { it.first }, cos.entries.sortedWith(compareByDescending<Map.Entry<Int, Double>> { it.value }.thenBy { it.key })
+            .take(DEPTH).map { it.key }), 60).take(k)
+        return order.map { (i, s) ->
+            val (p, c) = all[i]
+            Found(p, StudyPack.Hit(p.chunks[c], s, qw.count { it in docs[i] }, cos[i] ?: Double.NaN))
+        }
+    }
+
+    companion object {
+        private const val DEPTH = 20
+
+        /** Whether an accepted passage answers the question, or is only the nearest thing in the books ("how deep is the Pacific Ocean" finds the
+         *  passage on oceans, which does not say). Chosen on the dev questions of edtech/packs/rag_eval (cosine 0.50, or the word rule with 0.35):
+         *  of 80 covered questions 69 keep their passage as the answer, and 61 of 80 uncovered ones are caught (37 with the accept rule alone). */
+        fun sure(h: StudyPack.Hit, q: String): Boolean {
+            val words = h.shared >= 2 && h.shared * 2 >= StudyPack.query(q).size
+            return if (h.cosine.isNaN()) words else h.cosine >= 0.50 || (words && h.cosine >= 0.35)
+        }
+    }
+}

@@ -243,6 +243,10 @@ object AnswerBank {
     /** A cosine this high needs no word in common (see [byMeaning]). */
     const val SURE_COSINE = 0.85
 
+    /** Below this a bank row met by meaning alone is often about something near ("who heads the gram panchayat" / "what work does a gram
+     *  panchayat do"), and the book's passage answers better (edtech/packs/rag_eval/answers.py, chosen on its dev questions). */
+    const val BOOK_COSINE = 0.80
+
     private val EXPLAINS = setOf("concept", "explain", "short")
 
     /** "Give me an example from Exploring Magnets": the question names chapter [chapterNo] ([chapterName]) and
@@ -259,7 +263,7 @@ object AnswerBank {
         return pick?.let { Match(it, 1.0, chapterLevel = true) }
     }
 
-    private val SENTENCE = Regex("""(?<=[।.!?])\s+""")
+    private val SENTENCE = Regex("""(?<=[।.!?])(?<!ई\.पू\.)\s+""")
 
     /** The [k] sentences of [text] that fit [q] best, in their own order: for an example, the ones that give one
      *  first; ties go to the earlier sentence. With no word in common, the first [k] sentences. */
