@@ -25,11 +25,11 @@ from run import PKG, free_to_use, not_run  # noqa: E402
 CHILD = ["shared_prefs", "databases", "files/chats", "no_backup/events", "no_backup/books"]
 WORDS = {
     "hi": dict(ch="अध्याय {n}", learn="यह अध्याय सीखो", practice="अंकों वाले सवाल", paper="कागज़ पर हल करो", progress="सितारे और अंक",
-               chat="सिर्फ़ यह अध्याय", step="कदम 1 /", guess="अंदाज़ा", read="पढ़कर सुनाओ", check="मेरे उत्तर जाँचो", paper_ok="ये सवाल हल करो",
+               chat="सिर्फ़ यह अध्याय", step="कदम ", guess="पहले अंदाज़ा लगाओ", skip="छोड़ो, पाठ शुरू करो", read="पढ़कर सुनाओ", check="मेरे उत्तर जाँचो", paper_ok="ये सवाल हल करो",
                progress_ok="प्रगति", play="चलाओ:", scene_ok="इस अध्याय पर पूछो", chat_ok="से कोई भी सवाल", ideas="ये पूछकर देखो",
                source="स्रोत", unsure="पक्का नहीं", book="किताब से"),
     "en": dict(ch="Chapter {n}", learn="Learn this chapter", practice="Questions with marks", paper="Solve on paper", progress="Stars and scores",
-               chat="Only this chapter", step="Step 1 /", guess="Guess", read="Read it to me", check="Check my answers", paper_ok="Solve these",
+               chat="Only this chapter", step="Step ", guess="Guess first", skip="Skip, start the lesson", read="Read it to me", check="Check my answers", paper_ok="Solve these",
                progress_ok="rogress", play="Play:", scene_ok="Ask about this chapter", chat_ok="any question", ideas="Try asking",
                source="Source", unsure="Not sure", book="From the book"),
 }
@@ -84,20 +84,24 @@ class Phone:
         return self.adb("logcat", "-d", *tags)
 
 
-def moving(phone):
-    """Two screenshots a second apart differ in the middle of the screen."""
-    a = phone.shot(); time.sleep(1.2); b = phone.shot()
-    if not a or not b:
+def moving(phone, frames=4, gap=2.0):
+    """Screenshots [gap] s apart: any two in a row differ in the middle of the screen. A scene holds a still picture while
+    its sentence is said (the fold scene's half butterfly), so two frames a second apart can both fall in one still."""
+    shots = []
+    for i in range(frames):
+        if i:
+            time.sleep(gap)
+        shots.append(phone.shot())
+    if not all(shots):
         return False
     try:
         from PIL import Image, ImageChops
-        ia, ib = Image.open(io.BytesIO(a)).convert("L"), Image.open(io.BytesIO(b)).convert("L")
-        w, h = ia.size
+        ims = [Image.open(io.BytesIO(x)).convert("L") for x in shots]
+        w, h = ims[0].size
         box = (0, h // 5, w, h * 4 // 5)
-        diff = ImageChops.difference(ia.crop(box), ib.crop(box))
-        return sum(1 for p in diff.getdata() if p > 24) > 400
+        return any(sum(1 for p in ImageChops.difference(a.crop(box), b.crop(box)).getdata() if p > 24) > 400 for a, b in zip(ims, ims[1:]))
     except ImportError:
-        return hashlib.sha1(a).digest() != hashlib.sha1(b).digest()
+        return len({hashlib.sha1(x).digest() for x in shots}) > 1
 
 
 def chapters_of(packs_dir, only):
@@ -147,10 +151,15 @@ def check_chapter(phone, pid, no, titles, lang, chat):
     r["open"] = "ok" if not missing else "missing " + ", ".join(missing)
     scenes = [x for x in t.split(" | ") if x.startswith(w["play"])]
 
-    # learn: the first step or the guess, then read aloud
+    # learn: the guess (skipped) or a step, then read aloud
     got = part("learn", w["learn"], lambda t: w["step"] in t or w["guess"] in t)
+    if got and w["guess"] in phone.text(got) and w["step"] not in phone.text(got):
+        r["guess"] = "shown"
+        got = phone.tap(w["skip"], got) and phone.wait(lambda t: w["step"] in t, 8)
+        if not got:
+            r["learn"] = "the guess did not let the lesson start"
     if got:
-        m = re.search(r"(?:कदम|Step) 1 / (\d+)", phone.text(got))
+        m = re.search(r"(?:कदम|Step) \d+ / (\d+)", phone.text(got))
         r["steps"] = int(m[1]) if m else 0
         ns2 = phone.nodes()
         phone.adb("logcat", "-c")
@@ -196,6 +205,8 @@ def check_chapter(phone, pid, no, titles, lang, chat):
                     r["source"] = src
                     r["chat"] = ("ok" if any(v and v in src for v in titles.values()) else
                                  "the model's guess" if w["unsure"] in t else f"source is not this chapter: {src[:60]}")
+                    if r["chat"] != "ok":
+                        r["screen"] = t   # in --json only: what the chat showed
     log = phone.log()
     if re.search(rf"FATAL EXCEPTION[\s\S]{{0,400}}{re.escape(PKG)}|ANR in {re.escape(PKG)}", log):
         r["crash"] = "crash or ANR in the log"

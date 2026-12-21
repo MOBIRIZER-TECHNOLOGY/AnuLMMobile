@@ -149,7 +149,9 @@ class StudyPack private constructor(
             FloatArray(keep.size * d).also { out -> keep.forEachIndexed { r, i -> System.arraycopy(m, i * d, out, r * d, d) } } }
         return StudyPack(id, title, version, keep.map { chunks[it] }, questions.filter { it.chapter.toIntOrNull() == no },
             v, embedding.takeIf { v != null }, classNo, subject, demo, extras, learn.filter { it.chapterNo == no },
-            bank.filter { it.chapterNo == no || it.chapterNo == 0 }, bankEmbedding)
+            // only the chapter's own rows: a row with no chapter (all of English and Hindi, the extra topics of maths and
+            // science) is of no chapter, and answered "संज्ञा" from a poem lesson (chapters.py, 21 Dec)
+            bank.filter { it.chapterNo == no }, bankEmbedding)
     }
 
     /** The chunks of the chapter whose name the question contains ("त्रिभुज: आसान भाषा में समझाइए", a tap

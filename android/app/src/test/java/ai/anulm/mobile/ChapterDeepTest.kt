@@ -72,7 +72,7 @@ class ChapterDeepTest {
             val o = p.onlyChapter(ch.no)
             if (o.chunks.any { it.chapterNo != ch.no }) m += "${p.id} ch${ch.no}: a passage of another chapter"
             if (o.learn.any { it.chapterNo != ch.no }) m += "${p.id} ch${ch.no}: a step of another chapter"
-            if (o.bank.any { it.chapterNo != ch.no && it.chapterNo != 0 }) m += "${p.id} ch${ch.no}: a bank row of another chapter"
+            if (o.bank.any { it.chapterNo != ch.no }) m += "${p.id} ch${ch.no}: a bank row of another chapter, or of none"
             if (p.chunks.any { it.chapterNo == ch.no } && o.chunks.isEmpty()) m += "${p.id} ch${ch.no}: no passage"
         }
         misses("chapter chats", m)
@@ -112,6 +112,7 @@ class ChapterDeepTest {
     }
 
     /** Where the bank has no chapter numbers, a chapter chat carries the whole book's bank (a finding for the PC, 21 Dec). */
+    /** These banks have no chapter numbers (the PC's data, docs/TODO.md): their chapter chats answer from the passages alone. */
     @Test fun banksWithoutChapterNumbersAreKnown() {
         val whole = packs.filter { p -> p.bank.isNotEmpty() && p.bank.all { it.chapterNo == 0 } }.map { it.id }.sorted()
         assertEquals(listOf("class6_english", "class6_hindi"), whole)
