@@ -27,12 +27,13 @@ class AppAnswersTest {
             mapOf("en" to "Question: {q}\nAnswer:", "hi" to "प्रश्न: {q}\nउत्तर:"), toolCalls = true, multiStep = true)
         a.packs = packs
         a.allow = packs.map { it.id }.filter { it.startsWith("class6_") }.toSet()
+        a.commonWords = WordList.fromTokenizer(File("../anulm-sdk/src/main/assets/tokenizer.json").readText())
         return a
     }
 
     /** Route ("read", "calc", "note", "card", "near", "notinbook", "model") and the text shown. */
-    private fun ask(a: Assistant, q: String): Pair<String, String> = try {
-        val r = a.answer(q)
+    private fun ask(a: Assistant, q: String, heard: Boolean = false): Pair<String, String> = try {
+        val r = a.answer(q, heard = heard)
         val route = when {
             r.notInBook -> "notinbook"
             r.kind == Assistant.Kind.READ && (r.text.startsWith(Assistant.NEAR_HI) || r.text.startsWith(Assistant.NEAR_EN)) -> "near"
@@ -99,15 +100,25 @@ class AppAnswersTest {
         out.append("\n## Heard (no model)\n\n| id | heard | route | |\n|---|---|---|---|\n")
         for (h in rows) {
             val r = want.getValue(h.getString("id"))
-            val (route, text) = ask(a, h.getString("heard"))
+            val (route, text) = ask(a, h.getString("heard"), heard = true)
             val ok = route != "model" && if (r.getString("part") == "sum")
                 Regex("""\d+(?:\.\d+)?""").findAll(text.replace(",", "")).lastOrNull()?.value?.toDouble() == r.getDouble("number")
             else r.rx("all").all { it.containsMatchIn(text) } && r.rx("none").none { it.containsMatchIn(text) }
-            val isHonest = !ok && route != "model" && (route in setOf("notinbook", "near") || askAgain(text) || text.isBlank())
+            // nothing heard: the chat sends nothing (ChatViewModel.ask), so nothing wrong is said
+            val isHonest = !ok && (h.getString("heard").isBlank() || route != "model" && (route in setOf("notinbook", "near") || askAgain(text) || text.isBlank()))
             when { ok -> right++; isHonest -> honest++; route == "model" -> model++; else -> wrong++ }
             if (!ok) out.append("| ${h.getString("id")} | ${h.getString("heard")} | $route | ${if (isHonest) "honest" else if (route == "model") "model" else "WRONG"} |\n")
         }
         return Heard(right, honest, wrong, model, rows.size)
+    }
+
+    /** Correct text sent as if heard: every "say it again" here is one a child would get for no reason. */
+    private fun askedAgainForNothing(a: Assistant, out: StringBuilder): Int {
+        val qs = File("../tools/e2e/questions.jsonl").readLines().filter { it.isNotBlank() }.map { JSONObject(it) }.map { it.getString("q") } +
+            File("src/test/resources/rag_eval.jsonl").readLines().filter { it.isNotBlank() }.map { JSONObject(it).getString("q") }
+        val hit = qs.filter { q -> ask(a, q, heard = true).second.let(::askAgain) && ask(a, q, heard = false).second.let { !askAgain(it) } }
+        out.append("\n## Typed questions asked again as if heard\n\n").append(hit.joinToString("\n") { "- $it" }).append("\n")
+        return hit.size
     }
 
     @Test fun theAppsOwnPath() {
@@ -117,11 +128,13 @@ class AppAnswersTest {
         val off = pc(a, false, detail)
         val on = pc(a, true, detail)
         val h = heard(a, detail)
+        val again = askedAgainForNothing(a, detail)
         val head = StringBuilder("# The app's answers without the model (AppAnswersTest)\n\n| Set | Right | To the model |\n|---|---|---|\n")
         e.values.forEach { head.append("| e2e ${it.part} | ${it.right} of ${it.n} | ${it.model} |\n") }
         for ((name, p) in listOf("PC 160, words only" to off, "PC 160, meaning search" to on))
             head.append("| $name: covered | ${p.coveredRight} of 80 | ${p.coveredModel} |\n| $name: not covered, honest | ${p.notCoveredHonest} of 80 | ${p.notCoveredModel} guessed, ${p.notCoveredClaimed} shown as the book's |\n")
         head.append("| heard, Mac voices | ${h.right} of ${h.n} right, ${h.honest} honest, ${h.wrong} wrong | ${h.model} |\n")
+        head.append("| typed questions (e2e and PC, 272) asked again as if heard | $again | |\n")
         File("build/app_answers.md").writeText(head.toString() + detail)
         println(head)
         // Floors: the numbers of the last kept change (22 Dec 2026). Raise them with each kept fix; never lower them.
@@ -129,6 +142,6 @@ class AppAnswersTest {
         assertTrue(m, e.getValue("book").right >= 23 && e.getValue("held").right >= 38 && e.getValue("sum").right >= 3)
         assertTrue(m, off.coveredRight >= 62 && on.coveredRight >= 65)
         assertTrue(m, off.notCoveredHonest >= 0 && on.notCoveredHonest >= 26 && off.notCoveredClaimed <= 30 && on.notCoveredClaimed <= 22)
-        assertTrue(m, h.right >= 14 && h.wrong <= 5)
+        assertTrue(m, h.right >= 14 && h.honest >= 6 && h.wrong <= 3 && again <= 1)
     }
 }

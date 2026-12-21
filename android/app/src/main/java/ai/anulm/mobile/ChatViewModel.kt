@@ -596,7 +596,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 return@withContext
             }
             val f: File = found
-            val tok = BpeTokenizer(ctx.assets.open("tokenizer.json").bufferedReader().readText())
+            val tokJson = ctx.assets.open("tokenizer.json").bufferedReader().readText()
+            val tok = BpeTokenizer(tokJson)
             val kb = Knowledge(ctx.assets.open("knowledge.json").bufferedReader().readText())
             var templates = mapOf("en" to "Question: {q}\nAnswer:", "hi" to "प्रश्न: {q}\nउत्तर:")
             var toolCalls = false               // a model trained to write tool calls (anulm.json "toolcall": true)
@@ -620,6 +621,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 finally { ModelGuard.end(ctx) }
             // tools switched off in the agent settings are left out of the tool-call grammar (Assistant.offTools)
             a.offTools = { AgentPrefs.TOOLS.filter { agentPrefs.mode(it) == AgentPrefs.Mode.OFF }.toSet() }
+            a.commonWords = runCatching { WordList.fromTokenizer(tokJson) }.getOrDefault(emptySet())
             if (packsOf == packClass) a.packs = loadedPacks else usePacks(a, packClass)
             a.embedder = if (NativeGuard.translated) null else runCatching { Embedder.open(getApplication()) }.getOrNull()
             a.memory = memory
@@ -732,7 +734,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                             update(id) { if (it.answer == null) it.copy(text = partial, pending = false, streaming = true) else it }
                             if (byVoice || readAloud) speakEarly(id, partial, a.langOf(q))
                         }
-                    }, stop = { stopFlag.get() })
+                    }, stop = { stopFlag.get() }, heard = byVoice)
                 }
             } catch (e: Throwable) {
                 android.util.Log.e("AnuLM", "answer failed", e)

@@ -28,6 +28,9 @@ object NumWords {
 
     private val VAL = HI.withIndex().associate { soft(it.value) to it.index } + EN.withIndex().associate { it.value to it.index }
     private val SC = SCALE.mapKeys { soft(it.key) }
+
+    /** [w] is a number word ("चौरासी", "forty"), in any of the spellings [soft] folds. */
+    fun isWord(w: String): Boolean = soft(w).let { it in VAL || it in SC || it in TENS }
     private val ASK = Regex("""कितन|\bkitn|\bhow (?:many|much)\b""", RegexOption.IGNORE_CASE)
     private val ROMAN = Regex("""\bkitn""", RegexOption.IGNORE_CASE)
     private val TOK = Regex("""[A-Za-z]+|[\u0900-\u0963\u0970-\u097f]+|[0-9०-९]+""")

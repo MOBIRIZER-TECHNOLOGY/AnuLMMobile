@@ -204,7 +204,33 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     @Volatile var bookOnly = false
 
     /** [own]: may the model answer from its own knowledge when the books have nothing (off in "book only"). */
-    fun answer(raw: String, onPartial: (String) -> Unit = {}, stop: () -> Boolean = { false }, own: Boolean = !bookOnly): Answer {
+    /** Everyday Hindi words, as search words (WordList.fromTokenizer); empty: only the books' words are known. */
+    @Volatile var commonWords: Set<String> = emptySet()
+
+    /** The last question by voice that was answered with "say it again": the same words heard again are answered. */
+    @Volatile private var askedAgain: String? = null
+
+    /** A question by voice the ear probably got wrong: a word near a book word but not one, or words with nothing asked about
+     *  ("क है"). The child hears what was heard and is asked to say it again; the same words a second time are answered as they are.
+     *  On the voice check of 22 Dec 2026 the app answered such questions from the wrong passage ("चुमबक को बेच से तोड़ दे…" -> angles). */
+    private fun askAgain(q: String, lang: String): Answer? {
+        if (q == askedAgain) { askedAgain = null; return null }
+        val packs = searched
+        if (packs.isEmpty()) return null
+        val bs = bookSearch(packs)
+        val words = Regex("""[\p{L}\p{M}\p{N}]+""").findAll(q).map { it.value }.toList()
+        val about = StudyPack.query(bs.asked(q)).filter { it.length > 1 && !AnswerBank.light(it) }
+        // a Hindi word in neither the books nor everyday Hindi (commonWords), and not a number, but one letter from a book word
+        val odd = words.filter { w -> w.all { it in 'ऀ'..'ॿ' } && !NumWords.isWord(w) }.flatMap { StudyPack.tokens(it) }
+            .filter { it !in commonWords && bs.misheard(it) }
+        if (!(about.isEmpty() && words.size >= 2) && odd.isEmpty()) return null
+        askedAgain = q
+        return Answer(Kind.NOTE, lang, if (lang == "hi") "मैंने सुना: “$q”। शायद ठीक से नहीं सुन पाई। एक बार फिर से बोलो?"
+            else "I heard: “$q”. I may not have heard it right. Can you say it again?")
+    }
+
+    /** [heard]: the question came by voice (the ear's text), so a probably misheard one is asked again ([askAgain]). */
+    fun answer(raw: String, onPartial: (String) -> Unit = {}, stop: () -> Boolean = { false }, own: Boolean = !bookOnly, heard: Boolean = false): Answer {
         val q = sentenceCase(raw.trim())
         val lang = kb.langOf(q)
         if (q.none { it.isLetterOrDigit() }) {
@@ -226,6 +252,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         MathFacts.solve(q, lang == "hi")?.let { return Answer(Kind.CALC, lang, it) }
         // A trig ratio, a current from V and R, a quadratic's zeroes: worked out in code (Anim.solved).
         runCatching { Anim.solved(q, lang) }.getOrNull()?.let { return Answer(Kind.CALC, lang, it) }
+        if (heard) askAgain(q, lang)?.let { return it }
         // A word problem, with the adapter that learnt calculator steps: the model picks the numbers and the
         // operation, the calculator does the sum (CalcSteps; experiments/reasoning, v11). Before the page and the
         // packs, whose nearest passage is no answer to a sum ("Reena is shorter than Meena…" found a passage on

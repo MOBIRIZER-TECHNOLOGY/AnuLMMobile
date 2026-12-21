@@ -186,6 +186,23 @@ class BookSearch(val packs: List<StudyPack>) {
         return shared.size >= 2 && shared.sumOf(::idf) >= WEIGHT * qw.sumOf(::idf)
     }
 
+    /** Every search word of the passages and the answer bank. */
+    private val vocab: Set<String> by lazy {
+        HashSet<String>().also { v -> docs.forEach { v += it.keys }; packs.forEach { p -> p.bank.forEach { r -> v += StudyPack.tokens(r.question + " " + r.answer) } } }
+    }
+
+    /** A word the books never use but one letter away from one they do: what an ear writes when it mishears a book word ("चुमबक" for
+     *  चुंबक, "स्ट्रेिलिंग" for स्त्रीलिंग). Words are compared as searched (Hindi without vowel signs), three letters or more. */
+    fun misheard(w: String): Boolean = w.length >= 3 && w !in vocab && vocab.any { v -> kotlin.math.abs(v.length - w.length) <= 1 && v.length >= 3 && oneApart(v, w) }
+
+    private fun oneApart(a: String, b: String): Boolean {
+        if (a.length == b.length) return a.indices.count { a[it] != b[it] } == 1
+        val (s, l) = if (a.length < b.length) a to b else b to a
+        var i = 0
+        while (i < s.length && s[i] == l[i]) i++
+        return s.substring(i) == l.substring(i + 1)
+    }
+
     companion object {
         private const val DEPTH = 20
         /** [accept]: the share of the question's word weight the passage must hold, and how few passages make a word rare. */
