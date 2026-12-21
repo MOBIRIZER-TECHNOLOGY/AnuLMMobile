@@ -7,6 +7,7 @@ Asks every row of questions.jsonl through the app's own path (debug build, `--es
   book, held  every regex of "all" is in the answer and none of "none" ("held" questions are never used to write rules)
   sum         the last number of the answer is "number"
   tool        the tools fired are exactly "tools", in order, and the values are in what the app shows
+`--parts voice` runs voice.py instead (the voices and the ears; its own table, no floor).
 Writes a pass/fail table. Exit 0: passed, 1: a part is below its floor (floors.json), 2: not run (no free phone). It does not touch a phone that is
 locked or shows another app, and changes nothing of the child's: the script mode keeps no chat.
 """
@@ -101,6 +102,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--serial"), ap.add_argument("--apk"), ap.add_argument("--parts"), ap.add_argument("--out"), ap.add_argument("--json")
     a = ap.parse_args()
+    if a.parts == "voice":
+        import voice
+        sys.exit(voice.main(a.serial, a.out, a.apk, argv=[]))
     phones = [l.split()[0] for l in subprocess.run(["adb", "devices"], capture_output=True, text=True).stdout.splitlines()[1:]
               if l.strip().endswith("device") and not l.startswith("emulator")]
     serial = a.serial or (phones[0] if phones else not_run("no phone connected (the emulator cannot run the model)"))

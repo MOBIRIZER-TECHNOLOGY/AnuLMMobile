@@ -72,7 +72,7 @@ class MainActivity : ComponentActivity() {
                 DevTools.benchmark(this, bench, intent.getIntExtra("threads", 0)) }
             !dev -> {}
             intent.hasExtra("ttsbench") -> Executors.newSingleThreadExecutor().execute { DevTools.ttsBench(this, intent.getStringExtra("ttsbench") ?: "2", intent.getStringExtra("ttsdir")) }
-            intent.hasExtra("ttswords") -> Executors.newSingleThreadExecutor().execute { DevTools.ttsWords(this, intent.getStringExtra("ttswords")!!) }
+            intent.hasExtra("ttswords") -> vm.speaker.let { sp -> Executors.newSingleThreadExecutor().execute { DevTools.ttsWords(this, intent.getStringExtra("ttswords")!!, sp) } }
             intent.hasExtra("remindcheck") -> Executors.newSingleThreadExecutor().execute { DevTools.reminderCheck(this) }
             // the study reminder's note now, as its alarm would show it (shown only on a day not studied yet)
             intent.hasExtra("studynote") -> Executors.newSingleThreadExecutor().execute { StudyReminder.fire(this) }

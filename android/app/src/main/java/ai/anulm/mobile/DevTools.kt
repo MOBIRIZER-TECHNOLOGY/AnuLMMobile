@@ -281,19 +281,56 @@ object DevTools {
         Log.i(TAG, "TTS DONE")
     }
 
-    /** `--es ttswords <name>`: every {"id","say","lang","options"} line of files/<name> in अनु's own voice, to files/<id>.wav (the rows can then
-     *  go through [runAsr]); files/<name>.out.jsonl gets the sounds of the line and of each option, to see two that sound alike. */
-    fun ttsWords(ctx: Context, name: String) {
+    /** `--es ttswords <name>`: every {"id","say","lang","options"} line of files/<name> spoken to files/<id>.wav (the rows can then
+     *  go through [runAsr]); files/<name>.out.jsonl gets the sounds of the line and of each option, to see two that sound alike.
+     *  A row's "voice" picks who speaks: "anu" (default, Kokoro speaker 31), "anu2" (32) or "phone" (the phone's own offline
+     *  voice, chosen as [Speaker.voiceFor] chooses it for the child; needs [speaker]). Each row gets back the voice used
+     *  ("voice_used"), the time to make it ("make_ms"), its length ("audio_s") and their ratio ("rtf", below 1 is faster
+     *  than it plays), or "error". tools/e2e/voice.py reads these. */
+    fun ttsWords(ctx: Context, name: String, speaker: Speaker? = null) {
         val files = ctx.getExternalFilesDir(null)!!; val dir = KokoroFiles.dir(ctx)
-        val lex = KokoroLexicon(File(dir, KokoroFiles.LEXICON)); val eng = openKokoro(dir, 4)
-        fun sounds(t: String, lang: String) = VoiceText.sentences(t, lang) { lex[it] }
-        File(files, "$name.out.jsonl").writeText(File(files, name).readLines().filter { it.isNotBlank() }.joinToString("\n") { line ->
-            val r = JSONObject(line); val lang = r.getString("lang"); val o = r.getJSONArray("options"); val said = sounds(r.getString("say"), lang)
-            val pcm = said.flatMap { s -> eng.generate(s.text, s.phonemes, 31, 1f) { false }?.toList().orEmpty() }
-            wav(File(files, r.getString("id") + ".wav"), pcm.toFloatArray(), eng.sampleRate)
-            r.put("ph", said.joinToString(" ") { it.phonemes }).put("ph_options", org.json.JSONArray((0 until o.length()).map { i -> sounds(o.getString(i), lang).joinToString(" ") { it.phonemes } })).toString()
-        })
-        eng.close()
+        val rows = File(files, name).readLines().filter { it.isNotBlank() }.map { JSONObject(it) }
+        val kokoro = rows.any { it.optString("voice", "anu") != "phone" }
+        val lex = if (kokoro) KokoroLexicon(File(dir, KokoroFiles.LEXICON)) else null
+        val eng = if (kokoro) runCatching { openKokoro(dir, 4) }.getOrNull() else null
+        fun sounds(t: String, lang: String) = VoiceText.sentences(t, lang) { lex?.get(it) }
+        // the phone's engine answers its first call only after it has started
+        if (speaker != null && rows.any { it.optString("voice") == "phone" }) {
+            val t0 = System.currentTimeMillis()
+            while (speaker.voiceFor("hi") == null && speaker.voiceFor("en") == null && System.currentTimeMillis() - t0 < 10_000) Thread.sleep(200)
+        }
+        val out = rows.joinToString("\n") { r ->
+            val lang = r.getString("lang"); val say = r.getString("say"); val voice = r.optString("voice", "anu")
+            val wavF = File(files, r.getString("id") + ".wav")
+            try {
+                val t0 = System.nanoTime()
+                if (voice == "phone") {
+                    val v = speaker?.voiceFor(lang)
+                    val ok = v != null && kotlinx.coroutines.runBlocking { speaker.synthesize(say, lang, wavF) }
+                    if (!ok) error(if (speaker == null) "no speaker" else if (v == null) "the phone has no offline $lang voice" else "the phone's voice made nothing")
+                    r.put("voice_used", "phone: ${v!!.name}")
+                    r.put("audio_s", Mel.readWav(wavF).size / 16000.0)
+                } else {
+                    val e = eng ?: error("अनु's voice files are not on the phone")
+                    val sid = if (voice == "anu2") 32 else 31
+                    val said = sounds(say, lang)
+                    val pcm = said.flatMap { x -> e.generate(x.text, x.phonemes, sid, 1f) { false }?.toList().orEmpty() }
+                    if (pcm.isEmpty()) error("अनु's voice made nothing")
+                    wav(wavF, pcm.toFloatArray(), e.sampleRate)
+                    r.put("voice_used", "kokoro: speaker $sid").put("audio_s", pcm.size.toDouble() / e.sampleRate)
+                    r.put("ph", said.joinToString(" ") { it.phonemes })
+                }
+                val ms = (System.nanoTime() - t0) / 1_000_000
+                r.put("make_ms", ms).put("rtf", ms / 1000.0 / r.getDouble("audio_s"))
+            } catch (e: Throwable) {
+                r.put("error", e.message ?: e.toString())
+            }
+            r.optJSONArray("options")?.let { o -> r.put("ph_options", org.json.JSONArray((0 until o.length()).map { i -> sounds(o.getString(i), lang).joinToString(" ") { it.phonemes } })) }
+            Log.i(TAG, "TTSWORDS ${r.getString("id")} ${r.optString("voice_used")} ${r.optString("error")}")
+            r.toString()
+        }
+        File(files, "$name.out.jsonl").writeText(out + "\n")
+        eng?.close()
         Log.i(TAG, "TTSWORDS DONE")
     }
 
