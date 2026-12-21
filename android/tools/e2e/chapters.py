@@ -2,7 +2,7 @@
 """Every chapter screen on a real phone, tapped through: no person needed.
 
   python3 android/tools/e2e/chapters.py [--serial S] [--apk app-debug.apk] [--lang hi|en] [--packs class6_science,...] [--no-chat]
-                                        [--only class6_science:4,...] [--out docs/CHAPTERS_AUTO.md]
+                                        [--only class6_science:4,...] [--class 10] [--quiet] [--out docs/CHAPTERS_AUTO.md]
 
 For each chapter of each pack (debug build, `--es kid chapter:<pack>:<no>`):
   open      the screen shows "अध्याय N" and its five parts: सीखो, अभ्यास, टेस्ट पेपर, इस पर पूछो, मेरी प्रगति
@@ -12,7 +12,9 @@ For each chapter of each pack (debug build, `--es kid chapter:<pack>:<no>`):
   progress  the subject's progress opens
   scene     every "चलाओ" scene opens and moves (two screenshots a second apart differ)
   chat      "इस पर पूछो" asks its first suggested question; the answer comes, from the book, with this chapter as the source
-and the app must not crash or stop answering (the log). The child's progress, settings and chats are saved before and put
+and the app must not crash or stop answering (the log). --quiet plays nothing (people asleep, 22 Dec 2026): no read aloud, no scenes,
+and the child's "read aloud" and "sounds" are off for the run. --class 10 sets the child's class for the run (a class 10 chapter
+waits for ever with a class 6 profile). The child's progress, settings and chats are saved before and put
 back after (run-as, debug build), so the run leaves no trace. Exit 0: ran (the table says what passed), 2: not run.
 """
 import argparse, hashlib, html, io, json, re, subprocess, sys, tempfile, time
@@ -123,7 +125,7 @@ def chapters_of(packs_dir, only):
     return out
 
 
-def check_chapter(phone, pid, no, titles, lang, chat):
+def check_chapter(phone, pid, no, titles, lang, chat, quiet=False):
     w = WORDS[lang]
     r = {"pack": pid, "no": no, "title": titles.get(lang) or next(iter(titles.values()), "")}
 
@@ -163,7 +165,9 @@ def check_chapter(phone, pid, no, titles, lang, chat):
         r["steps"] = int(m[1]) if m else 0
         ns2 = phone.nodes()
         phone.adb("logcat", "-c")
-        if phone.tap(w["read"], ns2):
+        if quiet:
+            r["read"] = "skipped (quiet)"
+        elif phone.tap(w["read"], ns2):
             time.sleep(4)
             said = re.search(r"phone voice \S+|sentence (?:made|kept)", phone.log("-s", "AnuVoice"))
             r["read"] = "ok" if said else "no voice in the log"
@@ -178,7 +182,7 @@ def check_chapter(phone, pid, no, titles, lang, chat):
     part("progress", w["progress"], lambda t: w["progress_ok"] in t)
     # scenes: each opens and moves
     r["scenes"] = []
-    for sc in scenes:
+    for sc in ([] if quiet else scenes):
         ns = open_ch()
         if not ns or not phone.tap(sc, ns):
             r["scenes"].append((sc, "not tapped")); continue
@@ -229,6 +233,13 @@ def save_child(phone, to):
     to.write_bytes(data)
 
 
+def set_child(phone, **kv):
+    """Sets string prefs of the child's profile (kid.xml) for this run; restore_child puts the saved ones back."""
+    phone.adb("shell", "am", "force-stop", PKG)
+    for k, v in kv.items():
+        phone.adb("shell", "run-as", PKG, "sed", "-i", f's|<string name="{k}">[^<]*</string>|<string name="{k}">{v}</string>|', "shared_prefs/kid.xml")
+
+
 def restore_child(phone, frm):
     phone.adb("shell", "am", "force-stop", PKG)
     phone.adb("shell", "run-as", PKG, "rm", "-rf", *CHILD)
@@ -240,6 +251,8 @@ def restore_child(phone, frm):
 def report(rows, about):
     ok = lambda v: v == "ok"
     parts = ["open", "learn", "read", "practice", "paper", "progress", "chat"]
+    if all(r.get("read") == "skipped (quiet)" for r in rows):
+        parts.remove("read")
     out = ["# Chapter screens checked by script", "", "Written by `android/tools/e2e/chapters.py`; do not edit. " + about, "",
            "| Part | Right |", "|---|---|"]
     for p in parts:
@@ -265,6 +278,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--serial"), ap.add_argument("--apk"), ap.add_argument("--out"), ap.add_argument("--json"), ap.add_argument("--packs"), ap.add_argument("--only")
     ap.add_argument("--lang", default="hi", choices=["hi", "en"]), ap.add_argument("--no-chat", action="store_true")
+    ap.add_argument("--quiet", action="store_true"), ap.add_argument("--class", dest="cls")
     a = ap.parse_args()
     phones = [l.split()[0] for l in subprocess.run(["adb", "devices"], capture_output=True, text=True).stdout.splitlines()[1:]
               if l.strip().endswith("device") and not l.startswith("emulator")]
@@ -281,12 +295,15 @@ def main():
     # kept until it is put back: a run that stops half-way leaves it here
     saved = Path(tempfile.mkdtemp(prefix="anulm-child-")) / "child.tar"
     save_child(phone, saved)
+    prefs = (dict(read_aloud="false", sounds="false") if a.quiet else {}) | ({"class": a.cls} if a.cls else {})
+    if prefs:
+        set_child(phone, **prefs)
     if True:
         try:
             for i, (pid, no, titles) in enumerate(chs, 1):
                 if not phone.ours() and not free_to_use(serial):
                     print("the phone was taken for something else: stopped"); break
-                r = check_chapter(phone, pid, no, titles, a.lang, not a.no_chat)
+                r = check_chapter(phone, pid, no, titles, a.lang, not a.no_chat, a.quiet)
                 rows.append(r)
                 print(f"{i}/{len(chs)} {pid} {no}: " + ", ".join(f"{k}={v}" for k, v in r.items() if k not in ("pack", "no", "title")), flush=True)
         finally:
