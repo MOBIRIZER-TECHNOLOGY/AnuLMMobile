@@ -65,8 +65,9 @@ def main():
             if rec and rec.exists():
                 shutil.copy(rec, wav); r["speaker"] = "recorded"
             else:
-                aiff = tmp / "q.aiff"
-                subprocess.run(["say", "-v", "Lekha" if lang == "hi" else "Rishi", "-o", str(aiff), r["q"]], check=True)
+                aiff, txt = tmp / "q.aiff", tmp / "q.txt"
+                txt.write_text(r["q"], encoding="utf-8")   # from a file: "-3 और 2 …" as an argument is read as an option
+                subprocess.run(["say", "-v", "Lekha" if lang == "hi" else "Rishi", "-o", str(aiff), "-f", str(txt)], check=True)
                 subprocess.run(["afconvert", "-f", "WAVE", "-d", "LEI16@16000", "-c", "1", str(aiff), str(wav)], check=True)
                 r["speaker"] = "Mac"
             phone.adb("push", str(wav), f"{FILES}/{wav.name}")

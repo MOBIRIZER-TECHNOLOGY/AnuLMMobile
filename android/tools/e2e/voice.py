@@ -82,7 +82,8 @@ def speak_on_mac(serial, sentences, tmp):
     for s in sentences:
         cid = f"{s['id']}.mac"
         aiff, wav = tmp / f"{cid}.aiff", tmp / f"{cid}.wav"
-        subprocess.run(["say", "-v", MAC_VOICE[s["lang"]], "-o", str(aiff), s["text"]], check=True)
+        (tmp / "say.txt").write_text(s["text"], encoding="utf-8")   # from a file: a text starting "-" is read as an option
+        subprocess.run(["say", "-v", MAC_VOICE[s["lang"]], "-o", str(aiff), "-f", str(tmp / "say.txt")], check=True)
         subprocess.run(["afconvert", "-f", "WAVE", "-d", "LEI16@16000", "-c", "1", str(aiff), str(wav)], check=True)
         adb(serial, "push", str(wav), f"{FILES}/{cid}.wav", check=True)
         made.append({"id": cid, "voice_used": f"Mac: {MAC_VOICE[s['lang']]}"})
