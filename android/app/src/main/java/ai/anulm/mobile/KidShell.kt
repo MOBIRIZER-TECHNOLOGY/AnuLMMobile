@@ -95,7 +95,9 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
         }
     }
     // A Surface, so every text gets the theme's colour on the dark theme too (not black on dark).
-    val goHome: (() -> Unit)? = if (NavState.depth(nav.top) >= 2 && !kid.devChat) { { vm.speaker.stop(); kid.go(Route.Home) } } else null
+    // home ends an open lesson or practice set as back does (progress saved): left open, the chat screen drew the
+    // finished lesson over itself the next time "पूछो" was tapped (21 Dec, on the OPPO)
+    val goHome: (() -> Unit)? = if (NavState.depth(nav.top) >= 2 && !kid.devChat) { { vm.speaker.stop(); vm.closeLearn(); vm.closePractice(); kid.go(Route.Home) } } else null
     androidx.compose.runtime.CompositionLocalProvider(LocalReplay provides vm.speaker, LocalGoHome provides goHome) {
     androidx.compose.material3.Surface(Modifier.fillMaxSize().pointerInput(Unit) {
         // every touch, seen before the screens get it and not used up (the study clock above)

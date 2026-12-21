@@ -64,5 +64,15 @@ class StudyPlanTest {
         assertTrue(StudyPlan.tasksOn(null, mon).isEmpty() && StudyPlan.tasksOn("junk", mon).isEmpty())
     }
 
+    /** The kept copy is read on later days: no "आज"/"कल" in it, only the weekdays (the plan as saved and as shown). */
+    @Test fun keptPlanNamesWeekdaysOnly() {
+        assertEquals("शनि: सीखो विज्ञान अध्याय 2; रवि: शब्द: शरीर; सोम: सीखो गणित अध्याय 1",
+            StudyPlan.undated("आज (शनि): सीखो विज्ञान अध्याय 2; कल (रवि): शब्द: शरीर; सोम: सीखो गणित अध्याय 1"))
+        assertEquals("Sat: Learn Science Ch 2\nSun: Words: Body", StudyPlan.undated("Today (Sat): Learn Science Ch 2\nTomorrow (Sun): Words: Body"))
+        val text = StudyPlan.text(StudyPlan.make(chs, null, 20, false, listOf("x"), mon), hi = true)
+        assertTrue(text.startsWith("आज (सोम)"))
+        assertTrue(StudyPlan.undated(text).let { it.startsWith("सोम: ") && "आज" !in it && "कल" !in it })
+    }
+
     @Test fun noChaptersNoPlan() = assertTrue(StudyPlan.make(emptyList(), null, 20, false, listOf("x"), mon).isEmpty())
 }

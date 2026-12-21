@@ -245,7 +245,7 @@ private fun ParentsBody(vm: ChatViewModel, kid: KidViewModel) {
         SectionTitle(tr(lang, "Study plan", "पढ़ाई का प्लान"))
         if (plan == null) InfoCard(tr(lang, "No plan yet. In the chat: “make my plan”.", "अभी प्लान नहीं। चैट में: “मेरा प्लान बनाओ”।"), tr(lang, "Make", "बनाएँ")) {
             kid.go(Route.Chat); vm.send(tr(lang, "make my plan", "मेरा प्लान बनाओ"))
-        } else Line(plan.text.removePrefix("Study plan: ").removePrefix("पढ़ाई का प्लान: ").replace("; ", "\n"), "🗓️", 0xFF1E88E5, lang,
+        } else Line(StudyPlan.undated(plan.text.removePrefix("Study plan: ").removePrefix("पढ़ाई का प्लान: ")).replace("; ", "\n"), "🗓️", 0xFF1E88E5, lang,
             onDelete = { vm.forgetMemory(plan.id); kid.planCleared() })
 
         // ---------------------------------------------------------------- notes

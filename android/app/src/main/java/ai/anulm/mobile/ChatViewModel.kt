@@ -217,7 +217,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             "\n\n" + t("Today's part is ready on the home screen under \"Today's lesson\". Say \"make my plan\" again any time to change it.",
                 "आज वाला हिस्सा होम पर \"आज का पाठ\" में तैयार है। बदलना हो तो फिर से \"प्लान बनाओ\" बोलो।"), plan = plan)
         // kept on the phone with the facts (the parents' section shows it), one plan at a time
-        runCatching { memory.store.upsert(ai.anulm.sdk.memory.MemoryStore.Kind.FACT, "plan", t("Study plan: ", "पढ़ाई का प्लान: ") + body.replace("\n", "; "), mapOf("type" to "plan"), embedNow = false) }
+        runCatching { memory.store.upsert(ai.anulm.sdk.memory.MemoryStore.Kind.FACT, "plan", t("Study plan: ", "पढ़ाई का प्लान: ") + StudyPlan.undated(body).replace("\n", "; "), mapOf("type" to "plan"), embedNow = false) }
         // "आज का पाठ" on the home follows it from now (TodayPlan.fromPlan)
         PrefsKeyValue.of(getApplication()).let { kv -> kv.putString(StudyPlan.KEY, StudyPlan.encode(plan)); TodayPlan.replan(kv) }
         events.log(EventType.ANSWER_SHOWN, EventKey.SOURCE to "PLAN", EventKey.DURATION_MS to 0)

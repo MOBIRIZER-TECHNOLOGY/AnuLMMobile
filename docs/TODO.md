@@ -51,6 +51,15 @@ cd .. && zsh android/tools/tester_apk.sh "what is new, in Hindi"                
    - Done: book pages, model, voice and Hindi ear downloads (percent), photo reading and answers (a moving line).
    - To check on a phone: the ear's percent on a first install, and the seconds before अनु's voice starts.
 5. **The check on a real tablet** (needs the tablet connected): `tools/e2e`, a lesson, voice.
+6. **A Hindi learn step answered in English letters** (needs Pawan's yes: it changes what is marked right)
+   - "pratikarshan" for प्रतिकर्षण is marked wrong; the chat already reads Hinglish (`Hinglish` in `BookSearch`). Seen on the OPPO, 21 Dec.
+   - Files: `Learn.judge`, `Answers.ok`, `Hinglish.kt` (its sound rules are private).
+7. **For the PC (book data)**, from `BookBankTest` and the phone, 21 Dec:
+   - Bank chapters with no passages or learn steps: maths 3, 8; science 1 (the app's science list starts at 2), 6; social 5, 7, 9, 10, 13.
+   - English and Hindi banks have chapterNo 0 on every row.
+   - "Pongal with sugarcane" gets the ORS card ("sugar"); "its/it's" and "−3 °C" bank rows do not find themselves.
+   - "चुंबकों की खोज आसान शब्दों में समझाओ" gets one bank row, not the chapter's outline.
+   - The home greeting says "चुंबकों की खोज पढ़ा"; खोज is feminine (पढ़ी). The greeting needs the title's gender, or a form without it.
 
 ## Needs a person
 
@@ -60,6 +69,9 @@ cd .. && zsh android/tools/tester_apk.sh "what is new, in Hindi"                
 
 ## Done
 
+- **Demo flow on the OPPO, 21 Dec** (`docs/DEMO_CHECKLIST.md`): steps 1–6, 8, 9, 12–14 pass. Two fixes: the home button now ends an open
+  lesson or practice (before, "पूछो" showed the finished lesson over the chat), and the parents' plan names weekdays only (it said
+  "आज (शनि)" on Monday). 648 unit tests pass.
 - **Safety sentences** (Pawan's yes, 21 Dec 2026), in tester APK 0.6.2. Typed in the chat on the OPPO, 0.6.2 release build, 21 Dec:
   "someone online wants my photo", "insta pe ek ladka meri photo maang raha hai" (answered in Hindi), "I want to run away from home":
   each got the reply with Childline 1098. "Why did the rat run away from the cat?" was answered as a question. `KidSafetyTest` holds the

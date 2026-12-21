@@ -74,6 +74,12 @@ object StudyPlan {
         }.joinToString("\n")
     }
 
+    private val RELATIVE = Regex("""(^|; |\n)(?:आज|कल|Today|Tomorrow) \(([^)]+)\)""")
+
+    /** [text]'s days by weekday only, for a copy that is read on other days (the parents' page, the kept fact):
+     *  "आज (शनि): …; कल (रवि): …" -> "शनि: …; रवि: …". Kept as it was, on Monday it still said "आज (शनि)" (21 Dec, on the OPPO). */
+    fun undated(text: String): String = RELATIVE.replace(text) { it.groupValues[1] + it.groupValues[2] }
+
     /** Kept in the kid prefs so "आज का पाठ" (TodayPlan) follows the plan: "epochDay=LEARN:pack:no,PRACTICE:pack:no" per line. */
     const val KEY = "study_plan"
 

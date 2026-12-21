@@ -21,20 +21,20 @@ Each step: what to tap, what should happen, and where it was last checked.
 | # | step | what to show | checked |
 |---|---|---|---|
 | 0 | First start, by voice (optional: open with `adb shell am start -n ai.anulm.mobile/.MainActivity --es kid onboarding`) | अनु asks aloud and the mic opens by itself: language, name (said back: "तो तुम्हारा नाम … है, सही?"), लड़का/लड़की, class, board, hardest subject; the child only speaks. Big buttons if the ear doesn't get it. Then a buddy and home |  20 Dec, spoken to from a speaker: language, "हाँ", "लड़का" and the board heard right; the name आरव came back as "आरम" (say "नहीं" and repeat); "छठी कक्षा" missed, so tapped. Needs a quiet room |
-| 1 | Open the app | अनु waves on home; today's lesson card near the top; streak and goals |  ✓ 20 Dec |
-| 2 | Today's lesson › "आज का पाठ शुरू करो" | Learn: guess first, then short steps with the moving picture, read aloud in अनु's voice |  ✓ 20 Dec (steps open; the sound not judged) |
-| 3 | Answer a step right, then one wrong | star, "शाबाश!" and the sound; a hint and the soft "try again" |  ✓ 20 Dec ("शाबाश! ⭐", hint "लगभग! …") |
-| 4 | Finish the chapter | confetti, trophy, stars; today's card ticks the step |  ✓ 20 Dec (trophy, 5/5, today's card done) |
-| 5 | Practice on the chapter | answer a few; "मेरे उत्तर जाँचो" asks about the blanks; marks, "बाकी करो" / "फिर से करो" |  ✓ 20 Dec ("अभी 9 सवाल बाकी हैं", marks, both buttons) |
-| 6 | Chat (typed, Hindi) | a suggested class 6 question: the answer from the book with its source, read aloud |  ✓ 20 Dec (class 6 science, with the source) |
+| 1 | Open the app | अनु waves on home; today's lesson card near the top; streak and goals |  ✓ 20 Dec; again 21 Dec |
+| 2 | Today's lesson › "आज का पाठ शुरू करो" | Learn: guess first, then short steps with the moving picture, read aloud in अनु's voice |  ✓ 20 Dec (steps open; the sound not judged); again 21 Dec |
+| 3 | Answer a step right, then one wrong | star, "शाबाश!" and the sound; a hint and the soft "try again" |  ✓ 20 Dec ("शाबाश! ⭐", hint "लगभग! …"); again 21 Dec |
+| 4 | Finish the chapter | confetti, trophy, stars; today's card ticks the step |  ✓ 20 Dec; 21 Dec again: hint, clue ("तुम्हारे जवाब में "उत्तर" ज़रूर आएगा"), then the answer after the third try; confetti, trophy, "अध्याय पूरा!", the steps to look at again; today's card ticked |
+| 5 | Practice on the chapter | answer a few; "मेरे उत्तर जाँचो" asks about the blanks; marks, "बाकी करो" / "फिर से करो" |  ✓ 20 Dec ("अभी 9 सवाल बाकी हैं", marks, both buttons); again 21 Dec |
+| 6 | Chat (typed, Hindi) | a suggested class 6 question: the answer from the book with its source, read aloud |  ✓ 20 Dec; 21 Dec: "चुंबकों की खोज आसान शब्दों में समझाओ": "किताब से", the source, read aloud word by word (the answer is one bank row, not the whole chapter) |
 | 7 | Chat by voice (hands-free) | ask "पौधे अपना भोजन कैसे बनाते हैं?": the Hindi ear writes it, v23 answers, अनु speaks |  ✓ 20 Dec: heard exactly, answer 5.5 s after the question. In a noisy room it also takes the room's talk as questions |
-| 8 | Chat: a question not in the book | "किताब + मेरी जानकारी": the model's own answer with the amber "पक्का नहीं" badge |  ✓ 20 Dec, after a fix ("moon" had matched "moong"): "Not sure · Anu's guess" |
-| 9 | English › Words | pick a word, hear it; Family topic |  ✓ 20 Dec (Family opens, 8 words) |
+| 8 | Chat: a question not in the book | "किताब + मेरी जानकारी": the model's own answer with the amber "पक्का नहीं" badge |  ✓ 20 Dec; 21 Dec: "Why do cats purr?": "Not sure · Anu's guess" and the note; the guess itself is wrong (v24 off the books) |
+| 9 | English › Words | pick a word, hear it; Family topic |  ✓ 21 Dec (Family, बहन -> sister: "शाबाश! ⭐" and an example sentence) |
 | 10 | English › Speak | say a sentence, get the pronunciation check |  not yet (needs a quiet room) |
 | 11 | Reading speed | read a Hindi story for a minute: words per minute |  not yet (needs a quiet room) |
-| 12 | Me › Goals and Diary | a daily goal; today's diary filled in by itself |  ✓ 20 Dec |
-| 13 | Parents (gate) | the child's map: what is strong, what needs work |  ✓ 20 Dec (the gate; not opened inside) |
-| 14 | Settings › किसकी आवाज़ | अनु / अनु 2 / फ़ोन की, each says "नमस्ते!" |  ✓ 20 Dec (the three voices listed; not switched) |
+| 12 | Me › Goals and Diary | a daily goal; today's diary filled in by itself |  ✓ 21 Dec (goals 10/20/30 min and own goals; today's diary page filled: 16 min, the practice and the lesson) |
+| 13 | Parents (gate) | the child's map: what is strong, what needs work |  ✓ 21 Dec: a wrong sum gives "सही नहीं" and a new one; opened: today's and yesterday's report, the plan, notes. The plan said "आज (शनि)" on a Monday: fixed |
+| 14 | Settings › किसकी आवाज़ | अनु / अनु 2 / फ़ोन की, each says "नमस्ते!" |  ✓ 21 Dec: अनु 2 and फ़ोन की chosen, each spoke (seen in the log, not heard); set back to अनु |
 | 15 | Airplane mode (Pawan) | everything above still works: the model, ear and voice are on the phone |  Pawan |
 
 ## Known weak spots (say them, or steer around them)
@@ -51,5 +51,7 @@ Each step: what to tap, what should happen, and where it was last checked.
 ## Left before the demo
 
 - [x] UI pass C1–C100
-- [x] Steps 0–9 and 12–14 on the OPPO (20 Dec); 10 and 11 need a quiet room
+- [x] Steps 0–9 and 12–14 on the OPPO (20 Dec); 1–6, 8, 9 and 12–14 again on 21 Dec (debug build, two fixes below); 10 and 11 need a quiet room
+- [x] 21 Dec fixes: the home button in a lesson left it open, and "पूछो" then showed the finished lesson over the chat; the parents' plan
+  kept "आज (शनि)" from the day it was made
 - [ ] Tablet layout check (8" and 10")
