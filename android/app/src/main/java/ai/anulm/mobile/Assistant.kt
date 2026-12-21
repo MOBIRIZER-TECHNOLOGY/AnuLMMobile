@@ -292,9 +292,11 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     /** The question's EmbeddingGemma vector, made once per question (the bank and the chunk search both use it);
      *  null without the embedder. */
     private var lastVec: Pair<String, FloatArray?>? = null
+    /** Tests only: a question's vector made elsewhere (the PC's rag_eval vectors), as if the embedder had made it. */
+    @Volatile internal var vecFor: ((String) -> FloatArray?)? = null
     private fun queryVec(q: String): FloatArray? {
         lastVec?.let { (k, v) -> if (k == q) return v }
-        val v = embedder?.let { e -> runCatching { e.query(q) }.getOrNull() }
+        val v = vecFor?.invoke(q) ?: embedder?.let { e -> runCatching { e.query(q) }.getOrNull() }
         lastVec = q to v
         return v
     }
@@ -328,8 +330,11 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     private fun lookUp(raw: String, packs: List<StudyPack>): Answer? {
         val q = sentenceCase(raw.trim())
         packQuestion(q)?.let { return it }
-        // A question our own answer bank (qa.jsonl) answers closely, or "an example from <chapter>": that answer.
-        fromBank(q, packs)?.let { return it }
+        // A question our own answer bank (qa.jsonl) answers closely, or "an example from <chapter>": that answer. But not a row whose
+        // question leaves out a word of this one when a sure passage has them all: "वर्ग में कितनी सममिति रेखाएँ होती हैं?" got the row on
+        // the digits 0, 1, 3, 4 and 8 though the passage on symmetry says "वर्ग में 4" (OPPO, 22 Dec 2026).
+        val (bank, bankAsked) = fromBank(q, packs) ?: (null to null)
+        if (bank != null && (bankAsked == null || AnswerBank.coversAll(q, bankAsked))) return bank
         // A question that names a chapter: that chapter's chunks, best first (one hit already counts).
         // Or one that names a passage's topic ("वाष्पन के बारे में बताओ", a chapter's suggestion): that passage.
         val byChapter = packs.firstNotNullOfOrNull { p -> p.chapter(q).takeIf { it.isNotEmpty() }?.let { p to it } }
@@ -339,8 +344,12 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
             ?: run {
                 // Meaning search when the embedder and the pack's vectors are there; the keyword rule otherwise.
                 val qv = queryVec(q)
-                bookSearch(packs).hits(q, qv).filter { it.pack.accept(it.hit, q) }.take(2).map { it.pack to it.hit }
+                // passages the pack's own rule takes come first; then those only BookSearch.accept's weighted rule takes
+                bookSearch(packs).let { bs -> bs.hits(q, qv).filter { bs.accept(it, q) }.sortedBy { if (it.pack.accept(it.hit, q)) 0 else 1 } }
+                    .take(2).map { it.pack to it.hit }
             }
+        if (bank != null && (hits.isEmpty() || (byChapter == null && !BookSearch.sure(hits[0].second, q)) ||
+                !AnswerBank.coversAll(q, hits[0].second.chunk.text))) return bank
         if (hits.isEmpty()) return null
         val lang = kb.langOf(q)
         val (pack, best) = hits[0]
@@ -356,7 +365,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     /** Our own Q&A in the packs (StudyPack.bank, AnswerBank): the chapter-level row for "an example from
      *  <chapter>", else the closest bank question's answer; null when none is close. The source card names the
      *  question it answers. */
-    private fun fromBank(q: String, packs: List<StudyPack>): Answer? {
+    private fun fromBank(q: String, packs: List<StudyPack>): Pair<Answer, String?>? {
         val lang = kb.langOf(q).let { if (it == "hi") "hi" else "en" }
         val named = packs.firstNotNullOfOrNull { p -> p.chapter(q).firstOrNull()?.let { p to it } }
         val hit = named?.let { (p, c) -> AnswerBank.forChapter(q, lang, p.bank, c.chapterNo, c.chapter)?.let { p to it } }
@@ -375,8 +384,9 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         val title = p.titleIn(lang) + (chapter?.takeIf { m.qa.chapterNo > 0 }?.let { " · $it" } ?: "")
         val asked = (if (lang == "hi") "इस सवाल का जवाब: " else "Answer to: ") + m.qa.question
         val text = if (m.chapterLevel) "${m.qa.question}\n${m.qa.answer}" else AnswerBank.told(q, m)
+        // with the row's question, which the caller weighs against a passage (null: a chapter's own row, always taken)
         return Answer(Kind.READ, lang, text, source = Knowledge.Passage(m.qa.id, lang, false, title, asked,
-            emptySet(), emptySet(), emptySet()), grounded = true, modelText = m.qa.answer)
+            emptySet(), emptySet(), emptySet()), grounded = true, modelText = m.qa.answer) to m.qa.question.takeUnless { m.chapterLevel }
     }
 
     /** A question while a page is set: the reader's checked answer, else the page's own sentences that fit

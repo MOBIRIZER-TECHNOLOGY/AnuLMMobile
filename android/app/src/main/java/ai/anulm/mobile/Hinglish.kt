@@ -1,5 +1,6 @@
 package ai.anulm.mobile
 
+import ai.anulm.sdk.rag.TextNorm
 import java.text.Normalizer
 import kotlin.math.log10
 
@@ -106,7 +107,7 @@ class Hinglish(hindi: Sequence<String>, english: Sequence<String>) {
  * vector [StudyPack.searchHybrid]'s cosine, fused by reciprocal rank. PC twin: edtech/packs/rag_eval/sweep.py (Pool).
  */
 class BookSearch(val packs: List<StudyPack>) {
-    class Found(val pack: StudyPack, val hit: StudyPack.Hit)
+    class Found(val pack: StudyPack, val hit: StudyPack.Hit, internal val doc: Int = -1)
 
     private val hinglish by lazy {
         Hinglish(packs.asSequence().flatMap { p -> p.chunks.asSequence().filter { it.lang == "hi" }.map { "${it.text} ${it.topic} ${it.chapter}" } +
@@ -121,20 +122,24 @@ class BookSearch(val packs: List<StudyPack>) {
     private val docs: List<Map<String, Int>> = all.map { (p, i) ->
         val c = p.chunks[i]
         val m = HashMap<String, Int>()
-        for (w in StudyPack.tokens(c.text)) m[w] = (m[w] ?: 0) + 1
-        for (w in StudyPack.tokens(c.keys + " " + c.topic + " " + c.chapter)) m[w] = (m[w] ?: 0) + 2
+        for (w in PageText.words(TextNorm.clean(c.text))) m[w] = (m[w] ?: 0) + 1
+        for (w in PageText.words(TextNorm.clean(c.keys + " " + c.topic + " " + c.chapter))) m[w] = (m[w] ?: 0) + 2
         m
     }
-    private val df = HashMap<String, Int>().also { d -> docs.forEach { m -> m.keys.forEach { d[it] = (d[it] ?: 0) + 1 } } }
+    /** English stop words in a Hindi passage (StudyPack.latinStops): searched, but kept out of the passage's length, so every other
+     *  question ranks the passages as the PC does. */
+    private val stops: List<Set<String>> = all.map { (p, i) -> StudyPack.latinStops(p.chunks[i].text) }
+    private fun has(i: Int, w: String) = w in docs[i] || w in stops[i]
+    private val df = HashMap<String, Int>().also { d -> docs.indices.forEach { i -> (docs[i].keys + stops[i]).forEach { d[it] = (d[it] ?: 0) + 1 } } }
     private val avg = docs.map { it.values.sum() }.average().coerceAtLeast(1.0)
 
     private fun words(qw: Set<String>, k: Int, minShared: Int): List<Pair<Int, Double>> {
         val n = docs.size.toDouble()
         return docs.mapIndexedNotNull { i, m ->
-            if (qw.isEmpty() || qw.count { it in m } < minShared) return@mapIndexedNotNull null
+            if (qw.isEmpty() || qw.count { has(i, it) } < minShared) return@mapIndexedNotNull null
             val len = m.values.sum()
             i to qw.sumOf { w ->
-                val tf = m[w] ?: return@sumOf 0.0
+                val tf = m[w] ?: (if (w in stops[i]) 1 else return@sumOf 0.0)
                 kotlin.math.ln(1 + (n - df.getValue(w) + 0.5) / (df.getValue(w) + 0.5)) * tf * 2.2 / (tf + 1.2 * (0.25 + 0.75 * len / avg))
             }
         }.sortedByDescending { it.second }.take(k)
@@ -153,17 +158,39 @@ class BookSearch(val packs: List<StudyPack>) {
                 base += p.chunks.size
             }
         }
-        val kw = words(qw, if (cos.isEmpty()) k else DEPTH, if (cos.isEmpty()) 2 else 1)
+        val kw = words(qw, if (cos.isEmpty()) k else DEPTH, if (cos.isEmpty()) minOf(2, qw.size) else 1)
         val order = if (cos.isEmpty()) kw else VecMath.rrf(listOf(kw.map { it.first }, cos.entries.sortedWith(compareByDescending<Map.Entry<Int, Double>> { it.value }.thenBy { it.key })
             .take(DEPTH).map { it.key }), 60).take(k)
         return order.map { (i, s) ->
             val (p, c) = all[i]
-            Found(p, StudyPack.Hit(p.chunks[c], s, qw.count { it in docs[i] }, cos[i] ?: Double.NaN))
+            Found(p, StudyPack.Hit(p.chunks[c], s, qw.count { has(i, it) }, cos[i] ?: Double.NaN), i)
         }
+    }
+
+    private fun idf(w: String): Double { val d = df[w] ?: 0; return kotlin.math.ln(1 + (docs.size - d + 0.5) / (d + 0.5)) }
+
+    /** The passage is about what [q] (already [asked]) asks: the pack's rule (two shared words, half of the question's, or the meaning
+     *  search's cosine), or the shared words carry most of the question's weight. A word the books seldom use weighs much, one they use
+     *  everywhere little, and one they never use counts against: "हड़प्पा के लोग किस तरह के शहर बनाते थे?" shares हड़प्पा and शहर with
+     *  the passage on Harappa, 2 of its 7 words but most of their weight (OPPO, 22 Dec 2026: it went to the model, which said "घोटाला").
+     *  A one-word question ("What is an adjective?", "BCE का मतलब क्या होता है?") is about its word when few passages have it. */
+    fun accept(f: Found, q: String): Boolean {
+        if (f.pack.accept(f.hit, q)) return true
+        if (f.doc < 0) return false
+        // what is asked about: no asking words ("किस तरह", "बनाते"), no one-letter remains of a word ("थे" -> "थ")
+        val qw = StudyPack.query(q).filter { it.length > 1 && !AnswerBank.light(it) }
+        if (qw.isEmpty()) return false
+        val shared = qw.filter { has(f.doc, it) }
+        if (qw.size == 1) return shared.size == 1 && ((df[shared[0]] ?: 0) <= RARE ||
+            shared[0] in StudyPack.tokens(f.hit.chunk.keys + " " + f.hit.chunk.topic + " " + f.hit.chunk.chapter))
+        return shared.size >= 2 && shared.sumOf(::idf) >= WEIGHT * qw.sumOf(::idf)
     }
 
     companion object {
         private const val DEPTH = 20
+        /** [accept]: the share of the question's word weight the passage must hold, and how few passages make a word rare. */
+        internal var WEIGHT = 0.6
+        internal var RARE = 3
 
         /** Whether an accepted passage answers the question, or is only the nearest thing in the books ("how deep is the Pacific Ocean" finds the
          *  passage on oceans, which does not say). Chosen on the dev questions of edtech/packs/rag_eval (cosine 0.50, or the word rule with 0.35):

@@ -77,6 +77,9 @@ object AnswerBank {
         "लगता लगती लगे मिल मिलता मिलती मिलते गए गया गई चाहे बनता बनती बनते होना क्यूँ काम फ़र्क फर्क अंतर प्रकार नाम")
         .split(' ').flatMap { PageText.words(it) }.map(::stem).toSet()
 
+    /** A word that asks or holds a sentence together, not what is asked about (BookSearch.accept weighs the others). */
+    internal fun light(w: String): Boolean = w in ASKING || stem(w) in LIGHT
+
     /** One of these is enough here; [Roman.isHinglish] asks for two ("Koyla renewable hai ya non-renewable?"). */
     private val HINGLISH = Regex("""(?i)\b(?:hai|hain|kya|kyun|kyon|mein|hota|hoti|hote|kaise|kaun)\b""")
 

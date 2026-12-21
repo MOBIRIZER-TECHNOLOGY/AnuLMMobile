@@ -182,7 +182,16 @@ class StudyPack private constructor(
 
     companion object {
         /** Search words; ZWJ/ZWNJ removed and NFC first (TextNorm.clean), so typed and OCR Hindi match the pack. */
-        fun tokens(t: String): List<String> = PageText.words(ai.anulm.sdk.rag.TextNorm.clean(t)).toList()
+        fun tokens(t: String): List<String> {
+            val words = PageText.words(ai.anulm.sdk.rag.TextNorm.clean(t)).toList()
+            return words + latinStops(t).filter { it !in words }
+        }
+
+        /** In Hindi text an English stop word is what is spoken of, not glue: "an कब लगाते हैं?" is about "an" (its stop word gone,
+         *  it found the row on do and does, OPPO 22 Dec 2026), and so is the lesson that says "a, an और the". None in other text. */
+        fun latinStops(t: String): Set<String> =
+            if (t.none { it in 'ऀ'..'ॿ' }) emptySet() else LATIN_STOP.findAll(t.lowercase()).map { it.value }.toSet()
+        private val LATIN_STOP = Regex("""(?<![\p{L}'’])(?:a|an|the|is|are|was|were|do|does|of|in|to|on|for|by|with|this|that|it|be)(?![\p{L}'’])""")
 
         /** Words that ask, not what is asked about ("समझाइए", "कैसे", "explain"): left out of a question's
          *  words, so "त्रिभुज आसान भाषा में समझाइए" is one word long, not four. */
