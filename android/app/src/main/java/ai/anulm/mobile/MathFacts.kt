@@ -26,7 +26,32 @@ object MathFacts {
 
     fun solve(raw: String, hi: Boolean): String? {
         val q = NumWords.toDigits(raw).map { if (it in '०'..'९') '0' + (it - '०') else it }.joinToString("")
-        return common(q) ?: shape(q, hi) ?: prime(q, hi) ?: divisors(q, hi) ?: compare(q, hi)
+        return common(q) ?: shape(q, hi) ?: prime(q, hi) ?: divisors(q, hi) ?: compare(q, hi) ?: unitPrice(raw, hi)
+    }
+
+    private val MONEY = rx("""(\d+(?:\.\d+)?)\s*(?:रुपये|रुपए|रुपया|रु\.?(?!\p{L})|rupees?\b|rs\.?(?!\w))|(?:₹|rs\.?|rupees?)\s*(\d+(?:\.\d+)?)""")
+    private val QTY = rx("""(\d+(?:\.\d+)?)\s+([\p{L}\p{M}]+)""")
+    private val HOW_MUCH = rx("""कितन|\bkitn|\bhow much\b|\bwhat (?:will|would|do|does)\b.*\bcost""")
+
+    /** The unitary method: "1 किलो आलू 20 रुपये का है, 3 किलो कितने का?", "If 4 pens cost ₹60, how much do 7 pens cost?".
+     *  Two amounts of the same thing, the price of the first, the second asked: price ÷ first × second. */
+    private fun unitPrice(raw: String, hi: Boolean): String? {
+        val q = Spoken.spoken(raw)
+        if (!HOW_MUCH.containsMatchIn(q)) return null
+        val money = MONEY.findAll(q).toList().singleOrNull() ?: return null
+        val p = (money.groupValues[1].ifEmpty { money.groupValues[2] }).toBigDecimal()
+        fun stem(w: String) = w.lowercase().removeSuffix("es").removeSuffix("s")
+        val qs = QTY.findAll(q).filter { it.range.first !in money.range }.toList()
+        if (qs.size != 2) return null
+        val (a, b) = qs
+        val unit = a.groupValues[2]
+        if (stem(unit) != stem(b.groupValues[2]) || !(a.range.last < money.range.first && money.range.last < b.range.first)) return null
+        val n1 = a.groupValues[1].toBigDecimal(); val n2 = b.groupValues[1].toBigDecimal()
+        if (n1.signum() == 0) return null
+        val total = p.multiply(n2).divide(n1, 2, java.math.RoundingMode.HALF_UP)
+        val each = p.divide(n1, 2, java.math.RoundingMode.HALF_UP)
+        return if (hi) "${plain(n1)} $unit = ${plain(p)} रुपये\n1 $unit = ${plain(p)} ÷ ${plain(n1)} = ${plain(each)} रुपये\n${plain(n2)} $unit = ${plain(each)} × ${plain(n2)} = ${plain(total)} रुपये"
+            else "${plain(n1)} $unit cost ₹${plain(p)}\n1 costs ₹${plain(p)} ÷ ${plain(n1)} = ₹${plain(each)}\n${plain(n2)} $unit cost ₹${plain(each)} × ${plain(n2)} = ₹${plain(total)}"
     }
 
     private fun common(q: String): String? {

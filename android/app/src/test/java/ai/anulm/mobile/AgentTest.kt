@@ -151,4 +151,12 @@ class AgentTest {
         val (tool, spans) = ToolCall.parse("set_timer {\"duration\": \"aadhe ghante\"}")!!
         assertEquals(1800, ToolCall.args(tool, spans, "aadhe ghante ka timer laga do")["seconds"])
     }
+
+    @Test fun actionCardsSayTimesAndPeopleAsAsked() {
+        fun card(tool: String, q: String, lang: String) = Tools.describe(Agent.Step("tool", q, "rule", tool, Agent.argsFor(tool, q)), lang)
+        assertEquals("याद दिलाना: गणित का होमवर्क · शाम 5:00", card("set_reminder", "शाम 5 बजे गणित का होमवर्क याद दिलाना", "hi"))
+        assertEquals("Reminder: drink water · 4:00 pm", card("set_reminder", "Remind me to drink water at 4 pm", "en"))
+        assertEquals("अलार्म सुबह 6:30", card("set_alarm", "सुबह 6:30 बजे अलार्म लगाओ", "hi"))
+        assertEquals("कॉल माँ (नंबर डालें)", card("call", "माँ को फ़ोन लगाओ", "hi"))
+    }
 }

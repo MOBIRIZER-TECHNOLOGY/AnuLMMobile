@@ -9,6 +9,14 @@ import org.junit.Test
 class MathFactsTest {
     private fun last(q: String, hi: Boolean = true) = MathFacts.solve(q, hi)?.substringAfterLast('\n')
 
+    @Test fun unitPrice() {
+        assertEquals("3 किलो = 20 × 3 = 60 रुपये", last("एक किलो आलू 20 रुपये का है। 3 किलो कितने का आएगा?"))
+        assertEquals("7 pens cost ₹15 × 7 = ₹105", last("If 4 pens cost ₹60, how much do 7 pens cost?", false))
+        assertEquals("5 kg cost ₹50 × 5 = ₹250", last("2 kg rice costs 100 rupees. How much will 5 kg cost?", false))
+        assertNull(MathFacts.solve("मेरे पास 50 रुपये थे, 20 रुपये खर्च किए, कितने बचे?", true))     // two prices: not this rule
+        assertNull(MathFacts.solve("3 किलो आलू 60 रुपये का है, 2 लीटर दूध कितने का?", true))        // two different things
+    }
+
     @Test fun commonFactorsAndMultiples() {
         assertEquals("HCF(18, 24) = 6", last("18 और 24 का HCF क्या है?"))
         assertEquals("HCF(18, 24) = 6", last("18 और 24 का एचसीएफ क्या है"))

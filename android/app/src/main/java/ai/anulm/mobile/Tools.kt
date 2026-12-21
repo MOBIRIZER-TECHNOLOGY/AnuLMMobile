@@ -40,8 +40,14 @@ object Tools {
         if (t == null) return ""
         t.inSec?.let { return if (hi(lang)) duration(it, lang) + " बाद" else "in " + duration(it, lang) }
         val day = if (t.day == 1) (if (hi(lang)) "कल " else "tomorrow ") else ""
-        return if (t.h == null) day.trim() else day + "%d:%02d".format(t.h, t.m)
+        if (t.h == null) return day.trim()
+        // As a child says it: "शाम 5:00", "5:00 pm", not "17:00".
+        val h12 = (t.h + 11) % 12 + 1
+        return if (hi(lang)) day + "${partOfDay(t.h)} %d:%02d".format(h12, t.m)
+            else day + "%d:%02d %s".format(h12, t.m, if (t.h < 12) "am" else "pm")
     }
+
+    private fun partOfDay(h: Int) = when (h) { in 4..11 -> "सुबह"; in 12..15 -> "दोपहर"; in 16..19 -> "शाम"; else -> "रात" }
 
     /** What the action card says before anything runs. */
     /** The person named, when the model copied one ("call सुनीता"): the dialler still needs the number. */

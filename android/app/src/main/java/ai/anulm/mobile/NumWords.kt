@@ -59,8 +59,15 @@ object NumWords {
     }
 
     /** q with its number words as digits, if it asks for a number and then holds at least two; else q unchanged. */
-    fun toDigits(q: String): String {
-        if (!ASK.containsMatchIn(q) || NUM.findAll(q).count() >= 2) return q
+    fun toDigits(q: String): String = if (!ASK.containsMatchIn(q)) q else convert(q)
+
+    private val COMMAND = Regex("""घटा|जोड़|जोड़|गुणा|भाग|\b(?:ghata|jod|guna|bhag|add|subtract|multiply|divide)""", RegexOption.IGNORE_CASE)
+
+    /** A sum said as a command, with no "how many": "पचास में से सत्रह घटाओ" -> "50 में से 17 घटाओ". Not in num_words.py. */
+    fun sumCommand(q: String): String = if (!COMMAND.containsMatchIn(q)) q else convert(q)
+
+    private fun convert(q: String): String {
+        if (NUM.findAll(q).count() >= 2) return q
         val v = if (ROMAN.containsMatchIn(q)) VAL + RO else VAL
         val toks = TOK.findAll(q).toList()
         val out = StringBuilder(); var at = 0; var i = 0

@@ -323,7 +323,7 @@ object DevTools {
             // and searches every pack, as the kid app does for its class (Assistant.allow), when none is set yet
             if (r.optBoolean("study") && a.allow == null && a.only == null) a.allow = a.packs.map { it.id }.toSet()
             if (steps != null) {
-                val lang = a.langOf(q)
+                val lang = if (Roman.isHinglish(q)) "hi" else a.langOf(q)   // as the chat screen (ChatViewModel) shows it
                 r.put("mode", "act").put("answer", steps.joinToString("\n") { Tools.describe(it, lang) })
                     .put("tools", JSONArray(steps.map { it.tool ?: it.kind })).put("ms", (System.nanoTime() - t0) / 1_000_000)
                 outF.appendText(r.toString() + "\n")

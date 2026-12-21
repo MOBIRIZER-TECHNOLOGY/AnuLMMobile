@@ -19,4 +19,10 @@ class NumWordsTest {
         val q = "मेरे पास बारह आम थे, मैंने पाँच खा लिए, कितने बचे?"
         assertTrue(!CalcSteps.isWordProblem(q) && CalcSteps.isWordProblem(NumWords.toDigits(q)))
     }
+
+    @Test fun sumCommands() {
+        assertEquals("50 में से 17 घटाओ", NumWords.sumCommand("पचास में से सत्रह घटाओ"))
+        assertEquals("50 - 17", Agent.wordsToOps(NumWords.sumCommand(Spoken.spoken("पचास में से सत्रह घटाओ"))))
+        assertEquals("मुझे दो किताबें दो", NumWords.sumCommand("मुझे दो किताबें दो"))   // no sum verb: unchanged
+    }
 }

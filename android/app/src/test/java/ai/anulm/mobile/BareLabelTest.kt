@@ -1,5 +1,6 @@
 package ai.anulm.mobile
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -15,5 +16,12 @@ class BareLabelTest {
     @Test fun realAnswersAreKept() {
         for (t in listOf("A magnet has two poles.", "चुंबक के दो ध्रुव होते हैं।", "590", "Photosynthesis", "set alarm for 6"))
             assertFalse("answer: \"$t\"", Assistant.bareLabel(t))
+    }
+
+    @Test fun stuckTextIsSaidOnceOrNotAtAll() {
+        org.junit.Assert.assertNull(Assistant.unstuck("उत्तर: उत्तर: उत्तर: उत्तर: उत्तर: उत्तर:"))
+        assertEquals("पंद्रह में से एक,", Assistant.unstuck("पंद्रह में से एक, पंद्रह में से एक, पंद्रह में से एक, पंद्रह में से एक,"))
+        assertEquals("Plants make food from sunlight, water and air.", Assistant.unstuck("Plants make food from sunlight, water and air."))
+        assertEquals("मुगल बादशाह शाहजहाँ ने बनवाया था।", Assistant.unstuck("मुगल बादशाह शाहजहाँ ने बनवाया था।"))
     }
 }

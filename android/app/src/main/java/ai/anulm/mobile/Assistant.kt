@@ -99,6 +99,15 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         private val LABELS = setOf("unsupported", "answer", "tool")
         private val SNAKE = Regex("""[a-z]+(?:_[a-z]+)+""")
 
+        private val REPEATED = Regex("""(.{2,40}?)(?:\s*\1){2,}\s*$""", RegexOption.DOT_MATCHES_ALL)
+
+        /** The model's text with a tail it got stuck on said once ("उत्तर: उत्तर: उत्तर: …", OPPO 21 Dec); null when
+         *  under three words are left, which is no answer. */
+        internal fun unstuck(raw: String): String? {
+            val t = REPEATED.replace(raw) { it.groupValues[1] }.trim()
+            return t.takeIf { Regex("""[\p{L}\p{N}]+""").findAll(it).count() >= 3 }
+        }
+
         /** "unsupported", "cooking_recipe", "set_alarm": a label or a tool name, never a sentence. */
         internal fun bareLabel(raw: String): Boolean {
             val t = raw.trim().trimEnd('.').lowercase()
@@ -210,7 +219,8 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         if (LiveGuard.isLive(q)) return Answer(Kind.NOTE, lang, LiveGuard.liveReply(lang == "hi"))
         // "Remember that …", "what did I study yesterday?", "when is my exam?": the phone's own memory (StudyMemory).
         memory?.let { m -> runCatching { m.reply(q, lang == "hi") }.getOrNull()?.let { return Answer(Kind.NOTE, lang, it) } }
-        (Calc.solve(q) ?: Calc.solve(Agent.wordsToOps(Spoken.spoken(q))))?.let { return Answer(Kind.CALC, lang, it) }
+        (Calc.solve(q) ?: Calc.solve(Agent.wordsToOps(Spoken.spoken(q))) ?: Calc.solve(Agent.wordsToOps(NumWords.sumCommand(Spoken.spoken(q)))))
+            ?.let { return Answer(Kind.CALC, lang, it) }
         ExamWorry.reply(q, lang == "hi")?.let { return Answer(Kind.NOTE, lang, it) }
         // HCF, LCM, a rectangle's perimeter, "is 9 prime?": the model guesses at these, code does not (MathFacts).
         MathFacts.solve(q, lang == "hi")?.let { return Answer(Kind.CALC, lang, it) }
@@ -431,7 +441,8 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         val raw = clean(engine.tok.bytesToText(engine.tok.bytes(out)))
         // A bare command label ("unsupported", "answer", or an intent such as "cooking_recipe", seen on the
         // OPPO on 17 Dec) is no answer to a question: say so plainly instead.
-        val txt = if (bareLabel(raw)) (if (lang == "hi") "यह मुझे नहीं पता।" else "I don't know that one.") else raw
+        val said = if (bareLabel(raw)) null else unstuck(raw)
+        val txt = said ?: (if (lang == "hi") "यह मुझे नहीं पता।" else "I don't know that one.")
         return Answer(Kind.FREE, lang, txt, modelText = raw, stats = st, stopped = stopped)
     }
 

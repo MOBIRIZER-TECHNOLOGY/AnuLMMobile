@@ -373,7 +373,7 @@ class Agent(private val intent: (String) -> String,
             return if (name.isEmpty() || name.split(Regex("""\s+""")).last().lowercase() in NOT_A_NAME) "" else name
         }
 
-        private val CONTACT_HI = rxi("""(?:^|\s)((?:mere|meri|mera|मेरे|मेरी|मेरा|my)\s+)?(\S+(?:\s+(?:साहब|जी|sahab|saheb|ji))?)\s+(?:ko|को)\s+(?:call|phone|fon|कॉल|फोन|message|msg|sms|मैसेज|संदेश|एसएमएस|e-?mail|mail|ईमेल|मेल)""")
+        private val CONTACT_HI = rxi("""(?:^|\s)((?:mere|meri|mera|मेरे|मेरी|मेरा|my)\s+)?(\S+(?:\s+(?:साहब|जी|sahab|saheb|ji))?)\s+(?:ko|को)\s+(?:call|phone|fon|कॉल|फोन|फ़ोन|message|msg|sms|मैसेज|संदेश|एसएमएस|e-?mail|mail|ईमेल|मेल)""")
         private val CONTACT_EN = rxi("""$LEAD(?:call|phone|ring|text|message|msg|sms|tell)\s+((?:my\s+)?\S+)|\bsend\s+(?:an?\s+)?(?:message|text|sms|msg)\s+to\s+((?:my\s+|the\s+)?\S+)""")
         private val NOT_A_NAME = setOf("me", "the", "a", "an", "to", "him", "her", "them", "back", "now", "it", "this", "that", "please",
             "by", "on", "someone", "somebody", "anyone", "number", "mujhe", "mujh", "मुझे", "is", "us", "contact", "संपर्क")
