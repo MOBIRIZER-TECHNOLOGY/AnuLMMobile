@@ -4,7 +4,8 @@
   python3 android/tools/e2e/run.py [--serial S] [--apk app-debug.apk] [--parts book,held,sum,tool] [--out docs/E2E_AUTO.md]
 
 Asks every row of questions.jsonl through the app's own path (debug build, `--es script`) and marks each by rule:
-  book, held  every regex of "all" is in the answer and none of "none" ("held" questions are never used to write rules)
+  book, held, fresh  every regex of "all" is in the answer and none of "none" ("held" and "fresh" questions are never used to write
+              rules; "fresh": 43 written on 22 Dec 2026 after the fixes of that night, to see whether they hold on questions nobody looked at)
   sum         the last number of the answer is "number"
   tool        the tools fired are exactly "tools", in order, and the values are in what the app shows
 `--parts voice` runs voice.py instead (the voices and the ears; its own table, no floor).

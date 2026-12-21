@@ -48,7 +48,7 @@ class AppAnswersTest {
 
     private fun e2e(a: Assistant, out: StringBuilder): Map<String, E2e> {
         val rows = File("../tools/e2e/questions.jsonl").readLines().filter { it.isNotBlank() }.map { JSONObject(it) }
-            .filter { it.getString("part") in setOf("book", "held", "sum") }
+            .filter { it.getString("part") in setOf("book", "held", "sum", "fresh") }
         val res = rows.map { r ->
             val (route, text) = ask(a, r.getString("q"))
             val ok = route != "model" && if (r.getString("part") == "sum")
@@ -139,7 +139,7 @@ class AppAnswersTest {
         println(head)
         // Floors: the numbers of the last kept change (22 Dec 2026). Raise them with each kept fix; never lower them.
         val m = head.toString()
-        assertTrue(m, e.getValue("book").right >= 24 && e.getValue("held").right >= 41 && e.getValue("sum").right >= 3)
+        assertTrue(m, e.getValue("book").right >= 24 && e.getValue("held").right >= 41 && e.getValue("sum").right >= 3 && e.getValue("fresh").right >= 35)
         assertTrue(m, off.coveredRight >= 63 && on.coveredRight >= 66)
         assertTrue(m, off.notCoveredHonest >= 0 && on.notCoveredHonest >= 26 && off.notCoveredClaimed <= 30 && on.notCoveredClaimed <= 22)
         assertTrue(m, h.right >= 15 && h.honest >= 6 && h.wrong <= 3 && again <= 1)

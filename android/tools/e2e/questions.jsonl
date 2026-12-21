@@ -110,3 +110,46 @@
 {"id": "t19", "part": "tool", "q": "चुंबक क्या होता है?", "tools": [], "all": []}
 {"id": "t20", "part": "tool", "q": "What is 12 times 15?", "tools": [], "all": ["180"]}
 {"id": "t21", "part": "tool", "q": "10 मिनट का टाइमर लगाओ और टॉर्च जलाओ", "tools": ["set_timer", "flashlight"], "all": ["10"]}
+{"id": "f01", "part": "fresh", "q": "चुंबक के कितने ध्रुव होते हैं?", "study": true, "all": ["दो|2|उत्तर"], "none": []}
+{"id": "f02", "part": "fresh", "q": "तापमापी से क्या नापते हैं?", "study": true, "all": ["ताप"], "none": []}
+{"id": "f03", "part": "fresh", "q": "पानी को भाप में बदलने को क्या कहते हैं?", "study": true, "all": ["वाष्प"], "none": []}
+{"id": "f04", "part": "fresh", "q": "रोटी में कौन सा पोषक तत्व ज़्यादा होता है?", "study": true, "all": ["कार्बोहाइड्रेट|मंड|स्टार्च"], "none": []}
+{"id": "f05", "part": "fresh", "q": "चाँद किसकी रोशनी से चमकता है?", "study": true, "all": ["सूर्य|सूरज"], "none": []}
+{"id": "f06", "part": "fresh", "q": "lambai naapne ki SI unit kya hai?", "study": true, "all": ["मीटर|[Mm]et(er|re)|meetar"], "none": []}
+{"id": "f07", "part": "fresh", "q": "namak aur ret ko kaise alag karte hain?", "study": true, "all": ["घोल|घुल|छान|निस्यंदन|वाष्प|[Ff]ilt|ghol|ghul|chhaan|vashp"], "none": []}
+{"id": "f08", "part": "fresh", "q": "What are the two poles of a magnet called?", "study": true, "all": ["[Nn]orth", "[Ss]outh"], "none": []}
+{"id": "f09", "part": "fresh", "q": "Which nutrient helps our body grow and repair?", "study": true, "all": ["[Pp]rotein"], "none": []}
+{"id": "f10", "part": "fresh", "q": "Name a renewable resource.", "study": true, "all": ["[Ss]un|[Ww]ind|[Ww]ater|[Ff]orest|[Aa]ir|सूर्य|पवन"], "none": []}
+{"id": "f11", "part": "fresh", "q": "Why do living things need food?", "study": true, "all": ["[Ee]nergy|[Gg]row"], "none": []}
+{"id": "f12", "part": "fresh", "q": "सजीवों के दो लक्षण बताओ", "study": true, "all": ["साँस|सांस|श्वसन|वृद्धि|बढ़|जनन|प्रतिक्रिया|भोजन"], "none": []}
+{"id": "f13", "part": "fresh", "q": "suraj ek tara hai kya?", "study": true, "all": ["तारा|[Tt]ara|[Ss]tar"], "none": []}
+{"id": "f14", "part": "fresh", "q": "What instrument is used to measure body temperature?", "study": true, "all": ["[Tt]hermometer|तापमापी"], "none": []}
+{"id": "f15", "part": "fresh", "q": "आयत का परिमाप कैसे निकालते हैं?", "study": true, "all": ["2|दो", "लंबाई", "चौड़ाई"], "none": []}
+{"id": "f16", "part": "fresh", "q": "12 के गुणनखंड क्या हैं?", "study": true, "all": ["\\b6\\b", "\\b4\\b", "\\b3\\b"], "none": []}
+{"id": "f17", "part": "fresh", "q": "What is the smallest prime number?", "study": true, "all": ["\\b2\\b"], "none": []}
+{"id": "f18", "part": "fresh", "q": "7 abhajya sankhya hai kya?", "study": true, "all": ["हाँ|हां|अभाज्य|[Pp]rime|abhajya|haan"], "none": []}
+{"id": "f19", "part": "fresh", "q": "What is 1/2 + 1/4?", "study": true, "all": ["3/4|0\\.75"], "none": []}
+{"id": "f20", "part": "fresh", "q": "-7 और -3 में कौन छोटा है?", "study": true, "all": ["[-−]7.{0,12}छोट"], "none": []}
+{"id": "f21", "part": "fresh", "q": "How many lines of symmetry does a rectangle have?", "study": true, "all": ["\\b2\\b|[Tt]wo"], "none": []}
+{"id": "f22", "part": "fresh", "q": "samkon kitne degree ka hota hai?", "study": true, "all": ["90"], "none": []}
+{"id": "f23", "part": "fresh", "q": "एक वर्ग की भुजा 5 सेमी है, उसका क्षेत्रफल कितना होगा?", "study": true, "all": ["25"], "none": []}
+{"id": "f24", "part": "fresh", "q": "What do we call numbers less than zero?", "study": true, "all": ["[Nn]egative|ऋणात्मक"], "none": []}
+{"id": "f25", "part": "fresh", "q": "पृथ्वी पर कितने महाद्वीप हैं?", "study": true, "all": ["सात|\\b7\\b"], "none": []}
+{"id": "f26", "part": "fresh", "q": "What are lines of latitude?", "study": true, "all": ["[Ee]quator|[Ee]ast|[Ww]est|[Pp]arallel|[Hh]orizontal"], "none": []}
+{"id": "f27", "part": "fresh", "q": "gram panchayat ka mukhiya kaun hota hai?", "study": true, "all": ["सरपंच|[Ss]arpanch|प्रधान|[Pp]radhan"], "none": []}
+{"id": "f28", "part": "fresh", "q": "हड़प्पा सभ्यता के दो नगरों के नाम बताओ", "study": true, "all": ["मोहनजोदड़ो|लोथल|धोलावीरा|कालीबंगा"], "none": []}
+{"id": "f29", "part": "fresh", "q": "What is the largest ocean?", "study": true, "all": ["Pacific|प्रशांत"], "none": []}
+{"id": "f30", "part": "fresh", "q": "kheti kaun si aarthik gatividhi hai?", "study": true, "all": ["प्राथमिक|[Pp]rimary|prathmik"], "none": []}
+{"id": "f31", "part": "fresh", "q": "नगर निगम का प्रमुख कौन होता है?", "study": true, "all": ["महापौर|मेयर"], "none": []}
+{"id": "f32", "part": "fresh", "q": "What is a plateau?", "study": true, "all": ["[Ff]lat|[Rr]aised|[Hh]igh|ऊँच|समतल"], "none": []}
+{"id": "f33", "part": "fresh", "q": "What is a proper noun?", "study": true, "all": ["[Pp]articular|[Ss]pecific|विशेष"], "none": []}
+{"id": "f34", "part": "fresh", "q": "pronoun किसे कहते हैं?", "study": true, "all": ["संज्ञा|[Nn]oun"], "none": []}
+{"id": "f35", "part": "fresh", "q": "What is the opposite of 'happy'?", "study": true, "all": ["[Ss]ad|[Uu]nhappy"], "none": []}
+{"id": "f36", "part": "fresh", "q": "go ka past tense kya hai?", "study": true, "all": ["went"], "none": []}
+{"id": "f37", "part": "fresh", "q": "संज्ञा के कितने भेद होते हैं?", "study": true, "all": ["व्यक्तिवाचक|जातिवाचक|भाववाचक|तीन|पाँच"], "none": []}
+{"id": "f38", "part": "fresh", "q": "नौ दो ग्यारह होना का अर्थ क्या है?", "study": true, "all": ["भाग"], "none": []}
+{"id": "f39", "part": "fresh", "q": "visheshan kise kehte hain?", "study": true, "all": ["विशेषता|visheshta|गुण|संज्ञा"], "none": []}
+{"id": "f40", "part": "fresh", "q": "'लड़का' का बहुवचन क्या है?", "study": true, "all": ["लड़के"], "none": []}
+{"id": "f41", "part": "fresh", "q": "पत्र कितने प्रकार के होते हैं?", "study": true, "all": ["औपचारिक|अनौपचारिक|दो|\\b2\\b"], "none": []}
+{"id": "f42", "part": "fresh", "q": "भारत के पहले प्रधानमंत्री कौन थे?", "study": true, "all": ["नेहरू|नहीं (मिला|पता)|किताब में नहीं"], "none": []}
+{"id": "f43", "part": "fresh", "q": "Who invented the telephone?", "study": true, "all": ["Bell|not find|could not|don't know|not sure"], "none": []}
