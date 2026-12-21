@@ -231,6 +231,27 @@ object Learn {
      *  sentence may hold the right word and the wrong ones); one that names several options is [Verdict.PICK],
      *  and one that names none is checked with `accept`. Other steps: `accept` (numbers by value). */
     fun judge(s: Step, given: String): Verdict {
+        val v = judgeAsTyped(s, given)
+        if (v != Verdict.WRONG) return v
+        return roman(s, given)?.let { judgeAsTyped(s, it) } ?: v
+    }
+
+    private val DEVA = Regex("[\u0900-\u097F]")
+    private val LATIN = Regex("[A-Za-z]")
+
+    /** A Hindi step answered in English letters ("pratikarshan", "uttar dakshin"), written with the step's own Hindi
+     *  words that sound the same (Hinglish's rules, as the chat reads such questions): "प्रतिकर्षण", "उत्तर दक्षिण".
+     *  Null when [given] has Hindi letters or none in English, or the step has no Hindi words. Only a wrong answer
+     *  is tried again this way, so an English answer to an English word in a Hindi step is judged as typed first.
+     *  Seen on the OPPO, 21 Dec: "pratikarshan" was marked wrong; Pawan's yes the same day. */
+    fun roman(s: Step, given: String): String? {
+        if (DEVA.containsMatchIn(given) || !LATIN.containsMatchIn(given)) return null
+        val words = (listOf(s.answer) + s.accept.flatten() + s.options).filter { DEVA.containsMatchIn(it) }
+        if (words.isEmpty()) return null
+        return Hinglish(words.asSequence(), emptySequence()).convert(given).takeIf { it != given }
+    }
+
+    private fun judgeAsTyped(s: Step, given: String): Verdict {
         if (given.isBlank()) return Verdict.WRONG
         if (s.type == "mcq" && s.options.isNotEmpty()) when (val p = option(s.options, given)) {
             is Pick.One -> return if (s.options[p.i] == s.answer) Verdict.RIGHT else Verdict.WRONG
@@ -402,7 +423,8 @@ data class Lesson(val packId: String, val title: String, val lang: String, val c
             if (hi) "तुम्हारे जवाब में एक से ज़्यादा विकल्प हैं। ऊपर से सही वाला चुनो।" else "Your answer fits more than one option. Tap the one you mean.", given))
         // the hint ladder (HintLadder): the step's hint, then a narrower clue, and only then the answer; a wrong
         // choice is crossed out at once
-        val picked = if (s.type != "mcq" || s.options.isEmpty()) null else (Learn.option(s.options, given) as? Learn.Pick.One)?.let { s.options[it.i] }
+        val picked = if (s.type != "mcq" || s.options.isEmpty()) null else ((Learn.option(s.options, given) as? Learn.Pick.One)
+            ?: Learn.roman(s, given)?.let { Learn.option(s.options, it) as? Learn.Pick.One })?.let { s.options[it.i] }
         val out = if (s.type == "mcq" && picked != null && picked !in struck) struck + picked else struck
         val clue = if (v != Learn.Verdict.RIGHT && tries == 1) HintLadder.clue(s, given, out, lang) else null
         return when {

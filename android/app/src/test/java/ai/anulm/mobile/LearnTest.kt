@@ -311,4 +311,32 @@ class LearnTest {
         assertEquals(1, again.subject("class6_maths").chaptersDone)
         assertTrue(again.version.value == 0 && p.version.value > 0)
     }
+
+    // ------------------------------------------------------------------ Hindi steps in English letters
+    /** The magnets chapter's Hindi steps (class6_science_v1), answered on an English keyboard (OPPO, 21 Dec). */
+    @Test fun aHindiStepTakesItsAnswerInEnglishLetters() {
+        val blank = step("blank", "दो उत्तरी ध्रुवों को पास लाने पर उनके बीच ____ होता है।", "प्रतिकर्षण",
+            listOf(listOf("प्रतिकर्षण", "प्रतिकर्ष", "धकेल", "repel", "repulsion")), lang = "hi")
+        assertTrue(Learn.right(blank, "pratikarshan"))
+        assertTrue(Learn.right(blank, "Pratikarshan hota hai"))
+        assertTrue(Learn.right(blank, "repel"))                          // the English word, as before
+        assertFalse(Learn.right(blank, "akarshan"))                      // the other force: still wrong
+        assertFalse(Learn.right(blank, "chumbak"))
+        val dir = step("short", "धागे से खुला लटका चुंबक किस दिशा में आकर रुकता है?", "उत्तर-दक्षिण",
+            listOf(listOf("उत्तर", "उत्तरी", "north"), listOf("दक्षिण", "दक्षिणी", "south")), lang = "hi")
+        assertTrue(Learn.right(dir, "uttar dakshin"))
+        assertTrue(Learn.right(dir, "uttar-dakshin disha"))
+        assertFalse(Learn.right(dir, "uttar"))                           // both points still needed
+        assertFalse(Learn.right(dir, "purab"))
+        val opts = listOf("दोनों एक-दूसरे को खींचेंगे", "दोनों एक-दूसरे को दूर धकेलेंगे", "कुछ नहीं होगा")
+        val mcq = step("mcq", "उत्तरी ध्रुव दक्षिणी ध्रुव के पास लाया गया। क्या होगा?", opts[0], listOf(listOf("खींच", "आकर्षण", "चिपक", "attract")), opts, "hi")
+        assertEquals(Learn.Verdict.RIGHT, Learn.judge(mcq, "khinchenge"))
+        assertEquals(Learn.Verdict.WRONG, Learn.judge(mcq, "kuch nahi hoga"))
+        // a wrong choice typed in English letters is crossed out like a tapped one
+        val l = Lesson("p", "T", "hi", 1, "Ch", listOf(mcq)).answer("kuch nahi hoga")
+        assertEquals(listOf(opts[2]), l.struck)
+        // English steps and Hindi letters are judged as typed
+        assertNull(Learn.roman(step("short", "Name it", "magnet", listOf(listOf("magnet"))), "chumbak"))
+        assertNull(Learn.roman(blank, "प्रतिकर्षण"))
+    }
 }
