@@ -47,6 +47,12 @@ cd .. && zsh android/tools/tester_apk.sh "what is new, in Hindi"                
    - The script is done (`run.py --parts voice`, `docs/VOICE_AUTO.md`, 21 Dec): अनु, अनु 2 and the phone's voice, and the Mac's
      voices, through both ears. Left: a child reading `android/tools/e2e/voice.jsonl` into `<id>.<who>.wav` files, then
      `voice.py --rec <folder>`. Needs a person.
+   - Spoken questions (`tools/e2e/voiceq.py`, `docs/VOICEQ_AUTO.md`, 22 Dec, the Mac's voices): book 11 of 21 Hindi, 4 of 5 English;
+     sums 5 of 10 Hindi, 1 of 3 English (typed: book 23 of 29, sums 14 of 14). Nearly every miss is the ear: numbers ("36", "1/2", "-3",
+     "सत्रह" -> "सतह", "अस्सी" -> "हसी"), "विशेषण" -> "विष", "obtuse" -> "object", and nothing at all for "पठार किसे कहते हैं?".
+     The Mac's Hindi voice is not a child's: `voiceq.py --rec <folder>` with a child's recordings (`<id>.wav`, ids from questions.jsonl)
+     says how much is the ear. Next on the app's side: a misheard word near a book word ("चुमबक", "बेच") still finds the right passage.
+   - A sum heard as "एक घंटे में चालीस किलोमीटर … पांच घंटे" is worked out as 40 - 5: "एक" stays a word (NumWords keeps a lone "एक").
 4. **Long work always shows how far it is**
    - Done: book pages, model, voice and Hindi ear downloads (percent), photo reading and answers (a moving line).
    - To check on a phone: the ear's percent on a first install, and the seconds before अनु's voice starts.
@@ -56,6 +62,16 @@ cd .. && zsh android/tools/tester_apk.sh "what is new, in Hindi"                
    - English and Hindi banks have chapterNo 0 on every row.
    - "Pongal with sugarcane" gets the ORS card ("sugar"); "its/it's" and "−3 °C" bank rows do not find themselves.
    - "चुंबकों की खोज आसान शब्दों में समझाओ" gets one bank row, not the chapter's outline.
+   - The English and Hindi bank rows are of other lessons ("मातृभूमि", "A Bottle of Dew"), not the packs' grammar chapters; maths and
+     science have rows of no chapter too (integers, cells). Chapter chats leave them out now (22 Dec); with chapter numbers they would help.
+   - `NumWords` matches number words without their nasal sign now ("पैतालीस", as the Hindi ear writes it); the Python twin
+     (`anulm/inference/num_words.py`) needs the same, and the two cases added to `num_words.jsonl`.
+
+7. **Needs Pawan's yes (safety lines):** "ninety six off is shared equally among a child, how many does each get" (the ear lost
+   "toffees" and "8") gets the UPI PIN line, from "shared". A sum ("shared equally", "how many") should not; changing `KidSafety.kt`
+   needs a new yes.
+8. **A chapter of another class waits for ever**: opening a class 10 chapter with a class 6 profile shows "तुम्हारी किताब तैयार हो रही
+   है…" with no end (`KidShell.NeedsPack`: the pack never loads). A child cannot get there; a link or a class change might. Low.
 
 ## Needs a person
 
@@ -64,6 +80,18 @@ cd .. && zsh android/tools/tester_apk.sh "what is new, in Hindi"                
 - Someone listening to the spoken words of the reading steps, in both voices.
 
 ## Done
+
+- **Chapter screens and voice, deep check on the OPPO** (Pawan's ask, 21–22 Dec):
+  - `ChapterDeepTest` (every pack, no phone): learn steps whole, practice without repeats, chapter chats in their chapter, read aloud
+    word for word, every chapter titled, every chapter suggestion finding its passage. It found the second hint of "दो घंटे" giving the
+    answer away ("जवाब "दो" से शुरू होता है (2 शब्द)"): a number answer now gets "जवाब एक संख्या है".
+  - `tools/e2e/chapters.py` (`docs/CHAPTERS_AUTO.md`): every class 6 chapter (47) opened and tapped through: learn, read aloud, practice,
+    paper, progress, every moving scene, the chapter chat. Second run: all 47 open, learn, read aloud, practice, paper and progress;
+    14 of 14 scenes move; no crash; the chapter chat 43 of 47. Fixed, and rechecked on the phone: a chapter chat answered from bank rows
+    of no chapter (all of English and Hindi); a chapter's own suggestions ("वाष्पन के बारे में बताओ", "a, an और the का प्रयोग …") went
+    to the model ("a + b = c"), now its topic's passage. Class 10 not run (needs a class 10 profile).
+  - `voice.py` scores English speaking practice too: 97–100% of words clear against the sentence said, 56–62% against another one.
+  - `voiceq.py`: spoken questions, above (item 3). Both scripts save the child's data first and put it back.
 
 - **Voice by phone speed** (Pawan, 21 Dec): "ऑटो" is the new default voice. अनु's own voice reads where this phone makes it at least as
   fast as it plays, else the phone's voice, which starts at once (the OPPO: ratio 2.60, so the phone's voice). A voice picked by hand is kept;
