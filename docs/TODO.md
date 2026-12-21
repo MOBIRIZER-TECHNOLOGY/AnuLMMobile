@@ -40,6 +40,18 @@ cd .. && zsh android/tools/tester_apk.sh "what is new, in Hindi"                
    - `BookSearch.sure` (the PC's rule) calls a wrong passage sure: "पेड़ को पानी क्यों चाहिए?" -> विलोम शब्द; "Why did the rat run away
      from the cat?" -> idioms, shown "From your book" (OPPO, 21 Dec). For the PC with these examples.
    - Done when: the numbers in `docs/E2E_AUTO.md` go up and no part goes down; then raise `tools/e2e/floors.json` to them.
+   - 22 Dec night (1a61055, ef4252d): a weighted accept (rare words count more), a sure passage over a bank row that misses a
+     word of the question, Latin stop words ("an", "the") kept in Hindi questions. Measured without the model by `AppAnswersTest`
+     (`android/app/build/app_answers.md`), which may not go down: book 22 -> 24 of 29, held 36 -> 41 of 48, PC 160 covered 62 -> 63
+     (words) and 65 -> 66 (meaning search). Tried and dropped, each measured: keeping the matras (worse everywhere), a weighted-only
+     accept (worse), `sure` needing every word (PC covered 62 -> 43).
+   - On the OPPO (`run.py`, typed, meaning search downloaded through the app): 0.6.3's build (b9b3ea8) book 25, held 42, sum 14,
+     tool 21, fresh 40 of 43; 0.6.4 (67878fe) book 27, held 44, sum 14, tool 21, fresh 40. Keyword-only, b9b3ea8 had book 24, held 39.
+     `floors.json` holds the 0.6.3 numbers. Left: answers the model makes up when the books have nothing close (sci7 "चाय से पत्ती",
+     h05, h11, out2, f43 telephone) and passages of the wrong topic (h04, h39, f40, f41).
+   - **Needs Pawan's choice**: without meaning search, a passage is shown as the book's answer though the question is not in the
+     book (PC: 30 of 80 not-covered questions). Asking for every word of the question cuts that to 9 but loses 19 right answers.
+     With meaning search ("किताब में बेहतर खोज", 197 MB) it is 22 of 80, with no loss. Maybe: offer the download more strongly.
 2. **Invented facts**
    - Goal: what neither the books nor the model know is said plainly. Today it is marked "पक्का नहीं" and can be wrong.
    - Mostly the PC's side (`docs/PC_TODO.md`): the next model should say it does not know.
@@ -52,7 +64,11 @@ cd .. && zsh android/tools/tester_apk.sh "what is new, in Hindi"                
      "सत्रह" -> "सतह", "अस्सी" -> "हसी"), "विशेषण" -> "विष", "obtuse" -> "object", and nothing at all for "पठार किसे कहते हैं?".
      The Mac's Hindi voice is not a child's: `voiceq.py --rec <folder>` with a child's recordings (`<id>.wav`, ids from questions.jsonl)
      says how much is the ear. Next on the app's side: a misheard word near a book word ("चुमबक", "बेच") still finds the right passage.
-   - A sum heard as "एक घंटे में चालीस किलोमीटर … पांच घंटे" is worked out as 40 - 5: "एक" stays a word (NumWords keeps a lone "एक").
+   - Done 22 Dec (ef4252d): "एक" before a unit is 1, so "एक घंटे में चालीस किलोमीटर … पांच घंटे" is 200.
+   - Done 22 Dec (e3b1a66): a probably misheard question (a word one letter from a book word, in no book and not everyday Hindi) gets
+     "मैंने सुना: … एक बार फिर से बोलो?"; the same words again are answered. On the saved spoken checks: 4 wrong answers became this,
+     1 right one too; 1 of 272 correct typed questions would be asked again. Not yet heard on a phone (no sound at night): check it
+     with `voiceq.py` when sound is fine.
 4. **Long work always shows how far it is**
    - Done: book pages, model, voice and Hindi ear downloads (percent), photo reading and answers (a moving line).
    - To check on a phone: the ear's percent on a first install, and the seconds before अनु's voice starts.
@@ -70,7 +86,11 @@ cd .. && zsh android/tools/tester_apk.sh "what is new, in Hindi"                
 7. **Needs Pawan's yes (safety lines):** "ninety six off is shared equally among a child, how many does each get" (the ear lost
    "toffees" and "8") gets the UPI PIN line, from "shared". A sum ("shared equally", "how many") should not; changing `KidSafety.kt`
    needs a new yes.
-8. **A chapter of another class waits for ever**: opening a class 10 chapter with a class 6 profile shows "तुम्हारी किताब तैयार हो रही
+8. **Class 10 chapter screens** (`chapters.py --quiet --class 10`, OPPO, 22 Dec 04:45): open, paper, progress and chat 14 of 14
+   (every chat answer from its own chapter), learn 12 of 14 ("the guess did not let the lesson start" in 1 and 14), practice 2 of 14.
+   Practice in class 10 shows one question at a time ("एक सही उत्तर चुनो"), which the script does not know yet; in some chapters it
+   showed "तुम्हारी किताब तैयार हो रही है…" instead. Teach the script the one-question screen, then see what is left.
+9. **A chapter of another class waits for ever**: opening a class 10 chapter with a class 6 profile shows "तुम्हारी किताब तैयार हो रही
    है…" with no end (`KidShell.NeedsPack`: the pack never loads). A child cannot get there; a link or a class change might. Low.
 
 ## Needs a person
