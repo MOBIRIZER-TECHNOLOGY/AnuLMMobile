@@ -38,6 +38,8 @@ object NumWords {
     private val GAP = Regex("""\s+|-""")
     private val NEXT_WORD = Regex("""^\s+[\w\u0900-\u0963]""")
     private val ONE = setOf("one", "एक", "ek")
+    /** A unit right after a number: "एक घंटे में", "one kilo", "ek litre". */
+    private val UNIT = Regex("""^\s+(?:घंट|किलो|ग्राम|लीटर|मीटर|सेंटीमीटर|दिन|हफ़्त|हफ्त|सप्ताह|महीन|साल|वर्ष|रुपय|रुपए|रुपये|दर्जन|मिनट|सेकंड|hours?\b|kilos?\b|kg\b|kilograms?\b|grams?\b|lit(?:re|er)s?\b|met(?:re|er)s?\b|km\b|kilomet(?:re|er)s?\b|days?\b|weeks?\b|months?\b|years?\b|rupees?\b|dozens?\b|minutes?\b|ghant|kilo\b|litre\b|din\b|rupay)""", RegexOption.IGNORE_CASE)
     private val GIVE = setOf("कर", "बता", "दे", "लिख", "लगा", "करा", "kar", "bata", "de", "likh", "laga")
 
     /** "दो सौ पचास" -> 250, "twenty five" -> 25; null when the words are not one number. */
@@ -91,7 +93,10 @@ object NumWords {
             val a = toks[i].range.first; val b = toks[j - 1].range.last + 1
             val n = value(ws, v)
             val verb = ws[0] in setOf("दो", "do") && (!NEXT_WORD.containsMatchIn(q.substring(b)) || (i > 0 && soft(toks[i - 1].value) in GIVE))
-            val keep = n == null || ('-' in q.substring(a, b) && ws.none { it in TENS }) || (ws.size == 1 && (ws[0] in ONE || verb))
+            // a lone "एक" is "a" ("एक गाड़ी"), but one of a unit before a rate is the number ("एक घंटे में चालीस किलोमीटर": heard so, it
+            // was worked out as 40 - 5, 22 Dec 2026)
+            val unit = UNIT.containsMatchIn(q.substring(b))
+            val keep = n == null || ('-' in q.substring(a, b) && ws.none { it in TENS }) || (ws.size == 1 && ((ws[0] in ONE && !unit) || verb))
             if (!keep) { out.append(q, at, a).append(n); at = b }
             i = j
         }

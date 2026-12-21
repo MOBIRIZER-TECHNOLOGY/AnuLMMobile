@@ -386,7 +386,7 @@ object CalcSteps {
 
     // A word problem: a question with two numbers, a day and a count, or people compared ("X is taller than Y").
     private val DAY_WORDS = DAYS.values.flatten().joinToString("|") { Regex.escape(it) }
-    private val COMPARED = Regex("""\b(taller|shorter|older|younger|heavier|lighter|faster|slower|richer|than)\b|से\s+(लंबा|लंबी|बड़ा|बड़ी|छोटा|छोटी|भारी|हल्का|हल्की|तेज़|धीमा|धीमी|ज़्यादा|कम|अमीर|ग़रीब|ताकतवर|कमज़ोर)|\bse\s+(lamba|lambi|bada|badi|chhota|chhoti|bhaari|halka|halki|tez|dheema|dheemi|zyada|kam|ameer|gareeb|taakatwar|kamzor)\b""", RegexOption.IGNORE_CASE)
+    private val COMPARED = Regex("""\b(taller|shorter|older|younger|heavier|lighter|faster|slower|richer|than)\b|(?<![\p{L}\p{M}])से\s+(लंबा|लंबी|बड़ा|बड़ी|छोटा|छोटी|भारी|हल्का|हल्की|तेज़|धीमा|धीमी|ज़्यादा|कम|अमीर|ग़रीब|ताकतवर|कमज़ोर)|\bse\s+(lamba|lambi|bada|badi|chhota|chhoti|bhaari|halka|halki|tez|dheema|dheemi|zyada|kam|ameer|gareeb|taakatwar|kamzor)\b""", RegexOption.IGNORE_CASE)
     private val ASKS = Regex("""\?|\b(how many|how much|what|which|who|when|is|kitne|kitna|kitni|kaun|kya)\b|कितने|कितना|कितनी|कौन|क्या""", RegexOption.IGNORE_CASE)
 
     fun isWordProblem(q: String): Boolean {

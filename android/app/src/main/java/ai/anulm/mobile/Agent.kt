@@ -337,6 +337,11 @@ class Agent(private val intent: (String) -> String,
                 """$n\s+में\s+से\s+$n\s+(?:को\s+)?(?:घटाओ|घटाएँ|घटा\s+दो|घटाइए)""" to "$1 - $2",
                 """\bsubtract\s+$n\s+from\s+$n""" to "$2 - $1",
                 """$n\s+(?:और|aur|and)\s+$n\s+(?:का|को)\s+गुणा""" to "$1 * $2",
+                // the sum named, not asked as a command: "3/5 और 1/5 का जोड़ क्या है?" went to the model ("3/5 = 3 × 5 = 15", OPPO 22 Dec 2026)
+                """$n\s+(?:और|aur|and)\s+$n\s+(?:का|ka)\s+(?:जो(?:ड़|ड़)|योग|jod|yog)(?![\p{L}\p{M}])""" to "$1 + $2",
+                """$n\s+(?:और|aur|and)\s+$n\s+(?:का|ka)\s+(?:अंतर|antar)(?![\p{L}\p{M}])""" to "$1 - $2",
+                """$n\s+(?:और|aur|and)\s+$n\s+(?:का|ka)\s+(?:गुणनफल|gunanphal)(?![\p{L}\p{M}])""" to "$1 * $2",
+                """\b(?:sum|total)\s+of\s+$n\s+and\s+$n""" to "$1 + $2",
             )) if (rxi(pat).containsMatchIn(s)) return rxi(pat).replace(s, out)
             for ((pat, op) in listOf("""\b(times|into|multiplied by|guna|gune)\b|गुणा|गुणे""" to "*", """\bdivided by\b|भाग""" to "/",
                                      """\bplus\b|जमा""" to "+", """\bminus\b|घटा""" to "-"))

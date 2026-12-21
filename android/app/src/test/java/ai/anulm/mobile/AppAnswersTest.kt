@@ -139,9 +139,9 @@ class AppAnswersTest {
         println(head)
         // Floors: the numbers of the last kept change (22 Dec 2026). Raise them with each kept fix; never lower them.
         val m = head.toString()
-        assertTrue(m, e.getValue("book").right >= 23 && e.getValue("held").right >= 38 && e.getValue("sum").right >= 3)
-        assertTrue(m, off.coveredRight >= 62 && on.coveredRight >= 65)
+        assertTrue(m, e.getValue("book").right >= 24 && e.getValue("held").right >= 41 && e.getValue("sum").right >= 3)
+        assertTrue(m, off.coveredRight >= 63 && on.coveredRight >= 66)
         assertTrue(m, off.notCoveredHonest >= 0 && on.notCoveredHonest >= 26 && off.notCoveredClaimed <= 30 && on.notCoveredClaimed <= 22)
-        assertTrue(m, h.right >= 14 && h.honest >= 6 && h.wrong <= 3 && again <= 1)
+        assertTrue(m, h.right >= 15 && h.honest >= 6 && h.wrong <= 3 && again <= 1)
     }
 }
