@@ -13,7 +13,11 @@ package ai.anulm.mobile
 object HintLadder {
     /** The clue for the second rung, or null when there is none worth giving (then the answer shows). [struck] are
      *  the choices already crossed out, the try [given] among them for a choice question. */
-    fun clue(s: Learn.Step, given: String, struck: List<String>, lang: String): String? {
+    fun clue(s: Learn.Step, given: String, struck: List<String>, lang: String): String? =
+        // a clue that is itself a right answer gives it away: none then, and the answer shows (ChapterDeepTest)
+        rung(s, given, struck, lang)?.takeIf { s.type == "mcq" || Learn.judge(s, it) != Learn.Verdict.RIGHT }
+
+    private fun rung(s: Learn.Step, given: String, struck: List<String>, lang: String): String? {
         val hi = lang == "hi"
         if (s.type == "mcq") {
             val left = s.options.count { it !in struck }
@@ -29,6 +33,10 @@ object HintLadder {
                 else -> null
             }
         }
+        // a number said in words ("दो घंटे", accepted as "दो" or "2"): its first letter, or the word count, would be the answer
+        // (21 Dec: "जवाब "दो" से शुरू होता है (2 शब्द)")
+        if (s.accept.size == 1 && s.accept[0].any { Answers.num(it) != null })
+            return if (hi) "जवाब एक संख्या है। ऊपर का हिस्सा फिर से पढ़ो।" else "The answer is a number. Read the bit above again."
         // a long answer with key points: one point it must have (when there are others still to find)
         if (s.accept.size >= 2) s.accept.first().firstOrNull()?.takeIf { it.isNotBlank() }?.let { w ->
             return if (hi) "तुम्हारे जवाब में \"$w\" ज़रूर आएगा। अब पूरा लिखो।" else "Your answer must have \"$w\" in it. Now write it all."

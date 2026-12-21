@@ -56,4 +56,14 @@ class HintLadderTest {
     @Test fun noClueForAOneLetterAnswer() {
         assertNull(HintLadder.clue(step("blank", "a"), "b", emptyList(), "en"))
     }
+
+    /** "दो घंटे" (accepted as "दो" or "2"): "जवाब "दो" से शुरू होता है (2 शब्द)" gave it away twice (class6_hindi 10_3, 21 Dec). */
+    @Test fun aNumberInWordsIsNotGivenAwayByItsClue() {
+        val hi = Learn.Step("s", 10, "Ch", "hi", 3, "c", "सबने मिलकर दो घंटे में पूरा किनारा साफ़ कर दिया।", "short",
+            "पूरा किनारा साफ़ करने में कितना समय लगा?", emptyList(), "दो घंटे", listOf(listOf("दो", "2")), "hint", "explain")
+        assertEquals("जवाब एक संख्या है। ऊपर का हिस्सा फिर से पढ़ो।", HintLadder.clue(hi, "एक घंटा", emptyList(), "hi"))
+        val en = Learn.Step("s", 10, "Ch", "en", 3, "c", "They cleaned it in two hours.", "short",
+            "How long did they take?", emptyList(), "Two hours", listOf(listOf("two", "2", "दो")), "hint", "explain")
+        assertEquals("The answer is a number. Read the bit above again.", HintLadder.clue(en, "one hour", emptyList(), "en"))
+    }
 }
