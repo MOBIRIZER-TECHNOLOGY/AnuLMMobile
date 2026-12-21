@@ -1941,6 +1941,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         hearAndAnswer(withContext(Dispatchers.IO) { Mel.readWav(f) })
         val q = messages.lastOrNull { it.user }?.text.orEmpty()
         android.util.Log.i("AnuLM", "VOICEQ $name heard=\"$q\" total_ms=${System.currentTimeMillis() - t0} $lastLiveTiming")
+        // the answer, one JSON line, for tools/e2e/voiceq.py to mark as run.py marks a typed one
+        val a = messages.lastOrNull { !it.user }
+        android.util.Log.i("AnuLM", "VOICEQ ANSWER " + org.json.JSONObject().put("wav", name).put("heard", q).put("answer", a?.text.orEmpty())
+            .put("total_ms", System.currentTimeMillis() - t0).put("voice", if (speaker.anuVoiceOn) "anu" else "phone").toString())
     }
 
     /** Debug (`--es copy page.jpg`, a photo in the external files folder): the copy check with no question typed. */

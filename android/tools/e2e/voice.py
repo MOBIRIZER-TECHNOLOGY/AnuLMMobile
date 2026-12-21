@@ -103,6 +103,14 @@ def recordings(serial, sentences, folder):
 
 def hear(serial, clips, by_id, tmp):
     rows = [{"id": c["id"], "wav": f"{c['id']}.wav", **({"ear": "hindi"} if by_id[c["id"].split(".")[0]]["lang"] == "hi" else {})} for c in clips]
+    # English speaking practice (Pron): each English clip scored against its own sentence and against the next one
+    en = [s for s in by_id.values() if s["lang"] == "en"]
+    for c in clips:
+        s = by_id[c["id"].split(".")[0]]
+        if s["lang"] == "en" and len(en) > 1:
+            other = en[(en.index(s) + 1) % len(en)]
+            rows += [{"id": c["id"] + "~own", "wav": f"{c['id']}.wav", "target": s["text"]},
+                     {"id": c["id"] + "~other", "wav": f"{c['id']}.wav", "target": other["text"]}]
     out = f"{FILES}/vasr.jsonl.out.jsonl"
     adb(serial, "shell", "rm", "-f", out)
     push_jsonl(serial, rows, "vasr.jsonl", tmp)
@@ -137,6 +145,8 @@ def report(sentences, made, heard, about):
     out += ["", "## Heard back", "", "Each clip through the app's ear: Hindi through the Hindi ear, English through the model's own ear.", "",
             "| Speaker | Language | Clips | Word errors | WER | Right word for word | Median ear time |", "|---|---|---|---|---|---|---|"]
     rows = []
+    pron = {cid: h for cid, h in heard.items() if "~" in cid}
+    heard = {cid: h for cid, h in heard.items() if "~" not in cid}
     for cid, h in heard.items():
         s = by_id[cid.split(".")[0]]
         ref, hyp = words(s["text"]), words(h.get("hyp", ""))
@@ -152,6 +162,21 @@ def report(sentences, made, heard, about):
             exact = sum(r["err"] == 0 for r in mine)
             out.append(f"| {src} | {lang} | {len(mine)} | {e} of {n} | {100 * e / n:.0f}% | {exact} of {len(mine)} | "
                        f"{statistics.median(r['s'] for r in mine):.1f} s |")
+    if pron:
+        out += ["", "## English speaking practice", "",
+                "Each English clip scored against the sentence it says (most words should be clear) and against another sentence (most should not).",
+                "A word is clear at a score of -6.2 or more (Pron.THRESHOLD).", "",
+                "| Speaker | Clear words, own sentence | Clear words, another sentence | Clips told apart |", "|---|---|---|---|"]
+        def clear(h):
+            ws = h.get("pron") or []
+            return sum(w["lp"] >= -6.2 for w in ws), len(ws)
+        for src in dict.fromkeys(source(c.split("~")[0]) for c in pron):
+            own = [clear(h) for c, h in pron.items() if c.endswith("~own") and source(c.split("~")[0]) == src]
+            oth = [clear(h) for c, h in pron.items() if c.endswith("~other") and source(c.split("~")[0]) == src]
+            apart = sum(1 for c, h in pron.items() if c.endswith("~own") and source(c.split("~")[0]) == src and
+                        (lambda o, x: o[1] and x[1] and o[0] / o[1] > x[0] / x[1])(clear(h), clear(pron.get(c[:-4] + "~other", {}))))
+            pct = lambda xs: f"{sum(a for a, _ in xs)} of {sum(b for _, b in xs)} ({100 * sum(a for a, _ in xs) / max(1, sum(b for _, b in xs)):.0f}%)"
+            out.append(f"| {src} | {pct(own)} | {pct(oth)} | {apart} of {len(own)} |")
     out += ["", "## Not heard word for word", "", "| Clip | Said | Heard | Errors |", "|---|---|---|---|"]
     out += [f"| {r['id']} | {cell(r['said'])} | {cell(r['why'] or r['heard'])} | {r['err']} of {r['n']} |" for r in rows if r["err"]]
     return "\n".join(out) + "\n", rows
