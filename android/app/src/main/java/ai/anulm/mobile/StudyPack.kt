@@ -164,6 +164,22 @@ class StudyPack private constructor(
         return if (rest.isEmpty()) mine else mine.sortedByDescending { c -> tokens(c.text + " " + c.keys + " " + c.topic).count { it in rest } }
     }
 
+    /** The chunk whose topic the question names ("वाष्पन के बारे में बताओ", a chapter's own suggestion), the question's
+     *  language first; empty when it names none. One word long, such a question failed the two-word rule and went to
+     *  the model, which said "a + b = c" for "a, an और the का प्रयोग के बारे में बताओ" (chapters.py, 22 Dec). */
+    fun topic(q: String): List<Chunk> {
+        val clean = ai.anulm.sdk.rag.TextNorm.clean(q)
+        // as written, or as the suggestion bends it ("संख्याएँ" -> "संख्याओं के बारे में", HindiAsk)
+        // and asked about alone: "पौधे भिन्न क्यों होते हैं" is not the fractions passage ("भिन्न"), so no search word may be left over
+        val named = chunks.filter { c -> c.topic.length >= 3 && listOf(c.topic, HindiAsk.oblique(c.topic)).any { t ->
+            val ct = ai.anulm.sdk.rag.TextNorm.clean(t)
+            clean.contains(ct, ignoreCase = true) && query(Regex(Regex.escape(ct), RegexOption.IGNORE_CASE).replace(clean, " ")).all { it in FRAME } } }
+        if (named.isEmpty()) return emptyList()
+        val longest = named.maxOf { it.topic.length }
+        val hi = clean.any { it in '\u0900'..'\u097F' }
+        return named.filter { it.topic.length == longest }.sortedByDescending { (it.lang == "hi") == hi }
+    }
+
     companion object {
         /** Search words; ZWJ/ZWNJ removed and NFC first (TextNorm.clean), so typed and OCR Hindi match the pack. */
         fun tokens(t: String): List<String> = PageText.words(ai.anulm.sdk.rag.TextNorm.clean(t)).toList()
@@ -180,6 +196,10 @@ class StudyPack private constructor(
             .flatMap { PageText.words(it) }.toSet()
 
         fun query(q: String): Set<String> = tokens(q).filter { it !in ASK }.toSet()
+
+        /** The words around a topic that only ask about it ("… के बारे में बताओ", "Tell me about …", "… क्या है?"): StudyPack.topic. */
+        private val FRAME by lazy { tokens("के का की बारे में क्या है हैं होता होती होते शब्दों उदाहरण दो एक " +
+            "me about in words what is are the a an of give example").toSet() }   // through tokens: it drops the vowel signs
 
         /** Reads and checks a pack; throws when a file is missing or does not match its sha256. */
         fun read(input: InputStream): StudyPack {

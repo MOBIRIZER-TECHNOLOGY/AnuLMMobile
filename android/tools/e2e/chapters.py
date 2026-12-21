@@ -25,11 +25,11 @@ from run import PKG, free_to_use, not_run  # noqa: E402
 CHILD = ["shared_prefs", "databases", "files/chats", "no_backup/events", "no_backup/books"]
 WORDS = {
     "hi": dict(ch="अध्याय {n}", learn="यह अध्याय सीखो", practice="अंकों वाले सवाल", paper="कागज़ पर हल करो", progress="सितारे और अंक",
-               chat="सिर्फ़ यह अध्याय", step="कदम ", guess="पहले अंदाज़ा लगाओ", skip="छोड़ो, पाठ शुरू करो", read="पढ़कर सुनाओ", check="मेरे उत्तर जाँचो", paper_ok="ये सवाल हल करो",
+               chat="सिर्फ़ यह अध्याय", step="कदम ", guess="पहले अंदाज़ा लगाओ", skip="छोड़ो, पाठ शुरू करो", back="पीछे", read="पढ़कर सुनाओ", check="मेरे उत्तर जाँचो", paper_ok="ये सवाल हल करो",
                progress_ok="प्रगति", play="चलाओ:", scene_ok="इस अध्याय पर पूछो", chat_ok="से कोई भी सवाल", ideas="ये पूछकर देखो",
                source="स्रोत", unsure="पक्का नहीं", book="किताब से"),
     "en": dict(ch="Chapter {n}", learn="Learn this chapter", practice="Questions with marks", paper="Solve on paper", progress="Stars and scores",
-               chat="Only this chapter", step="Step ", guess="Guess first", skip="Skip, start the lesson", read="Read it to me", check="Check my answers", paper_ok="Solve these",
+               chat="Only this chapter", step="Step ", guess="Guess first", skip="Skip, start the lesson", back="Back", read="Read it to me", check="Check my answers", paper_ok="Solve these",
                progress_ok="rogress", play="Play:", scene_ok="Ask about this chapter", chat_ok="any question", ideas="Try asking",
                source="Source", unsure="Not sure", book="From the book"),
 }
@@ -202,6 +202,12 @@ def check_chapter(phone, pid, no, titles, lang, chat):
                 else:
                     t = phone.text(done)
                     src = t.split(w["source"] + " | ", 1)[1].split(" | ")[0] if w["source"] + " | " in t else ""
+                    if w["book"] in t and not any(v and v in src for v in titles.values()) and phone.tap(w["source"], done):
+                        # a long answer shows its source folded: open it (English 6, 22 Dec)
+                        # the source card: what lies between "स्रोत" and the top bar ("पीछे", which the top bar starts with)
+                        time.sleep(1.5); t = phone.text(phone.nodes())
+                        between = t.split(w["source"] + " | ", 1)[1].split(" | " + w["back"] + " | ", 1)[0] if w["source"] + " | " in t else ""
+                        src = between or src
                     r["source"] = src
                     r["chat"] = ("ok" if any(v and v in src for v in titles.values()) else
                                  "the model's guess" if w["unsure"] in t else f"source is not this chapter: {src[:60]}")

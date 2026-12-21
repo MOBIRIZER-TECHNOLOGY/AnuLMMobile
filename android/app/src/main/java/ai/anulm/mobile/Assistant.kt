@@ -331,7 +331,9 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         // A question our own answer bank (qa.jsonl) answers closely, or "an example from <chapter>": that answer.
         fromBank(q, packs)?.let { return it }
         // A question that names a chapter: that chapter's chunks, best first (one hit already counts).
+        // Or one that names a passage's topic ("वाष्पन के बारे में बताओ", a chapter's suggestion): that passage.
         val byChapter = packs.firstNotNullOfOrNull { p -> p.chapter(q).takeIf { it.isNotEmpty() }?.let { p to it } }
+            ?: packs.firstNotNullOfOrNull { p -> p.topic(q).takeIf { it.isNotEmpty() }?.let { p to it } }
         val qn = StudyPack.query(q).size
         val hits = byChapter?.let { (p, cs) -> cs.take(2).map { p to StudyPack.Hit(it, 1.0, qn) } }
             ?: run {

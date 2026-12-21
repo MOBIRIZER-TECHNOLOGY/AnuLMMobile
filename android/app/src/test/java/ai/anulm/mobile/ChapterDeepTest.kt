@@ -117,4 +117,34 @@ class ChapterDeepTest {
         val whole = packs.filter { p -> p.bank.isNotEmpty() && p.bank.all { it.chapterNo == 0 } }.map { it.id }.sorted()
         assertEquals(listOf("class6_english", "class6_hindi"), whole)
     }
+
+    /** A chapter chat's suggestions (KidSuggest: two topics, then the chapter) each find a passage of that chapter by name, so
+     *  they are answered from the book: "a, an और the का प्रयोग के बारे में बताओ" went to the model, which said "a + b = c" (22 Dec). */
+    @Test fun aChapterSuggestionFindsItsPassage() {
+        val m = ArrayList<String>()
+        for (p in packs) for (ch in ChapterInfo.of(p)) for (lang in listOf("hi", "en")) {
+            val o = p.onlyChapter(ch.no)
+            fun en(t: String) = lang != "hi" || t.none { it in '\u0900'..'\u097F' }
+            fun about(t: String) = if (en(t)) "Tell me about ${if (t.length > 1 && t[1].isLowerCase()) t.replaceFirstChar { it.lowercaseChar() } else t}"
+                else HindiAsk.about(t)
+            val topics = (if (lang == "hi") ch.topicsHi else ch.topics).ifEmpty { ch.topics }.filter { it.isNotBlank() }.distinct()
+            val title = ch.title(lang)
+            val asks = topics.take(2).map { about(it) } + (if (en(title)) "Explain $title in simple words" else "$title आसान शब्दों में समझाओ")
+            for (q in asks) {
+                val found = o.chapter(q).ifEmpty { o.topic(q) }
+                if (found.isEmpty()) m += "${p.id} ch${ch.no} $lang: \"$q\" finds no passage"
+                else if (found.any { it.chapterNo != ch.no }) m += "${p.id} ch${ch.no} $lang: \"$q\" finds another chapter"
+            }
+        }
+        misses("suggestions with no passage", m)
+    }
+
+    /** A topic named inside another question is no match: "भिन्न" is also "different". */
+    @Test fun aTopicWordInsideAnotherQuestionIsNoMatch() {
+        val maths = packs.first { it.id == "class6_maths" }
+        val sci = packs.first { it.id == "class6_science" }
+        assertTrue(sci.topic("वाष्पन के बारे में बताओ").isNotEmpty())
+        assertTrue(sci.topic("पौधों में वाष्पन क्यों होता है और कब?").isEmpty())
+        assertTrue(maths.topic("पौधे भिन्न क्यों होते हैं").isEmpty())
+    }
 }
