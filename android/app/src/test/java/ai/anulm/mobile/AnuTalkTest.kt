@@ -19,7 +19,7 @@ class AnuTalkTest {
     @Test fun greetsByNameAndRemembersYesterday() {
         val g = AnuLines.greeting("Riya", 9, "hi", "भिन्न", 1, 2, "दशमलव", false, doneToday = false)
         assertTrue(g, g.startsWith("सुप्रभात Riya!"))
-        assertTrue(g, "कल तुमने भिन्न पढ़ा था।" in g)
+        assertTrue(g, "कल तुमने भिन्न का पाठ पढ़ा था।" in g)
         assertTrue(g, "2 पुराने पाठ आज दोहराने हैं" in g)
         assertTrue(g, "आज का पाठ: दशमलव। चलो शुरू करें!" in g)
     }
@@ -39,12 +39,12 @@ class AnuTalkTest {
 
     @Test fun theSameChapterIsNotNamedTwice() {
         val g = AnuLines.greeting("Riya", 9, "hi", "भिन्न", 0, 0, "भिन्न", false, doneToday = true)
-        assertEquals("सुप्रभात Riya! आज तुमने भिन्न पढ़ा, बढ़िया! चलो, इसी में आगे बढ़ते हैं!", g)
+        assertEquals("सुप्रभात Riya! आज तुमने भिन्न का पाठ पढ़ा, बढ़िया! चलो, इसी में आगे बढ़ते हैं!", g)
     }
 
     @Test fun aLessonOnlyOpenedIsNotPraised() {
         val g = AnuLines.greeting("Riya", 9, "hi", "भिन्न", 0, 0, "भिन्न", false, doneToday = false)
-        assertEquals("सुप्रभात Riya! आज तुमने भिन्न शुरू किया। चलो, इसी में आगे बढ़ते हैं!", g)
+        assertEquals("सुप्रभात Riya! आज तुमने भिन्न का पाठ शुरू किया। चलो, इसी में आगे बढ़ते हैं!", g)
     }
 
     @Test fun aStudyDayWithNoChapterIsStillRemembered() {

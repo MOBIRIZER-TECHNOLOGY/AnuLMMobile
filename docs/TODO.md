@@ -56,7 +56,6 @@ cd .. && zsh android/tools/tester_apk.sh "what is new, in Hindi"                
    - English and Hindi banks have chapterNo 0 on every row.
    - "Pongal with sugarcane" gets the ORS card ("sugar"); "its/it's" and "−3 °C" bank rows do not find themselves.
    - "चुंबकों की खोज आसान शब्दों में समझाओ" gets one bank row, not the chapter's outline.
-   - The home greeting says "चुंबकों की खोज पढ़ा"; खोज is feminine (पढ़ी). The greeting needs the title's gender, or a form without it.
 
 ## Needs a person
 

@@ -106,15 +106,16 @@ object AnuLines {
         val memory = when {
             daysAgo == null -> if (hi) "मैं अनु हूँ, तुम्हारी पढ़ाई की दोस्त।" else "I'm Anu, your study friend."
             daysAgo <= 0 -> when {
-                // C9: praise only for a finished step; a lesson merely opened is "started"
-                lastTitle != null && doneToday -> if (hi) "आज तुमने $lastTitle पढ़ा, बढ़िया!" else "You studied $lastTitle today. Nice!"
-                lastTitle != null -> if (hi) "आज तुमने $lastTitle शुरू किया।" else "You started $lastTitle today."
+                // C9: praise only for a finished step; a lesson merely opened is "started". The verb goes with "पाठ", so it is right
+                // for a feminine title too ("चुंबकों की खोज पढ़ा" was wrong; OPPO, 21 Dec)
+                lastTitle != null && doneToday -> if (hi) "आज तुमने $lastTitle का पाठ पढ़ा, बढ़िया!" else "You studied $lastTitle today. Nice!"
+                lastTitle != null -> if (hi) "आज तुमने $lastTitle का पाठ शुरू किया।" else "You started $lastTitle today."
                 else -> if (hi) "आज फिर मिले!" else "Good to see you again today!"
             }
             daysAgo == 1 -> if (lastTitle == null) (if (hi) "कल तुमने पढ़ाई की थी।" else "You studied yesterday.")
-                            else if (hi) "कल तुमने $lastTitle पढ़ा था।" else "Yesterday you studied $lastTitle."
+                            else if (hi) "कल तुमने $lastTitle का पाठ पढ़ा था।" else "Yesterday you studied $lastTitle."
             daysAgo < 7 -> if (lastTitle == null) (if (hi) "$daysAgo दिन पहले तुमने पढ़ाई की थी।" else "You studied $daysAgo days ago.")
-                           else if (hi) "$daysAgo दिन पहले तुमने $lastTitle पढ़ा था।" else "You studied $lastTitle $daysAgo days ago."
+                           else if (hi) "$daysAgo दिन पहले तुमने $lastTitle का पाठ पढ़ा था।" else "You studied $lastTitle $daysAgo days ago."
             lastTitle == null -> if (hi) "बहुत दिन बाद मिले! चलो फिर से शुरू करें।" else "Long time! Let's start again."
             else -> if (hi) "बहुत दिन बाद मिले! मुझे याद है, हम $lastTitle पढ़ रहे थे।"   /* C57: "हम" is the same for a boy and a girl */ else "Long time! I remember you were on $lastTitle."
         }
