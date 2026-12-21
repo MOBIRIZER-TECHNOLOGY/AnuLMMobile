@@ -116,15 +116,32 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
                 // reads, shows as chosen
                 val anuHere = vm.speaker.anuVoiceHere()
                 val missing = if (anuHere) null else tr(lang, "(not on this phone)", "(इस फ़ोन पर नहीं)")
-                Choice(listOf(Profile.VOICE_ANU to tr(lang, "🌸 Anu", "🌸 अनु"), Profile.VOICE_ANU2 to tr(lang, "🌼 Anu 2", "🌼 अनु 2"),
-                    Profile.VOICE_PHONE to tr(lang, "📱 Phone's", "📱 फ़ोन की")), if (anuHere) p.voice else Profile.VOICE_PHONE,
+                // the automatic voice (Pawan, 21 Dec): अनु's where this phone keeps up with her, else the phone's (AutoVoice).
+                // "ऑटो", not "अपने-आप": four chips on a 720 px phone cut it to "अपने-आ"
+                Choice(listOf(Profile.VOICE_AUTO to tr(lang, "⚡ Auto", "⚡ ऑटो"), Profile.VOICE_ANU to tr(lang, "🌸 Anu", "🌸 अनु"),
+                    Profile.VOICE_ANU2 to tr(lang, "🌼 Anu 2", "🌼 अनु 2"), Profile.VOICE_PHONE to tr(lang, "📱 Phone's", "📱 फ़ोन की")),
+                    if (anuHere || p.voice == Profile.VOICE_AUTO) p.voice else Profile.VOICE_PHONE,
                     notes = if (missing == null) emptyMap() else mapOf(Profile.VOICE_ANU to missing, Profile.VOICE_ANU2 to missing)) { v ->
                     save(kid.profile.copy(voice = v, name = name))
                     vm.speaker.voice = v
                     // a sample in the new voice (the phone's says it while अनु's is still loading)
                     vm.speaker.speak(SCREEN_SPEECH, tr(lang, "Hello! This is how I sound.", "नमस्ते! मेरी आवाज़ ऐसी है।"), lang)
                 }
-                if (p.voice != Profile.VOICE_PHONE && !anuHere) {
+                if (p.voice == Profile.VOICE_AUTO) {
+                    val keeps = vm.speaker.speed.anuKeepsUp()
+                    val an = when {
+                        !anuHere -> tr(lang, "Anu's own voice is not on this phone, so the phone's voice reads.",
+                            "अनु की अपनी आवाज़ इस फ़ोन पर नहीं है, इसलिए फ़ोन की आवाज़ पढ़ती है।")
+                        keeps == true -> tr(lang, "This phone is fast enough for Anu's own voice, so she reads.",
+                            "यह फ़ोन अनु की अपनी आवाज़ के लिए काफ़ी तेज़ है, इसलिए अनु की आवाज़ पढ़ती है।")
+                        keeps == false -> tr(lang, "On this phone Anu's own voice would start late and pause, so the phone's voice reads. It starts at once.",
+                            "इस फ़ोन पर अनु की अपनी आवाज़ देर से शुरू होती और रुक-रुक कर बोलती, इसलिए फ़ोन की आवाज़ पढ़ती है। वह तुरंत बोलती है।")
+                        else -> tr(lang, "Checking how fast this phone is; the phone's voice reads meanwhile.",
+                            "देख रही हूँ कि यह फ़ोन कितना तेज़ है; तब तक फ़ोन की आवाज़ पढ़ती है।")
+                    }
+                    Text(an, style = MaterialTheme.typography.bodySmall.fit(an), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+                }
+                if ((p.voice == Profile.VOICE_ANU || p.voice == Profile.VOICE_ANU2) && !anuHere) {
                     val vn = tr(lang, "Anu's own voice is not on this phone yet, so the phone's voice reads for now.",
                         "अनु की अपनी आवाज़ अभी इस फ़ोन पर नहीं है, इसलिए अभी फ़ोन की आवाज़ पढ़ती है।")
                     Text(vn, style = MaterialTheme.typography.bodySmall.fit(vn), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))

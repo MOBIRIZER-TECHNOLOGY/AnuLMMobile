@@ -21,19 +21,45 @@ import java.util.Locale
 class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var ready = false
-    /** अनु's own voice; [voice] picks it ([Profile.VOICE_ANU], [Profile.VOICE_ANU2]) or the phone's. */
+    /** How fast this phone makes अनु's voice, for [Profile.VOICE_AUTO]. */
+    val speed = AutoVoice(PrefsKeyValue.of(ctx.applicationContext))
+    /** अनु's own voice; [voice] picks it ([Profile.VOICE_ANU], [Profile.VOICE_ANU2]), the phone's, or by the phone's speed. */
     private val neural = NeuralSpeech(ctx.applicationContext, main,
         onWord = { id, w -> if (speaking == id) word = Spoken(id, w, ++wordN) },
         onSound = { id, on -> if (speaking == id && neuralId == id) sounding = on },
-        onDone = { id -> if (speaking == id && neuralId == id) { speaking = null; word = null; neuralId = null; sounding = false } })
+        onDone = { id -> if (speaking == id && neuralId == id) { speaking = null; word = null; neuralId = null; sounding = false } },
+        onMade = { r -> speed.made(r) })
     /** The message अनु's own voice is reading now, if it is that voice. */
     @Volatile private var neuralId: Long? = null
-    @Volatile var voice: String = Profile.VOICE_ANU
-        set(v) { field = v; if (v == Profile.VOICE_PHONE) neural.unload() else neural.load() }
+    @Volatile var voice: String = Profile.VOICE_AUTO
+        set(v) { field = v; settle() }
+    @Volatile private var measuring = false
+    /** The speed test is running (the automatic voice is the phone's meanwhile). */
+    val speedTest: Boolean get() = measuring
+
+    /** Loads or frees अनु's voice for [voice]. The automatic one on a phone not yet measured loads it once for the speed test,
+     *  then keeps it only if it keeps up. */
+    private fun settle() {
+        val v = voice
+        when {
+            v == Profile.VOICE_PHONE -> neural.unload()
+            v == Profile.VOICE_AUTO && speed.anuKeepsUp() == null -> {
+                if (measuring || !neural.filesHere()) return
+                measuring = true
+                neural.load()
+                neural.measure { r -> if (r != null) speed.measured(r); main.post { measuring = false; if (r != null && voice == v) settle() } }
+            }
+            wantsAnu() -> neural.load()
+            else -> neural.unload()
+        }
+    }
+
+    /** अनु's own voice reads (once loaded), for [voice] and this phone's speed. */
+    fun wantsAnu(): Boolean = AutoVoice.anu(voice, speed.anuKeepsUp())
     /** अनु's own voice is on this phone (its files were downloaded or copied). */
     fun anuVoiceHere() = neural.filesHere()
     /** It is loaded and will be used. */
-    val anuVoiceOn: Boolean get() = voice != Profile.VOICE_PHONE && neural.ready
+    val anuVoiceOn: Boolean get() = wantsAnu() && neural.ready
     private fun sid() = if (voice == Profile.VOICE_ANU2) 32 else 31   // Kokoro v1.0: hf_beta, hf_alpha
     @Volatile private var speakingLang = "en"
     /** The message being read now, for the stop button. */
@@ -148,7 +174,7 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
 
     /** Reads [text] for message [id]; false when there is no voice for the language. */
     fun speak(id: Long, text: String, lang: String): Boolean {
-        if (voice != Profile.VOICE_PHONE) {
+        if (wantsAnu()) {
             if (neural.ready) {
                 if (ready) tts.stop()
                 if (neural.speak(id, clean(text), lang, sid(), rate, more = false)) {

@@ -33,8 +33,9 @@ data class Profile(
     val effects: String = Lite.AUTO,
     /** Short sounds for right, try again and done (Sounds.kt); on unless turned off. */
     val sounds: Boolean = true,
-    /** Whose voice reads aloud (NeuralSpeech): [VOICE_ANU] (default), [VOICE_ANU2], or [VOICE_PHONE]. */
-    val voice: String = VOICE_ANU,
+    /** Whose voice reads aloud (NeuralSpeech): [VOICE_AUTO] (default: अनु's where the phone makes her voice faster than it
+     *  plays, else the phone's; Speaker decides), [VOICE_ANU], [VOICE_ANU2], or [VOICE_PHONE]. */
+    val voice: String = VOICE_AUTO,
     /** C57: [GENDER_M], [GENDER_F] or "" (not told, the default); only for the Hindi words that speak to the child. */
     val gender: String = "",
     /** The subject the child finds hardest (a SubjectStyle key, "" for none), from onboarding: today's first lesson
@@ -56,9 +57,10 @@ data class Profile(
         val LOOKS = listOf(LOOK_BRIGHT, LOOK_DARK, LOOK_PHONE)
         const val SPEED_SLOW = "slow"; const val SPEED_NORMAL = "normal"; const val SPEED_FAST = "fast"
         val SPEEDS = listOf(SPEED_SLOW, SPEED_NORMAL, SPEED_FAST)
-        /** अनु's own voice, Kokoro hf_alpha (Pawan, 20 Dec 2026); a second, Kokoro hf_beta; or the phone's voice. */
-        const val VOICE_ANU = "anu"; const val VOICE_ANU2 = "anu2"; const val VOICE_PHONE = "phone"
-        val VOICES = listOf(VOICE_ANU, VOICE_ANU2, VOICE_PHONE)
+        /** अनु's own voice, Kokoro hf_alpha (Pawan, 20 Dec 2026); a second, Kokoro hf_beta; or the phone's voice. [VOICE_AUTO]
+         *  (Pawan, 21 Dec 2026): अनु's on a phone fast enough for her, else the phone's, which starts at once. */
+        const val VOICE_AUTO = "auto"; const val VOICE_ANU = "anu"; const val VOICE_ANU2 = "anu2"; const val VOICE_PHONE = "phone"
+        val VOICES = listOf(VOICE_AUTO, VOICE_ANU, VOICE_ANU2, VOICE_PHONE)
         val BOARDS = listOf(BOARD_CBSE, BOARD_BIHAR)
         const val GENDER_M = "m"; const val GENDER_F = "f"
         val GENDERS = listOf(GENDER_M, GENDER_F, "")
@@ -130,7 +132,8 @@ class ProfileStore(val kv: KeyValue) {
         learnStyle = kv.getString(LEARN_STYLE)?.takeIf { it in LearnStyle.ALL }.orEmpty(),
         effects = kv.getString(EFFECTS)?.takeIf { it in Lite.ALL } ?: Lite.AUTO,
         sounds = kv.getBool(SOUNDS, true),
-        voice = kv.getString(VOICE)?.takeIf { it in Profile.VOICES } ?: Profile.VOICE_ANU,
+        // before 0.6.4 every profile was saved with "anu", the default then: only a voice picked since counts as picked
+        voice = kv.getString(VOICE)?.takeIf { it in Profile.VOICES && (it != Profile.VOICE_ANU || kv.getBool(VOICE_PICKED, false)) } ?: Profile.VOICE_AUTO,
         gender = kv.getString(GENDER)?.takeIf { it in Profile.GENDERS }.orEmpty(),
         hardSubject = kv.getString(HARD).orEmpty(),
     )
@@ -149,7 +152,8 @@ class ProfileStore(val kv: KeyValue) {
         kv.putString(LEARN_STYLE, p.learnStyle.takeIf { it in LearnStyle.ALL }.orEmpty())
         kv.putString(EFFECTS, p.effects.takeIf { it in Lite.ALL } ?: Lite.AUTO)
         kv.putBool(SOUNDS, p.sounds)
-        kv.putString(VOICE, p.voice.takeIf { it in Profile.VOICES } ?: Profile.VOICE_ANU)
+        kv.putString(VOICE, p.voice.takeIf { it in Profile.VOICES } ?: Profile.VOICE_AUTO)
+        kv.putBool(VOICE_PICKED, p.voice in Profile.VOICES && p.voice != Profile.VOICE_AUTO)
         kv.putString(GENDER, p.gender.takeIf { it in Profile.GENDERS }.orEmpty())
         kv.putString(HARD, p.hardSubject)
     }
@@ -188,7 +192,7 @@ class ProfileStore(val kv: KeyValue) {
         private const val LAST = "last"; private const val READ_ALOUD = "read_aloud"; private const val LOOK = "look"
         private const val VOICE_SPEED = "voice_speed"; private const val STUDY_REMINDER = "study_reminder"
         private const val LEARN_STYLE = "learn_style"; private const val REMINDER_HOUR = "reminder_hour"
-        private const val EFFECTS = "effects"; private const val SOUNDS = "sounds"; private const val VOICE = "voice"
+        private const val EFFECTS = "effects"; private const val SOUNDS = "sounds"; private const val VOICE = "voice"; private const val VOICE_PICKED = "voice_picked"
         private const val GENDER = "gender"; private const val HARD = "hard_subject"
         const val KEEP_DAYS = 60
     }

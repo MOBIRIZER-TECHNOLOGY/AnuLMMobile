@@ -21,7 +21,9 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 class NeuralSpeech(private val ctx: Context, private val main: Handler,
                    private val onWord: (id: Long, word: String) -> Unit, private val onSound: (id: Long, on: Boolean) -> Unit,
-                   private val onDone: (id: Long) -> Unit) {
+                   private val onDone: (id: Long) -> Unit,
+                   /** Each new sentence's time to make ÷ its length (kept ones are not counted): [Speaker] keeps how fast this phone is. */
+                   private val onMade: (ratio: Double) -> Unit = {}) {
     @Volatile private var engine: TtsEngine? = null
     @Volatile private var lexicon: KokoroLexicon? = null
     @Volatile var loading = false; private set
@@ -65,6 +67,26 @@ class NeuralSpeech(private val ctx: Context, private val main: Handler,
         }
     }
 
+    /** After [load]: how long this phone takes to make a second of speech, in seconds (below 1 keeps up with itself), from a
+     *  sentence made after a short warm-up; null when the voice is not loaded. Runs on the voice's own thread, so it
+     *  waits for the load and never for an answer being made. */
+    fun measure(done: (Double?) -> Unit) = synth.execute {
+        val eng = engine; val lex = lexicon
+        if (eng == null || lex == null) { done(null); return@execute }
+        val r = runCatching {
+            VoiceText.sentences("नमस्ते!", "hi") { lex[it] }.forEach { eng.generate(it.text, it.phonemes, 31, 1f) { false } }
+            var made = 0L; var samples = 0
+            for (x in VoiceText.sentences("चलो, आज का पाठ साथ में पढ़ते हैं, फिर कुछ सवाल करेंगे।", "hi") { lex[it] }) {
+                val t0 = System.nanoTime()
+                samples += eng.generate(x.text, x.phonemes, 31, 1f) { false }?.size ?: 0
+                made += System.nanoTime() - t0
+            }
+            if (samples == 0) null else made / 1e9 / (samples.toDouble() / eng.sampleRate)
+        }.getOrNull()
+        android.util.Log.i("AnuVoice", "speed test: ratio ${r?.let { "%.2f".format(it) }}")
+        done(r)
+    }
+
     /** Frees the voice's memory (the phone is short of it, or the phone's voice was chosen). */
     fun unload() { stop(); synth.execute { engine?.close(); engine = null; lexicon = null } }
 
@@ -89,6 +111,8 @@ class NeuralSpeech(private val ctx: Context, private val main: Handler,
             } catch (e: Throwable) { null }
             if (pcm != null) android.util.Log.i("AnuVoice", "sentence ${if (kept != null) "kept" else "made"} in " +
                 "${(System.nanoTime() - t0) / 1_000_000} ms, ${pcm.size * 1000L / eng.sampleRate} ms of speech")
+            if (pcm != null && kept == null && pcm.size > eng.sampleRate / 2 && turn.get() == t)
+                onMade((System.nanoTime() - t0) / 1e9 / (pcm.size.toDouble() / eng.sampleRate))
             if (pcm == null || turn.get() != t) { finished(id, t); return@execute }
             waiting.incrementAndGet()
             player.execute {

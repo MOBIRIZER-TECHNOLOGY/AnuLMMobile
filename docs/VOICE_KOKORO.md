@@ -50,5 +50,10 @@ still slower than speech, and takes twice the memory, so the app uses int8.
 
 1. Speed: fp32 does not fix it (above). Supertonic (estimated RTF 0.5–1.0) is the other choice that could stream
    sentence by sentence on this phone; Kokoro could stay for phones and tablets with faster chips.
+   Since 21 Dec (Pawan) the default voice is "ऑटो" (`Profile.VOICE_AUTO`, `AutoVoice.kt`): when अनु's voice first loads, a
+   short test sentence times it (`NeuralSpeech.measure`), and every new sentence she makes after that updates the figure.
+   At a ratio of 1 or below she reads; above it the phone's own offline voice reads, which starts at once. The OPPO measured
+   2.60 (phone's voice). A voice picked by hand in Settings is always used. `docs/VOICE_AUTO.md` (`tools/e2e/voice.py`)
+   has all three voices side by side: Kokoro 2.7–2.8, the phone's voice 0.17–0.18, and how well the ears hear each.
 2. Memory with the LLM loaded: the voice adds 300–400 MB on a 3.5 GB phone; not yet measured together.
 3. ~~Host the voice files~~ Done 20 Dec: downloaded from their public source.

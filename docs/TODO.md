@@ -43,10 +43,10 @@ cd .. && zsh android/tools/tester_apk.sh "what is new, in Hindi"                
 2. **Invented facts**
    - Goal: what neither the books nor the model know is said plainly. Today it is marked "पक्का नहीं" and can be wrong.
    - Mostly the PC's side (`docs/PC_TODO.md`): the next model should say it does not know.
-3. **Voice check by script**
-   - Goal: recorded sentences through both ears (`--es asr`), word errors counted; अनु's voice made and heard back, and which voice was used.
-   - Files: `android/tools/e2e/`, `DevTools.runAsr`, `Speaker.kt`.
-   - Done when: `run.py --parts voice` writes a table. Needs a person: a real child's voice.
+3. **Voice check with a child's voice**
+   - The script is done (`run.py --parts voice`, `docs/VOICE_AUTO.md`, 21 Dec): अनु, अनु 2 and the phone's voice, and the Mac's
+     voices, through both ears. Left: a child reading `android/tools/e2e/voice.jsonl` into `<id>.<who>.wav` files, then
+     `voice.py --rec <folder>`. Needs a person.
 4. **Long work always shows how far it is**
    - Done: book pages, model, voice and Hindi ear downloads (percent), photo reading and answers (a moving line).
    - To check on a phone: the ear's percent on a first install, and the seconds before अनु's voice starts.
@@ -65,6 +65,11 @@ cd .. && zsh android/tools/tester_apk.sh "what is new, in Hindi"                
 
 ## Done
 
+- **Voice by phone speed** (Pawan, 21 Dec): "ऑटो" is the new default voice. अनु's own voice reads where this phone makes it at least as
+  fast as it plays, else the phone's voice, which starts at once (the OPPO: ratio 2.60, so the phone's voice). A voice picked by hand is kept;
+  profiles saved with the old default move to ऑटो. `AutoVoice.kt`, `AutoVoiceTest`.
+- **Voice check by script** (21 Dec): `tools/e2e/voice.py`, `docs/VOICE_AUTO.md`. On the OPPO: Kokoro takes 2.7–2.8 s per second of
+  speech, the phone's voice 0.17–0.18; the Hindi ear got 94–96% of the words of all three voices, the English ear 79–92%.
 - **Hindi learn steps answered in English letters** (Pawan's yes, 21 Dec): a wrong answer with no Hindi letters is tried again with the
   step's own Hindi words that sound the same (`Learn.roman`, Hinglish's rules): "pratikarshan", "uttar dakshin", "khinchenge" are right,
   "akarshan" for प्रतिकर्षण is still wrong; a choice typed this way is crossed out like a tapped one. The magnets chapter answered so on
