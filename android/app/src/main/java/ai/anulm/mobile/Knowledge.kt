@@ -82,10 +82,14 @@ class Knowledge(json: String) {
     private fun idf(lang: String, t: String): Double = ln(1.0 + n.getValue(lang) / ((df[lang]?.get(t) ?: 0) + 0.5))
 
     // ------------------------------------------------------------ search and plan
+    private val NAMED = Regex("""(?i)\b(?:is|are|was|were|be)\s+called\b|\bcalled\s*[?.!]*\s*$""")
+
     fun search(question: String, k: Int = 3): List<Pair<Double, Passage>> {
         val lang = langOf(question)
         // "first" counts only in "first aid": alone it brought a first-aid card for "who walked on the moon first"
-        val qs = terms(question).distinct().let { if ("aid" in it) it else it - "first" }
+        // "called" as in "what is 0° longitude called?" is "named": it brought the UPI-scam card ("caller", "phone call")
+        val named = NAMED.containsMatchIn(question)
+        val qs = terms(question).distinct().let { if ("aid" in it) it else it - "first" }.filter { !(named && it.startsWith("call")) }
         val scored = ArrayList<Pair<Double, Passage>>()
         for (p in passages) {
             if (p.lang != lang) continue
@@ -160,7 +164,8 @@ class Knowledge(json: String) {
         return templates.getString("rc-$lang").replace("{q}", "$body\n\n$qword: $question")
     }
 
-    /** The reader is extractive: keep its answer only if >= 80% of its words are in the passage. */
+    /** The reader is extractive: keep its answer only if every one of its words is in the passage. With 80% it changed one word and
+     *  passed: "गंगा भारत की सबसे छोटी नदी है" from a card that says "सबसे लंबी" (OPPO, 21 Dec). A span that fails shows the passage itself. */
     fun grounded(answer: String, p: Passage): Boolean {
         fun ws(t: String) = split(Regex("(?<=\\d),(?=\\d)").replace(t, "").replace("-", " "))
             .map { norm(it) }.filter { it.isNotEmpty() }
@@ -171,7 +176,7 @@ class Knowledge(json: String) {
         val grams = (0 until maxOf(0, a.size - 3)).map { a.subList(it, it + 4) }
         if (grams.size != grams.toSet().size) return false
         val words = ws(p.text).toSet()
-        return a.count { it in words } >= 0.8 * a.size
+        return a.all { it in words }
     }
 
     /** Replays the PC's plans for the retrieval check questions; returns (passed, total, first failure). */

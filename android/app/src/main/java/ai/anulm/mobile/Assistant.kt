@@ -247,7 +247,9 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
             "card" -> Answer(Kind.CARD, plan.lang, plan.hits.joinToString("\n\n") { it.text }, cards = plan.hits)
             // No checked answer, and the passage lacks what was asked about ("the capital of Japan" found India's):
             // the model's own answer, marked unsure, instead of a blank one over the wrong passage.
-            "read" -> read(plan).let { if (it.grounded || AnswerBank.covers(q, plan.hits[0].text)) it else free(q, plan.lang, onPartial, stop) }
+            // A grounded span from a card that is not about the question is no answer either: "what is the temperature of the Sun" read
+            // "3" off the summer card ("12 से 3 बजे"), OPPO 21 Dec.
+            "read" -> read(plan).let { if (AnswerBank.covers(q, plan.hits[0].text)) it else free(q, plan.lang, onPartial, stop) }
             else -> free(q, plan.lang, onPartial, stop)
         }
     }

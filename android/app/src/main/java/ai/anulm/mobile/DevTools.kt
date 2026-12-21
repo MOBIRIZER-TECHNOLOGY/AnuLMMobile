@@ -320,8 +320,9 @@ object DevTools {
             val t0 = System.nanoTime()
             // a command: what the chat screen would show ("study": true asks as the kid app does, with no actions)
             val steps = if (r.optBoolean("study")) null else a.actionPlan(q)
-            // and searches every pack, as the kid app does for its class (Assistant.allow), when none is set yet
-            if (r.optBoolean("study") && a.allow == null && a.only == null) a.allow = a.packs.map { it.id }.toSet()
+            // and searches its class's packs, as the kid app does (KidShell -> Assistant.allow): "class" in the line, 6 when not given.
+            // All packs let the class 10 maths pack answer class 6 questions ("सबसे लंबी नदी" -> a theorem on tangents), which no child sees.
+            if (r.optBoolean("study") && a.only == null) a.allow = a.packs.map { it.id }.filter { it.startsWith("class${r.optInt("class", 6)}_") }.toSet()
             if (steps != null) {
                 val lang = if (Roman.isHinglish(q)) "hi" else a.langOf(q)   // as the chat screen (ChatViewModel) shows it
                 r.put("mode", "act").put("answer", steps.joinToString("\n") { Tools.describe(it, lang) })
