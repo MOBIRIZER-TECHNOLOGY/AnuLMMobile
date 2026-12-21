@@ -18,9 +18,11 @@ object NumWords {
         "pachaas" to 50, "sattar" to 70, "assi" to 80, "nabbe" to 90)
     private val SCALE = mapOf("hundred" to 100, "thousand" to 1000, "सौ" to 100, "हज़ार" to 1000, "sau" to 100, "hazar" to 1000, "hazaar" to 1000)
 
-    /** One spelling: no nukta, chandrabindu as anusvara, छः as छह. */
+    /** One spelling: no nukta, no nasal sign (the Hindi ear writes "पैतालीस" for पैंतालीस, 22 Dec: a sum with one unknown number
+     *  stays in words), छः as छह. Not yet in the Python twin. */
     private fun soft(x: String): String {
-        val w = x.lowercase().replace('\u0958', 'क').replace('\u095b', 'ज').replace('\u095c', 'ड').replace('\u095d', 'ढ').replace("\u093c", "").replace('ँ', 'ं')
+        val w = x.lowercase().replace('\u0958', 'क').replace('\u095b', 'ज').replace('\u095c', 'ड').replace('\u095d', 'ढ').replace("\u093c", "")
+            .replace("ँ", "").replace("ं", "")
         return if (w == "छः" || w == "छे") "छह" else w
     }
 

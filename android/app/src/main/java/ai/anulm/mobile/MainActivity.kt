@@ -80,7 +80,7 @@ class MainActivity : ComponentActivity() {
                 DevTools.dumpLogits(this, intent.getStringExtra("file") ?: "anulm.pte") }
             intent.hasExtra("script") && savedInstanceState == null -> vm.runScript(intent.getStringExtra("script")!!)
             intent.hasExtra("asr") && savedInstanceState == null -> vm.runAsr(intent.getStringExtra("asr")!!)
-            intent.hasExtra("voiceq") && savedInstanceState == null -> vm.runVoiceQuestion(intent.getStringExtra("voiceq")!!)
+            intent.hasExtra("voiceq") && savedInstanceState == null -> vm.runVoiceQuestion(intent.getStringExtra("voiceq")!!, intent.getIntExtra("class", 6))
             intent.hasExtra("talk") && savedInstanceState == null -> vm.runTalk(intent.getStringExtra("talk")!!)
             intent.hasExtra("copy") && savedInstanceState == null -> vm.runCopy(intent.getStringExtra("copy")!!)
             intent.hasExtra("look") && savedInstanceState == null -> vm.runLook(intent.getStringExtra("look")!!)

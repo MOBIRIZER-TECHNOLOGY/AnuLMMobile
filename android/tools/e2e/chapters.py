@@ -202,11 +202,13 @@ def check_chapter(phone, pid, no, titles, lang, chat):
                 else:
                     t = phone.text(done)
                     src = t.split(w["source"] + " | ", 1)[1].split(" | ")[0] if w["source"] + " | " in t else ""
-                    if w["book"] in t and not any(v and v in src for v in titles.values()) and phone.tap(w["source"], done):
-                        # a long answer shows its source folded: open it (English 6, 22 Dec)
-                        # the source card: what lies between "स्रोत" and the top bar ("पीछे", which the top bar starts with)
+                    if w["book"] in t and not any(v and v in src for v in titles.values()):
+                        # a long answer leaves the source's title below the screen (English 6, 22 Dec): scroll the chat up a little, read again,
+                        # and take what lies between "स्रोत" and the top bar ("पीछे", which the top bar starts with)
+                        phone.adb("shell", "input", "swipe", "360", "1000", "360", "600", "400")
                         time.sleep(1.5); t = phone.text(phone.nodes())
-                        between = t.split(w["source"] + " | ", 1)[1].split(" | " + w["back"] + " | ", 1)[0] if w["source"] + " | " in t else ""
+                        after = t.split(w["source"] + " | ", 1)[1].split(" | ") if w["source"] + " | " in t else []
+                        between = " | ".join(after[:after.index(w["back"])] if w["back"] in after else after)
                         src = between or src
                     r["source"] = src
                     r["chat"] = ("ok" if any(v and v in src for v in titles.values()) else

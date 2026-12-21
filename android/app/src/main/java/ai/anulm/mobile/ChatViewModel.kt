@@ -1928,9 +1928,12 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Debug (`--es voiceq q.wav`, a 16 kHz wav in the external files folder): a spoken question through the whole
      *  voice path, ear → अनु → voice, in the chat on screen; logs "VOICEQ" with the timings. */
-    fun runVoiceQuestion(name: String) = viewModelScope.launch {
+    fun runVoiceQuestion(name: String, classNo: Int = 6) = viewModelScope.launch {
         while (assistant == null && load is Load.Loading) kotlinx.coroutines.delay(200)
-        if (assistant == null) return@launch
+        val a0 = assistant ?: return@launch
+        // the class's books only, as the kid app searches (KidShell) and the typed script's "study" rows do: all of them let the
+        // class 10 pack answer a class 6 question it misheard ("के सभी गुण बताओ" -> probability, 22 Dec)
+        if (a0.only == null) a0.allow = a0.packs.map { it.id }.filter { it.startsWith("class${classNo}_") }.toSet()
         if (lang == "hi") {
             prepareHindiEar()
             val t0 = System.currentTimeMillis()
