@@ -231,13 +231,18 @@ Packs and content come from the PC side; the hand-over format is in `docs/PC_MAC
 
 ## 7. Tests and on-phone checks
 
-**Unit tests:** `./gradlew :app:testDebugUnitTest`. That is over 500 JVM tests, all green on `mac/full-app-study`; 2 are skipped when the PC's files are missing. They cover:
+**Unit tests:** `./gradlew :app:testDebugUnitTest`. That is over 650 JVM tests, all green on `mac/full-app-study`; 2 are skipped when the PC's files are missing. They cover:
 - the agent's golden plans, the multi-step loop and the tool-call grammar;
 - calculator steps;
 - answer judging, mastery, progress, today's plan and study plan;
-- copy check, child safety, memory and Hinglish.
+- copy check, child safety, memory and Hinglish;
+- the app's whole answer path without the model (`AppAnswersTest`): the e2e questions, the PC's 160 (keyword search and
+  meaning search) and the saved spoken questions. It writes `android/app/build/app_answers.md`, and a change may not lower its floors.
 
 **On-phone checks**
+- Typed answers: `python3 android/tools/e2e/run.py` (silent). `questions.jsonl` has the parts book, held, fresh (never used to
+  write rules), sum and tool. Results go to `docs/E2E_AUTO.md`.
+- Chapter screens: `python3 android/tools/e2e/chapters.py [--quiet] [--class 10]`. `--quiet` plays nothing: no read aloud, no scenes.
 - `DevTools.kt` has adb entry points (agent replay, benchmarks); results go to logcat tag `AnuLMBench`.
 - UI changes are checked on the OPPO with screenshots. Before/after screenshots are in `docs/review/screens/`.
 - Open UI issues are listed in `docs/review/UI_ISSUES.md`.

@@ -17,7 +17,7 @@ and the child's "read aloud" and "sounds" are off for the run. --class 10 sets t
 waits for ever with a class 6 profile). The child's progress, settings and chats are saved before and put
 back after (run-as, debug build), so the run leaves no trace. Exit 0: ran (the table says what passed), 2: not run.
 """
-import argparse, hashlib, html, io, json, re, subprocess, sys, tempfile, time
+import argparse, hashlib, html, io, json, re, shlex, subprocess, sys, tempfile, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -237,7 +237,11 @@ def set_child(phone, **kv):
     """Sets string prefs of the child's profile (kid.xml) for this run; restore_child puts the saved ones back."""
     phone.adb("shell", "am", "force-stop", PKG)
     for k, v in kv.items():
-        phone.adb("shell", "run-as", PKG, "sed", "-i", f's|<string name="{k}">[^<]*</string>|<string name="{k}">{v}</string>|', "shared_prefs/kid.xml")
+        # one quoted command: adb shell joins its arguments, and the phone's shell read "<string" as a redirect (22 Dec 2026)
+        expr = f's|<string name="{k}">[^<]*</string>|<string name="{k}">{v}</string>|'
+        phone.adb("shell", f"run-as {PKG} sed -i {shlex.quote(expr)} shared_prefs/kid.xml")
+    got = phone.adb("shell", f"run-as {PKG} cat shared_prefs/kid.xml")
+    return all(f'<string name="{k}">{v}</string>' in got for k, v in kv.items())
 
 
 def restore_child(phone, frm):
@@ -296,8 +300,9 @@ def main():
     saved = Path(tempfile.mkdtemp(prefix="anulm-child-")) / "child.tar"
     save_child(phone, saved)
     prefs = (dict(read_aloud="false", sounds="false") if a.quiet else {}) | ({"class": a.cls} if a.cls else {})
-    if prefs:
-        set_child(phone, **prefs)
+    if prefs and not set_child(phone, **prefs):
+        restore_child(phone, saved)
+        not_run("could not set " + ", ".join(prefs) + " for the run (--quiet would not be quiet): the child's data put back")
     if True:
         try:
             for i, (pid, no, titles) in enumerate(chs, 1):
