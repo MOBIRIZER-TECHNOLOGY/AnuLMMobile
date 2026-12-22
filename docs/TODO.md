@@ -69,10 +69,12 @@ cd .. && zsh android/tools/tester_apk.sh "what is new, in Hindi"                
      "मैंने सुना: … एक बार फिर से बोलो?"; the same words again are answered. On the saved spoken checks: 4 wrong answers became this,
      1 right one too; 1 of 272 correct typed questions would be asked again. Not yet heard on a phone (no sound at night): check it
      with `voiceq.py` when sound is fine.
-   - OPPO, 22 Dec 07:40, sound allowed (`docs/VOICEQ_AUTO.md`): book 11 of 21 Hindi, 5 of 5 English; sums 5 of 10 Hindi, 1 of 3
-     English once the child says yes to "यही सवाल है?" (live voice). 9 of 13 sums were shown for a yes, the numbers right in 7; the
+   - OPPO, 22 Dec morning, sound allowed (`docs/VOICEQ_AUTO.md`, e96789e): book 12 of 21 Hindi (was 11), 5 of 5 English; sums 7 of 13
+     (was 6) once the child says yes to "यही सवाल है?" (live voice). 9 of 13 sums were shown for a yes, the numbers right in 7; the
      other 4 heard no number ("ब हम" for बारह, "सतह" for सत्रह, "ninety six off … a child"). Fixed on the way: a sum the child said yes
-     to was asked again as maybe misheard ("पढ़ले"), on the first screen too. Left: s13 (the model's sum, 40 − 4) and the ear.
+     to was asked again as maybe misheard ("पढ़ले"); a misheard book word one letter off is fixed when the book is sure
+     ("स्ट्रेिलिंग" → स्त्रीलिंग, shown above the answer); "one W has N, M W?" worked out in code (`Unitary.kt`, the car's 200).
+     Left: the ear on numbers (a child's recordings would say how much).
 4. **Long work always shows how far it is**
    - Done: book pages, model, voice and Hindi ear downloads (percent), photo reading and answers (a moving line).
    - To check on a phone: the ear's percent on a first install, and the seconds before अनु's voice starts.
