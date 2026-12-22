@@ -52,6 +52,14 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
    speech) took 7.5 s (Hindi) and 8.6 s (English) to make, so the first sound comes ~11 s (Hindi) and ~17 s (English) after
    the question; voiceq's "first_sound" counts from when the speaking starts, not the audio: to fix. Also "hello how are
    you" (English, spoken) got "not in the book": a greeting should be answered.
+   Voice test, OPPO 22 Dec 22:10-22:50 (voice.py, silent, 14 sentences; the ears write back what each voice said): Kokoro makes
+   a second of speech in 2.65-2.9 s, the phone's voice in 0.17 s; words heard wrong: Kokoro Hindi 4%, English 13%; phone voice
+   Hindi 6%, English 21%. Played aloud in the app: Kokoro's later sentences came 3-9 s after the one before ended (gaps); the
+   phone voice starts at once. **Pawan's choice for now: the phone's voice on this OPPO** (set 22:45, `voice=phone`); Kokoro
+   stays in the app and the default stays "auto". The phone voices used are on the phone (hi-in-x-hia-local, en-gb-x-gba-local):
+   the app takes only voices that need no network (`Speaker`, `isNetworkConnectionRequired`); not tried with the network off.
+   A phone with no offline Hindi voice shows how to install one (Settings › Text-to-speech). Not judged here: how natural each
+   voice sounds (a human ear).
 5. ~190 class 6 words were added to the English-Hindi list by us: who checks them (a teacher)?
 6. "Not in the book: say so, don't guess" (on the call, 22 Dec): checked in the code: typed, spoken and live voice all go through
    `Assistant.answer` with book only on by default, which never lets the model guess. Three places still let the model answer,
