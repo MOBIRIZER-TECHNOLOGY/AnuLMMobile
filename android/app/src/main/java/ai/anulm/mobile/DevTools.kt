@@ -368,7 +368,8 @@ object DevTools {
                 Log.i(TAG, "SCRIPT ${i + 1}/${lines.size} ${r.optString("id")} ACT")
                 continue
             }
-            val res = try { a.answer(q) } catch (e: Throwable) {
+            // "own": true asks as "किताब + मेरी जानकारी" does (the model may answer what the books do not)
+            val res = try { if (r.has("own")) a.answer(q, own = r.optBoolean("own")) else a.answer(q) } catch (e: Throwable) {
                 r.put("error", e.toString()); outF.appendText(r.toString() + "\n"); continue
             }
             val ms = (System.nanoTime() - t0) / 1_000_000

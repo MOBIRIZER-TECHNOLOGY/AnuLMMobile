@@ -211,6 +211,8 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     /** [own]: may the model answer from its own knowledge when the books have nothing (off in "book only"). */
     /** Everyday Hindi words, as search words (WordList.fromTokenizer); empty: only the books' words are known. */
     @Volatile var commonWords: Set<String> = emptySet()
+    /** English–Hindi pairs for translation asks (Translate.entries: words_en_v1, speak_en_v1). */
+    @Volatile var glossary: List<Translate.Entry> = emptyList()
 
     /** The last question by voice that was answered with "say it again": the same words heard again are answered. */
     @Volatile private var askedAgain: String? = null
@@ -286,10 +288,19 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
             packQuestion(q)?.let { return it }
             reason(sum, lang)?.let { return it }
         }
-        fromPage(q)?.let { return it }
-        // Our own course material on the phone (study packs): the book's lines before the model's guess. A story
-        // or poem to write is not looked up ("a short story about a farmer" found a passage on farming).
-        if (!kb.wantsWriting(q)) fromPack(q)?.let { return it }
+        // English ↔ Hindi (Translate): our own word and sentence lists, a book passage only with the asked words in it; with
+        // neither, book only says so, and "book + mine" lets the model translate (no passage that merely shares a word)
+        val translation = Translate.ask(q)
+        if (translation != null) {
+            Translate.lookUp(translation, glossary)?.let { return Answer(Kind.NOTE, lang, Translate.reply(translation, it, lang == "hi")) }
+            fromPack(q)?.takeIf { Translate.has(it.text, translation) }?.let { return it }
+            if (!own) return Answer(Kind.NOTE, lang, Translate.notInList(translation, lang == "hi"))
+        } else {
+            fromPage(q)?.let { return it }
+            // Our own course material on the phone (study packs): the book's lines before the model's guess. A story
+            // or poem to write is not looked up ("a short story about a farmer" found a passage on farming).
+            if (!kb.wantsWriting(q)) fromPack(q)?.let { return it }
+        }
         val plan = kb.plan(q)
         // Book only (the default, Pawan 22 Dec 2026): the model does not guess. Our checked cards still answer (a safety card, a
         // checked fact); anything else is "not in the book: which chapter?".

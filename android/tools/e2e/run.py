@@ -57,7 +57,7 @@ def ask(serial, rows):
     """Runs the rows in the app and returns them with the answers."""
     local = Path(os.environ.get("TMPDIR", "/tmp")) / "e2e.jsonl"
     # "tools" is also what the app writes back, so the wanted ones stay here
-    sent = [{k: r[k] for k in ("id", "q", "study") if k in r} for r in rows]
+    sent = [{k: r[k] for k in ("id", "q", "study", "own") if k in r} for r in rows]
     local.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in sent) + "\n", encoding="utf-8")
     result = f"{FILES}/e2e.jsonl.out.jsonl"
     adb(serial, "shell", "rm", "-f", result)
