@@ -38,16 +38,20 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
 | The items below on the Mac: code, tests, pushes to `mac/full-app-study` | The OPPO left unlocked on its charger (it is never unlocked for him). "Stay awake" is his to switch on: adb may not change it on this OPPO (ColorOS refuses WRITE_SECURE_SETTINGS, 22 Dec) |
 | Phone checks while the OPPO is unlocked: `chapters.py --quiet` at night (no sound), `run.py`, `voiceq.py` | A sound check at night |
 | The 1,000-question set, when it is on this Mac outside the repo: `run.py --questions <path>` | Where that file is, if not said |
-| Notes of what was found, in this file | Choices left open (12: "जवाब मिलाओ" with only the final number) |
+| Notes of what was found, in this file | Choices left open (the morning questions below) |
 | | The OPPO dropped off USB on 22 Dec ~18:30 (adb sees no phone): the cable or the port; not tried again from here |
 
 ### Questions for Pawan, morning of 23 Dec 2026
 
 1. The PC's 1,000 class 6 questions: not on this Mac yet. Where will the file be (outside the repo)?
-2. "जवाब मिलाओ": check only the final number, or the whole copy as today?
 3. English spoken questions take ~7 s, 4.7 s of it the main model hearing English. A small English ear would be a new download:
    yes or no?
 4. May spoken checks (they play sound) run at night?
+   Heard on the OPPO 22 Dec 22:10 (0.6.4): with "auto" the phone's own voice reads (Kokoro takes 2.6 s per second of speech
+   here, so auto picks the phone voice by design). With अनु's voice picked, Kokoro read both: each first sentence (~2.4 s of
+   speech) took 7.5 s (Hindi) and 8.6 s (English) to make, so the first sound comes ~11 s (Hindi) and ~17 s (English) after
+   the question; voiceq's "first_sound" counts from when the speaking starts, not the audio: to fix. Also "hello how are
+   you" (English, spoken) got "not in the book": a greeting should be answered.
 5. ~190 class 6 words were added to the English-Hindi list by us: who checks them (a teacher)?
 6. "Not in the book: say so, don't guess" (on the call, 22 Dec): checked in the code: typed, spoken and live voice all go through
    `Assistant.answer` with book only on by default, which never lets the model guess. Three places still let the model answer,
@@ -160,7 +164,7 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
    photo is, "not in the book: which chapter?" with its three buttons, and name, class and board asked after the first talk.
    Done: a page photo kept in मेरी किताबें from the chat (c02c77f); अनु says the line in the middle aloud once (36cdb2c, heard on
    the OPPO); "my written answer" checks the photo already taken instead of asking for it again (not yet seen on the phone: no
-   debug way to feed the first screen's camera). Open choice: "जवाब मिलाओ" giving the final number only; today it is the full
+   debug way to feed the first screen's camera). "जवाब मिलाओ" checks every step (Pawan, 22 Dec 12:50): the full
    copy check (each step, the first mistake, marks). A button or the question held down is read out (22 Dec; a tap still
    chooses; seen on the OPPO).
 13. **English ↔ Hindi (Pawan, 22 Dec 2026, on a call: "focus on English to Hindi, Hindi to English")**: before, "apple को हिंदी में
