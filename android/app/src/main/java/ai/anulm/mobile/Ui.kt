@@ -1752,7 +1752,8 @@ private fun LivePanel(vm: ChatViewModel, lang: String) {
             Text(if (hi) "हिंदी या English में कुछ भी पूछो" else "Ask anything, in Hindi or English",
                 style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
         }
-        vm.voiceNote?.let { note ->
+        vm.liveSum?.let { sum -> LiveSumCheck(vm, sum, hi) }
+        if (vm.liveSum == null) vm.voiceNote?.let { note ->
             Spacer(Modifier.height(16.dp))
             Surface(shape = Corner.L, color = c.tertiaryContainer, modifier = Modifier.fillMaxWidth()) {
                 Text(note, style = MaterialTheme.typography.titleMedium, color = c.onTertiaryContainer, textAlign = TextAlign.Center,
@@ -1776,6 +1777,30 @@ private fun LivePanel(vm: ChatViewModel, lang: String) {
         // B185: name the button, not just its colour
         Text(if (hi) "बंद करने के लिए नीचे \"बात खत्म करो\" (लाल 📞) बटन दबाओ" else "To stop, tap \"End talk\" (the red 📞 button) below",
             style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
+    }
+}
+
+/** A sum heard in live voice: its numbers big, "यही सवाल है?", a yes, or the sum typed over before अनु answers. */
+@Composable
+private fun LiveSumCheck(vm: ChatViewModel, sum: String, hi: Boolean) {
+    val c = MaterialTheme.colorScheme
+    var fixed by remember(sum) { mutableStateOf(HomeVoice.shown(sum)) }
+    Spacer(Modifier.height(16.dp))
+    Surface(shape = Corner.L, color = c.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(if (hi) "मैंने सुना" else "I heard", style = Caption, color = c.onSurfaceVariant)
+            OutlinedTextField(fixed, { fixed = it }, modifier = Modifier.fillMaxWidth(),
+                textStyle = MaterialTheme.typography.headlineSmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, color = c.primary, textAlign = TextAlign.Center),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { vm.liveSumSend(fixed) }))
+            Spacer(Modifier.height(8.dp))
+            Text(if (hi) "यही सवाल है? हाँ बोलो, या ऊपर अंक ठीक करके भेजो।" else "Is that the question? Say yes, or fix the numbers above and send.",
+                style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            Spacer(Modifier.height(12.dp))
+            Button(onClick = { vm.liveSumSend(fixed) }, enabled = fixed.isNotBlank(), modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                Text(if (fixed.trim() == HomeVoice.shown(sum).trim()) (if (hi) "हाँ, यही सवाल है" else "Yes, that's it") else (if (hi) "ठीक किया सवाल भेजो" else "Send the fixed question"))
+            }
+        }
     }
 }
 

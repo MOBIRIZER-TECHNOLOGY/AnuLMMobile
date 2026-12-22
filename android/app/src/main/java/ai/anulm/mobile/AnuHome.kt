@@ -192,6 +192,19 @@ object HomeVoice {
     /** A number in digits, or a number word (a lone "एक" is "a", not a number). */
     fun hasNumber(heard: String): Boolean = DIGIT.containsMatchIn(shown(heard)) ||
         WORD.findAll(heard).any { val w = it.value.lowercase(); w !in ONE && NumWords.isWord(w) }
+
+    /** A sum heard in live voice ("साठ में से बीस घटाओ", "12 आम थे, 5 खा लिए, कितने बचे?"): its numbers are shown and
+     *  confirmed ("यही सवाल है?") before the answer (Pawan, 22 Dec 2026). Other questions go straight to the answer. */
+    fun isSum(heard: String): Boolean {
+        if (!hasNumber(heard)) return false
+        val spoken = Spoken.spoken(heard)
+        return Calc.solve(heard) != null || Calc.solve(Agent.wordsToOps(spoken)) != null ||
+            Calc.solve(Agent.wordsToOps(NumWords.sumCommand(spoken))) != null ||
+            CalcSteps.isWordProblem(HeardSum.digits(heard)) || MathFacts.solve(heard, true) != null
+    }
+
+    /** The child's answer to "यही सवाल है?": true yes, false no, null something else (a new question). */
+    fun confirms(said: String): Boolean? = if (said.trim().split(Regex("""\s+""")).size > 4) null else OnboardHear.yes(said)
 }
 
 @Composable

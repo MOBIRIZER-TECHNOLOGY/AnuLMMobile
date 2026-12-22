@@ -986,6 +986,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     private var lastEar = "model"
     /** What the loop is doing, for the screen: listening, hearing (speech to text), thinking, speaking. */
     var liveState by mutableStateOf("listening"); private set
+    /** A sum heard in live voice, waiting for "यही सवाल है?" (HomeVoice.isSum); null when none is. */
+    var liveSum by mutableStateOf<String?>(null); private set
     private var liveVoice: LiveVoice? = null
 
     /** Hindi ear: indic-lekhan (sherpa-onnx), used for hands-free turns when the language is Hindi and its
@@ -1072,9 +1074,34 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun stopLive() {
-        liveVoice?.stop(); liveVoice = null
+        liveVoice?.stop(); liveVoice = null; liveSum = null
         live = false; level = 0f
         speaker.stop()
+    }
+
+    private fun sumCheck(q: String) = if (lang == "hi") "मैंने सुना: ${HomeVoice.shown(q)}। यही सवाल है?" else "I heard: ${HomeVoice.shown(q)}. Is that the question?"
+
+    /** अनु asks something in live voice and listens again. */
+    private fun liveAsk(say: String) {
+        voiceNote = say
+        speaker.speak(-1L, say, lang)
+        liveVoice?.paused = false
+        liveState = if (speaker.speaking != null) "speaking" else "listening"
+    }
+
+    /** The sum waiting in live voice, as it was heard or as the child typed it over: answered now. */
+    fun liveSumSend(text: String) {
+        val q = text.trim().ifEmpty { return }
+        if (busy) return
+        liveSum = null; voiceNote = null; speaker.stop()
+        liveVoice?.paused = true
+        voiceTurn = true; liveState = "thinking"
+        ask(q)
+        viewModelScope.launch {
+            while (busy) kotlinx.coroutines.delay(50)
+            liveVoice?.paused = false
+            liveState = if (speaker.speaking != null) "speaking" else "listening"
+        }
     }
 
     private fun liveHeard(audio: FloatArray) {
@@ -1092,7 +1119,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             lastEar = if (hi != null) hindiEarName else "model"
             if (text.isEmpty() || !live) { liveVoice?.paused = false; liveState = "listening"; return@launch }
             // A lone "यह" or a stray "*" (room noise): ask again, in the app's language, instead of answering it.
-            if (HeardCheck.tooLittle(text)) {
+            if (HeardCheck.tooLittle(text) && (liveSum == null || HomeVoice.confirms(text) == null)) {   // a lone "हाँ" answers "यही सवाल है?"
                 android.util.Log.i("AnuLM", "LIVE heard too little: \"$text\" (asked again)")
                 val again = HeardCheck.sayAgain(lang == "hi")
                 voiceNote = again
@@ -1102,10 +1129,19 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 return@launch
             }
             voiceNote = null
+            // A sum waits for "यही सवाल है?": a yes sends it, a no asks for it again, anything else is a new question.
+            val pending = liveSum
+            val q = when (pending?.let { HomeVoice.confirms(text) }) {
+                true -> pending
+                false -> { liveSum = null; liveAsk(if (lang == "hi") "ठीक है, सवाल फिर से बोलो, या नीचे लिख दो।" else "All right, say the question again, or type it below."); return@launch }
+                null -> text
+            }
+            if (q != pending && HomeVoice.isSum(q)) { liveSum = q; liveAsk(sumCheck(q)); return@launch }
+            liveSum = null
             firstSoundAt = 0L
             // Hands-free: no check in the input box; the question goes straight in, the answer is read aloud.
             voiceTurn = true; liveState = "thinking"
-            ask(text)
+            ask(q)
             // ask() runs on; listen again once the answer is ready (it is being read aloud by then).
             while (busy) kotlinx.coroutines.delay(50)
             val doneMs = System.currentTimeMillis() - t0
