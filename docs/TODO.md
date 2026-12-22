@@ -41,6 +41,17 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
 | Notes of what was found, in this file | Choices left open (12: "जवाब मिलाओ" with only the final number) |
 | | The OPPO dropped off USB on 22 Dec ~18:30 (adb sees no phone): the cable or the port; not tried again from here |
 
+### Questions for Pawan, morning of 23 Dec 2026
+
+1. The PC's 1,000 class 6 questions: not on this Mac yet. Where will the file be (outside the repo)?
+2. "जवाब मिलाओ": check only the final number, or the whole copy as today?
+3. English spoken questions take ~7 s, 4.7 s of it the main model hearing English. A small English ear would be a new download:
+   yes or no?
+4. May spoken checks (they play sound) run at night?
+5. ~190 class 6 words were added to the English-Hindi list by us: who checks them (a teacher)?
+6. 22 Dec 21:56: the OPPO had "Debug GPU overdraw" on (the screen tinted green and maroon); turned off from the Mac
+   (`debug.hwui.overdraw`), nothing else changed.
+
 ## Open, in this order
 
 1. **Right answers from the books**
