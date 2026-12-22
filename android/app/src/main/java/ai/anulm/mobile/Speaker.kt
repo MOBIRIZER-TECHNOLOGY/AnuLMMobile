@@ -16,7 +16,7 @@ import java.util.Locale
  * the phone's own text-to-speech engine (Google's, or the maker's). For the phone's engine only
  * voices installed on the phone are used: an engine may otherwise choose a "server" voice, which
  * sends the text to the internet (Google's does for Hindi when the Hindi voice is not downloaded).
- * Hindi answers use a hi-IN voice and English ones en-IN, then any English voice.
+ * Hindi answers use a hi-IN voice and English ones en-GB (UK English), then en-IN, then any English voice.
  */
 class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
     private val main = Handler(Looper.getMainLooper())
@@ -53,6 +53,9 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
             else -> neural.unload()
         }
     }
+
+    /** The UK lexicon came in: read with it from now on. */
+    fun reload() { neural.reloadLexicon(); settle() }
 
     /** अनु's own voice reads (once loaded), for [voice] and this phone's speed. */
     fun wantsAnu(): Boolean = AutoVoice.anu(voice, speed.anuKeepsUp())
@@ -118,7 +121,7 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
         val offline = (try { tts.voices } catch (e: Throwable) { null } ?: return null).filter { v ->
             !v.isNetworkConnectionRequired && TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in v.features
         }
-        val wanted = if (lang == "hi") listOf("hi-IN", "hi") else listOf("en-IN", "en-GB", "en-US", "en")
+        val wanted = if (lang == "hi") listOf("hi-IN", "hi") else listOf("en-GB", "en-IN", "en-US", "en")   // UK English first
         for (tag in wanted) {
             val want = Locale.forLanguageTag(tag)
             offline.filter { v -> v.locale.language == want.language && (want.country.isEmpty() || v.locale.country == want.country) }

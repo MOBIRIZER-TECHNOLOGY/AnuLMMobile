@@ -11,7 +11,7 @@ and English ("अभी लगा दो ना दोनों में, ब�
   background); until then, if loading fails, or with "फ़ोन की", the phone's voice reads, as before.
 - Text → sound: `VoiceText.kt` splits an answer into sentences, says numbers as words (35 → पैंतीस, 3/4 → तीन बटा
   चार, 2.5 → दो दशमलव पाँच), and turns each word into phonemes: Hindi by `HindiG2p.kt` (rules: schwa deletion,
-  nukta, anusvara by place, ज्ञ, stress), English by Kokoro's own lexicon (`lexicon-us-en.txt`), unknown English words
+  nukta, anusvara by place, ज्ञ, stress), English by Kokoro's own UK lexicon (`lexicon-gb-en.txt`; the US one before 22 Dec 2026 still reads until the UK one is in), unknown English words
   letter by letter. sherpa-onnx 2.x has no espeak, so the app gives Kokoro the phonemes itself.
 - `HindiG2p` agrees with espeak's Hindi (what Kokoro was trained on) on **422 of the 500** most common words in the
   class 6 packs; most of the rest are espeak's own oddities (कहते → kʌhəteː) or stress marks.
@@ -38,7 +38,7 @@ still slower than speech, and takes twice the memory, so the app uses int8.
 
 ## Size and licence
 
-- Files, not in the APK: model.int8.onnx 114.2 MB, voices.bin 28.2 MB, lexicon-us-en.txt 6.0 MB, tokens.txt 1 KB:
+- Files, not in the APK: model.int8.onnx 114.2 MB, voices.bin 28.2 MB, lexicon-gb-en.txt 6.4 MB, tokens.txt 1 KB:
   **148 MB** on the phone (the download, `kokoro-int8-multi-lang-v1_0.tar.bz2`, is 132 MB).
 - Where: `/sdcard/Android/data/ai.anulm.mobile/files/tts/kokoro/`. The app downloads them
   (`assets/kokoro_manifest.json`, since 20 Dec) from their public source, `csukuangfj/kokoro-int8-multi-lang-v1_0` on Hugging Face

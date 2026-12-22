@@ -109,7 +109,7 @@ object VoiceText {
     }
 }
 
-/** Kokoro's English lexicon (lexicon-us-en.txt: "word p h o n e s"), read once; a word → its phonemes. */
+/** Kokoro's English lexicon (lexicon-gb-en.txt, UK; "word p h o n e s"), read once; a word → its phonemes. */
 class KokoroLexicon(file: java.io.File) {
     private val map: Map<String, String> = HashMap<String, String>(200_000).also { m ->
         file.forEachLine { line ->

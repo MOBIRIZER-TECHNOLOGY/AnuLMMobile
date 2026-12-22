@@ -22,7 +22,7 @@ object ReadAloud {
             'ँ' -> append('ं')
             in '०'..'९' -> append('0' + (c - '०'))
             else -> append(c)
-        } }
+        } }.let(UkEnglish::uk)   // "color" heard for "colour": the same word (UK English, the US form counts)
     }.toList()
 
     private fun dist(a: String, b: String): Int {

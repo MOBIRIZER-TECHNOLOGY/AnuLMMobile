@@ -603,6 +603,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     /** Looks for a newer model (online at most once a day) once अनु is ready. */
     private fun lookForUpgrade() = viewModelScope.launch(Dispatchers.IO) {
         val ctx = getApplication<Application>()
+        // अनु's voice from before reads with the US lexicon: the UK one (6 MB) comes on Wi-Fi, without asking
+        val cm0 = ctx.getSystemService(android.net.ConnectivityManager::class.java)
+        if (KokoroFiles.needsUk(KokoroFiles.dir(ctx)) && online() && cm0?.isActiveNetworkMetered != true) set { getVoice() }
         if (online()) ModelStore.checkLatest(ctx)
         val m = ModelStore.upgrade(ctx) ?: return@launch
         if (System.currentTimeMillis() < upgradePrefs.getLong("later_until", 0)) return@launch
@@ -1820,7 +1823,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Downloads अनु's voice (checksummed, resumable); until it is in, the phone's voice reads. */
     fun getVoice() {
-        if (voiceDownload.endsWith("%") || speaker.anuVoiceHere()) return
+        val ukToCome = KokoroFiles.needsUk(KokoroFiles.dir(getApplication()))
+        if (voiceDownload.endsWith("%") || (speaker.anuVoiceHere() && !ukToCome)) return
         if (!online()) { voiceDownload = "error: " + downloadProblem(null); return }
         voiceDownload = "0%"
         viewModelScope.launch(Dispatchers.IO) {
@@ -1831,7 +1835,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 ModelStore.downloader().download(m, KokoroFiles.dir(ctx).apply { mkdirs() }, progress = { done, total ->
                     val pct = if (total > 0) done * 100 / total else 0
                     if (pct != shown) { shown = pct; viewModelScope.launch(Dispatchers.Main) { if (voiceDownload.endsWith("%")) voiceDownload = "$pct%" } } })
-                set { voiceDownload = "on"; speaker.voice = speaker.voice }   // loads it if अनु's voice is the chosen one
+                set { voiceDownload = "on"; if (ukToCome) speaker.reload() else speaker.voice = speaker.voice }   // loads it if अनु's voice is the chosen one
             } catch (e: Throwable) {
                 android.util.Log.w("AnuLM", "voice download failed", e)
                 set { voiceDownload = "error: " + downloadProblem(e) }

@@ -20,9 +20,14 @@ object KokoroFiles {
     const val MODEL = "model.int8.onnx"
     const val VOICES = "voices.bin"
     const val TOKENS = "tokens.txt"
-    const val LEXICON = "lexicon-us-en.txt"
+    /** UK pronunciation (Pawan, 22 Dec 2026); a phone that has only the US one from before reads with it until the UK one is in. */
+    const val LEXICON = "lexicon-gb-en.txt"
+    const val US_LEXICON = "lexicon-us-en.txt"
     val ALL = listOf(MODEL, VOICES, TOKENS, LEXICON)
 
     fun dir(ctx: android.content.Context) = File(ctx.getExternalFilesDir(null) ?: ctx.filesDir, DIR)
-    fun missing(dir: File) = ALL.filter { !File(dir, it).isFile }
+    fun missing(dir: File) = ALL.filter { !File(dir, it).isFile && !(it == LEXICON && File(dir, US_LEXICON).isFile) }
+    fun lexicon(dir: File) = File(dir, LEXICON).takeIf { it.isFile } ?: File(dir, US_LEXICON)
+    /** अनु's voice is here but reads with the US lexicon: the UK one (6 MB) is still to come. */
+    fun needsUk(dir: File) = missing(dir).isEmpty() && !File(dir, LEXICON).isFile
 }

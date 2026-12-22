@@ -58,7 +58,7 @@ class NeuralSpeech(private val ctx: Context, private val main: Handler,
         synth.execute {
             try {
                 val dir = KokoroFiles.dir(ctx)
-                lexicon = KokoroLexicon(File(dir, KokoroFiles.LEXICON))
+                lexicon = KokoroLexicon(KokoroFiles.lexicon(dir))
                 engine = openKokoro(dir, 2)
             } catch (e: Throwable) {
                 failed = true
@@ -88,6 +88,9 @@ class NeuralSpeech(private val ctx: Context, private val main: Handler,
     }
 
     /** Frees the voice's memory (the phone is short of it, or the phone's voice was chosen). */
+    /** Reads with the lexicon now on the phone (the UK one once it is in), if the voice is loaded; a later load picks it anyway. */
+    fun reloadLexicon() { synth.execute { if (lexicon != null) runCatching { lexicon = KokoroLexicon(KokoroFiles.lexicon(KokoroFiles.dir(ctx))) } } }
+
     fun unload() { stop(); synth.execute { engine?.close(); engine = null; lexicon = null } }
 
     /** Says [text] for message [id]; [more]: after what [id] is saying now, else instead of anything playing. */
