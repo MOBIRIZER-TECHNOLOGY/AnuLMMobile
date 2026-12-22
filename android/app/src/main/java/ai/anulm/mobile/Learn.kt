@@ -289,7 +289,14 @@ object Learn {
         return sentence.replaceRange(tok.range, "____") to tok.value
     }
 
-    fun keyWords(c: StudyPack.Chunk): List<String> = WORD.findAll(c.keys).map { it.value }.distinct().toList()
+    fun keyWords(c: StudyPack.Chunk): List<String> = keyCache.getOrPut(c) { WORD.findAll(c.keys).map { it.value }.distinct().toList() }
+
+    /** The words of a chunk's text, lower case. Read once per chunk: [distractors] asked the regex again for every key
+     *  word of every chunk, and on the OPPO a class 10 practice set took long enough for Android to close the app (23 Dec). */
+    private fun textWords(c: StudyPack.Chunk): Set<String> = wordCache.getOrPut(c) { WORD.findAll(c.text.lowercase()).map { it.value }.toHashSet() }
+    // by the chunk itself (identity): a pack read again makes new chunks, and the old ones go with it
+    private val wordCache: MutableMap<StudyPack.Chunk, Set<String>> = java.util.Collections.synchronizedMap(java.util.WeakHashMap())
+    private val keyCache: MutableMap<StudyPack.Chunk, List<String>> = java.util.Collections.synchronizedMap(java.util.WeakHashMap())
 
     /** Key words of other chunks of the same language and script, as wrong options for an mcq on [answer]. */
     fun distractors(answer: String, own: StudyPack.Chunk?, others: List<StudyPack.Chunk>, n: Int, seed: Int): List<String> {
@@ -300,11 +307,10 @@ object Learn {
             val cands = listOf(v + 1, v - 1, v * 2, v + 10, v / 2).filter { it != v && it >= 0 }.map { fmt(it) }.distinct()
             return cands.take(n)
         }
-        val ownText = own?.text?.lowercase().orEmpty()
-        val pool = others.filter { it.id != own?.id }.flatMap { c -> keyWords(c).filter { k ->
-            WORD.findAll(c.text.lowercase()).any { it.value == k.lowercase() } } }
+        val ownWords = own?.let { textWords(it) }.orEmpty()
+        val pool = others.filter { it.id != own?.id }.flatMap { c -> val words = textWords(c); keyWords(c).filter { it.lowercase() in words } }
             .filter { k -> k.length >= 3 && k.lowercase() != answer.lowercase() && k.lowercase() !in STOP &&
-                k.any { it in 'ऀ'..'ॿ' } == dev && WORD.findAll(ownText).none { it.value == k.lowercase() } }
+                k.any { it in 'ऀ'..'ॿ' } == dev && k.lowercase() !in ownWords }
             .distinctBy { it.lowercase() }
         if (pool.isEmpty()) return emptyList()
         val r = java.util.Random(seed.toLong() * 31 + answer.hashCode())

@@ -60,7 +60,7 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
     val nav = kid.nav
     // Work for the chat that needs the packs, which load with the model: done as soon as they are there.
     var pending by remember { mutableStateOf<(() -> Boolean)?>(null) }
-    LaunchedEffect(vm.allPacks, pending) { pending?.let { if (it()) pending = null } }
+    LaunchedEffect(vm.allPacks, vm.otherPacks, pending) { pending?.let { if (it()) pending = null } }
     // "मेरी किताबें में जोड़ो" under a photo read in the chat
     LaunchedEffect(vm.booksChanged) { if (vm.booksChanged > 0) kid.shelf.refresh() }
     LaunchedEffect(vm.wantBooks) { if (vm.wantBooks) { vm.wantBooks = false; kid.go(Route.Books) } }
@@ -209,17 +209,20 @@ class KidActions(private val vm: ChatViewModel, private val kid: KidViewModel, p
     }
     fun subjectChat(packId: String) {
         kid.go(Route.Chat)
-        later { if (vm.pack(packId) != null) { vm.openSubjectChat(packId, intro = false); true } else false }
+        later { if (vm.pack(packId) != null) { vm.openSubjectChat(packId, intro = false); true } else { packOf(packId); false } }
     }
     fun chapterChat(packId: String, no: Int) {
         kid.studied(packId, no, "chat")
         kid.go(Route.Chat)
-        later { if (vm.pack(packId) != null) { vm.openChapterChat(packId, no, intro = false); true } else false }
+        later { if (vm.pack(packId) != null) { vm.openChapterChat(packId, no, intro = false); true } else { packOf(packId); false } }
     }
     fun learn(packId: String, no: Int) { kid.studied(packId, no, "learn"); kid.go(Route.Learn(packId, no)) }
     fun practice(packId: String, no: Int?) { kid.studied(packId, no ?: 0, "practice"); kid.go(Route.Practice(packId, no)) }
     fun sheet(packId: String) { kid.studied(); kid.go(Route.SheetCheck(packId)) }
     fun scene(packId: String, no: Int, i: Int = 0) { kid.studied(packId, no, "scene"); kid.go(Route.Scene(packId, no, i)) }
+    /** A pack of another class (a chapter opened from a link or after a class change) is read on its own: the chat
+     *  waits for it, as NeedsPack does (night check 23 Dec: such a chapter's chat opened as the free chat). */
+    private fun packOf(packId: String) { if (vm.allPacks.isNotEmpty()) vm.needPack(packId) }
     fun chapter(packId: String, no: Int) { kid.markOpened(packId, no); kid.go(Route.Chapter(packId, no)) }
 }
 

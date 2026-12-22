@@ -185,7 +185,7 @@ def check_chapter(phone, pid, no, titles, lang, chat, quiet=False):
             r["read"] = "no read button (the guess comes first)" if w["guess"] in phone.text(ns2) else f"no \"{w['read']}\""
     # practice
     # the set opens: its check button, or (a long first question pushes the button below the screen, class 10) a question card
-    got = part("practice", w["practice"], lambda t: w["check"] in t or any(k in t for k in w["kinds"]))
+    got = part("practice", w["practice"], lambda t: w["check"] in t or any(k in t for k in w["kinds"]), 25)   # class 10 sets, or another class's book read first: 10 s was short (23 Dec)
     if got:
         m = re.search(r"(\d+) (?:में से|of) 0", phone.text(got))
         r["questions"] = int(m[1]) if m else 0

@@ -60,6 +60,26 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
    the app takes only voices that need no network (`Speaker`, `isNetworkConnectionRequired`); not tried with the network off.
    A phone with no offline Hindi voice shows how to install one (Settings › Text-to-speech). Not judged here: how natural each
    voice sounds (a human ear).
+   **Every offline Google voice on the OPPO, 23 Dec 01:26** (voice.py, silent; same 8 Hindi and 6 English sentences; a girl's or
+   a man's voice by its median pitch, as अनु speaks as a girl; UK voices only, as the app writes and speaks UK English):
+
+   | Voice | Pitch | Words heard wrong | Make 1 s of speech |
+   |---|---|---|---|
+   | hi-in-x-hia (now) | 238 Hz, girl | 3 of 47 (6%) | 0.16 s |
+   | hi-in-x-hic | 258 Hz, girl | 6 of 47 (13%) | 0.16 s |
+   | hi-in-x-hid | 138 Hz, man | 3 of 47 (6%) | 0.19 s |
+   | hi-in-x-hie | 173 Hz, in between | 1 of 47 (2%) | 0.17 s |
+   | en-gb-x-gba (now) | 218 Hz, girl | 8 of 39 (21%) | 0.13 s |
+   | en-gb-x-gbc | 194 Hz, girl | 3 of 39 (8%) | 0.13 s |
+   | en-gb-x-gbg | 229 Hz, girl | 3 of 39 (8%) | 0.12 s |
+   | en-gb-x-gbb | 140 Hz, man | 4 of 39 (10%) | 0.14 s |
+   | en-gb-x-gbd | 109 Hz, man | 3 of 39 (8%) | 0.12 s |
+   | en-gb-x-rjs | 124 Hz, man | 9 of 39 (23%) | 0.12 s |
+
+   Our pick, not set (the setting stays the phone's current voice): **English en-gb-x-gbg** (a girl's voice, as clear to the
+   ear as the best, much clearer than gba). **Hindi: keep hia**; hie was heard best but its pitch could be a woman's or a man's,
+   so a person should listen to it first. The sentence sets are small (1-5 words apart is near the noise). The app cannot pick
+   a named phone voice yet (Speaker takes the engine's first offline en-GB/hi voice): a setting for it would be new work.
 5. ~190 class 6 words were added to the English-Hindi list by us: who checks them (a teacher)?
 6. "Not in the book: say so, don't guess" (on the call, 22 Dec): checked in the code: typed, spoken and live voice all go through
    `Assistant.answer` with book only on by default, which never lets the model guess. Three places still let the model answer,
@@ -68,6 +88,23 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
    14 of 14 right on the OPPO). Keep these, or take any away?
 7. 22 Dec 21:56: the OPPO had "Debug GPU overdraw" on (the screen tinted green and maroon); turned off from the Mac
    (`debug.hwui.overdraw`), nothing else changed.
+
+### The night of 22-23 Dec on the OPPO (0.6.4 + dc17b71, silent)
+
+- Typed answers (run.py, 01:20): book 27/29, held 44/48, sum 14/14, tool 21/21, fresh 41/43, story 9/10; every floor passed;
+  median 1.1 s, slowest 3.3 s. Misses: sci7 (tea; the book lacks it), out1 (Bihar; fair "not in the book"), h04 (water
+  freezing got the salt-and-sand passage), h05, h11 ("not in the book"), h39 (eat → ate: the verb lesson, no "ate"), f40
+  (लड़का → लड़के: the gender lesson), f41 (letters' kinds: a वर्ण passage), st7 (the kite story without "bamboo/stick").
+- Chapter screens, all 61 chapters twice (class 10 set, then class 6 set): open, learn, paper and progress 61/61 both times.
+  Found and fixed (23 Dec):
+  - **Class 10 chapter 14 (प्रायिकता) practice closed the app (ANR)**: the practice set is made on the screen's thread and
+    `Learn.distractors` ran the word regex again for every key word of every chunk. Now each chunk's words are read once
+    (0.13 s → 4 ms on the Mac); `PracticeSpeedTest` keeps every chapter's set under 0.1 s.
+  - **A chapter of another class: "सिर्फ़ यह अध्याय" opened the free chat** (class 6 chapters on a class 10 phone, and the other
+    way; chat 14/61 and 47/61): nothing read that class's book for the chat. The chat now asks for it as NeedsPack does.
+  - Practice "did not open" on 9-13 class 10 chapters: the set came just after the script's 10 s (another class's book is read
+    first); the script now waits 25 s.
+  - Rechecked 23 Dec ~02:20, class 10 on the class 6 phone with the fixes: all 14 chapters 14/14 in every part, no crash.
 
 ## Open, in this order
 

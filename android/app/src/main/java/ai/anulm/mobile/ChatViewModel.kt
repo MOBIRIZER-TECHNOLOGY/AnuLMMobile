@@ -2359,8 +2359,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     var allPacks by mutableStateOf<List<StudyPack>>(emptyList()); private set
     fun pack(id: String): StudyPack? = allPacks.firstOrNull { it.id == id } ?: otherPacks.firstOrNull { it.id == id }
 
-    /** Packs of another class than the child's, opened by a link or a class change (NeedsPack): read one at a time when asked. */
-    private var otherPacks by mutableStateOf<List<StudyPack>>(emptyList())
+    /** Packs of another class than the child's, opened by a link or a class change (NeedsPack, a chapter's chat): read
+     *  one at a time when asked. */
+    var otherPacks by mutableStateOf<List<StudyPack>>(emptyList()); private set
     /** Packs asked for that this phone does not have. */
     var noSuchPacks by mutableStateOf<Set<String>>(emptySet()); private set
     private val askedPacks = HashSet<String>()
