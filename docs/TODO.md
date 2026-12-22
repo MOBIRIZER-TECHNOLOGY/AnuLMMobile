@@ -137,7 +137,8 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
    Done: a page photo kept in मेरी किताबें from the chat (c02c77f); अनु says the line in the middle aloud once (36cdb2c, heard on
    the OPPO); "my written answer" checks the photo already taken instead of asking for it again (not yet seen on the phone: no
    debug way to feed the first screen's camera). Open choice: "जवाब मिलाओ" giving the final number only; today it is the full
-   copy check (each step, the first mistake, marks). Not done yet: a button read out on touch.
+   copy check (each step, the first mistake, marks). A button or the question held down is read out (22 Dec; a tap still
+   chooses; seen on the OPPO).
 13. **English ↔ Hindi (Pawan, 22 Dec 2026, on a call: "focus on English to Hindi, Hindi to English")**: before, "apple को हिंदी में
    क्या कहते हैं?" got the passage on articles ("an apple"), "सेब को अंग्रेज़ी में" one on "goal", "माँ को English में" the one on
    pronouns. Now `Translate.kt`: a translation ask is answered from our lists (words_en_v1, speak_en_v1 and the new

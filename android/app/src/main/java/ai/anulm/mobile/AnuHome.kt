@@ -43,7 +43,12 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -121,6 +126,9 @@ fun AnuHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
         if (talked && !kid.profile.onboarded && !kid.devChat) { delay(2500); kid.go(Route.Onboarding) }
     }
 
+    // a button or the question held down: अनु reads it out (many children cannot read yet); a tap still does what it says
+    val hold: (String) -> Unit = { t -> if (!kid.devChat) vm.speaker.speak(SAY_ID, t, lang) }
+    androidx.compose.runtime.CompositionLocalProvider(LocalHold provides hold) {
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             TodayStrip(kid, vm, lang, chapterTitle) { dash = true }
@@ -175,6 +183,22 @@ fun AnuHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                 onType = { act.askAnything() }, onLive = { act.chatTool("live") })
         }
         if (dash) Dashboard(vm, kid, act, lang, last, chapterTitle) { dash = false }
+    }
+    }
+}
+
+/** What a held button or line says (AnuHome provides अनु's voice). */
+private val LocalHold = androidx.compose.runtime.staticCompositionLocalOf<(String) -> Unit> { {} }
+
+/** Held down for a moment: [onHold]; the tap that follows is eaten, so holding never also presses the button. A tap passes. */
+private fun Modifier.readOnHold(text: String, onHold: () -> Unit) = pointerInput(text) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        val up = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) { waitForUpOrCancellation(PointerEventPass.Initial) }
+        if (up == null) {
+            onHold()
+            do { val e = awaitPointerEvent(PointerEventPass.Initial); e.changes.forEach { it.consume() } } while (e.changes.any { it.pressed })
+        }
     }
 }
 
@@ -236,8 +260,9 @@ object HomeVoice {
 
 @Composable
 private fun Line(text: String) {
+    val hold = LocalHold.current
     Text(text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
-        color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.fillMaxWidth())
+        color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.fillMaxWidth().readOnHold(text) { hold(text) })
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -246,9 +271,11 @@ private fun Choices(items: List<Pair<String, () -> Unit>>, firstStrong: Boolean 
     Spacer(Modifier.height(16.dp))
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val hold = LocalHold.current
         items.forEachIndexed { i, (label, go) ->
-            if (i == 0 && firstStrong) androidx.compose.material3.Button(go, Modifier.heightIn(min = 52.dp)) { Text(label, style = MaterialTheme.typography.titleMedium) }
-            else OutlinedButton(go, Modifier.heightIn(min = 52.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
+            val m = Modifier.heightIn(min = 52.dp).readOnHold(label) { hold(label) }
+            if (i == 0 && firstStrong) androidx.compose.material3.Button(go, m) { Text(label, style = MaterialTheme.typography.titleMedium) }
+            else OutlinedButton(go, m, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
                 Text(label, style = MaterialTheme.typography.titleMedium)
             }
         }
