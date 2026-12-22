@@ -29,6 +29,17 @@ cd .. && zsh android/tools/tester_apk.sh "what is new, in Hindi"                
 | Tests without a language model as judge | Changes to the safety lines (`KidSafety.kt`, `child_safety.json`) |
 | The English word game may go on | Any other new feature: first what exists must work, then accuracy |
 
+## The night's work (Pawan, 22 Dec 2026: "कुछ ऐसा बना डालो जो हमें अब कोई ज़रूरत ना पड़े रात में जगने का")
+
+Runs with no one awake. Gives no new approvals: what needed a yes still does. Stuck on Pawan → note it here, go to the next.
+
+| Needs no one | Needs Pawan: ask before he sleeps, else hold for the morning |
+|---|---|
+| The items below on the Mac: code, tests, pushes to `mac/full-app-study` | The OPPO left unlocked on its charger (it is never unlocked for him) |
+| Phone checks while the OPPO is unlocked: `chapters.py --quiet` at night (no sound), `run.py`, `voiceq.py` | A sound check at night |
+| The 1,000-question set, when it is on this Mac outside the repo: `run.py --questions <path>` | Where that file is, if not said |
+| Notes of what was found, in this file | Choices left open (12: "जवाब मिलाओ" with only the final number) |
+
 ## Open, in this order
 
 1. **Right answers from the books**
