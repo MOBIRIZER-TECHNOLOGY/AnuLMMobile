@@ -29,11 +29,13 @@ WORDS = {
     "hi": dict(ch="अध्याय {n}", learn="यह अध्याय सीखो", practice="अंकों वाले सवाल", paper="कागज़ पर हल करो", progress="सितारे और अंक",
                chat="सिर्फ़ यह अध्याय", step="कदम ", guess="पहले अंदाज़ा लगाओ", skip="छोड़ो, पाठ शुरू करो", back="पीछे", read="पढ़कर सुनाओ", check="मेरे उत्तर जाँचो", paper_ok="ये सवाल हल करो",
                progress_ok="प्रगति", play="चलाओ:", scene_ok="इस अध्याय पर पूछो", chat_ok="से कोई भी सवाल", ideas="ये पूछकर देखो",
-               source="स्रोत", unsure="पक्का नहीं", book="किताब से"),
+               source="स्रोत", unsure="पक्का नहीं", book="किताब से",
+               kinds=("एक सही उत्तर चुनो", "खाली जगह भरो", "छोटा उत्तर")),
     "en": dict(ch="Chapter {n}", learn="Learn this chapter", practice="Questions with marks", paper="Solve on paper", progress="Stars and scores",
                chat="Only this chapter", step="Step ", guess="Guess first", skip="Skip, start the lesson", back="Back", read="Read it to me", check="Check my answers", paper_ok="Solve these",
                progress_ok="rogress", play="Play:", scene_ok="Ask about this chapter", chat_ok="any question", ideas="Try asking",
-               source="Source", unsure="Not sure", book="From the book"),
+               source="Source", unsure="Not sure", book="From the book",
+               kinds=("Pick one answer", "Fill in", "Short answer")),
 }
 
 
@@ -174,7 +176,8 @@ def check_chapter(phone, pid, no, titles, lang, chat, quiet=False):
         else:
             r["read"] = "no read button (the guess comes first)" if w["guess"] in phone.text(ns2) else f"no \"{w['read']}\""
     # practice
-    got = part("practice", w["practice"], lambda t: w["check"] in t)
+    # the set opens: its check button, or (a long first question pushes the button below the screen, class 10) a question card
+    got = part("practice", w["practice"], lambda t: w["check"] in t or any(k in t for k in w["kinds"]))
     if got:
         m = re.search(r"(\d+) (?:में से|of) 0", phone.text(got))
         r["questions"] = int(m[1]) if m else 0

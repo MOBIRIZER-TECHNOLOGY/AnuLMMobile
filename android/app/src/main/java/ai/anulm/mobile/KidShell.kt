@@ -296,7 +296,17 @@ private fun NeedsPack(vm: ChatViewModel, kid: KidViewModel, packId: String, cont
                         Text(b, style = MaterialTheme.typography.titleMedium.fit(b))
                     }
                 }
-                else -> {
+                // a pack of another class (a link, a class change): read on its own; never a wait with no end (TODO 9)
+                else -> if (packId in vm.noSuchPacks) {
+                    val t = tr(lang, "This book is not on this phone.", "यह किताब इस फ़ोन पर नहीं है।")
+                    Text(t, style = MaterialTheme.typography.titleMedium.fit(t), textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(16.dp))
+                    Button(onClick = { kid.back() }, Modifier.heightIn(min = 56.dp).fillMaxWidth(0.8f), shape = Corner.XXL) {
+                        val b = tr(lang, "Go back", "वापस चलो")
+                        Text(b, style = MaterialTheme.typography.titleMedium.fit(b))
+                    }
+                } else {
+                    if (vm.allPacks.isNotEmpty()) LaunchedEffect(packId) { vm.needPack(packId) }
                     SlowWait(tr(lang, "Getting your book ready…", "तुम्हारी किताब तैयार हो रही है…"), lang, 10)   // A23
                 }
             }

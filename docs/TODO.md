@@ -80,6 +80,12 @@ cd .. && zsh android/tools/tester_apk.sh "what is new, in Hindi"                
      to was asked again as maybe misheard ("पढ़ले"); a misheard book word one letter off is fixed when the book is sure
      ("स्ट्रेिलिंग" → स्त्रीलिंग, shown above the answer); "one W has N, M W?" worked out in code (`Unitary.kt`, the car's 200).
      Left: the ear on numbers (a child's recordings would say how much).
+3a. **Where a spoken question's 24 s went (22 Dec 2026, OPPO)**: the ear 0.8-1.1 s; the answer 14.2 s (typed: 3.4 s cold, 2.3 s
+   warm), of which 12.6 s was the first heard question making the books' word list (`BookSearch.vocab`, 8a99efd); then अनु reads
+   the answer out (the old "median time" was until the reading ended). Fixed (9536b7a): the word list made in a plain loop and in
+   the background once the books are set; answered in 2.6 s, अनु's first sound 3.9 s after the question ends. `voiceq.py` now
+   shows the time to the first sound beside the time with the answer read out. Full run after (docs/VOICEQ_AUTO.md): Hindi
+   4.4 s to the first sound, English 9-12 s (English is heard by the main model, not the Hindi ear: the next to shorten).
 4. **Long work always shows how far it is**
    - Done: book pages, model, voice and Hindi ear downloads (percent), photo reading and answers (a moving line).
    - To check on a phone: the ear's percent on a first install, and the seconds before अनु's voice starts.
@@ -99,9 +105,10 @@ cd .. && zsh android/tools/tester_apk.sh "what is new, in Hindi"                
 8. **Class 10 chapter screens** (`chapters.py --quiet --class 10`, OPPO, 22 Dec 04:45): open, paper, progress and chat 14 of 14
    (every chat answer from its own chapter), learn 12 of 14 ("the guess did not let the lesson start" in 1 and 14), practice 2 of 14.
    Practice in class 10 shows one question at a time ("एक सही उत्तर चुनो"), which the script does not know yet; in some chapters it
-   showed "तुम्हारी किताब तैयार हो रही है…" instead. Teach the script the one-question screen, then see what is left.
-9. **A chapter of another class waits for ever**: opening a class 10 chapter with a class 6 profile shows "तुम्हारी किताब तैयार हो रही
-   है…" with no end (`KidShell.NeedsPack`: the pack never loads). A child cannot get there; a link or a class change might. Low.
+   showed "तुम्हारी किताब तैयार हो रही है…" instead. The script now takes a question card as the set opening (a long first
+   question pushes "मेरे उत्तर जाँचो" below the screen); to run again (`chapters.py --quiet --class 10`).
+9. **Done 22 Dec: a chapter of another class no longer waits for ever**: `NeedsPack` reads that one pack (`StudyPack.loadOne`);
+   a pack the phone does not have says so with "वापस चलो". Seen on the OPPO: class 10 practice with a class 6 profile opens.
 
 10. **The new first screen (22 Dec, design doc "AnuLM: पहली screen, flow और dashboard")**: built (`AnuHome.kt`, `PhotoKind.kt`), only
    in unit tests and on the Mac so far. Seen on the OPPO 22 Dec 07:10: the returning child's question, the strip, the dashboard,

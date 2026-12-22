@@ -297,15 +297,25 @@ class StudyPack private constructor(
          * so free questions still find a book.
          */
         fun loadAll(ctx: android.content.Context, classNo: Int? = null): List<StudyPack> {
-            val sources = ArrayList<() -> InputStream>()
-            File(ctx.filesDir, "packs").listFiles { f -> f.name.endsWith(".pack") }?.sortedBy { it.name }?.forEach { f -> sources += { f.inputStream() } }
-            runCatching { ctx.assets.list("packs") }.getOrNull()?.filter { it.endsWith(".pack") }?.sorted()?.forEach { n -> sources += { ctx.assets.open("packs/$n") } }
+            val sources = sources(ctx)
             val wanted = if (classNo == null) sources else {
                 val classes = sources.map { open -> runCatching { open().use { manifestOf(it) }?.optInt("class", 0) }.getOrNull() ?: 0 }
                 sources.filterIndexed { i, _ -> keep(classes, classNo)[i] }
             }
             return newest(wanted.mapNotNull { open -> runCatching { open().use { read(it) } }.getOrNull() })
         }
+
+        private fun sources(ctx: android.content.Context): List<() -> InputStream> {
+            val sources = ArrayList<() -> InputStream>()
+            File(ctx.filesDir, "packs").listFiles { f -> f.name.endsWith(".pack") }?.sortedBy { it.name }?.forEach { f -> sources += { f.inputStream() } }
+            runCatching { ctx.assets.list("packs") }.getOrNull()?.filter { it.endsWith(".pack") }?.sorted()?.forEach { n -> sources += { ctx.assets.open("packs/$n") } }
+            return sources
+        }
+
+        /** The pack [id] (its newest version), of any class; null when the phone has none: a chapter of another class (KidShell). */
+        fun loadOne(ctx: android.content.Context, id: String): StudyPack? =
+            newest(sources(ctx).filter { open -> runCatching { open().use { manifestOf(it) }?.optString("pack_id") == id }.getOrDefault(false) }
+                .mapNotNull { open -> runCatching { open().use { read(it) } }.getOrNull() }).firstOrNull()
 
         /** For each pack's class (0: unknown), whether [classNo] reads it: its own packs, or all when it has none. */
         fun keep(classes: List<Int>, classNo: Int): List<Boolean> =

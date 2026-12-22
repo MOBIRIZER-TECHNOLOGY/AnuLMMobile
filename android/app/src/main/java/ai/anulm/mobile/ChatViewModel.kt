@@ -2297,7 +2297,20 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     // ---------------------------------------------------------------- subjects and chapters
     /** Every pack on the phone (study packs and the Class 6 demo packs), for Learn, Practice and subject chats. */
     var allPacks by mutableStateOf<List<StudyPack>>(emptyList()); private set
-    fun pack(id: String): StudyPack? = allPacks.firstOrNull { it.id == id }
+    fun pack(id: String): StudyPack? = allPacks.firstOrNull { it.id == id } ?: otherPacks.firstOrNull { it.id == id }
+
+    /** Packs of another class than the child's, opened by a link or a class change (NeedsPack): read one at a time when asked. */
+    private var otherPacks by mutableStateOf<List<StudyPack>>(emptyList())
+    /** Packs asked for that this phone does not have. */
+    var noSuchPacks by mutableStateOf<Set<String>>(emptySet()); private set
+    private val askedPacks = HashSet<String>()
+    fun needPack(id: String) {
+        if (pack(id) != null || !askedPacks.add(id)) return
+        viewModelScope.launch(Dispatchers.IO) {
+            val p = runCatching { StudyPack.loadOne(getApplication(), id) }.getOrNull()
+            set { if (p != null) otherPacks = otherPacks + p else noSuchPacks = noSuchPacks + id }
+        }
+    }
 
     /** The language to study [chapterNo] of a pack in (Learn.langFor). */
     fun studyLang(packId: String, chapterNo: Int?): String = pack(packId)?.let { Learn.langFor(it, chapterNo, lang) } ?: lang
