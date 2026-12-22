@@ -201,15 +201,19 @@ class BookSearch(val packs: List<StudyPack>) {
         val t = StudyPack.tokens(w).singleOrNull() ?: return null
         if (t.length < 3 || t in vocab) return null
         val near = vocab.filter { v -> kotlin.math.abs(v.length - t.length) <= 1 && v.length >= 3 && oneApart(v, t) }
-        return near.singleOrNull()?.let { surface[it] }
+        return near.singleOrNull()?.let(::spelling)
     }
 
-    /** Each search word's first spelling in the books (search words have no vowel signs). */
-    private val surface: Map<String, String> by lazy {
-        HashMap<String, String>().also { m ->
-            fun add(text: String) = SURFACE_WORD.findAll(text).forEach { r -> StudyPack.tokens(r.value).singleOrNull()?.let { m.putIfAbsent(it, r.value) } }
-            packs.forEach { p -> p.chunks.forEach { add(it.text) }; p.bank.forEach { add(it.question + " " + it.answer) } }
+    /** How the books write search word [v]: the first book word that searches as [v]. Only words with its first letter and about its
+     *  length are normalised (all of them took two minutes on the OPPO with every class's packs). */
+    private fun spelling(v: String): String? {
+        fun find(text: String): String? = SURFACE_WORD.findAll(text).map { it.value }
+            .firstOrNull { r -> r.first() == v.first() && r.length in v.length..v.length * 2 + 2 && StudyPack.tokens(r).singleOrNull() == v }
+        for (p in packs) {
+            p.chunks.forEach { c -> find(c.text)?.let { return it } }
+            p.bank.forEach { r -> find(r.question + " " + r.answer)?.let { return it } }
         }
+        return null
     }
     private val SURFACE_WORD = Regex("""[\p{L}\p{M}]+""")
 
