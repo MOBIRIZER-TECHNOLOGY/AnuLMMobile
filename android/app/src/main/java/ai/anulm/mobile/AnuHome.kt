@@ -99,6 +99,12 @@ fun AnuHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
     // a doubt from the chat comes back first: one sum like it, the next day and some days after (DoubtReturn)
     var doubtTurn by rememberSaveable { mutableIntStateOf(0) }
     val doubt = remember(doubtTurn) { DoubtReturn.due(kid.store.kv, day) }
+    // the question in the middle, said aloud once (many children cannot read yet)
+    SayOnce(vm, kid, lang, when {
+        doubt != null -> tr(lang, "Yesterday's doubt. Try this one.", "कल का doubt। यह वाला करके देखो।")
+        quiz != null && heard == null -> quiz.q
+        else -> null
+    })
 
     val mic = rememberExplainedPermission(Manifest.permission.RECORD_AUDIO, lang, PermissionText.mic(lang),
         onDenied = { vm.note(micNote(lang), "settings") }) {
@@ -131,11 +137,11 @@ fun AnuHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     h != null -> HeardCard(h, lang,
                         onYes = { send(h, true) }, onNo = { heard = null; misses++ })
                     misses >= 2 -> {
-                        Line(tr(lang, "It's noisy here and I couldn't hear well. Tell me by touch.", "यहाँ शोर है, मैं ठीक से सुन नहीं पाई। छूकर बता दो।"))
+                        Said(tr(lang, "It's noisy here and I couldn't hear well. Tell me by touch.", "यहाँ शोर है, मैं ठीक से सुन नहीं पाई। छूकर बता दो।"), vm, kid, lang)
                         Choices(listOf(tr(lang, "Type it", "लिखकर बताओ") to { misses = 0; act.askAnything() },
                             tr(lang, "Show a photo", "फ़ोटो दिखाओ") to { misses = 0; act.camera() }))
                     }
-                    misses == 1 -> Line(tr(lang, "I didn't hear that well. Say it once more?", "मैंने ठीक से नहीं सुना। एक बार फिर बोलो?"))
+                    misses == 1 -> Said(tr(lang, "I didn't hear that well. Say it once more?", "मैंने ठीक से नहीं सुना। एक बार फिर बोलो?"), vm, kid, lang)
                     doubt != null -> DoubtBackCard(doubt, day, lang, onDone = { right -> DoubtReturn.answered(kid.store.kv, doubt, right, day); kid.talked() },
                         onNext = { doubtTurn++ })
                     quiz != null && last != null -> QuizCard(quiz, chapterTitle, lang, onRight = { kid.talked() },
@@ -143,19 +149,19 @@ fun AnuHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     // the packs load a second after the start: wait for them rather than greet a returning child as new
                     last != null && vm.allPacks.isEmpty() -> Spacer(Modifier.height(1.dp))
                     ownBooks > 0 && !noBook -> {
-                        Line(tr(lang, "Read from My books, or show me a new page.", "मेरी किताबें में से पढ़ें, या एक नया पन्ना दिखाओ।"))
+                        Said(tr(lang, "Read from My books, or show me a new page.", "मेरी किताबें में से पढ़ें, या एक नया पन्ना दिखाओ।"), vm, kid, lang)
                         Choices(listOf(tr(lang, "My books", "मेरी किताबें") to { kid.go(Route.Books) },
                             tr(lang, "Show a page", "पन्ना दिखाओ") to { act.camera() },
                             tr(lang, "No book with me", "किताब नहीं है") to { noBook = true; kid.store.kv.putBool(NO_BOOK, true) }))
                     }
                     noBook -> {
-                        Line(tr(lang, "No problem. Maths, science or a story?", "कोई बात नहीं। गणित, विज्ञान या कहानी?"))
+                        Said(tr(lang, "No problem. Maths, science or a story?", "कोई बात नहीं। गणित, विज्ञान या कहानी?"), vm, kid, lang)
                         Choices(listOf("maths" to tr(lang, "Maths", "गणित"), "science" to tr(lang, "Science", "विज्ञान"), "story" to tr(lang, "A story", "कहानी"))
                             .map { (k, label) -> label to { kid.talked(); openOwnLesson(k, kid) } } +
                             (tr(lang, "I have my book now", "अब किताब है") to { noBook = false; kid.store.kv.putBool(NO_BOOK, false) }))
                     }
                     else -> {
-                        Line(tr(lang, "Show me a page of your book, and we'll read from there.", "अपनी किताब का एक पन्ना दिखाओ, वहीं से पढ़ते हैं।"))
+                        Said(tr(lang, "Show me a page of your book, and we'll read from there.", "अपनी किताब का एक पन्ना दिखाओ, वहीं से पढ़ते हैं।"), vm, kid, lang)
                         Choices(listOf(tr(lang, "Show a page", "पन्ना दिखाओ") to { act.camera() },
                             tr(lang, "No book with me", "किताब नहीं है") to { noBook = true; kid.store.kv.putBool(NO_BOOK, true) },
                             tr(lang, "Just ask", "सीधे पूछो") to { act.askAnything() }))
@@ -295,6 +301,22 @@ private fun QuizCard(step: Learn.Step, chapter: String?, lang: String, onRight: 
         }
     }
 }
+
+/** A line अनु also says aloud when reading aloud is on: once per line while the app runs. */
+@Composable
+private fun Said(text: String, vm: ChatViewModel, kid: KidViewModel, lang: String) {
+    Line(text)
+    SayOnce(vm, kid, lang, text)
+}
+
+@Composable
+private fun SayOnce(vm: ChatViewModel, kid: KidViewModel, lang: String, text: String?) {
+    LaunchedEffect(text) {
+        if (text != null && kid.profile.readAloud && !kid.devChat && SAID.add(text)) { delay(600); vm.speaker.speak(SAY_ID, text, lang) }
+    }
+}
+private val SAID = HashSet<String>()
+private const val SAY_ID = -71L
 
 /** "कल का doubt": one sum like a doubt worked in the chat, with three answers (the right one and two common mistakes). */
 @Composable
