@@ -73,11 +73,11 @@ def main():
             phone.adb("push", str(wav), f"{FILES}/{wav.name}")
             got = ask(phone, wav.name, lang)
             phone.adb("shell", "rm", "-f", f"{FILES}/{wav.name}")
-            r.update(heard=got.get("heard", ""), answer=got.get("answer", ""), error=got.get("error"), ms=got.get("total_ms", 0), voice=got.get("voice", ""))
+            r.update(heard=got.get("heard", ""), confirm=got.get("confirm", ""), answer=got.get("answer", ""), error=got.get("error"), ms=got.get("total_ms", 0), voice=got.get("voice", ""))
             ref = words(r["q"])
             r["heard_err"] = errors(ref, words(r["heard"])); r["heard_n"] = len(ref)
             r["pass"], r["why"] = mark(r)
-            print(f"{i}/{len(rows)} {r['id']} heard={r['heard']!r} pass={r['pass']} {r['why']} {r['ms']} ms", flush=True)
+            print(f"{i}/{len(rows)} {r['id']} heard={r['heard']!r}{' (shown: ' + repr(r['confirm']) + ', yes)' if r['confirm'] else ''} pass={r['pass']} {r['why']} {r['ms']} ms", flush=True)
     finally:
         if restore_child(phone, saved):
             print("child's data put back"); saved.unlink(); saved.parent.rmdir()

@@ -69,6 +69,10 @@ cd .. && zsh android/tools/tester_apk.sh "what is new, in Hindi"                
      "मैंने सुना: … एक बार फिर से बोलो?"; the same words again are answered. On the saved spoken checks: 4 wrong answers became this,
      1 right one too; 1 of 272 correct typed questions would be asked again. Not yet heard on a phone (no sound at night): check it
      with `voiceq.py` when sound is fine.
+   - OPPO, 22 Dec 07:40, sound allowed (`docs/VOICEQ_AUTO.md`): book 11 of 21 Hindi, 5 of 5 English; sums 5 of 10 Hindi, 1 of 3
+     English once the child says yes to "यही सवाल है?" (live voice). 9 of 13 sums were shown for a yes, the numbers right in 7; the
+     other 4 heard no number ("ब हम" for बारह, "सतह" for सत्रह, "ninety six off … a child"). Fixed on the way: a sum the child said yes
+     to was asked again as maybe misheard ("पढ़ले"), on the first screen too. Left: s13 (the model's sum, 40 − 4) and the ear.
 4. **Long work always shows how far it is**
    - Done: book pages, model, voice and Hindi ear downloads (percent), photo reading and answers (a moving line).
    - To check on a phone: the ear's percent on a first install, and the seconds before अनु's voice starts.
@@ -83,9 +87,8 @@ cd .. && zsh android/tools/tester_apk.sh "what is new, in Hindi"                
    - `NumWords` matches number words without their nasal sign now ("पैतालीस", as the Hindi ear writes it); the Python twin
      (`anulm/inference/num_words.py`) needs the same, and the two cases added to `num_words.jsonl`.
 
-7. **Needs Pawan's yes (safety lines):** "ninety six off is shared equally among a child, how many does each get" (the ear lost
-   "toffees" and "8") gets the UPI PIN line, from "shared". A sum ("shared equally", "how many") should not; changing `KidSafety.kt`
-   needs a new yes.
+7. **Done 22 Dec (64cdb63, Pawan's yes):** "shared equally" is dividing, not the UPI PIN card (in `Knowledge.kt`; `KidSafety.kt`
+   and `child_safety.json` unchanged).
 8. **Class 10 chapter screens** (`chapters.py --quiet --class 10`, OPPO, 22 Dec 04:45): open, paper, progress and chat 14 of 14
    (every chat answer from its own chapter), learn 12 of 14 ("the guess did not let the lesson start" in 1 and 14), practice 2 of 14.
    Practice in class 10 shows one question at a time ("एक सही उत्तर चुनो"), which the script does not know yet; in some chapters it
@@ -94,12 +97,18 @@ cd .. && zsh android/tools/tester_apk.sh "what is new, in Hindi"                
    है…" with no end (`KidShell.NeedsPack`: the pack never loads). A child cannot get there; a link or a class change might. Low.
 
 10. **The new first screen (22 Dec, design doc "AnuLM: पहली screen, flow और dashboard")**: built (`AnuHome.kt`, `PhotoKind.kt`), only
-   in unit tests and on the Mac so far. To check on the OPPO when it is unlocked, silently (`read_aloud` and `sounds` off): the
+   in unit tests and on the Mac so far. Seen on the OPPO 22 Dec 07:10: the returning child's question, the strip, the dashboard,
+   the chat's doubt flow (1/2 + 1/3, "2/5" named, the hint, a new sum cleared); fixed there: the new-child screen flashed while
+   the packs loaded, the options slid under the mic, the first option looked like the answer, a miss was red. Still to see: the
+   
    three starts (coming back: a question of the last chapter; new: "show a page"; no book: maths, science or a story), the strip
    and the dashboard, the mic (heard words shown, numbers confirmed, the second miss asks for a tap), the camera's guess of what a
    photo is, "not in the book: which chapter?" with its three buttons, and name, class and board asked after the first talk.
-   Not done yet: अनु speaking each line on the first screen, a button read out on touch, a page photo kept in मेरी किताबें
-   straight from the chat (the button opens मेरी किताबें), "जवाब मिलाओ" giving the final number only (it is today's copy check).
+   Not done yet: अनु speaking each line on the first screen, a button read out on touch, "जवाब मिलाओ" giving the final number only
+   (it is today's copy check). Done: a page photo kept in मेरी किताबें from the chat (c02c77f).
+11. **The doubt flow (22 Dec, doc "अनु doubt कैसे साफ़ करे")**: built for two-number sums in the chat (`Doubt.kt`, 2054bde) and a
+   small question after a book answer (`FollowUp.kt`, 62f4f10). Not yet: the next-day return to a doubt ("कल का doubt"), live
+   voice (there the old spoken hint stays), word problems (the model picks the numbers; no steps to check), "3 मिनट और खेलें?".
    - Book only is now the default (the model does not guess; the chat's "किताब + मेरी जानकारी" stays a choice). Measured: of the
      typed questions the model answered on the OPPO with meaning search (0.6.3), 1 right answer is lost ("बिहार की राजधानी"),
      6 wrong guesses become "which chapter?"; sums are not touched (`AppAnswersTest.bookOnlyNeverGuesses`, `build/book_only.md`).

@@ -104,8 +104,8 @@ fun AnuHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
             vm.note(tr(lang, "Anu is getting ready. Type your question for now.", "अनु अभी तैयार हो रही है। तब तक लिखकर पूछो।"), "")
     }
     // What was heard is shown; a sentence with no number is asked at once, a number is asked only once the child says it is right.
-    val send: (String) -> Unit = { t -> heard = null; kid.talked(); act.askSpoken(t) }
-    LaunchedEffect(heard) { heard?.let { h -> if (!HomeVoice.hasNumber(h)) { delay(1200); send(h) } } }
+    val send: (String, Boolean) -> Unit = { t, sure -> heard = null; kid.talked(); act.askSpoken(t, sure) }
+    LaunchedEffect(heard) { heard?.let { h -> if (!HomeVoice.hasNumber(h)) { delay(1200); send(h, false) } } }
     // a new child: name, class and board after the first talk, not before (the design doc, as Read Along does)
     val talked = kid.talkedOnce || vm.messages.any { !it.user && it.answer != null }
     LaunchedEffect(talked, kid.profile.onboarded) {
@@ -126,7 +126,7 @@ fun AnuHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     vm.listening -> Line(tr(lang, "I'm listening…", "सुन रही हूँ…"))
                     vm.hearing -> Line(tr(lang, "Getting what you said…", "समझ रही हूँ…"))
                     h != null -> HeardCard(h, lang,
-                        onYes = { send(h) }, onNo = { heard = null; misses++ })
+                        onYes = { send(h, true) }, onNo = { heard = null; misses++ })
                     misses >= 2 -> {
                         Line(tr(lang, "It's noisy here and I couldn't hear well. Tell me by touch.", "यहाँ शोर है, मैं ठीक से सुन नहीं पाई। छूकर बता दो।"))
                         Choices(listOf(tr(lang, "Type it", "लिखकर बताओ") to { misses = 0; act.askAnything() },

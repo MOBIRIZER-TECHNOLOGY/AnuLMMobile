@@ -73,6 +73,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     /** Answers read aloud: by the speaker button, and on their own after a spoken question. */
     val speaker = Speaker(app) { l -> note(noVoice(l), "tts") }
     private var voiceTurn = false
+    /** The question of this turn was confirmed by the child ("यही सवाल है?"), so it is not checked as maybe misheard. */
+    private var confirmedTurn = false
 
     private fun noVoice(l: String) =
         if (l == "hi") "इस फ़ोन पर हिंदी आवाज़ डाउनलोड नहीं है: सेटिंग्स › टेक्स्ट-टू-स्पीच › हिंदी आवाज़ इंस्टॉल करें"
@@ -805,6 +807,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         speaker.stop()
         val byVoice = voiceTurn
         voiceTurn = false
+        // the child already said "यही सवाल है" to it: not asked again as maybe misheard
+        val confirmed = confirmedTurn
+        confirmedTurn = false
         // Guardrails first (KidSafety.kt): in the kid app an unsafe question never reaches the planner, packs or model,
         // and a phone number typed in is hidden in the chat and not kept.
         val stop = if (studyMode) KidSafety.check(q, hi = q.any { it in 'ऀ'..'ॿ' } || Roman.isHinglish(q)) else null
@@ -872,7 +877,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                             update(id) { if (it.answer == null) it.copy(text = partial, pending = false, streaming = true) else it }
                             if (byVoice || readAloud) speakEarly(id, partial, a.langOf(q))
                         }
-                    }, stop = { stopFlag.get() }, heard = byVoice)
+                    }, stop = { stopFlag.get() }, heard = byVoice && !confirmed)
                 }
             } catch (e: Throwable) {
                 android.util.Log.e("AnuLM", "answer failed", e)
@@ -904,7 +909,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     fun stop() = stopFlag.set(true)
 
     /** A question heard on the first screen (AnuHome): asked as a spoken one. */
-    fun askSpoken(text: String) { if (busy) return; voiceTurn = true; ask(text) }
+    /** A heard question; [confirmed] when the child said "हाँ, सही है" to it, so it is not asked again as maybe misheard. */
+    fun askSpoken(text: String, confirmed: Boolean = false) { if (busy) return; voiceTurn = true; confirmedTurn = confirmed; ask(text) }
 
     /** The next page read by the camera is the first screen's: अनु says what she thinks it is, the child confirms. */
     var photoChoice by mutableStateOf(false)
@@ -1256,7 +1262,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         if (busy) return
         liveSum = null; voiceNote = null; speaker.stop()
         liveVoice?.paused = true
-        voiceTurn = true; liveState = "thinking"
+        voiceTurn = true; confirmedTurn = true; liveState = "thinking"
         ask(q)
         viewModelScope.launch {
             while (busy) kotlinx.coroutines.delay(50)
@@ -1292,16 +1298,17 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             voiceNote = null
             // A sum waits for "यही सवाल है?": a yes sends it, a no asks for it again, anything else is a new question.
             val pending = liveSum
-            val q = when (pending?.let { HomeVoice.confirms(text) }) {
-                true -> pending
+            val said = pending?.let { HomeVoice.confirms(text) }
+            val q = when (said) {
+                true -> HomeVoice.shown(pending)            // what was shown and said yes to
                 false -> { liveSum = null; liveAsk(if (lang == "hi") "ठीक है, सवाल फिर से बोलो, या नीचे लिख दो।" else "All right, say the question again, or type it below."); return@launch }
                 null -> text
             }
-            if (q != pending && HomeVoice.isSum(q)) { liveSum = q; liveAsk(sumCheck(q)); return@launch }
+            if (said != true && HomeVoice.isSum(q)) { liveSum = q; liveAsk(sumCheck(q)); return@launch }
             liveSum = null
             firstSoundAt = 0L
             // Hands-free: no check in the input box; the question goes straight in, the answer is read aloud.
-            voiceTurn = true; liveState = "thinking"
+            voiceTurn = true; confirmedTurn = said == true; liveState = "thinking"
             ask(q)
             // ask() runs on; listen again once the answer is ready (it is being read aloud by then).
             while (busy) kotlinx.coroutines.delay(50)
@@ -2211,11 +2218,14 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val f = File(getApplication<Application>().getExternalFilesDir(null), name)
         val t0 = System.currentTimeMillis()
         hearAndAnswer(withContext(Dispatchers.IO) { Mel.readWav(f) })
+        // a heard sum waits for "यही सवाल है?" (live voice): note what was shown, then say yes as the child would
+        val shown = liveSum?.let { HomeVoice.shown(it) }
+        liveSum?.let { live = true; liveSumSend(HomeVoice.shown(it)); idleWait(); live = false }
         val q = messages.lastOrNull { it.user }?.text.orEmpty()
         android.util.Log.i("AnuLM", "VOICEQ $name heard=\"$q\" total_ms=${System.currentTimeMillis() - t0} $lastLiveTiming")
         // the answer, one JSON line, for tools/e2e/voiceq.py to mark as run.py marks a typed one
         val a = messages.lastOrNull { !it.user && it.choices.isEmpty() }   // a sum's card, not the doubt flow's "कहाँ अटके?" under it
-        android.util.Log.i("AnuLM", "VOICEQ ANSWER " + org.json.JSONObject().put("wav", name).put("heard", q).put("answer", a?.text.orEmpty())
+        android.util.Log.i("AnuLM", "VOICEQ ANSWER " + org.json.JSONObject().put("wav", name).put("heard", q).put("confirm", shown ?: "").put("answer", a?.text.orEmpty())
             .put("total_ms", System.currentTimeMillis() - t0).put("voice", if (speaker.anuVoiceOn) "anu" else "phone").toString())
     }
 

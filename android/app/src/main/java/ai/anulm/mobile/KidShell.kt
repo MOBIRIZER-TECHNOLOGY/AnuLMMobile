@@ -195,9 +195,9 @@ class KidActions(private val vm: ChatViewModel, private val kid: KidViewModel, p
         kid.go(Route.Chat)
     }
     /** A question heard on the first screen, asked in the chat as a spoken one (read out, checked for a misheard word). */
-    fun askSpoken(text: String) {
+    fun askSpoken(text: String, confirmed: Boolean = false) {
         askAnything()
-        later { if (vm.assistant != null) { vm.askSpoken(text); true } else false }
+        later { if (vm.assistant != null) { vm.askSpoken(text, confirmed); true } else false }
     }
     /** The first screen's camera: the page scanner, then अनु's guess of what the photo is, to confirm with one tap. */
     fun camera() { vm.photoChoice = true; chatTool("scan") }
