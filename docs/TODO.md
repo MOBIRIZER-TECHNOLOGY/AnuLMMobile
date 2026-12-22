@@ -106,10 +106,14 @@ cd .. && zsh android/tools/tester_apk.sh "what is new, in Hindi"                
    three starts (coming back: a question of the last chapter; new: "show a page"; no book: maths, science or a story), the strip
    and the dashboard, the mic (heard words shown, numbers confirmed, the second miss asks for a tap), the camera's guess of what a
    photo is, "not in the book: which chapter?" with its three buttons, and name, class and board asked after the first talk.
-   Not done yet: अनु speaking each line on the first screen, a button read out on touch, "जवाब मिलाओ" giving the final number only
-   (it is today's copy check). Done: a page photo kept in मेरी किताबें from the chat (c02c77f).
+   Done: a page photo kept in मेरी किताबें from the chat (c02c77f); अनु says the line in the middle aloud once (36cdb2c, heard on
+   the OPPO); "my written answer" checks the photo already taken instead of asking for it again (not yet seen on the phone: no
+   debug way to feed the first screen's camera). Open choice: "जवाब मिलाओ" giving the final number only; today it is the full
+   copy check (each step, the first mistake, marks). Not done yet: a button read out on touch.
 11. **The doubt flow (22 Dec, doc "अनु doubt कैसे साफ़ करे")**: built for two-number sums in the chat (`Doubt.kt`, 2054bde) and a
-   small question after a book answer (`FollowUp.kt`, 62f4f10). Not yet: the next-day return to a doubt ("कल का doubt"), live
+   small question after a book answer (`FollowUp.kt`, 62f4f10). The next-day return ("कल का doubt", ac6e598, 3007c1b): one sum
+   like the doubt on the first screen, three answers (the right one, two common mistakes), next day and 3 days after a right one;
+   seen on the OPPO. Not yet: live
    voice (there the old spoken hint stays), word problems (the model picks the numbers; no steps to check), "3 मिनट और खेलें?".
    - Book only is now the default (the model does not guess; the chat's "किताब + मेरी जानकारी" stays a choice). Measured: of the
      typed questions the model answered on the OPPO with meaning search (0.6.3), 1 right answer is lost ("बिहार की राजधानी"),

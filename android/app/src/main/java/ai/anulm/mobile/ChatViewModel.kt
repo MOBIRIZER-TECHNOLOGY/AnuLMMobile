@@ -946,16 +946,30 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         say(t("Written down. You'll find it under \"What Anu remembers\".", "लिख लिया। यह \"अनु को क्या याद है\" में मिलेगा।"))
     }
 
+    /** The first screen's photo, kept (uri, delete after) until the child says what it is. */
+    private var choicePhoto: Pair<android.net.Uri, Boolean>? = null
+    private fun dropChoicePhoto() {
+        val (uri, delete) = choicePhoto ?: return
+        choicePhoto = null
+        if (delete) runCatching { getApplication<Application>().contentResolver.delete(uri, null, null) }
+    }
+
     private fun photoChosen(msgId: Long, key: String) {
         val m = messages.firstOrNull { it.id == msgId } ?: return
         val label = m.choices.firstOrNull { it.first == key }?.second ?: return
         update(msgId) { it.copy(choices = emptyList()) }
         messages.add(Msg(nextId++, user = true, text = label))
+        if (PhotoKind.of(key) != PhotoKind.WORK) dropChoicePhoto()
         when (PhotoKind.of(key)) {
             PhotoKind.PAGE -> say(t("Ask me anything from this page. To keep it, add it to My books.", "इस पन्ने से कुछ भी पूछो। रखना हो तो मेरी किताबें में जोड़ लो।"),
                 listOf(PhotoKind.BOOKS to t("Add to My books", "मेरी किताबें में जोड़ो")))
             PhotoKind.QUESTION -> { val q = pageRaw.joinToString(" ").trim(); clearPage(); if (q.isNotEmpty()) ask(q) }
-            PhotoKind.WORK -> { clearPage(); say(t("Let's match your answer. Take the photo of your written work once more.", "चलो जवाब मिलाते हैं। अपनी लिखी copy की फ़ोटो एक बार फिर लो।")); studyRequest = "copy" }
+            PhotoKind.WORK -> {
+                clearPage()
+                val photo = choicePhoto.also { choicePhoto = null }
+                if (photo != null) { checkCopy(photo.first, "", photo.second); return }
+                say(t("Let's match your answer. Take the photo of your written work once more.", "चलो जवाब मिलाते हैं। अपनी लिखी copy की फ़ोटो एक बार फिर लो।")); studyRequest = "copy"
+            }
             null -> when (key) {
                 PhotoKind.BOOKS -> if (keepPage()) say(t("Kept in My books, in \"Pages from the chat\". Ask me anything from it.",
                         "\"मेरी किताबें\" में \"चैट से पन्ने\" में रख लिया। इससे कुछ भी पूछो।"), listOf(PhotoKind.OPEN to t("Open My books", "मेरी किताबें खोलो")))
@@ -1476,7 +1490,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val cr = getApplication<Application>().contentResolver
             val photo = try { withContext(Dispatchers.IO) { Vision.load(cr, uri) } } catch (e: Throwable) { null }
             val lines = try { photo?.let { withContext(Dispatchers.IO) { Ocr.lines(it) } } } catch (e: Throwable) { null }
-            if (deleteAfter) withContext(Dispatchers.IO) { runCatching { cr.delete(uri, null, null) } }
+            // the first screen's photo is kept until the child says what it is: "my written answer" checks this same photo
+            dropChoicePhoto()
+            if (photoChoice && !lines.isNullOrEmpty()) choicePhoto = uri to deleteAfter
+            else if (deleteAfter) withContext(Dispatchers.IO) { runCatching { cr.delete(uri, null, null) } }
             busy = false
             val pieces = PageText.pieces(lines?.map { it.text }.orEmpty())
             if (pieces.isEmpty()) {
