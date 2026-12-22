@@ -135,6 +135,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         private const val BOOK_ONLY = "book_only_v2"
         /** The doubt flow's chips (where stuck, a hint): "doubt:start", "doubt:part", "doubt:answer", "doubt:hint". */
         private const val DOUBT = "doubt:"
+        /** The book of pages kept from the chat's camera (मेरी किताबें). */
+        private const val CHAT_BOOK = "chat_pages"
         /** The small question after a book answer: "follow:<step id>:<option>". */
         private const val FOLLOW = "follow:"
         /** "बाद में" on the new-model offer hides it this many days. */
@@ -946,8 +948,31 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 listOf(PhotoKind.BOOKS to t("Add to My books", "मेरी किताबें में जोड़ो")))
             PhotoKind.QUESTION -> { val q = pageRaw.joinToString(" ").trim(); clearPage(); if (q.isNotEmpty()) ask(q) }
             PhotoKind.WORK -> { clearPage(); say(t("Let's match your answer. Take the photo of your written work once more.", "चलो जवाब मिलाते हैं। अपनी लिखी copy की फ़ोटो एक बार फिर लो।")); studyRequest = "copy" }
-            null -> if (key == PhotoKind.BOOKS) wantBooks = true
+            null -> when (key) {
+                PhotoKind.BOOKS -> if (keepPage()) say(t("Kept in My books, in \"Pages from the chat\". Ask me anything from it.",
+                        "\"मेरी किताबें\" में \"चैट से पन्ने\" में रख लिया। इससे कुछ भी पूछो।"), listOf(PhotoKind.OPEN to t("Open My books", "मेरी किताबें खोलो")))
+                    else say(t("There was no writing on this page to keep.", "इस पन्ने पर रखने लायक कुछ लिखा नहीं मिला।"))
+                PhotoKind.OPEN -> wantBooks = true
+            }
         }
+    }
+
+    /** Bumped when a page is kept from the chat, so मेरी किताबें reads the shelf again (KidShell). */
+    var booksChanged by mutableStateOf(0); private set
+
+    /** The page photo just read, kept in मेरी किताबें: one book of pages from the chat, a page added each time. False when it
+     *  has no writing. */
+    private fun keepPage(): Boolean {
+        val text = pageRaw.joinToString("\n").trim()
+        if (text.isEmpty()) return false
+        return runCatching {
+            val store = BookStore.of(getApplication())
+            val old = store.load(CHAT_BOOK)
+            val pages = old?.pages.orEmpty()
+            store.save(Book.of(CHAT_BOOK, t("Pages from the chat", "चैट से पन्ने"), Book.PHOTOS, pages + BookPage((pages.maxOfOrNull { it.no } ?: 0) + 1, text),
+                created = old?.created ?: System.currentTimeMillis(), saved = true))
+            booksChanged++
+        }.onFailure { android.util.Log.w("AnuLM", "keep page", it) }.isSuccess
     }
 
     /** "अनु से अपनी तरफ़ से पूछो" under a book-only "not in the book": that one question, answered by the model from

@@ -15,6 +15,8 @@ enum class PhotoKind(val key: String, private val en: String, private val hi: St
     companion object {
         const val KEY = "photo:"
         const val BOOKS = "photo:books"
+        /** After a page is kept: open मेरी किताबें. */
+        const val OPEN = "photo:open"
         fun of(key: String): PhotoKind? = entries.firstOrNull { it.key == key }
 
         private val ASKS = Regex("""\?|ज्ञात\s*कीजिए|ज्ञात\s*करो|हल\s*कीजिए|हल\s*करो|कितन[ाेी]|क्या\s|\b(find|solve|calculate|how many|how much|what is|why|explain)\b""", RegexOption.IGNORE_CASE)

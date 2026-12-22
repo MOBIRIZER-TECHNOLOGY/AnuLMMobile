@@ -62,6 +62,7 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
     var pending by remember { mutableStateOf<(() -> Boolean)?>(null) }
     LaunchedEffect(vm.allPacks, pending) { pending?.let { if (it()) pending = null } }
     // "मेरी किताबें में जोड़ो" under a photo read in the chat
+    LaunchedEffect(vm.booksChanged) { if (vm.booksChanged > 0) kid.shelf.refresh() }
     LaunchedEffect(vm.wantBooks) { if (vm.wantBooks) { vm.wantBooks = false; kid.go(Route.Books) } }
     // Anything learned (Learn, Practice) counts as a study day in the calendar.
     val progressVersion by vm.progress.version.collectAsState()
