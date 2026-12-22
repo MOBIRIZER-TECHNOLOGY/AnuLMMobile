@@ -95,4 +95,29 @@ class DoubtTest {
         assertNull(HintFirst.forCalc("1/2 + 1/3 = 5/6 (0.8333)", hi = true)!!.sum)
         assertNull(HintFirst.forCalc("20% × 50 = 10", hi = true, doubt = true)!!.sum)   // a per cent stays with the old hint
     }
+
+    @Test fun wrongOptionsAreCommonMistakes() {
+        for (e in listOf("1/2 + 1/3", "3/4 - 1/2", "2/3 × 3/5", "3/4 ÷ 2/5", "47 + 38", "52 - 38", "23 × 14", "84 ÷ 7", "7 - 6"))
+            Doubt.wrongAnswers(sum(e)).let { w -> assertEquals(e, 2, w.size); assertTrue(e, sum(e).value !in w) }
+        assertTrue(of(2, 5) in Doubt.wrongAnswers(sum("1/2 + 1/3")))
+    }
+
+    @Test fun aDoubtComesBackTheNextDayAndThreeDaysAfterARightOne() {
+        val kv = object : KeyValue { val m = HashMap<String, String>()
+            override fun getString(k: String) = m[k]; override fun putString(k: String, v: String?) { if (v == null) m.remove(k) else m[k] = v } }
+        DoubtReturn.add(kv, sum("1/2 + 1/3"), 100)
+        assertNull(DoubtReturn.due(kv, 100))
+        val d = DoubtReturn.due(kv, 101)!!
+        assertEquals("1/2 + 1/3", d.sum.shown)
+        DoubtReturn.answered(kv, d, right = true, today = 101)
+        assertNull(DoubtReturn.due(kv, 103))
+        val d2 = DoubtReturn.due(kv, 104)!!
+        assertEquals(2, d2.round)
+        DoubtReturn.answered(kv, d2, right = false, today = 104)
+        assertEquals(1, DoubtReturn.due(kv, 105)!!.round)
+        DoubtReturn.answered(kv, DoubtReturn.due(kv, 105)!!, true, 105); DoubtReturn.answered(kv, DoubtReturn.due(kv, 108)!!, true, 108)
+        assertNull(DoubtReturn.due(kv, 400))
+        DoubtReturn.add(kv, sum("52 - 38"), 200)
+        assertEquals("52 − 38", DoubtReturn.due(kv, 201)!!.sum.shown)
+    }
 }

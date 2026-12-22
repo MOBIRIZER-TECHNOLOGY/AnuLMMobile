@@ -319,6 +319,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             right && tu.check -> {
                 update(open.id) { it.copy(tutor = tu.copy(revealed = true)) }; openTry = null
                 events.log(EventType.ANSWER_SHOWN, EventKey.SOURCE to "DOUBT_CLEARED", EventKey.DURATION_MS to 0)
+                DoubtReturn.add(PrefsKeyValue.of(getApplication()), s, java.time.LocalDate.now().toEpochDay())   // "कल का doubt"
                 doubtSay(t("Well done! ⭐ You did this one without any help: the doubt is cleared.", "शाबाश! ⭐ यह तुमने बिना मदद के किया: doubt साफ़ हो गया।"), byVoice)
             }
             right -> {
@@ -333,6 +334,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 doubtSay(t("Not yet. Here it is worked out:", "अभी नहीं। इसका हल यह है:") + "\n" + Doubt.worked(s, hi) + "\n" +
                     t("That's fine: we'll do one like it again.", "कोई बात नहीं, ऐसा एक फिर करेंगे।"), byVoice)
                 events.log(EventType.ANSWER_SHOWN, EventKey.SOURCE to "DOUBT_NOT_YET", EventKey.DURATION_MS to 0)
+                DoubtReturn.add(PrefsKeyValue.of(getApplication()), s, java.time.LocalDate.now().toEpochDay())
             }
             else -> {
                 val tries = tu.tries + 1

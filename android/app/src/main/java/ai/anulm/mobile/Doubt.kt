@@ -286,3 +286,65 @@ object Doubt {
         return of(m.groupValues[1].toLong()) + of(m.groupValues[2].toLong(), s.bn)
     }
 }
+
+/** Wrong answers a child often gives to [s] (the mistakes [Doubt.mistake] names), for answer buttons; never the right one. */
+fun Doubt.wrongAnswers(s: Doubt.Sum): List<Doubt.Frac> {
+    val v = s.value
+    val (n1, d1, n2, d2) = listOf(s.an, s.ad, s.bn, s.bd)
+    val c = mutableListOf<Doubt.Frac>()
+    fun add(n: Long, d: Long = 1) { if (d != 0L) of(n, d).let { if (it != v && it.n > 0 && it !in c) c += it } }
+    if (s.fractions) when (s.op) {
+        '+' -> { add(n1 + n2, d1 + d2); add(n1 + n2, maxOf(d1, d2)); add(n1 * n2, d1 * d2) }
+        '-' -> { add(n1 - n2, kotlin.math.abs(d1 - d2)); add(kotlin.math.abs(n1 - n2), maxOf(d1, d2)); add(n1 * d2 + n2 * d1, d1 * d2) }
+        '×' -> { add(n1 * n2, d1); add(n1 * d2 + n2 * d1, d1 * d2); add(n1 * d2, d1 * n2) }
+        else -> { add(n1 * n2, d1 * d2); add(d1 * n2, n1 * d2) }
+    } else {
+        val (a, b) = n1 to n2
+        when (s.op) {
+            '+' -> { add(a + b - 10); add(a + b + 10); add(a + b - 1) }
+            '-' -> { var x = a; var y = b; var r = 0L; var p = 1L
+                while (x > 0 || y > 0) { r += kotlin.math.abs(x % 10 - y % 10) * p; x /= 10; y /= 10; p *= 10 }
+                add(r); add(a - b + 10); add(a + b) }
+            '×' -> { add(a * (b + 1)); add(a * (b - 1)); add(a + b); if (b >= 10) add(a * (b % 10) + a * (b / 10)) }
+            else -> { if (b != 0L) { add(a / b + 1); add(a / b - 1) }; add(a - b) }
+        }
+    }
+    var k = 1L
+    while (c.size < 2) { add(v.n + k * v.d, v.d); k++ }
+    return c.take(2)
+}
+
+/**
+ * "कल का doubt" (the doc's step 5, "बाद में लौटो"): a doubt worked in the chat comes back as one sum like it, the next day and
+ * again three days after a right one; a miss brings it back the next day. Kept on the phone ("doubt_due": one line a doubt).
+ */
+object DoubtReturn {
+    private const val KEY = "doubt_due"
+    data class Due(val sum: Doubt.Sum, val day: Long, val round: Int)
+
+    private fun enc(d: Due) = "${d.sum.shown}|${d.day}|${d.round}"
+    private fun dec(l: String): Due? = l.split('|').takeIf { it.size == 3 }?.let { p ->
+        Doubt.parse(p[0])?.let { s -> p[1].toLongOrNull()?.let { Due(s, it, p[2].toIntOrNull() ?: 1) } } }
+
+    fun all(kv: KeyValue): List<Due> = kv.getString(KEY).orEmpty().lines().mapNotNull(::dec)
+    private fun save(kv: KeyValue, ds: List<Due>) = kv.putString(KEY, ds.takeLast(10).joinToString("\n", transform = ::enc).ifEmpty { null })
+
+    /** A doubt worked today: comes back tomorrow (one per kind of sum: the newest stays). */
+    fun add(kv: KeyValue, s: Doubt.Sum, today: Long) =
+        save(kv, all(kv).filterNot { same(it.sum, s) } + Due(s, today + 1, 1))
+
+    /** The doubt due today or before, if any. */
+    fun due(kv: KeyValue, today: Long): Due? = all(kv).filter { it.day <= today }.minByOrNull { it.day }
+
+    /** Its answer: right in round 1 comes back in 3 days, right in round 2 is done; a miss comes back tomorrow. */
+    fun answered(kv: KeyValue, d: Due, right: Boolean, today: Long) {
+        val rest = all(kv).filterNot { same(it.sum, d.sum) }
+        save(kv, rest + listOfNotNull(when {
+            !right -> Due(d.sum, today + 1, 1)
+            d.round == 1 -> Due(d.sum, today + 3, 2)
+            else -> null
+        }))
+    }
+
+    private fun same(a: Doubt.Sum, b: Doubt.Sum) = a.op == b.op && a.fractions == b.fractions && a.an == b.an && a.bn == b.bn && a.ad == b.ad && a.bd == b.bd
+}

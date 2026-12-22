@@ -96,6 +96,9 @@ fun AnuHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
         last?.let { l -> HomeQuiz.pick(vm.pack(l.packId), l.chapterNo, vm.studyLang(l.packId, l.chapterNo), day + turn) }
     }
     val chapterTitle = last?.let { l -> kid.subject(l.packId)?.chapter(l.chapterNo)?.title(lang) }
+    // a doubt from the chat comes back first: one sum like it, the next day and some days after (DoubtReturn)
+    var doubtTurn by rememberSaveable { mutableIntStateOf(0) }
+    val doubt = remember(doubtTurn) { DoubtReturn.due(kid.store.kv, day) }
 
     val mic = rememberExplainedPermission(Manifest.permission.RECORD_AUDIO, lang, PermissionText.mic(lang),
         onDenied = { vm.note(micNote(lang), "settings") }) {
@@ -133,6 +136,8 @@ fun AnuHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                             tr(lang, "Show a photo", "फ़ोटो दिखाओ") to { misses = 0; act.camera() }))
                     }
                     misses == 1 -> Line(tr(lang, "I didn't hear that well. Say it once more?", "मैंने ठीक से नहीं सुना। एक बार फिर बोलो?"))
+                    doubt != null -> DoubtBackCard(doubt, day, lang, onDone = { right -> DoubtReturn.answered(kid.store.kv, doubt, right, day); kid.talked() },
+                        onNext = { doubtTurn++ })
                     quiz != null && last != null -> QuizCard(quiz, chapterTitle, lang, onRight = { kid.talked() },
                         onNext = { turn++ }, onLesson = { act.learn(last.packId, last.chapterNo) }, onElse = { dash = true })
                     // the packs load a second after the start: wait for them rather than greet a returning child as new
@@ -288,6 +293,30 @@ private fun QuizCard(step: Learn.Step, chapter: String?, lang: String, onRight: 
                 TextButton(onElse) { Text(tr(lang, "Something else today", "आज कुछ और पढ़ना है")) }
             }
         }
+    }
+}
+
+/** "कल का doubt": one sum like a doubt worked in the chat, with three answers (the right one and two common mistakes). */
+@Composable
+private fun DoubtBackCard(d: DoubtReturn.Due, day: Long, lang: String, onDone: (Boolean) -> Unit, onNext: () -> Unit) {
+    val s = remember(d, day) { Doubt.similar(d.sum, day) }
+    val options = remember(s) { (Doubt.wrongAnswers(s) + s.value).shuffled(java.util.Random(day)) }
+    var picked by remember(s) { mutableStateOf<Doubt.Frac?>(null) }
+    val c = MaterialTheme.colorScheme
+    val hi = lang == "hi"
+    Text(if (d.round == 1) tr(lang, "Yesterday's doubt", "कल का doubt") else tr(lang, "An old doubt", "पुराना doubt"),
+        style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
+    Spacer(Modifier.height(6.dp))
+    Text(s.shown, style = MaterialTheme.typography.displaySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
+        color = c.primary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    val p = picked
+    if (p == null) Choices(options.map { o -> o.toString() to { picked = o; onDone(o == s.value) } }, firstStrong = false)
+    else {
+        Spacer(Modifier.height(10.dp))
+        Text(if (p == s.value) tr(lang, "Right! ⭐ The doubt is getting clear.", "सही! ⭐ doubt साफ़ हो रहा है।")
+            else tr(lang, "Not this time. ", "इस बार नहीं। ") + Doubt.worked(s, hi), style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center, color = c.tertiary)
+        Choices(listOf(tr(lang, "Go on", "आगे") to onNext))
     }
 }
 
