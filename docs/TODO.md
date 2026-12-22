@@ -69,6 +69,10 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
    - **Needs Pawan's choice**: without meaning search, a passage is shown as the book's answer though the question is not in the
      book (PC: 30 of 80 not-covered questions). Asking for every word of the question cuts that to 9 but loses 19 right answers.
      With meaning search ("किताब में बेहतर खोज", 197 MB) it is 22 of 80, with no loss. Maybe: offer the download more strongly.
+   - 22 Dec, the book part's misses looked at: on the OPPO only sci7 and out1 (27 of 29). sci7 "चाय से पत्ती कैसे अलग करते हैं?":
+     the book has the ways to separate (छलनी, छानना) but tea only as an example of a mixture, in a bank answer; no passage shares
+     its words, so "not in the book" is fair. out1 (Bihar's capital) is not in the class 6 books: book only rightly says so. On
+     the Mac, sci7, soc3 and out1-3 go to the model (no model there, so empty): the Mac has no meaning search; not a phone fault.
 2. **Invented facts**
    - Goal: what neither the books nor the model know is said plainly. Today it is marked "पक्का नहीं" and can be wrong.
    - Mostly the PC's side (`docs/PC_TODO.md`): the next model should say it does not know.
