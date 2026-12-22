@@ -49,6 +49,11 @@ cd .. && zsh android/tools/tester_apk.sh "what is new, in Hindi"                
      tool 21, fresh 40 of 43; 0.6.4 (67878fe) book 27, held 44, sum 14, tool 21, fresh 40. Keyword-only, b9b3ea8 had book 24, held 39.
      `floors.json` holds the 0.6.3 numbers. Left: answers the model makes up when the books have nothing close (sci7 "चाय से पत्ती",
      h05, h11, out2, f43 telephone) and passages of the wrong topic (h04, h39, f40, f41).
+   - 22 Dec morning, today's build (book only), OPPO typed: book 27, held 44, sum 14, tool 21, fresh 41; `floors.json` raised to
+     these. Wrong topic still: h04 (the book has "पानी जमकर बर्फ़ बनने पर…" in a bank row and "ठोस (बर्फ़)" in the passage on water;
+     the search takes salt and sand on पानी + बनता), f40 (बहुवचन is only in the English pack's grammar rows; the लिंग passage is
+     taken), h39. Tried and dropped: "sure" only with the question's rarest book word in the passage (h04 honest, but book 24 -> 22,
+     heard right 18 -> 16).
    - **Needs Pawan's choice**: without meaning search, a passage is shown as the book's answer though the question is not in the
      book (PC: 30 of 80 not-covered questions). Asking for every word of the question cuts that to 9 but loses 19 right answers.
      With meaning search ("किताब में बेहतर खोज", 197 MB) it is 22 of 80, with no loss. Maybe: offer the download more strongly.
