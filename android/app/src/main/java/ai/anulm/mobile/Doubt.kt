@@ -218,7 +218,7 @@ object Doubt {
         fun near(x: Long): Long { val d = digits(x); val lo = if (d == 1) 2L else pow10(d - 1); val hi = pow10(d) - 1; return lo + (rnd.nextLong().mod(hi - lo + 1)) }
         repeat(200) {
             val c = if (s.fractions) {
-                val dens = (2L..12L).toList()
+                val dens = (2L..maxOf(10L, s.ad, s.bd)).toList()
                 val ad = dens[rnd.nextInt(dens.size)]
                 val bd = if (s.ad == s.bd) ad else dens.filter { it != ad }[rnd.nextInt(dens.size - 1)]
                 Sum(1 + rnd.nextLong().mod(ad - 1).coerceAtLeast(0), ad, s.op, 1 + rnd.nextLong().mod(bd - 1).coerceAtLeast(0), bd)
@@ -233,7 +233,11 @@ object Doubt {
 
     private fun pow10(k: Int): Long { var p = 1L; repeat(k) { p *= 10 }; return p }
     private fun sameKind(s: Sum, c: Sum): Boolean = when {
-        s.fractions -> (c.ad == c.bd) == (s.ad == s.bd) && c.ad > 1 && c.bd > 1 && (s.op != '-' || c.value.n > 0)
+        // as hard as the doubt: denominators up to 10 (or the doubt's), a common denominator at most about twice the doubt's,
+        // every fraction in lowest terms ("6/11 + 8/12" for 1/2 + 1/3 was far harder, OPPO 22 Dec)
+        s.fractions -> (c.ad == c.bd) == (s.ad == s.bd) && c.ad > 1 && c.bd > 1 && (s.op != '-' || c.value.n > 0) &&
+            maxOf(c.ad, c.bd) <= maxOf(10L, s.ad, s.bd) && lcm(c.ad, c.bd) <= maxOf(12L, 2 * lcm(s.ad, s.bd)) &&
+            gcd(c.an, c.ad) == 1L && gcd(c.bn, c.bd) == 1L
         s.op == '+' -> (s.an % 10 + s.bn % 10 >= 10) == (c.an % 10 + c.bn % 10 >= 10)
         s.op == '-' -> (s.an % 10 < s.bn % 10) == (c.an % 10 < c.bn % 10) && c.an > c.bn
         s.op == '÷' -> (s.an % s.bn == 0L) == (c.an % c.bn == 0L)

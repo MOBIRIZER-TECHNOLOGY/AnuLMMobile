@@ -122,7 +122,7 @@ fun AnuHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Spacer(Modifier.height(18.dp))
                 // smaller beside a question, so its answer buttons fit above the mic on a small phone
-                AnuWithRing(vm, Modifier.size(if (quiz != null && heard == null) 140.dp else 190.dp))
+                AnuWithRing(vm, Modifier.size(if ((quiz != null || doubt != null) && heard == null) 140.dp else 190.dp))
                 Spacer(Modifier.height(18.dp))
                 val h = heard
                 when {

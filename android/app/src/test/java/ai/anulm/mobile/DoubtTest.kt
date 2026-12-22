@@ -79,6 +79,7 @@ class DoubtTest {
                 assertTrue("$e → ${c.shown}", c.value.n > 0)
                 if (s.op == '÷' && !s.fractions) assertEquals(e, s.an % s.bn == 0L, c.an % c.bn == 0L)
                 assertNotNull(Doubt.parse(c.shown.replace('−', '-')))
+                if (s.fractions) assertTrue("$e → ${c.shown}", maxOf(c.ad, c.bd) <= 10 && of(c.an, c.ad).d == c.ad && of(c.bn, c.bd).d == c.bd)
             }
     }
 
