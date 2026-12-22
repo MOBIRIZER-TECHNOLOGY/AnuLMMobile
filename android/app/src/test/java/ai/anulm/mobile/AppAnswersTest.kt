@@ -147,6 +147,31 @@ class AppAnswersTest {
         assertTrue(guessed.joinToString("\n"), guessed.isEmpty())
     }
 
+    /** The small question after a book answer (FollowUp): on the saved questions, how many get one, and whether it is on the
+     *  chapter the answer came from (the chapter number in the source id, "c6sci_hi_04_01", "sci6_hi_04_…", and the step's). */
+    @Test fun theSmallQuestionIsOnTheAnswersChapter() {
+        val a = assistant()
+        val qs = File("../tools/e2e/questions.jsonl").readLines().filter { it.isNotBlank() }.map { JSONObject(it) }
+            .filter { it.getString("part") in setOf("book", "held", "fresh") }.map { it.getString("q") }
+        var read = 0; var asked = 0; var same = 0
+        val out = StringBuilder("| question | answer from | small question |\n|---|---|---|\n")
+        for (q in qs) {
+            val r = try { a.answer(q) } catch (e: Exception) { continue }
+            if (r.kind != Assistant.Kind.READ || r.notInBook) continue
+            read++
+            val src = r.source?.id.orEmpty()
+            val step = FollowUp.forAnswer(packs, src, q, r.text, r.lang) ?: continue
+            asked++
+            val p = packs.first { pk -> pk.rows.any { it.id == src } }
+            val ok = step in p.learn && p.rows.first { it.id == src }.chapterNo.let { it == 0 || it == step.chapterNo }
+            if (ok) same++
+            out.append("| $q | $src | ${if (ok) "" else "OTHER: "}${step.id} ${step.q} |\n")
+        }
+        File("build/follow_up.md").writeText("# The small question after a book answer\n\n$read book answers, $asked with a small question, $same of them on the answer's chapter\n\n$out")
+        println("follow-up: $read book answers, $asked with a small question, $same on the answer's chapter")
+        assertTrue("$same of $asked", asked >= read / 3 && same * 10 >= asked * 9)
+    }
+
     @Test fun theAppsOwnPath() {
         val a = assistant()
         val detail = StringBuilder()

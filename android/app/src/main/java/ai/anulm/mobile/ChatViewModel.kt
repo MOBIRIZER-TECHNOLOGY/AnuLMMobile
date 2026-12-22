@@ -135,6 +135,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         private const val BOOK_ONLY = "book_only_v2"
         /** The doubt flow's chips (where stuck, a hint): "doubt:start", "doubt:part", "doubt:answer", "doubt:hint". */
         private const val DOUBT = "doubt:"
+        /** The small question after a book answer: "follow:<step id>:<option>". */
+        private const val FOLLOW = "follow:"
         /** "बाद में" on the new-model offer hides it this many days. */
         const val UPGRADE_LATER_DAYS = 3
         /** Debug only (`--ez nomodel true`): act as if no model were on the phone, to see the download screen
@@ -181,6 +183,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     fun choose(msgId: Long, key: String) {
         if (key.startsWith(PhotoKind.KEY)) { photoChosen(msgId, key); return }
         if (key.startsWith(DOUBT)) { doubtChosen(msgId, key); return }
+        if (key.startsWith(FOLLOW)) { followUpChosen(msgId, key); return }
         val talk = planTalk ?: return
         val m = messages.firstOrNull { it.id == msgId } ?: return
         val label = m.choices.firstOrNull { it.first == key }?.second ?: return
@@ -345,6 +348,28 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
         }
+    }
+
+    private fun followUp(q: String, res: Assistant.Answer) {
+        val packs = assistant?.allow?.let { ok -> allPacks.filter { it.id in ok } } ?: allPacks
+        val step = FollowUp.forAnswer(packs, res.source?.id, q, res.text, res.lang) ?: return
+        val hi = res.lang == "hi"
+        say((if (hi) "अब एक छोटा सवाल: " else "Now a small question: ") + step.q, step.options.mapIndexed { i, o -> "$FOLLOW${step.id}:$i" to o })
+    }
+
+    /** The child's tap on the small question after a book answer. */
+    private fun followUpChosen(msgId: Long, key: String) {
+        val m = messages.firstOrNull { it.id == msgId } ?: return
+        val label = m.choices.firstOrNull { it.first == key }?.second ?: return
+        val stepId = key.removePrefix(FOLLOW).substringBeforeLast(':')
+        val step = allPacks.asSequence().flatMap { it.learn }.firstOrNull { it.id == stepId } ?: return
+        update(msgId) { it.copy(choices = emptyList()) }
+        messages.add(Msg(nextId++, user = true, text = label))
+        val hi = step.lang == "hi"
+        val right = label == step.answer
+        events.log(EventType.ANSWER_SHOWN, EventKey.SOURCE to if (right) "FOLLOW_RIGHT" else "FOLLOW_WRONG", EventKey.DURATION_MS to 0)
+        doubtSay((if (right) (if (hi) "सही! ⭐ " else "Right! ⭐ ") else (if (hi) "सही जवाब है \"${step.answer}\"। " else "The answer is \"${step.answer}\". ")) +
+            step.explain, false)
     }
 
     /** One new sum like [s], other numbers, to do without help. */
@@ -865,6 +890,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             update(id) { it.copy(text = styled.text, answer = styled, pending = false, streaming = false, ms = ms, anim = anim, tutor = tutor) }
             if (tutor != null) openTry = id
             if (tutor?.sum != null) whereStuck()
+            // a book answer, then one small question on it (FollowUp), in the chat with buttons (not in live voice)
+            if (studyMode && !live && res.kind == Assistant.Kind.READ && !res.notInBook) followUp(q, res)
             events.log(EventType.ANSWER_SHOWN, EventKey.SOURCE to res.kind.name, EventKey.DURATION_MS to ms)
             busy = false
             persist()
