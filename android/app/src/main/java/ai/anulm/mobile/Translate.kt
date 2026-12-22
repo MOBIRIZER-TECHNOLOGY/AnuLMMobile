@@ -57,7 +57,23 @@ object Translate {
     /** The list's entry for [a]: the term as one side of a pair, whole. */
     fun lookUp(a: Ask, entries: List<Entry>): Entry? {
         val t = norm(a.term)
-        return entries.firstOrNull { e -> if (a.toHindi) norm(e.en) == t else plain(e.hi) == t || norm(e.hi) == t }
+        entries.firstOrNull { e -> if (a.toHindi) norm(e.en) == t else plain(e.hi) == t || norm(e.hi) == t }?.let { return it }
+        // a word of the book in another form ("animals", "dropped", "growing"): the list has the plain word, shown as it is
+        if (!a.toHindi || ' ' in t) return null
+        val forms = bareForms(t)
+        return forms.firstNotNullOfOrNull { f -> entries.firstOrNull { norm(it.en) == f } }
+    }
+
+    /** The plain words an English word may come from by its ending, most likely first; [w] itself is not among them. */
+    internal fun bareForms(w: String): List<String> {
+        val out = ArrayList<String>()
+        fun ends(x: String) = w.length > x.length + 2 && w.endsWith(x)
+        if (ends("ies")) out += w.dropLast(3) + "y"
+        if (ends("ing")) { val b = w.dropLast(3); out += b; out += b + "e"; if (b.length > 2 && b.last() == b[b.length - 2]) out += b.dropLast(1) }
+        if (ends("ed")) { val b = w.dropLast(2); out += b; out += w.dropLast(1); if (b.length > 2 && b.last() == b[b.length - 2]) out += b.dropLast(1); if (b.endsWith("i")) out += b.dropLast(1) + "y" }
+        if (ends("es")) out += w.dropLast(2)
+        if (ends("s") && !w.endsWith("ss")) out += w.dropLast(1)
+        return out.distinct()
     }
 
     /** Does a book passage gloss the asked words, the other language beside them in brackets ("आम के पेड़ (mango tree)", "बहादुर

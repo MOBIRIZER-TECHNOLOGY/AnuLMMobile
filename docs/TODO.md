@@ -39,6 +39,7 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
 | Phone checks while the OPPO is unlocked: `chapters.py --quiet` at night (no sound), `run.py`, `voiceq.py` | A sound check at night |
 | The 1,000-question set, when it is on this Mac outside the repo: `run.py --questions <path>` | Where that file is, if not said |
 | Notes of what was found, in this file | Choices left open (12: "जवाब मिलाओ" with only the final number) |
+| | The OPPO dropped off USB on 22 Dec ~18:30 (adb sees no phone): the cable or the port; not tried again from here |
 
 ## Open, in this order
 
@@ -120,7 +121,9 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
    (every chat answer from its own chapter), learn 12 of 14 ("the guess did not let the lesson start" in 1 and 14), practice 2 of 14.
    Practice in class 10 shows one question at a time ("एक सही उत्तर चुनो"), which the script does not know yet; in some chapters it
    showed "तुम्हारी किताब तैयार हो रही है…" instead. The script now takes a question card as the set opening (a long first
-   question pushes "मेरे उत्तर जाँचो" below the screen); to run again (`chapters.py --quiet --class 10`).
+   question pushes "मेरे उत्तर जाँचो" below the screen). Rerun 22 Dec 18:20: chapter 1 again "the guess did not let the lesson
+   start", then the script's back key left the app for a Settings page left open on the phone, and it stopped; then the phone
+   dropped off USB. Next: see the guess screen of class 10 chapter 1 and why "छोड़ो, पाठ शुरू करो" does not start the lesson.
 9a. **All screens, OPPO 22 Dec 11:40**: 29 screens opened straight (`--es kid`): no crash, no endless wait, every one with its
    text. Found and fixed: a chapter of another class became the child's "last" one, so the first screen greeted them as new.
 9. **Done 22 Dec: a chapter of another class no longer waits for ever**: `NeedsPack` reads that one pack (`StudyPack.loadOne`);
@@ -148,8 +151,11 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
    - The model's own translations ("book + mine", same 24 asks, before the glossary): 9 right, and those mostly from our lists; on its
      own it said "tree" is "तेलंगाना", "Hindi … spoken in the Middle East", "thank you in Hindi" -> "You are welcome!". So the model
      should not translate until it is trained for it (the PC: openly licensed pairs, the next adapter); Samanantar is CC BY-NC.
-   - Open: UK or US English everywhere (the voice reads with the US lexicon, `VoiceText.kt`; the phone voice picks en-IN, en-GB,
-     en-US): waiting for Pawan's word. A bigger word list (class 6 vocabulary of the books) and checking it with a teacher.
+   - UK English everywhere: done (Pawan's word, 1bfec95).
+   - The books' own words (22 Dec): of 6,776 English words in the class 6 packs the lists had 694; 60 picked at random, 16 were
+     there. Added ~190 of the most common ones the lists lacked (glossary lines under "Words of the class 6 books", own work,
+     marked for a teacher to check), and a word in another form ("animals", "dropped", "growing") finds the plain one. Left: a
+     teacher's check of the glossary; the next most common book words.
 12. **Maths by voice (Pawan, 22 Dec 2026, on a call: "मैथ में लिख के ही दो… या टाइप करो या स्कैन करो"; tables, basic maths and
    "teach me" stay by voice)**: the rule chosen, the simplest: a spoken sum with a number above 20 gets "लिखकर ज़्यादा ठीक होता
    है", with "लिखकर भेजो" (the sum in digits in the box) and "copy की फ़ोटो" (the copy check); tables and sums of numbers up to 20

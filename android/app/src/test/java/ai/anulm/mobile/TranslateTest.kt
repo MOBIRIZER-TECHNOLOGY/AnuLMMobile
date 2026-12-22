@@ -39,6 +39,14 @@ class TranslateTest {
         assertTrue(said("क्या मैं पानी पी सकता हूँ को English में कैसे कहें?")!!.contains("Can I drink water? / May I drink water?"))
         assertTrue(said("what is color in Hindi")!!.contains("रंग"))
         assertNull(said("photosynthesis को हिंदी में क्या कहते हैं?"))   // not in the lists: no guess in book only
+        // the books' words, in the form the book has them
+        assertTrue(said("animals को हिंदी में क्या कहते हैं?")!!.contains("जानवर"))
+        assertTrue(said("magnet का हिंदी क्या है")!!.contains("चुंबक"))
+        assertTrue(said("what is crops in Hindi")!!.contains("फ़सल"))
+        assertTrue(said("dropped को हिंदी में क्या कहते हैं")!!.contains("गिराना"))
+        assertEquals(listOf("grow", "growe"), Translate.bareForms("growing"))
+        assertTrue("stop" in Translate.bareForms("stopping"))
+        assertTrue(Translate.bareForms("glass").isEmpty())
         assertTrue(Translate.has("पुराने आम के पेड़ (mango tree) में", Translate.Ask("mango tree", true)))
         assertTrue(!Translate.has("a, an और the को articles कहते हैं: an apple", Translate.Ask("सेब", false)))
         assertTrue(!Translate.has("Use 'an' before a vowel sound (an apple, an egg).", Translate.Ask("apple", true)))
