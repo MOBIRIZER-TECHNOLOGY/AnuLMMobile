@@ -93,6 +93,17 @@ cd .. && zsh android/tools/tester_apk.sh "what is new, in Hindi"                
 9. **A chapter of another class waits for ever**: opening a class 10 chapter with a class 6 profile shows "तुम्हारी किताब तैयार हो रही
    है…" with no end (`KidShell.NeedsPack`: the pack never loads). A child cannot get there; a link or a class change might. Low.
 
+10. **The new first screen (22 Dec, design doc "AnuLM: पहली screen, flow और dashboard")**: built (`AnuHome.kt`, `PhotoKind.kt`), only
+   in unit tests and on the Mac so far. To check on the OPPO when it is unlocked, silently (`read_aloud` and `sounds` off): the
+   three starts (coming back: a question of the last chapter; new: "show a page"; no book: maths, science or a story), the strip
+   and the dashboard, the mic (heard words shown, numbers confirmed, the second miss asks for a tap), the camera's guess of what a
+   photo is, "not in the book: which chapter?" with its three buttons, and name, class and board asked after the first talk.
+   Not done yet: अनु speaking each line on the first screen, a button read out on touch, a page photo kept in मेरी किताबें
+   straight from the chat (the button opens मेरी किताबें), "जवाब मिलाओ" giving the final number only (it is today's copy check).
+   - Book only is now the default (the model does not guess; the chat's "किताब + मेरी जानकारी" stays a choice). Measured: of the
+     typed questions the model answered on the OPPO with meaning search (0.6.3), 1 right answer is lost ("बिहार की राजधानी"),
+     6 wrong guesses become "which chapter?"; sums are not touched (`AppAnswersTest.bookOnlyNeverGuesses`, `build/book_only.md`).
+
 ## Needs a person
 
 - A child using it with a grown-up beside them; a child's own voice and handwriting.

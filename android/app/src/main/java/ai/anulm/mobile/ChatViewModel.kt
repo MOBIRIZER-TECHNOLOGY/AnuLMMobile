@@ -131,6 +131,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     var assistant: Assistant? = null; private set
 
     companion object {
+        /** "Book only" (no guess from the model when the books have nothing), on unless the child picks otherwise. */
+        private const val BOOK_ONLY = "book_only_v2"
         /** "बाद में" on the new-model offer hides it this many days. */
         const val UPGRADE_LATER_DAYS = 3
         /** Debug only (`--ez nomodel true`): act as if no model were on the phone, to see the download screen
@@ -175,6 +177,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     /** A chip tapped in the plan talk. */
     fun choose(msgId: Long, key: String) {
+        if (key.startsWith(PhotoKind.KEY)) { photoChosen(msgId, key); return }
         val talk = planTalk ?: return
         val m = messages.firstOrNull { it.id == msgId } ?: return
         val label = m.choices.firstOrNull { it.first == key }?.second ?: return
@@ -309,9 +312,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     /** How this chat answers (Pawan, 20 Dec): false = from the books, and Anu's own answer when they have nothing
      *  (the default); true = book only, "not in the book" otherwise. The child picks it on the empty chat, before the
      *  first question; the last pick is kept for the next chat. */
-    var bookOnly by mutableStateOf(prefs.getBoolean("book_only", false)); private set
+    // Pawan, 22 Dec 2026: what the books do not have, the model does not guess; "किताब + मेरी जानकारी" stays a choice
+    var bookOnly by mutableStateOf(prefs.getBoolean(BOOK_ONLY, true)); private set
     fun pickBookOnly(on: Boolean) {
-        bookOnly = on; prefs.edit().putBoolean("book_only", on).apply()
+        bookOnly = on; prefs.edit().putBoolean(BOOK_ONLY, on).apply()
         assistant?.bookOnly = on
     }
     fun setStudy(on: Boolean) { studyMode = on; prefs.edit().putBoolean("study_mode", on).apply() }
@@ -761,6 +765,55 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     fun stop() = stopFlag.set(true)
 
+    /** A question heard on the first screen (AnuHome): asked as a spoken one. */
+    fun askSpoken(text: String) { if (busy) return; voiceTurn = true; ask(text) }
+
+    /** The next page read by the camera is the first screen's: अनु says what she thinks it is, the child confirms. */
+    var photoChoice by mutableStateOf(false)
+    /** "मेरी किताबें में जोड़ो" from a photo: the kid app opens the books (where the full scanner adds pages). */
+    var wantBooks by mutableStateOf(false)
+
+    // ---------------------------------------------------------------- "not in the book: which chapter?"
+    /** The child's question that [msgId] answers. */
+    fun questionOf(msgId: Long): String = messages.takeWhile { it.id != msgId }.lastOrNull { it.user }?.text.orEmpty()
+
+    /** The class's chapters, for "which chapter shall we read?": pack id, chapter number, "subject · chapter". */
+    fun classChapters(): List<Triple<String, Int, String>> = allPacks.filter { p -> allowWanted?.contains(p.id) ?: true }
+        .flatMap { p -> chapters(p.id).map { c -> Triple(p.id, c.no, "${shortTitle(p)} · ${c.title(lang)}") } }
+
+    /** The question again, answered from the chapter the child picked (the chapter chat's scope). */
+    fun askInChapter(packId: String, chapterNo: Int, q: String) {
+        if (busy || q.isBlank()) return
+        openChapterChat(packId, chapterNo, intro = false)
+        ask(q)
+    }
+
+    /** The question again, from a photo of the page: the scanner opens, and once the page is read it is asked. */
+    private var askAfterPage: String? = null
+    fun askFromPage(q: String) { askAfterPage = q.ifBlank { null }; studyRequest = "scan" }
+
+    /** Kept for the teacher (what अनु remembers, where the child and the parents see it). */
+    fun noteForTeacher(q: String) {
+        if (q.isBlank()) return
+        memoryWork({ memory.store.add(ai.anulm.sdk.memory.MemoryStore.Kind.FACT, t("Ask the teacher: ", "टीचर से पूछना: ") + q,
+            mapOf("type" to "ask_teacher"), embedNow = false) })
+        say(t("Written down. You'll find it under \"What Anu remembers\".", "लिख लिया। यह \"अनु को क्या याद है\" में मिलेगा।"))
+    }
+
+    private fun photoChosen(msgId: Long, key: String) {
+        val m = messages.firstOrNull { it.id == msgId } ?: return
+        val label = m.choices.firstOrNull { it.first == key }?.second ?: return
+        update(msgId) { it.copy(choices = emptyList()) }
+        messages.add(Msg(nextId++, user = true, text = label))
+        when (PhotoKind.of(key)) {
+            PhotoKind.PAGE -> say(t("Ask me anything from this page. To keep it, add it to My books.", "इस पन्ने से कुछ भी पूछो। रखना हो तो मेरी किताबें में जोड़ लो।"),
+                listOf(PhotoKind.BOOKS to t("Add to My books", "मेरी किताबें में जोड़ो")))
+            PhotoKind.QUESTION -> { val q = pageRaw.joinToString(" ").trim(); clearPage(); if (q.isNotEmpty()) ask(q) }
+            PhotoKind.WORK -> { clearPage(); say(t("Let's match your answer. Take the photo of your written work once more.", "चलो जवाब मिलाते हैं। अपनी लिखी copy की फ़ोटो एक बार फिर लो।")); studyRequest = "copy" }
+            null -> if (key == PhotoKind.BOOKS) wantBooks = true
+        }
+    }
+
     /** "अनु से अपनी तरफ़ से पूछो" under a book-only "not in the book": that one question, answered by the model from
      *  its own knowledge, in place of the note (the chat stays book only). */
     fun askOwn(msgId: Long) {
@@ -1111,11 +1164,20 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     private var voiceTo: ((String) -> Unit)? = null
     private var voiceToLang = "hi"
     /** Listens until a pause and hands the words to [onText]; false when the microphone could not start. */
-    fun listenTo(lang: String, onText: (String) -> Unit): Boolean {
-        voiceTo = onText; voiceToLang = lang
+    fun listenTo(lang: String, onMiss: (() -> Unit)? = null, onText: (String) -> Unit): Boolean {
+        voiceTo = onText; voiceToLang = lang; voiceMiss = onMiss
         startListening()
-        if (!listening) voiceTo = null
+        if (!listening) { voiceTo = null; voiceMiss = null }
         return listening
+    }
+    /** Told when [listenTo] heard nothing usable (too short, or noise). */
+    private var voiceMiss: (() -> Unit)? = null
+    /** Spoken turns in a row that gave nothing usable: the second says so and asks for a tap (no third "say it again"). */
+    private var earMisses = 0
+    private fun earMissed(): String {
+        earMisses++
+        return if (earMisses >= 2) t("It's noisy here and I couldn't hear well. Type it, or tap a button.", "यहाँ शोर है, मैं ठीक से सुन नहीं पाई। लिखकर या छूकर बता दो।")
+            else t("Didn't catch that, try again", "समझ नहीं आया, फिर से बोलें")
     }
 
     fun startListening() {
@@ -1136,7 +1198,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         listening = false; level = 0f
         val audio = recorder.stop()
         val a = assistant ?: return
-        if (audio.size < Mel.RATE / 2) { voiceTo = null; voiceNote = if (lang == "hi") "बहुत छोटा — बटन दबाकर बोलें" else "Too short — hold on and speak"; return }
+        if (audio.size < Mel.RATE / 2) { voiceTo = null; voiceMiss?.invoke(); voiceMiss = null; voiceNote = if (earMisses >= 1) earMissed() else { earMisses++; if (lang == "hi") "बहुत छोटा — बटन दबाकर बोलें" else "Too short — hold on and speak" }; return }
         busy = true; hearing = true
         val forLearn = learnVoice && lesson?.waiting == true
         val learnLang = lesson?.lang ?: lang
@@ -1145,13 +1207,14 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             // 43.1% on the 25 Hindi clips): a Learn answer in Hindi, and a question spoken while the app is in Hindi
             // (as hands-free voice does). Reading practice keeps the model's ear.
             val toCaller = voiceTo; voiceTo = null
+            val onMiss = voiceMiss; voiceMiss = null
             val hindiTurn = if (toCaller != null) voiceToLang == "hi" else if (forLearn) learnLang == "hi" else readTarget == null && speakTarget == null && talk == null && lang == "hi"
             val hiText = if (hindiTurn) try { withContext(Dispatchers.Default) { hearHindi(audio) } } catch (e: Throwable) { null } else null
             val h = if (hiText != null) Assistant.Heard(hiText, audio.size / 16000f, 0, 0, 0, 0) else try { withContext(worker) { a.hear(audio) } } catch (e: Throwable) { null }
             hearing = false; busy = false
             val target = readTarget
-            if (h == null || HeardCheck.junk(h.text)) { learnVoice = false; voiceNote = if (lang == "hi") "समझ नहीं आया, फिर से बोलें" else "Didn't catch that, try again" }
-            else if (toCaller != null) toCaller(h.text.trim())
+            if (h == null || HeardCheck.junk(h.text)) { learnVoice = false; onMiss?.invoke(); voiceNote = earMissed() }
+            else if (toCaller != null) { earMisses = 0; toCaller(h.text.trim()) }
             else if (forLearn) learnHeardText(h.text.trim())
             else if (target != null) readResult(target, h.text, audio)
             else if (speakTarget != null) {
@@ -1162,7 +1225,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 speakResult(item, h.text, pron)
             }
             else if (talk != null) talkResult(h.text)
-            else { heard = (nextId++ to h.text); voiceTurn = true }
+            else { earMisses = 0; heard = (nextId++ to h.text); voiceTurn = true }
         }
     }
 
@@ -1217,9 +1280,16 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 return@launch
             }
             a.page = pieces; pageLines = lines!!.size; pageRaw = lines.map { it.text }
+            if (photoChoice) {
+                // the first screen's camera: no mode picked before the photo; अनु's guess first, one tap to confirm
+                photoChoice = false
+                say(t("I read the photo. What is it?", "फ़ोटो पढ़ ली। यह क्या है?"), PhotoKind.order(PhotoKind.guess(pageRaw)).map { k -> k.key to k.label(lang) })
+                return@launch
+            }
             val ans = Assistant.Answer(Assistant.Kind.NOTE, lang, if (hi) "पेज पढ़ लिया (${lines.size} पंक्तियाँ)। अब इस पेज के बारे में पूछिए।"
                 else "Page read (${lines.size} lines). Now ask about it.")
             messages.add(Msg(nextId++, user = false, text = ans.text, answer = ans))
+            askAfterPage?.let { q -> askAfterPage = null; ask(q) }
         }
     }
 

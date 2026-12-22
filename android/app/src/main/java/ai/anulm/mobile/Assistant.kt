@@ -88,14 +88,19 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     }
 
     companion object {
-        const val NOT_IN_BOOK_HI = "यह किताब में नहीं मिला।"
-        const val NOT_IN_BOOK_EN = "I could not find this in the book."
+        const val NOT_IN_BOOK_HI = "यह किताब में नहीं मिला। कौन सा पाठ पढ़ें?"
+        const val NOT_IN_BOOK_EN = "I could not find this in the book. Which chapter shall we read?"
+        const val NOT_IN_CHAPTER_HI = "यह इस पाठ में नहीं मिला। कौन सा पाठ पढ़ें?"
+        const val NOT_IN_CHAPTER_EN = "I could not find this in this chapter. Which chapter shall we read?"
+        const val NOISY_HI = "यहाँ शोर है, मैं ठीक से सुन नहीं पाई। लिखकर या छूकर बता दो।"
+        const val NOISY_EN = "It's noisy here and I couldn't hear well. Type it, or tap a button."
         const val NEAR_HI = "इसका सीधा जवाब किताब में नहीं मिला। किताब में इससे मिलती-जुलती बात यह है:"
         const val NEAR_EN = "I could not find a direct answer in the book. The nearest thing it says is:"
 
         /** The "book only" reply when the books have nothing (the SDK's RagGraph.book words), in the question's language. */
-        fun notInBook(lang: String): Answer =
-            if (lang == "hi") Answer(Kind.NOTE, "hi", NOT_IN_BOOK_HI, notInBook = true) else Answer(Kind.NOTE, "en", NOT_IN_BOOK_EN, notInBook = true)
+        fun notInBook(lang: String, chapter: Boolean = false): Answer = if (lang == "hi")
+            Answer(Kind.NOTE, "hi", if (chapter) NOT_IN_CHAPTER_HI else NOT_IN_BOOK_HI, notInBook = true)
+            else Answer(Kind.NOTE, "en", if (chapter) NOT_IN_CHAPTER_EN else NOT_IN_BOOK_EN, notInBook = true)
         private val LABELS = setOf("unsupported", "answer", "tool")
         private val SNAKE = Regex("""[a-z]+(?:_[a-z]+)+""")
 
@@ -216,14 +221,16 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     private fun askAgain(q: String, lang: String): Answer? {
         if (q == askedAgain) { askedAgain = null; return null }
         val packs = searched
-        if (packs.isEmpty()) return null
+        if (packs.isEmpty()) { askedAgain = null; return null }
         val bs = bookSearch(packs)
         val words = Regex("""[\p{L}\p{M}\p{N}]+""").findAll(q).map { it.value }.toList()
         val about = StudyPack.query(bs.asked(q)).filter { it.length > 1 && !AnswerBank.light(it) }
         // a Hindi word in neither the books nor everyday Hindi (commonWords), and not a number, but one letter from a book word
         val odd = words.filter { w -> w.all { it in 'ऀ'..'ॿ' } && !NumWords.isWord(w) }.flatMap { StudyPack.tokens(it) }
             .filter { it !in commonWords && bs.misheard(it) }
-        if (!(about.isEmpty() && words.size >= 2) && odd.isEmpty()) return null
+        if (!(about.isEmpty() && words.size >= 2) && odd.isEmpty()) { askedAgain = null; return null }
+        // a second miss in a row: no third "say it again" (the design doc), the child is asked to type or tap
+        if (askedAgain != null) { askedAgain = null; return Answer(Kind.NOTE, lang, if (lang == "hi") NOISY_HI else NOISY_EN) }
         askedAgain = q
         return Answer(Kind.NOTE, lang, if (lang == "hi") "मैंने सुना: “$q”। शायद ठीक से नहीं सुन पाई। एक बार फिर से बोलो?"
             else "I heard: “$q”. I may not have heard it right. Can you say it again?")
@@ -267,9 +274,11 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         // Our own course material on the phone (study packs): the book's lines before the model's guess. A story
         // or poem to write is not looked up ("a short story about a farmer" found a passage on farming).
         if (!kb.wantsWriting(q)) fromPack(q)?.let { return it }
-        // Book only: our general knowledge cards and the model are "our own", so the child hears the books had nothing.
-        if (!own) return notInBook(lang)
         val plan = kb.plan(q)
+        // Book only (the default, Pawan 22 Dec 2026): the model does not guess. Our checked cards still answer (a safety card, a
+        // checked fact); anything else is "not in the book: which chapter?".
+        if (!own) return if (plan.mode == "card") Answer(Kind.CARD, plan.lang, plan.hits.joinToString("\n\n") { it.text }, cards = plan.hits)
+            else notInBook(lang, only != null)
         return when (plan.mode) {
             "card" -> Answer(Kind.CARD, plan.lang, plan.hits.joinToString("\n\n") { it.text }, cards = plan.hits)
             // No checked answer, and the passage lacks what was asked about ("the capital of Japan" found India's):

@@ -61,6 +61,8 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
     // Work for the chat that needs the packs, which load with the model: done as soon as they are there.
     var pending by remember { mutableStateOf<(() -> Boolean)?>(null) }
     LaunchedEffect(vm.allPacks, pending) { pending?.let { if (it()) pending = null } }
+    // "मेरी किताबें में जोड़ो" under a photo read in the chat
+    LaunchedEffect(vm.wantBooks) { if (vm.wantBooks) { vm.wantBooks = false; kid.go(Route.Books) } }
     // Anything learned (Learn, Practice) counts as a study day in the calendar.
     val progressVersion by vm.progress.version.collectAsState()
     LaunchedEffect(progressVersion) { if (progressVersion > 0) kid.studied() }
@@ -106,7 +108,8 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
     // tablets: the window's width class for the screens below; on a wide window the tabs go down the side
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
     val wide = WidthClass.of(maxWidth)
-    val tabs = nav.top in NavState.TABS && !kid.devChat
+    // the first screen keeps only camera, microphone and typing below; the tabs are on the old home ("सब कुछ") and the others
+    val tabs = (nav.top in NavState.TABS && nav.top != Route.Home || nav.top == Route.Explore) && !kid.devChat
     androidx.compose.runtime.CompositionLocalProvider(LocalWidthClass provides wide) {
     Row(Modifier.fillMaxSize()) {
       if (tabs && wide == WidthClass.EXPANDED) KidTabRail(nav.top, lang) { r -> vm.speaker.stop(); kid.tab(r) }
@@ -123,7 +126,8 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
             Box(Modifier.widthIn(max = ContentWidth.of(r)).fillMaxSize()) {
             when (r) {
                 Route.Onboarding -> VoiceOnboarding(vm, kid, onDone = { p -> kid.finishOnboarding(p); vm.closeTutorial() })
-                Route.Home -> KidHome(vm, kid, actions)
+                Route.Home -> AnuHome(vm, kid, actions)
+                Route.Explore -> KidHome(vm, kid, actions)
                 Route.Check -> CheckScreen(vm, kid, actions)
                 Route.Me -> MeScreen(vm, kid)
                 is Route.Subject -> SubjectScreen(vm, kid, r.packId, actions)
@@ -176,7 +180,7 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
           AnuDock(vm.speaker, vm.listening, lang, hidden = kid.devChat || nav.top == Route.Home || nav.top == Route.Onboarding || ownSpeakers)
       }
       // first-run tour over the home screen, then the opening over everything on a cold start (Welcome.kt)
-      if (kid.showTour && nav.top == Route.Home) KidTour(lang) { kid.tourDone() }
+      if (kid.showTour && nav.top == Route.Explore) KidTour(lang) { kid.tourDone() }
       if (!kid.splashDone && !kid.devChat) AppSplash(kid.loaded, lang) { kid.splashDone = true }
     }
     }
@@ -189,6 +193,13 @@ class KidActions(private val vm: ChatViewModel, private val kid: KidViewModel, p
         if (!vm.busy) { vm.closeDemo(); vm.closeScope(); vm.clear() }
         kid.go(Route.Chat)
     }
+    /** A question heard on the first screen, asked in the chat as a spoken one (read out, checked for a misheard word). */
+    fun askSpoken(text: String) {
+        askAnything()
+        later { if (vm.assistant != null) { vm.askSpoken(text); true } else false }
+    }
+    /** The first screen's camera: the page scanner, then अनु's guess of what the photo is, to confirm with one tap. */
+    fun camera() { vm.photoChoice = true; chatTool("scan") }
     /** Scan a page, check a copy, the voice tutor: the chat's input bar owns the camera and the microphone. */
     fun chatTool(req: String) {
         if (!vm.busy) { vm.closeScope() }

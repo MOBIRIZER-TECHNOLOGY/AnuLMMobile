@@ -1006,14 +1006,11 @@ private fun AnswerView(m: ChatViewModel.Msg, uiLang: String, vm: ChatViewModel, 
                 }
                 m.plan != null -> PlanCard(m.plan, lang) { t -> t.ch?.let { c ->
                     if (t.kind == StudyPlan.Kind.PRACTICE) vm.startPractice(c.packId, c.no, lang) else vm.startLearn(c.packId, c.no, lang, resume = true) } }
-                // book only, and the books had nothing: the child may ask Anu's own answer for this one question
+                // book only, and the books had nothing: no guess; another chapter, a photo of the page, or a note for the teacher
                 a.kind == Assistant.Kind.NOTE && a.notInBook -> Column {
                     NoteCard(a.text, lang, glow = m.id to spoken)
                     Spacer(Modifier.height(8.dp))
-                    androidx.compose.material3.FilledTonalButton({ vm.askOwn(m.id) }, enabled = !vm.busy) {
-                        Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
-                        Text(tr(lang, "Anu, tell me anyway", "अनु, अपनी तरफ़ से बताओ"))
-                    }
+                    NotFoundChoices(vm, m.id, lang)
                 }
                 a.kind == Assistant.Kind.NOTE -> NoteCard(a.text, lang, glow = m.id to spoken)
                 a.kind == Assistant.Kind.LOOK -> FreeCard(a.text, lang, streaming = false, stopped = false, note = S.photoNote.of(lang), trust = Trust.PHOTO)
@@ -1490,6 +1487,10 @@ private fun Meta(a: Assistant.Answer, ms: Long, lang: String, speaking: Boolean 
         Assistant.Kind.ACT -> if (lang == "hi") "फ़ोन पर काम" else "phone action"
         Assistant.Kind.LOOK -> if (lang == "hi") "फ़ोटो से" else "from the photo"
         else -> if (ms > 0) (if (lang == "hi") "इसी फ़ोन पर" else "on this phone") else ""
+    }.let { i ->
+        // the evidence under a book answer: the page of the child's own book it was read from (BookLesson: chunk "p<no>")
+        val page = a.source?.id?.let { Regex("""^p(\d+)$""").find(it)?.groupValues?.get(1) }
+        if (a.kind == Assistant.Kind.READ && page != null) listOf(tr(lang, "page $page", "पन्ना $page"), i).filter { it.isNotBlank() }.joinToString(" · ") else i
     }
     Row(Modifier.fillMaxWidth().padding(start = 6.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Rounded.PhoneAndroid, null, Modifier.size(13.dp), tint = c.onSurfaceVariant)
@@ -1523,6 +1524,8 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
     val media = vm.assistant?.engine?.multimodal == true
     // A transcript lands in the box to be checked (and edited) before it is sent.
     LaunchedEffect(vm.heard) { vm.heard?.let { text = it.second } }
+    // a heard number is the ear's weakest part: shown big, to be checked before sending (the design doc)
+    val heardNumber = vm.heard?.second?.takeIf { it == text && HomeVoice.hasNumber(it) }
     // the app's own explainer first, then Android's box (UI point 3; Permissions.kt)
     val mic = rememberExplainedPermission(Manifest.permission.RECORD_AUDIO, lang, PermissionText.mic(lang),
         onDenied = { vm.note(micNote(lang), "settings") }) { vm.startListening() }
@@ -1588,6 +1591,12 @@ private fun InputBar(lang: String, vm: ChatViewModel, onSend: (String) -> Unit, 
         if (vm.busy && last?.pending != true && last?.streaming != true)
             LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp).clip(Corner.Pill))
         vm.earDownload?.let { EarDownload(it, lang) }
+        heardNumber?.let { h ->
+            val nums = Regex("""\d+(?:[./]\d+)?""").findAll(HeardSum.digits(h)).joinToString(", ") { it.value }
+            Text(tr(lang, "I heard $nums. Is that right? Change it in the box if not, then send.", "मैंने $nums सुना। सही है? नहीं तो डिब्बे में ठीक करके भेजो।"),
+                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = c.primary,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp))
+        }
         if (!vm.live) vm.voiceNote?.let { NoteBar(it, onClose = { vm.voiceNote = null }, action = fixLabel(vm.noteFix, lang),
             onAction = { val f = vm.noteFix; vm.voiceNote = null; when (f) {
                 "copy" -> { copyNext = true; takePhoto() }
@@ -2042,4 +2051,29 @@ private fun DemoBar(vm: ChatViewModel, lang: String, onLearn: (String) -> Unit =
             }
         }
     }
+}
+
+/** "Which chapter shall we read?" (the design doc): another chapter (asked again from it), a photo of the page (asked
+ *  again from it), or the question kept for the teacher. */
+@Composable
+private fun NotFoundChoices(vm: ChatViewModel, msgId: Long, lang: String) {
+    var pick by remember { mutableStateOf(false) }
+    val q = remember(msgId) { vm.questionOf(msgId) }
+    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        androidx.compose.material3.FilledTonalButton({ pick = true }, enabled = !vm.busy) { Text(tr(lang, "Another chapter", "दूसरा पाठ")) }
+        androidx.compose.material3.OutlinedButton({ vm.askFromPage(q) }, enabled = !vm.busy) { Text(tr(lang, "Photo of the page", "पन्ने की फ़ोटो")) }
+        androidx.compose.material3.OutlinedButton({ vm.noteForTeacher(q) }, enabled = !vm.busy) { Text(tr(lang, "Note it for my teacher", "टीचर से पूछने को लिख लो")) }
+    }
+    if (pick) androidx.compose.material3.AlertDialog(onDismissRequest = { pick = false },
+        confirmButton = { TextButton({ pick = false }) { Text(tr(lang, "Close", "बंद करो")) } },
+        title = { Text(tr(lang, "Which chapter?", "कौन सा पाठ?")) },
+        text = {
+            androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 420.dp)) {
+                items(vm.classChapters()) { (packId, no, title) ->
+                    Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.fillMaxWidth()
+                        .clickable { pick = false; vm.askInChapter(packId, no, q) }.padding(vertical = 12.dp))
+                }
+            }
+        })
 }

@@ -17,6 +17,8 @@ import kotlinx.coroutines.withContext
 sealed interface Route {
     data object Onboarding : Route
     data object Home : Route
+    /** "सब कुछ": the old home (subjects, today's lesson, tools, games), from the first screen's dashboard (KidHome.kt). */
+    data object Explore : Route
     /** "जाँचो" tab (UI point 8): copy check, page scan and answer-sheet check in one place (CheckScreen.kt). */
     data object Check : Route
     /** "मेरा" tab: progress, tasks, what the app remembers, settings (CheckScreen.kt). */
@@ -104,7 +106,8 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
          *  chat over home when opened to listen (Quick Settings tile); onboarding the first time; else home. */
         fun start(onboarded: Boolean, devChat: Boolean, voice: Boolean = false): NavState = when {
             devChat -> NavState(listOf(Route.Chat))
-            !onboarded -> NavState(listOf(Route.Onboarding))
+            // a new child talks to अनु first; name, class and board are asked after the first talk (AnuHome)
+            !onboarded -> NavState(listOf(Route.Home))
             voice -> NavState(listOf(Route.Home, Route.Chat))
             else -> NavState(listOf(Route.Home))
         }
@@ -115,6 +118,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
             fun n(i: Int) = p.getOrNull(i)?.toIntOrNull()
             return when (p[0]) {
                 "home" -> Route.Home
+                "explore" -> Route.Explore
                 "check" -> Route.Check
                 "me" -> Route.Me
                 "onboarding" -> Route.Onboarding
@@ -152,6 +156,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
          *  the background). */
         fun spec(r: Route): String = when (r) {
             Route.Home -> "home"
+            Route.Explore -> "explore"
             Route.Check -> "check"
             Route.Me -> "me"
             Route.Onboarding -> "onboarding"
@@ -192,7 +197,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
         /** Depth for the slide direction: deeper screens come in from the right. */
         fun depth(r: Route): Int = when (r) {
             Route.Onboarding, Route.Home, Route.Check, Route.Me -> 0
-            is Route.Subject, is Route.Progress, Route.Settings, Route.Chat, Route.English, Route.Todo, Route.Books,
+            is Route.Subject, is Route.Progress, Route.Settings, Route.Chat, Route.Explore, Route.English, Route.Todo, Route.Books,
                 Route.MyGoals, Route.MyDiary -> 1
             is Route.Chapter, Route.Memory, Route.Parents, is Route.Book -> 2
             is Route.Words -> if (r.topic == null) 2 else 3
@@ -279,8 +284,11 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
     var welcome by mutableStateOf(false)
     fun finishOnboarding(p: Profile) {
         save(p.copy(onboarded = true)); welcome = true; nav = NavState(listOf(Route.Home), forward = true)
-        if (!store.kv.getBool(TOUR_SEEN, false)) showTour = true
     }
+    /** The child has talked with अनु (a question asked, a question answered): a new child is asked their name, class
+     *  and board after this, not before (the design doc: as Read Along does). */
+    var talkedOnce by mutableStateOf(false); private set
+    fun talked() { talkedOnce = true }
     /** The opening has played (once per process; a turned phone does not play it again). */
     var splashDone by mutableStateOf(false)
     /** The first-run tour of the four tabs (Welcome.kt): after onboarding once, and from Settings. */

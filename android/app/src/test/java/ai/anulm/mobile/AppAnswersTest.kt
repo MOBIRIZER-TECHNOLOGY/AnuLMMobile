@@ -88,7 +88,8 @@ class AppAnswersTest {
         return Pc(cr, cm, nc, nm, nh)
     }
 
-    private fun askAgain(t: String) = "फिर से बोलो" in t || "say it again" in t.lowercase() || "यह मुझे नहीं पता" in t || "I don't know" in t
+    private fun askAgain(t: String) = "फिर से बोलो" in t || "say it again" in t.lowercase() || "यह मुझे नहीं पता" in t || "I don't know" in t ||
+        t == Assistant.NOISY_HI || t == Assistant.NOISY_EN
 
     class Heard(val right: Int, val honest: Int, val wrong: Int, val model: Int, val n: Int)
 
@@ -119,6 +120,31 @@ class AppAnswersTest {
         val hit = qs.filter { q -> ask(a, q, heard = true).second.let(::askAgain) && ask(a, q, heard = false).second.let { !askAgain(it) } }
         out.append("\n## Typed questions asked again as if heard\n\n").append(hit.joinToString("\n") { "- $it" }).append("\n")
         return hit.size
+    }
+
+    /** Book only, the app's default from 22 Dec 2026: what the books do not have, the model does not guess. Every question that
+     *  went to the model's own answer is asked again in book only; it may get a checked card or "not in the book: which chapter?",
+     *  or stay with the model only as a word problem (the model picks the sum, the calculator works it out). */
+    @Test fun bookOnlyNeverGuesses() {
+        val free = assistant(); val strict = assistant().apply { bookOnly = true }
+        val e2e = File("../tools/e2e/questions.jsonl").readLines().filter { it.isNotBlank() }.map { JSONObject(it) }
+            .filter { it.getString("part") in setOf("book", "held", "fresh", "sum") }.map { it.getString("part") to it.getString("q") }
+        val pcRows = File("src/test/resources/rag_eval.jsonl").readLines().filter { it.isNotBlank() }.map { JSONObject(it) }
+            .map { (if (it.getJSONArray("gold").length() > 0) "pc covered" else "pc not covered") to it.getString("q") }
+        val moved = (e2e + pcRows).mapNotNull { (part, q) ->
+            if (ask(free, q).first != "model") null else Triple(part, q, ask(strict, q).first)
+        }
+        val out = StringBuilder("# Book only: where the model's own answers go (AppAnswersTest)\n\n| Set | To the model before | Not in the book | Card | Still the model (word problems) |\n|---|---|---|---|---|\n")
+        moved.groupBy { it.first }.forEach { (part, ms) ->
+            out.append("| $part | ${ms.size} | ${ms.count { it.third == "notinbook" }} | ${ms.count { it.third == "card" }} | ${ms.count { it.third == "model" }} |\n")
+        }
+        out.append("\n| Set | Question | Book only |\n|---|---|---|\n")
+        moved.forEach { (part, q, r) -> out.append("| $part | $q | $r |\n") }
+        File("build/book_only.md").writeText(out.toString())
+        println(out.lines().take(10).joinToString("\n"))
+        // the model never answers on its own in book only, but for a word problem it works out with the calculator
+        val guessed = moved.filter { it.third == "model" && !CalcSteps.isWordProblem(HeardSum.digits(it.second)) }
+        assertTrue(guessed.joinToString("\n"), guessed.isEmpty())
     }
 
     @Test fun theAppsOwnPath() {

@@ -113,7 +113,8 @@ class StreakTest {
 
 class NavTest {
     @Test fun startScreens() {
-        assertEquals(listOf(Route.Onboarding), NavState.start(onboarded = false, devChat = false).stack)
+        // a new child talks to अनु first; name, class and board come after the first talk (AnuHome)
+        assertEquals(listOf(Route.Home), NavState.start(onboarded = false, devChat = false).stack)
         assertEquals(listOf(Route.Home), NavState.start(onboarded = true, devChat = false).stack)
         assertEquals(listOf(Route.Chat), NavState.start(onboarded = false, devChat = true).stack)       // adb runs: chat as before
         assertEquals(listOf(Route.Home, Route.Chat), NavState.start(onboarded = true, devChat = false, voice = true).stack)
