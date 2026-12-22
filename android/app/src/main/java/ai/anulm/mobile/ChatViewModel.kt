@@ -770,6 +770,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             a.commonWords = runCatching { WordList.fromTokenizer(tokJson) }.getOrDefault(emptySet())
             a.glossary = runCatching { fun asset(n: String) = ctx.assets.open(n).bufferedReader().readText()
                 Translate.entries(asset("words_en_v1.json"), asset("speak_en_v1.json"), asset("glossary_en_hi_v1.tsv")) }.getOrDefault(emptyList())
+            // the class's books before the books: the search made in the background is then the one asked (Assistant.warmSearch);
+            // set after, a search of every pack was made first, slowing the first spoken question (OPPO, 22 Dec 2026)
+            a.only = onlyWanted
+            a.allow = allowWanted
             if (packsOf == packClass) a.packs = loadedPacks else usePacks(a, packClass)
             a.embedder = if (NativeGuard.translated) null else runCatching { Embedder.open(getApplication()) }.getOrNull()
             a.memory = memory
@@ -2259,11 +2263,15 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     /** Debug (`--es voiceq q.wav`, a 16 kHz wav in the external files folder): a spoken question through the whole
      *  voice path, ear → अनु → voice, in the chat on screen; logs "VOICEQ" with the timings. */
     fun runVoiceQuestion(name: String, classNo: Int = 6) = viewModelScope.launch {
+        // the class's books only, as the kid app searches (KidShell) and the typed script's "study" rows do: all of them let the
+        // class 10 pack answer a class 6 question it misheard ("के सभी गुण बताओ" -> probability, 22 Dec). Set as KidShell does,
+        // before the model is ready, so the search made in the background is this one.
+        for (i in 0 until 100) { if (allPacks.isNotEmpty()) break; kotlinx.coroutines.delay(200) }
+        if (onlyWanted == null) setClassPacks(allPacks.map { it.id }.filter { it.startsWith("class${classNo}_") }.toSet())
         while (assistant == null && load is Load.Loading) kotlinx.coroutines.delay(200)
         val a0 = assistant ?: return@launch
-        // the class's books only, as the kid app searches (KidShell) and the typed script's "study" rows do: all of them let the
-        // class 10 pack answer a class 6 question it misheard ("के सभी गुण बताओ" -> probability, 22 Dec)
-        if (a0.only == null) a0.allow = a0.packs.map { it.id }.filter { it.startsWith("class${classNo}_") }.toSet()
+        // a child sees the screen for a moment before asking: the answer is timed after the books' search is made, not against it
+        for (i in 0 until 100) { if (a0.searchReady) break; kotlinx.coroutines.delay(200) }
         if (lang == "hi") {
             prepareHindiEar()
             val t0 = System.currentTimeMillis()

@@ -35,7 +35,7 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
 
 | Needs no one | Needs Pawan: ask before he sleeps, else hold for the morning |
 |---|---|
-| The items below on the Mac: code, tests, pushes to `mac/full-app-study` | The OPPO left unlocked on its charger (it is never unlocked for him) |
+| The items below on the Mac: code, tests, pushes to `mac/full-app-study` | The OPPO left unlocked on its charger (it is never unlocked for him). "Stay awake" is his to switch on: adb may not change it on this OPPO (ColorOS refuses WRITE_SECURE_SETTINGS, 22 Dec) |
 | Phone checks while the OPPO is unlocked: `chapters.py --quiet` at night (no sound), `run.py`, `voiceq.py` | A sound check at night |
 | The 1,000-question set, when it is on this Mac outside the repo: `run.py --questions <path>` | Where that file is, if not said |
 | Notes of what was found, in this file | Choices left open (12: "जवाब मिलाओ" with only the final number) |
@@ -96,7 +96,10 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
    the answer out (the old "median time" was until the reading ended). Fixed (9536b7a): the word list made in a plain loop and in
    the background once the books are set; answered in 2.6 s, अनु's first sound 3.9 s after the question ends. `voiceq.py` now
    shows the time to the first sound beside the time with the answer read out. Full run after (docs/VOICEQ_AUTO.md): Hindi
-   4.4 s to the first sound, English 9-12 s (English is heard by the main model, not the Hindi ear: the next to shorten).
+   4.4 s to the first sound, English 9-12 s. English, one question (OPPO): the ear 4.7 s for 2.7 s of speech (English is heard
+   by the main model; Hindi by the small Hindi ear in about 1 s), the answer 2.1 s, so 7.1 s. In the run before, the books'
+   search was made twice at start, for every pack and then the class's, fighting the ear for the phone: now one at a time, the
+   class's first. A faster English ear would be a new download: Pawan's choice (and the PC's), not done.
 4. **Long work always shows how far it is**
    - Done: book pages, model, voice and Hindi ear downloads (percent), photo reading and answers (a moving line).
    - To check on a phone: the ear's percent on a first install, and the seconds before अनु's voice starts.

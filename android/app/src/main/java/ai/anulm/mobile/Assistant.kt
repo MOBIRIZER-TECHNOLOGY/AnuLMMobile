@@ -383,10 +383,16 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
      *  are set: made by the first spoken question it took 12.6 s on the OPPO (22 Dec 2026), before the answer could start. */
     private fun warmSearch() {
         val p = searched.takeIf { it.isNotEmpty() } ?: return
-        // at start the books and the class are set one after the other: only the set still searched a moment later is made
-        Thread({ runCatching { Thread.sleep(800); if (searched != p) return@Thread; val t0 = System.currentTimeMillis(); bookSearch(p).warm()
+        val n = warmed.incrementAndGet()
+        searchReady = false
+        // at start the books and the class are set one after the other: only the last set, still searched a moment later, is made
+        Thread({ runCatching { Thread.sleep(800); if (warmed.get() != n || searched != p) return@Thread; val t0 = System.currentTimeMillis(); bookSearch(p).warm()
+            if (warmed.get() == n) searchReady = true
             android.util.Log.i("AnuLM", "search ready in ${System.currentTimeMillis() - t0} ms (${p.size} packs)") } }, "anu-search-warm").apply { priority = Thread.NORM_PRIORITY - 1; isDaemon = true }.start()
     }
+    private val warmed = java.util.concurrent.atomic.AtomicInteger()
+    /** The books' search is made (warmSearch): the debug runner waits for it, as a child takes a moment to see the screen. */
+    @Volatile var searchReady = false; private set
 
     @Volatile private var lastSearch: BookSearch? = null
     @Synchronized private fun bookSearch(packs: List<StudyPack>): BookSearch =   // one search, shared with the warm-up
