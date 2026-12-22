@@ -49,7 +49,12 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
    yes or no?
 4. May spoken checks (they play sound) run at night?
 5. ~190 class 6 words were added to the English-Hindi list by us: who checks them (a teacher)?
-6. 22 Dec 21:56: the OPPO had "Debug GPU overdraw" on (the screen tinted green and maroon); turned off from the Mac
+6. "Not in the book: say so, don't guess" (on the call, 22 Dec): checked in the code: typed, spoken and live voice all go through
+   `Assistant.answer` with book only on by default, which never lets the model guess. Three places still let the model answer,
+   each by the child's own choice or for sums: the chat's "किताब + मेरी जानकारी" switch (Pawan's choice of 20 Dec), the button
+   "अनु से अपनी तरफ़ से पूछो" under a "not in the book", and word problems (the model picks the numbers, the calculator adds;
+   14 of 14 right on the OPPO). Keep these, or take any away?
+7. 22 Dec 21:56: the OPPO had "Debug GPU overdraw" on (the screen tinted green and maroon); turned off from the Mac
    (`debug.hwui.overdraw`), nothing else changed.
 
 ## Open, in this order
