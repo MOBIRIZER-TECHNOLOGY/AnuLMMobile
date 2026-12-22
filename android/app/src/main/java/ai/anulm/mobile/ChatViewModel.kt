@@ -882,12 +882,15 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             }
             val res = try {
                 withContext(worker) {
+                    val started = System.currentTimeMillis()
+                    android.util.Log.i("AnuLM", "ANSWER timing: waited ${started - t0} ms for the worker")
                     a.answer(q, onPartial = { partial ->
                         viewModelScope.launch(Dispatchers.Main) {
                             update(id) { if (it.answer == null) it.copy(text = partial, pending = false, streaming = true) else it }
                             if (byVoice || readAloud) speakEarly(id, partial, a.langOf(q))
                         }
                     }, stop = { stopFlag.get() }, heard = byVoice && !confirmed)
+                        .also { android.util.Log.i("AnuLM", "ANSWER timing: answered in ${System.currentTimeMillis() - started} ms") }
                 }
             } catch (e: Throwable) {
                 android.util.Log.e("AnuLM", "answer failed", e)
@@ -1194,6 +1197,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     var live by mutableStateOf(false); private set
     /** The last hands-free turn's timings (audio length, speech recognition, answer, first sound). */
     var lastLiveTiming = ""; private set
+    /** From the end of the last spoken question to अनु's first sound (or the answer on screen, when nothing is read), in ms. */
+    var lastAnswerMs = 0L; private set
     private var lastEar = "model"
     /** What the loop is doing, for the screen: listening, hearing (speech to text), thinking, speaking. */
     var liveState by mutableStateOf("listening"); private set
@@ -1358,6 +1363,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             while (busy) kotlinx.coroutines.delay(50)
             val doneMs = System.currentTimeMillis() - t0
             if (firstSoundAt == 0L && speaker.speaking != null) firstSoundAt = System.currentTimeMillis()
+            lastAnswerMs = if (firstSoundAt > 0) firstSoundAt - t0 else doneMs
             lastLiveTiming = "ear=$lastEar heard=\"$text\" audio=${audio.size * 1000L / Mel.RATE}ms hear=${heardMs}ms answer_done=${doneMs}ms " +
                 "first_sound=${if (firstSoundAt > 0) (firstSoundAt - t0).toString() + "ms" else "none"}"
             android.util.Log.i("AnuLM", "LIVE timing $lastLiveTiming")
@@ -2274,7 +2280,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         // the answer, one JSON line, for tools/e2e/voiceq.py to mark as run.py marks a typed one
         // a sum's card, not the doubt flow's "कहाँ अटके?" under it; a spoken sum asked for in writing is its own reply
         val a = messages.lastOrNull { !it.user && (it.choices.isEmpty() || it.choices.any { c -> c.first.startsWith(WRITE) }) }
-        android.util.Log.i("AnuLM", "VOICEQ ANSWER " + org.json.JSONObject().put("wav", name).put("heard", q).put("confirm", shown ?: "").put("answer", a?.text.orEmpty())
+        android.util.Log.i("AnuLM", "VOICEQ ANSWER " + org.json.JSONObject().put("wav", name).put("heard", q).put("confirm", shown ?: "").put("answer", a?.text.orEmpty()).put("answer_ms", lastAnswerMs)
             .put("total_ms", System.currentTimeMillis() - t0).put("voice", if (speaker.anuVoiceOn) "anu" else "phone").toString())
     }
 

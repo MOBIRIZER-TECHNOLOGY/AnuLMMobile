@@ -335,12 +335,14 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
 
     /** Study packs on the phone (StudyPack.loadAll), searched for every question. */
     @Volatile var packs: List<StudyPack> = emptyList()
+        set(v) { field = v; warmSearch() }
     /** The open demo's pack: while set, only it is searched. */
     @Volatile var only: StudyPack? = null
     /** The kid app's class: free questions are searched in these packs (the child's class books, demo pages and
      *  all); null (the plain chat, no class chosen): every pack on the phone. The Class 6 books are demo packs;
      *  leaving them out sent "What is a magnet?" to the model's free answer, which made one up (OPPO, 18 Dec). */
     @Volatile var allow: Set<String>? = null
+        set(v) { field = v; warmSearch() }
     private val searched get() = only?.let { listOf(it) } ?: allow?.let { a -> packs.filter { it.id in a } } ?: packs
 
     /** A question the study packs answer: the reader's checked answer from the best chunks, else those chunks
@@ -377,8 +379,17 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         }
     }
 
+    /** The books' search, and the word list the ear's mistakes are checked against, made in the background as soon as the books
+     *  are set: made by the first spoken question it took 12.6 s on the OPPO (22 Dec 2026), before the answer could start. */
+    private fun warmSearch() {
+        val p = searched.takeIf { it.isNotEmpty() } ?: return
+        // at start the books and the class are set one after the other: only the set still searched a moment later is made
+        Thread({ runCatching { Thread.sleep(800); if (searched != p) return@Thread; val t0 = System.currentTimeMillis(); bookSearch(p).warm()
+            android.util.Log.i("AnuLM", "search ready in ${System.currentTimeMillis() - t0} ms (${p.size} packs)") } }, "anu-search-warm").apply { priority = Thread.NORM_PRIORITY - 1; isDaemon = true }.start()
+    }
+
     @Volatile private var lastSearch: BookSearch? = null
-    private fun bookSearch(packs: List<StudyPack>): BookSearch =
+    @Synchronized private fun bookSearch(packs: List<StudyPack>): BookSearch =   // one search, shared with the warm-up
         lastSearch?.takeIf { it.packs == packs } ?: BookSearch(packs).also { lastSearch = it }
 
     /** A question the books answer. A Hinglish one ("gehu ki jad kaisi hoti hai") is looked up in Devanagari, and its Hindi answer is shown in

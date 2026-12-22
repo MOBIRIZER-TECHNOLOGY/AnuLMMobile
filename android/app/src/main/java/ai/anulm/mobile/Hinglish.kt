@@ -186,9 +186,12 @@ class BookSearch(val packs: List<StudyPack>) {
         return shared.size >= 2 && shared.sumOf(::idf) >= WEIGHT * qw.sumOf(::idf)
     }
 
-    /** Every search word of the passages and the answer bank. */
+    /** Makes the word list and the Hinglish table now (Assistant.warmSearch), so no question waits for them. */
+    fun warm() { vocab.size; hinglish }
+
+    /** Every search word of the passages, and the Hindi ones of the answer bank (what the ear's mistakes are checked against). */
     private val vocab: Set<String> by lazy {
-        HashSet<String>().also { v -> docs.forEach { v += it.keys }; packs.forEach { p -> p.bank.forEach { r -> v += StudyPack.tokens(r.question + " " + r.answer) } } }
+        HashSet<String>().also { v -> docs.forEach { v += it.keys }; packs.forEach { p -> p.bank.forEach { r -> PageText.hindiWords(r.question, v); PageText.hindiWords(r.answer, v) } } }
     }
 
     /** A word the books never use but one letter away from one they do: what an ear writes when it mishears a book word ("चुमबक" for

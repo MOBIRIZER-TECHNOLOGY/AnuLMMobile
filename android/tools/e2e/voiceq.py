@@ -81,11 +81,11 @@ def main():
             phone.adb("push", str(wav), f"{FILES}/{wav.name}")
             got = ask(phone, wav.name, lang)
             phone.adb("shell", "rm", "-f", f"{FILES}/{wav.name}")
-            r.update(heard=got.get("heard", ""), confirm=got.get("confirm", ""), answer=got.get("answer", ""), error=got.get("error"), ms=got.get("total_ms", 0), voice=got.get("voice", ""))
+            r.update(heard=got.get("heard", ""), confirm=got.get("confirm", ""), answer=got.get("answer", ""), error=got.get("error"), ms=got.get("total_ms", 0), answer_ms=got.get("answer_ms", 0), voice=got.get("voice", ""))
             ref = words(r["q"])
             r["heard_err"] = errors(ref, words(r["heard"])); r["heard_n"] = len(ref)
             r["pass"], r["why"] = (True, "asked in writing") if r["part"] == "sum" and WRITE_IT.search(r["answer"]) else mark(r)
-            print(f"{i}/{len(rows)} {r['id']} heard={r['heard']!r}{' (shown: ' + repr(r['confirm']) + ', yes)' if r['confirm'] else ''} pass={r['pass']} {r['why']} {r['ms']} ms", flush=True)
+            print(f"{i}/{len(rows)} {r['id']} heard={r['heard']!r}{' (shown: ' + repr(r['confirm']) + ', yes)' if r['confirm'] else ''} pass={r['pass']} {r['why']} {r.get('answer_ms', 0)} ms to the answer, {r['ms']} ms with it read", flush=True)
     finally:
         if restore_child(phone, saved):
             print("child's data put back"); saved.unlink(); saved.parent.rmdir()
@@ -99,20 +99,21 @@ def main():
     cell = lambda t, n: re.sub(r"\s+", " ", str(t)).replace("|", "/")[:n]
     out = ["# Spoken questions checked by script", "", f"Written by `android/tools/e2e/voiceq.py`; do not edit. {time.strftime('%d %b %Y %H:%M')}, "
            f"{model}, commit {commit}. Each question spoken, heard by the app's ear, answered, and marked as a typed one is.", "",
-           "| Part | Language | Right | Heard word for word | Word errors in what was heard | Median time, end of question to answer done |",
-           "|---|---|---|---|---|---|"]
+           "| Part | Language | Right | Heard word for word | Word errors in what was heard | Median time, end of question to अनु's first sound | Median, to the answer read out |",
+           "|---|---|---|---|---|---|---|"]
     for p in dict.fromkeys(r["part"] for r in done):
         for lang in ("hi", "en"):
             mine = [r for r in done if r["part"] == p and (DEVA.search(r["q"]) is not None) == (lang == "hi")]
             if mine:
                 e, n = sum(r["heard_err"] for r in mine), sum(r["heard_n"] for r in mine)
                 ms = sorted(r["ms"] for r in mine)
+                first = sorted(r.get("answer_ms", 0) for r in mine)
                 out.append(f"| {p} | {lang} | {sum(r['pass'] for r in mine)} of {len(mine)} | {sum(r['heard_err'] == 0 for r in mine)} of {len(mine)} | "
-                           f"{e} of {n} ({100 * e / max(n, 1):.0f}%) | {ms[len(ms) // 2] / 1000:.1f} s |")
-    out += ["", "By subject:", "", "| Subject | Right | Median time |", "|---|---|---|"]
+                           f"{e} of {n} ({100 * e / max(n, 1):.0f}%) | {first[len(first) // 2] / 1000:.1f} s | {ms[len(ms) // 2] / 1000:.1f} s |")
+    out += ["", "By subject:", "", "| Subject | Right | Median time to the first sound |", "|---|---|---|"]
     for name in dict.fromkeys(subject(r["id"]) for r in done):
         mine = [r for r in done if subject(r["id"]) == name]
-        ms = sorted(r["ms"] for r in mine)
+        ms = sorted(r.get("answer_ms", 0) for r in mine)
         out.append(f"| {name} | {sum(r['pass'] for r in mine)} of {len(mine)} | {ms[len(ms) // 2] / 1000:.1f} s |")
     out += ["", "## Not right", "", "| Id | Asked | Heard | Answer | Why |", "|---|---|---|---|---|"]
     out += [f"| {r['id']} | {cell(r['q'], 60)} | {cell(r['heard'], 60)} | {cell(r['answer'], 110)} | {cell(r['why'], 50)} |" for r in done if not r["pass"]]
