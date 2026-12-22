@@ -115,6 +115,14 @@ cd .. && zsh android/tools/tester_apk.sh "what is new, in Hindi"                
    the OPPO); "my written answer" checks the photo already taken instead of asking for it again (not yet seen on the phone: no
    debug way to feed the first screen's camera). Open choice: "जवाब मिलाओ" giving the final number only; today it is the full
    copy check (each step, the first mistake, marks). Not done yet: a button read out on touch.
+12. **Maths by voice (Pawan, 22 Dec 2026, on a call: "मैथ में लिख के ही दो… या टाइप करो या स्कैन करो"; tables, basic maths and
+   "teach me" stay by voice)**: the rule chosen, the simplest: a spoken sum with a number above 20 gets "लिखकर ज़्यादा ठीक होता
+   है", with "लिखकर भेजो" (the sum in digits in the box) and "copy की फ़ोटो" (the copy check); tables and sums of numbers up to 20
+   are answered by voice (`HomeVoice.writeIt`). "यही सवाल है?" (0b380db) is kept, off (`HomeVoice.CONFIRM_SUMS`). Seen on the OPPO.
+   The ear can still lose the sum's verb ("सैतालीस और अड़तीस जोो"): then it is not taken as a sum. "Teach me trigonometry": today
+   the class 10 maths pack (Hindi) has its chapters and the chat answers from them, and there are animations for sin/cos/tan of
+   an angle (`unit_circle`) and a right triangle (`right_triangle`) when the question names them (`Anim.kt`); missing: a spoken
+   "trigonometry पढ़ाओ" starting a lesson with them in order.
 11. **The doubt flow (22 Dec, doc "अनु doubt कैसे साफ़ करे")**: built for two-number sums in the chat (`Doubt.kt`, 2054bde) and a
    small question after a book answer (`FollowUp.kt`, 62f4f10). The next-day return ("कल का doubt", ac6e598, 3007c1b): one sum
    like the doubt on the first screen, three answers (the right one, two common mistakes), next day and 3 days after a right one;

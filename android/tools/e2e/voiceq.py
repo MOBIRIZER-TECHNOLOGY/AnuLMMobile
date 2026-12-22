@@ -3,7 +3,7 @@
 
   python3 android/tools/e2e/voiceq.py [--serial S] [--apk app-debug.apk] [--parts book,sum] [--rec DIR] [--out docs/VOICEQ_AUTO.md]
 
-Each question of questions.jsonl (parts book and sum; not tool, which would open real actions; not the ones typed in English letters,
+Each question of questions.jsonl (parts book, story and sum; not tool, which would open real actions; not the ones typed in English letters,
 which the Mac's Hindi voice cannot read) is spoken by the Mac (Lekha, Rishi) to a 16 kHz WAV, or taken from DIR/<id>.wav (a child's
 recording), and given to the app as if heard by the mic (debug build, `--es voiceq`). The log line "VOICEQ ANSWER" gives what the ear
 heard, the answer and the time; the answer is marked by run.py's rules. The child's data is saved before and put back after.
@@ -19,6 +19,14 @@ from chapters import Phone, restore_child, save_child  # noqa: E402
 from voice import errors, words  # noqa: E402
 
 LATIN = re.compile(r"[A-Za-z]")
+# a big spoken sum is asked for in writing or as a photo of the copy (HomeVoice.writeIt, Pawan 22 Dec 2026): that reply is right
+WRITE_IT = re.compile(r"लिखकर ज़्यादा ठीक|easier to get right in writing")
+SUBJECTS = [("sci", "science"), ("soc", "social science"), ("mat", "maths"), ("eng", "English"), ("hin", "Hindi"), ("out", "outside the books"),
+            ("st", "stories"), ("s", "sums"), ("h", "held"), ("f", "fresh")]
+
+
+def subject(rid):
+    return next((name for pre, name in SUBJECTS if re.fullmatch(pre + r"\d+", rid)), rid)
 DEVA = re.compile(r"[\u0900-\u097F]")
 
 
@@ -37,7 +45,7 @@ def ask(phone, wav_name, lang, secs=240):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--serial"), ap.add_argument("--apk"), ap.add_argument("--out"), ap.add_argument("--json"), ap.add_argument("--rec")
-    ap.add_argument("--parts", default="book,sum")
+    ap.add_argument("--parts", default="book,story,sum")
     a = ap.parse_args()
     phones = [l.split()[0] for l in subprocess.run(["adb", "devices"], capture_output=True, text=True).stdout.splitlines()[1:]
               if l.strip().endswith("device") and not l.startswith("emulator")]
@@ -76,7 +84,7 @@ def main():
             r.update(heard=got.get("heard", ""), confirm=got.get("confirm", ""), answer=got.get("answer", ""), error=got.get("error"), ms=got.get("total_ms", 0), voice=got.get("voice", ""))
             ref = words(r["q"])
             r["heard_err"] = errors(ref, words(r["heard"])); r["heard_n"] = len(ref)
-            r["pass"], r["why"] = mark(r)
+            r["pass"], r["why"] = (True, "asked in writing") if r["part"] == "sum" and WRITE_IT.search(r["answer"]) else mark(r)
             print(f"{i}/{len(rows)} {r['id']} heard={r['heard']!r}{' (shown: ' + repr(r['confirm']) + ', yes)' if r['confirm'] else ''} pass={r['pass']} {r['why']} {r['ms']} ms", flush=True)
     finally:
         if restore_child(phone, saved):
@@ -101,6 +109,11 @@ def main():
                 ms = sorted(r["ms"] for r in mine)
                 out.append(f"| {p} | {lang} | {sum(r['pass'] for r in mine)} of {len(mine)} | {sum(r['heard_err'] == 0 for r in mine)} of {len(mine)} | "
                            f"{e} of {n} ({100 * e / max(n, 1):.0f}%) | {ms[len(ms) // 2] / 1000:.1f} s |")
+    out += ["", "By subject:", "", "| Subject | Right | Median time |", "|---|---|---|"]
+    for name in dict.fromkeys(subject(r["id"]) for r in done):
+        mine = [r for r in done if subject(r["id"]) == name]
+        ms = sorted(r["ms"] for r in mine)
+        out.append(f"| {name} | {sum(r['pass'] for r in mine)} of {len(mine)} | {ms[len(ms) // 2] / 1000:.1f} s |")
     out += ["", "## Not right", "", "| Id | Asked | Heard | Answer | Why |", "|---|---|---|---|---|"]
     out += [f"| {r['id']} | {cell(r['q'], 60)} | {cell(r['heard'], 60)} | {cell(r['answer'], 110)} | {cell(r['why'], 50)} |" for r in done if not r["pass"]]
     text = "\n".join(out) + "\n"

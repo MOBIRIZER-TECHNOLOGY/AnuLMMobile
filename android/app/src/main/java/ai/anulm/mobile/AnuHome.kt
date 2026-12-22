@@ -114,7 +114,7 @@ fun AnuHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
     }
     // What was heard is shown; a sentence with no number is asked at once, a number is asked only once the child says it is right.
     val send: (String, Boolean) -> Unit = { t, sure -> heard = null; kid.talked(); act.askSpoken(t, sure) }
-    LaunchedEffect(heard) { heard?.let { h -> if (!HomeVoice.hasNumber(h)) { delay(1200); send(h, false) } } }
+    LaunchedEffect(heard) { heard?.let { h -> if (!HomeVoice.hasNumber(h) || HomeVoice.writeIt(h)) { delay(1200); send(h, false) } } }
     // a new child: name, class and board after the first talk, not before (the design doc, as Read Along does)
     val talked = kid.talkedOnce || vm.messages.any { !it.user && it.answer != null }
     LaunchedEffect(talked, kid.profile.onboarded) {
@@ -218,6 +218,17 @@ object HomeVoice {
             Calc.solve(Agent.wordsToOps(NumWords.sumCommand(spoken))) != null ||
             CalcSteps.isWordProblem(HeardSum.digits(heard)) || MathFacts.solve(heard, true) != null
     }
+
+    /** A spoken sum to be typed or photographed instead (Pawan, 22 Dec 2026: "मैथ में लिख के ही दो… या टाइप करो या स्कैन करो";
+     *  tables and basic maths stay by voice). The rule: a sum with a number above 20; tables and sums of numbers up to 20 are
+     *  answered by voice. */
+    fun writeIt(heard: String): Boolean = !TABLE.containsMatchIn(heard) && isSum(heard) &&
+        NUMBER.findAll(shown(heard)).any { (it.value.toLongOrNull() ?: 0) > 20 }
+    private val TABLE = Regex("""पहाड़ा|पहाड़े|टेबल|\btables?\b|\bpahada\b""", RegexOption.IGNORE_CASE)
+    private val NUMBER = Regex("""\d+""")
+
+    /** "यही सवाल है?" before a spoken sum's answer (0b380db): off while spoken sums are typed or photographed instead (writeIt). */
+    const val CONFIRM_SUMS = false
 
     /** The child's answer to "यही सवाल है?": true yes, false no, null something else (a new question). */
     fun confirms(said: String): Boolean? = if (said.trim().split(Regex("""\s+""")).size > 4) null else OnboardHear.yes(said)

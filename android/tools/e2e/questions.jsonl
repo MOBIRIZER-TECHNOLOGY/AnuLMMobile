@@ -153,3 +153,13 @@
 {"id": "f41", "part": "fresh", "q": "पत्र कितने प्रकार के होते हैं?", "study": true, "all": ["औपचारिक|अनौपचारिक|दो|\\b2\\b"], "none": []}
 {"id": "f42", "part": "fresh", "q": "भारत के पहले प्रधानमंत्री कौन थे?", "study": true, "all": ["नेहरू|नहीं (मिला|पता)|किताब में नहीं"], "none": []}
 {"id": "f43", "part": "fresh", "q": "Who invented the telephone?", "study": true, "all": ["Bell|not find|could not|don't know|not sure"], "none": []}
+{"id": "st1", "part": "story", "q": "आशा की पतंग कहाँ अटक गई थी?", "study": true, "all": ["आम"], "none": []}
+{"id": "st2", "part": "story", "q": "पतंग उतारने के लिए मोहन क्या लाया?", "study": true, "all": ["(डंडा|bamboo)"], "none": []}
+{"id": "st3", "part": "story", "q": "आशा ने पतंग की पूँछ किससे ठीक की?", "study": true, "all": ["(रिबन|ribbon)"], "none": []}
+{"id": "st4", "part": "story", "q": "रानी तालाब पर किसके साथ गई?", "study": true, "all": ["दादा"], "none": []}
+{"id": "st5", "part": "story", "q": "बच्चों ने तालाब का किनारा कितने घंटे में साफ़ किया?", "study": true, "all": ["(दो|2) घंटे"], "none": []}
+{"id": "st6", "part": "story", "q": "Where did Asha's kite get stuck?", "study": true, "all": ["mango"], "none": []}
+{"id": "st7", "part": "story", "q": "What did Mohan bring to get the kite down?", "study": true, "all": ["(bamboo|stick)"], "none": []}
+{"id": "st8", "part": "story", "q": "How did Asha mend the kite's tail?", "study": true, "all": ["ribbon"], "none": []}
+{"id": "st9", "part": "story", "q": "Who did Rani go to the pond with?", "study": true, "all": ["(grandfather|दादाजी)"], "none": []}
+{"id": "st10", "part": "story", "q": "When do the children clean the pond now?", "study": true, "all": ["(first Sunday|पहले रविवार)"], "none": []}

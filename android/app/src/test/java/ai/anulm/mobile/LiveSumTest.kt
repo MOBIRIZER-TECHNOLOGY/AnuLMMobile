@@ -43,4 +43,12 @@ class LiveSumTest {
         assertNull(HomeVoice.confirms("सत्तर में से बीस घटाओ"))
         assertNull(HomeVoice.confirms("नहीं साठ नहीं सत्तर में से बीस घटाओ"))   // a long reply is a new question
     }
+
+    @Test fun bigSpokenSumsAreTypedOrPhotographedTablesAndSmallOnesSpoken() {
+        for (q in listOf("सैंतालीस और अड़तीस जोड़ो", "84 भाग 7 कितना होता है", "what is 23 times 14", "12 आम 5 रुपये के, 40 आम कितने के?"))
+            assertTrue(q, HomeVoice.writeIt(q))
+        for (q in listOf("सात का पहाड़ा सुनाओ", "table of 12", "पाँच और तीन कितने होते हैं", "what is 7 plus 8",
+                "त्रिकोणमिति पढ़ाओ", "प्रकाश संश्लेषण क्या है", "पानी 100 डिग्री पर उबलता है क्या"))
+            assertTrue(q, !HomeVoice.writeIt(q))
+    }
 }

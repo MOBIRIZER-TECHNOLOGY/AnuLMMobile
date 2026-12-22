@@ -141,6 +141,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         private const val CHAT_BOOK = "chat_pages"
         /** The small question after a book answer: "follow:<step id>:<option>". */
         private const val FOLLOW = "follow:"
+        private const val WRITE = "write:"
         /** "बाद में" on the new-model offer hides it this many days. */
         const val UPGRADE_LATER_DAYS = 3
         /** Debug only (`--ez nomodel true`): act as if no model were on the phone, to see the download screen
@@ -188,6 +189,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         if (key.startsWith(PhotoKind.KEY)) { photoChosen(msgId, key); return }
         if (key.startsWith(DOUBT)) { doubtChosen(msgId, key); return }
         if (key.startsWith(FOLLOW)) { followUpChosen(msgId, key); return }
+        if (key.startsWith(WRITE)) { writeChosen(msgId, key); return }
         val talk = planTalk ?: return
         val m = messages.firstOrNull { it.id == msgId } ?: return
         val label = m.choices.firstOrNull { it.first == key }?.second ?: return
@@ -831,6 +833,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val verdict = open?.takeIf { it.tutor?.sum == null }?.let { HintFirst.check(it.tutor!!, q) }
         if (open != null && verdict != null) { answerTry(open, q, verdict, byVoice); return }
         openTry = null                       // a new question leaves the sum behind
+        if (studyMode && byVoice && HomeVoice.writeIt(q)) { writeItAsk(q); return }
         if (studyMode && PLAN_ASK.containsMatchIn(q)) { startPlanTalk(q); return }
         messages.add(Msg(nextId++, user = true, text = q))
         val id = nextId++
@@ -952,6 +955,26 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val (uri, delete) = choicePhoto ?: return
         choicePhoto = null
         if (delete) runCatching { getApplication<Application>().contentResolver.delete(uri, null, null) }
+    }
+
+    /** A spoken sum (HomeVoice.writeIt): अनु asks for it typed, or for a photo of the copy, which she then checks. */
+    private fun writeItAsk(q: String) {
+        messages.add(Msg(nextId++, user = true, text = q))
+        val id = nextId
+        say(t("Sums are easier to get right in writing. Type this one, or show me a photo of your copy and I'll check it.",
+            "गणित का सवाल लिखकर ज़्यादा ठीक होता है। इसे लिख दो, या अपनी copy की फ़ोटो दिखाओ, मैं जाँच दूँगी।"),
+            listOf("${WRITE}type:${HomeVoice.shown(q)}" to t("Type it", "लिखकर भेजो"), "${WRITE}photo" to t("Photo of my copy", "copy की फ़ोटो")))
+        busy = false
+        speakIfVoice(id, true)
+    }
+
+    private fun writeChosen(msgId: Long, key: String) {
+        val m = messages.firstOrNull { it.id == msgId } ?: return
+        val label = m.choices.firstOrNull { it.first == key }?.second ?: return
+        update(msgId) { it.copy(choices = emptyList()) }
+        messages.add(Msg(nextId++, user = true, text = label))
+        if (key == "${WRITE}photo") { studyRequest = "copy"; return }
+        heard = nextId++ to key.removePrefix("${WRITE}type:")   // in the box below, to put right and send (the box says so)
     }
 
     private fun photoChosen(msgId: Long, key: String) {
@@ -1320,7 +1343,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 false -> { liveSum = null; liveAsk(if (lang == "hi") "ठीक है, सवाल फिर से बोलो, या नीचे लिख दो।" else "All right, say the question again, or type it below."); return@launch }
                 null -> text
             }
-            if (said != true && HomeVoice.isSum(q)) { liveSum = q; liveAsk(sumCheck(q)); return@launch }
+            if (HomeVoice.CONFIRM_SUMS && said != true && HomeVoice.isSum(q)) { liveSum = q; liveAsk(sumCheck(q)); return@launch }
             liveSum = null
             firstSoundAt = 0L
             // Hands-free: no check in the input box; the question goes straight in, the answer is read aloud.
@@ -2243,7 +2266,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val q = messages.lastOrNull { it.user }?.text.orEmpty()
         android.util.Log.i("AnuLM", "VOICEQ $name heard=\"$q\" total_ms=${System.currentTimeMillis() - t0} $lastLiveTiming")
         // the answer, one JSON line, for tools/e2e/voiceq.py to mark as run.py marks a typed one
-        val a = messages.lastOrNull { !it.user && it.choices.isEmpty() }   // a sum's card, not the doubt flow's "कहाँ अटके?" under it
+        // a sum's card, not the doubt flow's "कहाँ अटके?" under it; a spoken sum asked for in writing is its own reply
+        val a = messages.lastOrNull { !it.user && (it.choices.isEmpty() || it.choices.any { c -> c.first.startsWith(WRITE) }) }
         android.util.Log.i("AnuLM", "VOICEQ ANSWER " + org.json.JSONObject().put("wav", name).put("heard", q).put("confirm", shown ?: "").put("answer", a?.text.orEmpty())
             .put("total_ms", System.currentTimeMillis() - t0).put("voice", if (speaker.anuVoiceOn) "anu" else "phone").toString())
     }

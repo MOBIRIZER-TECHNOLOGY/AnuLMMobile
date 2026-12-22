@@ -10,7 +10,7 @@ import java.io.File
  * The app's own answer path (Assistant.answer, as the kid chat asks: class 6 packs) with no model: the engine is made without its
  * constructor, so a step that needs the model throws and is counted as "model" instead of an answer. What the books, the bank and the
  * sums in code answer here is what the phone answers (OPPO, 22 Dec 2026: the same 14 misses). Three sets:
- *  - e2e: android/tools/e2e/questions.jsonl, parts book, held and sum (marked as run.py marks them)
+ *  - e2e: android/tools/e2e/questions.jsonl, parts book, held, sum, fresh and story (marked as run.py marks them)
  *  - pc: the PC's 160 (rag_eval.jsonl: 80 the books answer, 80 they do not), with its query vectors (meaning search on) and without
  *  - heard: the spoken questions as the app's ear wrote them (voiceq.py, Mac voices, 22 Dec 2026)
  * Writes build/app_answers.md. The floors are the numbers of the last kept change: a change may not lower any of them.
@@ -48,7 +48,7 @@ class AppAnswersTest {
 
     private fun e2e(a: Assistant, out: StringBuilder): Map<String, E2e> {
         val rows = File("../tools/e2e/questions.jsonl").readLines().filter { it.isNotBlank() }.map { JSONObject(it) }
-            .filter { it.getString("part") in setOf("book", "held", "sum", "fresh") }
+            .filter { it.getString("part") in setOf("book", "held", "sum", "fresh", "story") }
         val res = rows.map { r ->
             val (route, text) = ask(a, r.getString("q"))
             val ok = route != "model" && if (r.getString("part") == "sum")
@@ -128,7 +128,7 @@ class AppAnswersTest {
     @Test fun bookOnlyNeverGuesses() {
         val free = assistant(); val strict = assistant().apply { bookOnly = true }
         val e2e = File("../tools/e2e/questions.jsonl").readLines().filter { it.isNotBlank() }.map { JSONObject(it) }
-            .filter { it.getString("part") in setOf("book", "held", "fresh", "sum") }.map { it.getString("part") to it.getString("q") }
+            .filter { it.getString("part") in setOf("book", "held", "fresh", "sum", "story") }.map { it.getString("part") to it.getString("q") }
         val pcRows = File("src/test/resources/rag_eval.jsonl").readLines().filter { it.isNotBlank() }.map { JSONObject(it) }
             .map { (if (it.getJSONArray("gold").length() > 0) "pc covered" else "pc not covered") to it.getString("q") }
         val moved = (e2e + pcRows).mapNotNull { (part, q) ->
