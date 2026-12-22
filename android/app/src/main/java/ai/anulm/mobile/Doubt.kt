@@ -352,3 +352,33 @@ object DoubtReturn {
 
     private fun same(a: Doubt.Sum, b: Doubt.Sum) = a.op == b.op && a.fractions == b.fractions && a.an == b.an && a.bn == b.bn && a.ad == b.ad && a.bd == b.bd
 }
+
+/**
+ * "3 मिनट और खेलें?" (the doubt doc, after a doubt is cleared): first a guess (one number of the sum changed: will the answer be
+ * bigger or smaller?), then two small questions with three answers: one like the doubt and one like an older doubt.
+ */
+object DoubtPlay {
+    /** [s] with one number changed, and whether its answer is bigger than [s]'s. */
+    data class Guess(val changed: Doubt.Sum, val bigger: Boolean, val pieces: Boolean)
+
+    fun guess(s: Doubt.Sum): Guess {
+        val c = when {
+            s.fractions -> s.copy(bd = s.bd * 2)                       // the roti cut into twice the pieces
+            s.op == '÷' -> s.copy(an = s.an * 2)
+            s.op == '-' && s.an - s.bn > 1 -> s.copy(bn = s.bn + 1)
+            s.op == '-' -> s.copy(an = s.an + 10)
+            else -> s.copy(bn = s.bn + 1)
+        }
+        val (a, b) = s.value to c.value
+        return Guess(c, b.n * a.d > a.n * b.d, s.fractions)
+    }
+
+    /** The question's three answers, the right one among them, in an order fixed by [seed]. */
+    fun options(s: Doubt.Sum, seed: Long): List<Doubt.Frac> = (Doubt.wrongAnswers(s) + s.value).shuffled(java.util.Random(seed))
+
+    /** The two questions: one like [s], one like the newest other doubt in [older] (else a second one like [s]). */
+    fun questions(s: Doubt.Sum, older: List<Doubt.Sum>, seed: Long): List<Doubt.Sum> {
+        val other = older.lastOrNull { it.op != s.op || it.fractions != s.fractions || it.an != s.an || it.bn != s.bn }
+        return listOf(Doubt.similar(s, seed), Doubt.similar(other ?: s, seed + 1))
+    }
+}

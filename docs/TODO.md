@@ -160,8 +160,11 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
 11. **The doubt flow (22 Dec, doc "अनु doubt कैसे साफ़ करे")**: built for two-number sums in the chat (`Doubt.kt`, 2054bde) and a
    small question after a book answer (`FollowUp.kt`, 62f4f10). The next-day return ("कल का doubt", ac6e598, 3007c1b): one sum
    like the doubt on the first screen, three answers (the right one, two common mistakes), next day and 3 days after a right one;
-   seen on the OPPO. Not yet: live
-   voice (there the old spoken hint stays), word problems (the model picks the numbers; no steps to check), "3 मिनट और खेलें?".
+   seen on the OPPO. "3 मिनट और खेलें?" (22 Dec, `DoubtPlay`): after a cleared doubt, yes → a guess (one number changed: bigger
+   or smaller? fractions: the roti in twice the pieces), then two questions with three answers, one like the doubt and one like an
+   older doubt; no → "कल फिर मिलेंगे". In the chat only; not yet seen on the phone. The doc's moving picture that stops for the
+   guess is not built (text and buttons only). Not doing: live voice (Pawan, 22 Dec: maths doubts are written or shown on the copy,
+   item 12); word problems (the model picks the numbers; no steps to check).
    - Book only is now the default (the model does not guess; the chat's "किताब + मेरी जानकारी" stays a choice). Measured: of the
      typed questions the model answered on the OPPO with meaning search (0.6.3), 1 right answer is lost ("बिहार की राजधानी"),
      6 wrong guesses become "which chapter?"; sums are not touched (`AppAnswersTest.bookOnlyNeverGuesses`, `build/book_only.md`).

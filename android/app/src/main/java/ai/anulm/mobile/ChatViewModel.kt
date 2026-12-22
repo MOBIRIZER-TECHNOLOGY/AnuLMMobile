@@ -289,6 +289,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val label = m.choices.firstOrNull { it.first == key }?.second ?: return
         update(msgId) { it.copy(choices = emptyList()) }
         messages.add(Msg(nextId++, user = true, text = label))
+        val k = key.removePrefix(DOUBT)
+        if (k == "play" || k == "stop" || k.startsWith("guess:") || k.startsWith("pick:")) { played(k, label); return }
         val open = openSum() ?: return
         val tu = open.tutor!!; val s = tu.sum!!; val hi = hiNow(open)
         when (key.removePrefix(DOUBT)) {
@@ -299,6 +301,53 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             }
             "part" -> doubtSay(t("Write what you have so far below, like ", "जहाँ तक किया, वो नीचे लिखो, जैसे ") + workExample(s) + t(". I'll check it.", "। मैं जाँच दूँगी।"), false)
             else -> doubtSay(t("Write your answer below.", "अपना जवाब नीचे लिखो।"), false)
+        }
+    }
+
+    /** "3 मिनट और खेलें?" after a cleared doubt (DoubtPlay): a guess, then two questions with three answers each. */
+    private class Play(val sum: Doubt.Sum, val hi: Boolean, val seed: Long) {
+        val guess = DoubtPlay.guess(sum)
+        var questions: List<Doubt.Sum> = emptyList()
+        var step = 0; var right = 0
+    }
+    private var play: Play? = null
+
+    private fun played(k: String, label: String) {
+        val p = play ?: return
+        val hi = p.hi
+        fun t(en: String, h: String) = if (hi) h else en
+        fun ask() {
+            val q = p.questions[p.step]
+            val opts = DoubtPlay.options(q, p.seed + p.step)
+            doubtSay(t("Question ${p.step + 1} of 2: ${q.shown} = ?", "सवाल ${p.step + 1} / 2: ${q.shown} = ?"), false,
+                opts.map { DOUBT + "pick:$it" to it.toString() })
+        }
+        when {
+            k == "stop" -> { play = null; doubtSay(t("All right! See you tomorrow.", "ठीक है! कल फिर मिलेंगे।"), false) }
+            k == "play" -> {
+                val g = p.guess
+                doubtSay(t("Guess first: if it were ${g.changed.shown}, would the answer be bigger or smaller than ${p.sum.value}?",
+                    "पहले अंदाज़ा लगाओ: अगर सवाल ${g.changed.shown} हो, तो जवाब ${p.sum.value} से बड़ा होगा या छोटा?"), false,
+                    listOf(DOUBT + "guess:big" to t("Bigger", "बड़ा"), DOUBT + "guess:small" to t("Smaller", "छोटा")))
+            }
+            k.startsWith("guess:") -> {
+                val g = p.guess
+                val ok = (k == "guess:big") == g.bigger
+                val why = if (g.pieces) t(" Cut a roti into more pieces and each piece is smaller.", " रोटी के ज़्यादा टुकड़े करो, तो हर टुकड़ा छोटा होता है।") else ""
+                p.questions = DoubtPlay.questions(p.sum, DoubtReturn.all(PrefsKeyValue.of(getApplication())).map { it.sum }, p.seed)
+                doubtSay((if (ok) t("Right! ", "सही अंदाज़ा! ") else t("Not quite. ", "ऐसा नहीं। ")) + "${g.changed.shown} = ${g.changed.value}." + why, false)
+                ask()
+            }
+            else -> {
+                val q = p.questions[p.step]
+                val ok = label == q.value.toString()
+                if (ok) p.right++
+                events.log(EventType.ANSWER_SHOWN, EventKey.SOURCE to if (ok) "PLAY_RIGHT" else "PLAY_WRONG", EventKey.DURATION_MS to 0)
+                val said = if (ok) t("Right! ⭐", "सही! ⭐") else t("The answer is ${q.value}.", "सही जवाब ${q.value} है।")
+                p.step++
+                if (p.step < p.questions.size) { doubtSay(said, false); ask() }
+                else { play = null; doubtSay(said + t(" That's 3 minutes: ${p.right} of 2 right. Well played!", " 3 मिनट पूरे: 2 में से ${p.right} सही। बहुत बढ़िया खेले!"), false) }
+            }
         }
     }
 
@@ -322,7 +371,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 update(open.id) { it.copy(tutor = tu.copy(revealed = true)) }; openTry = null
                 events.log(EventType.ANSWER_SHOWN, EventKey.SOURCE to "DOUBT_CLEARED", EventKey.DURATION_MS to 0)
                 DoubtReturn.add(PrefsKeyValue.of(getApplication()), s, java.time.LocalDate.now().toEpochDay())   // "कल का doubt"
-                doubtSay(t("Well done! ⭐ You did this one without any help: the doubt is cleared.", "शाबाश! ⭐ यह तुमने बिना मदद के किया: doubt साफ़ हो गया।"), byVoice)
+                play = Play(s, hi, open.id)
+                doubtSay(t("Well done! ⭐ You did this one without any help: the doubt is cleared. 3 more minutes of play?",
+                    "शाबाश! ⭐ यह तुमने बिना मदद के किया: doubt साफ़ हो गया। 3 मिनट और खेलें?"), byVoice,
+                    listOf(DOUBT + "play" to t("Yes, let's play", "हाँ, खेलें"), DOUBT + "stop" to t("That's enough", "बस, आज इतना")))
             }
             right -> {
                 update(open.id) { it.copy(tutor = tu.copy(revealed = true)) }

@@ -121,4 +121,24 @@ class DoubtTest {
         DoubtReturn.add(kv, sum("52 - 38"), 200)
         assertEquals("52 − 38", DoubtReturn.due(kv, 201)!!.sum.shown)
     }
+
+    /** "3 मिनट और खेलें?": the guess's "bigger or smaller" is the sums' own, and the two questions each have the right answer once. */
+    @Test fun playAfterADoubt() {
+        for (q in listOf("1/2 + 1/3", "3/4 - 1/6", "2/3 × 3/5", "1/2 ÷ 1/4", "47 + 38", "52 - 38", "5 - 4", "23 × 4", "84 ÷ 7")) {
+            val s = sum(q)
+            val g = DoubtPlay.guess(s)
+            val (a, b) = s.value to g.changed.value
+            assertNotEquals(q, a, b)
+            assertEquals(q, b.n * a.d > a.n * b.d, g.bigger)
+            assertTrue(q, b.n >= 0)
+            val opts = DoubtPlay.options(s, 7)
+            assertEquals(q, 3, opts.toSet().size)
+            assertEquals(q, 1, opts.count { it == s.value })
+        }
+        assertFalse("more pieces of the roti: smaller", DoubtPlay.guess(sum("1/2 + 1/3")).bigger)
+        val qs = DoubtPlay.questions(sum("1/2 + 1/3"), listOf(sum("52 - 38"), sum("1/2 + 1/3")), 5)
+        assertEquals(2, qs.size)
+        assertEquals('+', qs[0].op); assertTrue(qs[0].fractions)
+        assertEquals("the older doubt's kind", '-', qs[1].op); assertFalse(qs[1].fractions)
+    }
 }
