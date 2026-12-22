@@ -300,8 +300,12 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
     fun studied(packId: String? = null, chapterNo: Int? = null, what: String = "chapter") {
         store.markStudied()
         days = store.studiedDays()
-        if (packId != null && chapterNo != null) store.setLast(packId, chapterNo, what)
+        if (packId != null && chapterNo != null && ownClass(packId)) store.setLast(packId, chapterNo, what)
     }
+
+    /** A pack of the child's class (or any, when the class has none): only those are "where you left off" on the first screen; a
+     *  chapter of another class opened by a link left the first screen greeting the child as new (OPPO, 22 Dec 2026). */
+    private fun ownClass(packId: String) = classSubjects.isEmpty() || classSubjects.any { it.packId == packId }
 
     /** The chapter opened last, for the "continue" card (not a study day by itself). */
     /** The skill map (Mastery), the same store as ChatViewModel.skills. */
@@ -449,7 +453,7 @@ class KidViewModel(app: Application, private val saved: androidx.lifecycle.Saved
     }
 
     fun markOpened(packId: String, chapterNo: Int) {
-        store.setLast(packId, chapterNo, "chapter")
+        if (ownClass(packId)) store.setLast(packId, chapterNo, "chapter")
         events.log(EventType.LESSON_OPENED, EventKey.CLASS_ID to profile.classNo, EventKey.LESSON_ID to "$packId:$chapterNo")
     }
 

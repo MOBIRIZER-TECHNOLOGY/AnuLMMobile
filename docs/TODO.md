@@ -107,6 +107,8 @@ cd .. && zsh android/tools/tester_apk.sh "what is new, in Hindi"                
    Practice in class 10 shows one question at a time ("एक सही उत्तर चुनो"), which the script does not know yet; in some chapters it
    showed "तुम्हारी किताब तैयार हो रही है…" instead. The script now takes a question card as the set opening (a long first
    question pushes "मेरे उत्तर जाँचो" below the screen); to run again (`chapters.py --quiet --class 10`).
+9a. **All screens, OPPO 22 Dec 11:40**: 29 screens opened straight (`--es kid`): no crash, no endless wait, every one with its
+   text. Found and fixed: a chapter of another class became the child's "last" one, so the first screen greeted them as new.
 9. **Done 22 Dec: a chapter of another class no longer waits for ever**: `NeedsPack` reads that one pack (`StudyPack.loadOne`);
    a pack the phone does not have says so with "वापस चलो". Seen on the OPPO: class 10 practice with a class 6 profile opens.
 
