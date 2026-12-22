@@ -229,11 +229,25 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         val odd = words.filter { w -> w.all { it in 'ऀ'..'ॿ' } && !NumWords.isWord(w) }.flatMap { StudyPack.tokens(it) }
             .filter { it !in commonWords && bs.misheard(it) }
         if (!(about.isEmpty() && words.size >= 2) && odd.isEmpty()) { askedAgain = null; return null }
+        // each odd word one letter from a single book word ("चुमबक" → चुंबक): answered as fixed when the book is sure of it, with the
+        // fixed question shown above the answer; else asked again as before
+        if (odd.isNotEmpty()) fixHeard(q, words, bs, lang)?.let { askedAgain = null; return it }
         // a second miss in a row: no third "say it again" (the design doc), the child is asked to type or tap
         if (askedAgain != null) { askedAgain = null; return Answer(Kind.NOTE, lang, if (lang == "hi") NOISY_HI else NOISY_EN) }
         askedAgain = q
         return Answer(Kind.NOTE, lang, if (lang == "hi") "मैंने सुना: “$q”। शायद ठीक से नहीं सुन पाई। एक बार फिर से बोलो?"
             else "I heard: “$q”. I may not have heard it right. Can you say it again?")
+    }
+
+    private fun fixHeard(q: String, words: List<String>, bs: BookSearch, lang: String): Answer? {
+        val fix = words.filter { w -> w.all { it in 'ऀ'..'ॿ' } && !NumWords.isWord(w) &&
+            StudyPack.tokens(w).any { it !in commonWords && bs.misheard(it) } }.associateWith { bs.bookWord(it) }
+        if (fix.isEmpty() || fix.values.any { it == null }) return null
+        var fixed = q
+        for ((w, b) in fix) fixed = fixed.replace(Regex("""(?<![\p{L}\p{M}])${Regex.escape(w)}(?![\p{L}\p{M}])"""), b!!)
+        val a = answer(fixed)
+        if (a.kind != Kind.READ || a.notInBook || a.text.startsWith(NEAR_HI) || a.text.startsWith(NEAR_EN)) return null
+        return a.copy(text = (if (lang == "hi") "मैंने इसे ऐसे समझा: “$fixed”\n\n" else "I took it as: “$fixed”\n\n") + a.text)
     }
 
     /** [heard]: the question came by voice (the ear's text), so a probably misheard one is asked again ([askAgain]). */

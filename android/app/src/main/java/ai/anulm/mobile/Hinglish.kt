@@ -195,6 +195,24 @@ class BookSearch(val packs: List<StudyPack>) {
      *  चुंबक, "स्ट्रेिलिंग" for स्त्रीलिंग). Words are compared as searched (Hindi without vowel signs), three letters or more. */
     fun misheard(w: String): Boolean = w.length >= 3 && w !in vocab && vocab.any { v -> kotlin.math.abs(v.length - w.length) <= 1 && v.length >= 3 && oneApart(v, w) }
 
+    /** The book word [w] was probably misheard for ("चुमबक" → चुंबक), as the books write it: the only book word one letter away;
+     *  null when there is none or more than one. */
+    fun bookWord(w: String): String? {
+        val t = StudyPack.tokens(w).singleOrNull() ?: return null
+        if (t.length < 3 || t in vocab) return null
+        val near = vocab.filter { v -> kotlin.math.abs(v.length - t.length) <= 1 && v.length >= 3 && oneApart(v, t) }
+        return near.singleOrNull()?.let { surface[it] }
+    }
+
+    /** Each search word's first spelling in the books (search words have no vowel signs). */
+    private val surface: Map<String, String> by lazy {
+        HashMap<String, String>().also { m ->
+            fun add(text: String) = SURFACE_WORD.findAll(text).forEach { r -> StudyPack.tokens(r.value).singleOrNull()?.let { m.putIfAbsent(it, r.value) } }
+            packs.forEach { p -> p.chunks.forEach { add(it.text) }; p.bank.forEach { add(it.question + " " + it.answer) } }
+        }
+    }
+    private val SURFACE_WORD = Regex("""[\p{L}\p{M}]+""")
+
     private fun oneApart(a: String, b: String): Boolean {
         if (a.length == b.length) return a.indices.count { a[it] != b[it] } == 1
         val (s, l) = if (a.length < b.length) a to b else b to a

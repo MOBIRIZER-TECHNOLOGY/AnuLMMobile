@@ -193,6 +193,7 @@ class AppAnswersTest {
         assertTrue(m, e.getValue("book").right >= 24 && e.getValue("held").right >= 41 && e.getValue("sum").right >= 3 && e.getValue("fresh").right >= 35)
         assertTrue(m, off.coveredRight >= 63 && on.coveredRight >= 66)
         assertTrue(m, off.notCoveredHonest >= 0 && on.notCoveredHonest >= 26 && off.notCoveredClaimed <= 30 && on.notCoveredClaimed <= 22)
-        assertTrue(m, h.right >= 15 && h.honest >= 6 && h.wrong <= 2 && again <= 1)
+        // 22 Dec: a misheard book word one letter off is fixed when the book is sure ("स्ट्रेिलिंग" → स्त्रीलिंग): one "say it again" became right
+        assertTrue(m, h.right >= 16 && h.honest >= 5 && h.right + h.honest >= 21 && h.wrong <= 2 && again <= 1)
     }
 }
