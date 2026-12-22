@@ -133,6 +133,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     companion object {
         /** "Book only" (no guess from the model when the books have nothing), on unless the child picks otherwise. */
         private const val BOOK_ONLY = "book_only_v2"
+        /** The doubt flow's chips (where stuck, a hint): "doubt:start", "doubt:part", "doubt:answer", "doubt:hint". */
+        private const val DOUBT = "doubt:"
         /** "बाद में" on the new-model offer hides it this many days. */
         const val UPGRADE_LATER_DAYS = 3
         /** Debug only (`--ez nomodel true`): act as if no model were on the phone, to see the download screen
@@ -178,6 +180,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     /** A chip tapped in the plan talk. */
     fun choose(msgId: Long, key: String) {
         if (key.startsWith(PhotoKind.KEY)) { photoChosen(msgId, key); return }
+        if (key.startsWith(DOUBT)) { doubtChosen(msgId, key); return }
         val talk = planTalk ?: return
         val m = messages.firstOrNull { it.id == msgId } ?: return
         val label = m.choices.firstOrNull { it.first == key }?.second ?: return
@@ -250,6 +253,109 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         busy = false
         events.log(EventType.ANSWER_SHOWN, EventKey.SOURCE to "TRY_${v.name}", EventKey.DURATION_MS to 0)
         speakIfVoice(rid, byVoice)
+    }
+
+    // ---- The doubt flow for a sum (Doubt.kt): where stuck, one help at that step, then a new sum without help ----
+
+    private fun hiNow(m: Msg?) = lang == "hi" || m?.answer?.lang == "hi"
+
+    private fun doubtSay(text: String, byVoice: Boolean, choices: List<Pair<String, String>> = emptyList()) {
+        val rid = nextId++
+        messages.add(Msg(rid, user = false, text = text, answer = Assistant.Answer(Assistant.Kind.NOTE, if (text.any { it in 'ऀ'..'ॿ' }) "hi" else "en", text), choices = choices))
+        busy = false
+        persist()
+        speakIfVoice(rid, byVoice)
+    }
+
+    private fun whereStuck() = say(t("Where are you stuck?", "कहाँ अटके?"), listOf(
+        DOUBT + "start" to t("I can't start", "शुरू ही नहीं हो रहा"),
+        DOUBT + "part" to t("I got this far", "यहाँ तक किया"),
+        DOUBT + "answer" to t("My answer is…", "मेरा जवाब यह आया")))
+
+    private fun openSum(): Msg? = openTry?.let { id -> messages.firstOrNull { it.id == id } }?.takeIf { it.hidden && it.tutor?.sum != null }
+
+    /** A doubt chip: where the child is stuck, or "hint चाहिए?". */
+    private fun doubtChosen(msgId: Long, key: String) {
+        val m = messages.firstOrNull { it.id == msgId } ?: return
+        val label = m.choices.firstOrNull { it.first == key }?.second ?: return
+        update(msgId) { it.copy(choices = emptyList()) }
+        messages.add(Msg(nextId++, user = true, text = label))
+        val open = openSum() ?: return
+        val tu = open.tutor!!; val s = tu.sum!!; val hi = hiNow(open)
+        when (key.removePrefix(DOUBT)) {
+            "start", "hint" -> {
+                val help = if (tu.hints == 0) Doubt.firstHint(s, hi) else Doubt.nextHint(s, hi)
+                update(open.id) { it.copy(tutor = tu.copy(hints = tu.hints + 1)) }
+                doubtSay(help + t(" Now write your answer below.", " अब अपना जवाब नीचे लिखो।"), false)
+            }
+            "part" -> doubtSay(t("Write what you have so far below, like ", "जहाँ तक किया, वो नीचे लिखो, जैसे ") + workExample(s) + t(". I'll check it.", "। मैं जाँच दूँगी।"), false)
+            else -> doubtSay(t("Write your answer below.", "अपना जवाब नीचे लिखो।"), false)
+        }
+    }
+
+    private fun workExample(s: Doubt.Sum) = when {
+        s.fractions && s.op in "+-" -> "?/? ${if (s.op == '+') "+" else "−"} ?/?"
+        s.fractions -> "?/? × ?/?"
+        s.op == '×' && s.bn >= 10 -> "${s.an} × ${s.bn % 10} = ?"
+        else -> t("the ones place", "इकाई में क्या आया")
+    }
+
+    /** The child's answer, or their work so far, to the open sum [open]. */
+    private fun doubtTry(open: Msg, q: String, byVoice: Boolean) {
+        val tu = open.tutor!!; val s = tu.sum!!; val hi = hiNow(open)
+        val r = Doubt.remainder(s, q) ?: Doubt.read(q)!!
+        messages.add(Msg(nextId++, user = true, text = q))
+        val right = r == s.value
+        val work = Doubt.isWork(q)
+        when {
+            right && work && !tu.check -> doubtSay(t("Right so far! Now finish it.", "यहाँ तक बिल्कुल ठीक है! अब इसे पूरा करो।"), byVoice)
+            right && tu.check -> {
+                update(open.id) { it.copy(tutor = tu.copy(revealed = true)) }; openTry = null
+                events.log(EventType.ANSWER_SHOWN, EventKey.SOURCE to "DOUBT_CLEARED", EventKey.DURATION_MS to 0)
+                doubtSay(t("Well done! ⭐ You did this one without any help: the doubt is cleared.", "शाबाश! ⭐ यह तुमने बिना मदद के किया: doubt साफ़ हो गया।"), byVoice)
+            }
+            right -> {
+                update(open.id) { it.copy(tutor = tu.copy(revealed = true)) }
+                val smaller = Doubt.notLowest(q)?.let { t(" You can also write it smaller: $it.", " इसे छोटा करके $it भी लिख सकते हो।") }.orEmpty()
+                events.log(EventType.ANSWER_SHOWN, EventKey.SOURCE to "TRY_RIGHT", EventKey.DURATION_MS to 0)
+                doubtSay(t("Right! ⭐", "सही! ⭐") + smaller, byVoice)
+                checkSum(s, open.id, hi)
+            }
+            tu.check -> {
+                update(open.id) { it.copy(tutor = tu.copy(revealed = true)) }; openTry = null
+                doubtSay(t("Not yet. Here it is worked out:", "अभी नहीं। इसका हल यह है:") + "\n" + Doubt.worked(s, hi) + "\n" +
+                    t("That's fine: we'll do one like it again.", "कोई बात नहीं, ऐसा एक फिर करेंगे।"), byVoice)
+                events.log(EventType.ANSWER_SHOWN, EventKey.SOURCE to "DOUBT_NOT_YET", EventKey.DURATION_MS to 0)
+            }
+            else -> {
+                val tries = tu.tries + 1
+                val named = Doubt.mistake(s, r, hi)?.let { "$it " }.orEmpty()
+                val wrongWork = if (work) t("Something went wrong in the work so far. ", "यहाँ तक में कुछ गड़बड़ है। ") else ""
+                update(open.id) { it.copy(tutor = tu.copy(tries = tries, hints = if (tries == 2) tu.hints + 1 else tu.hints, revealed = tries >= 4)) }
+                when (tries) {
+                    1 -> doubtSay(wrongWork + (named.ifEmpty { t("Not yet. ", "अभी सही नहीं है। ") }) + t("Try once more.", "एक बार और करो।"), byVoice,
+                        listOf(DOUBT + "hint" to t("Need a hint?", "hint चाहिए?")))
+                    2 -> doubtSay(wrongWork + named + (if (tu.hints == 0) Doubt.firstHint(s, hi) else Doubt.nextHint(s, hi)), byVoice)
+                    3 -> doubtSay(wrongWork + named + t("Here is one like it, worked out:", "देखो, ऐसा ही एक सवाल हल किया हुआ:") + "\n" +
+                        Doubt.worked(Doubt.similar(s, open.id), hi) + "\n" + t("Now finish yours the same way.", "अब अपना सवाल इसी तरह पूरा करो।"), byVoice)
+                    else -> {
+                        doubtSay(t("That's fine. Here is yours worked out:", "कोई बात नहीं। तुम्हारे सवाल का हल यह है:") + "\n" + Doubt.worked(s, hi), byVoice)
+                        checkSum(s, open.id, hi)
+                    }
+                }
+            }
+        }
+    }
+
+    /** One new sum like [s], other numbers, to do without help. */
+    private fun checkSum(s: Doubt.Sum, seed: Long, hi: Boolean) {
+        val c = Doubt.similar(s, seed)
+        val tu = HintFirst.checkOf(c, hi)
+        val id = nextId++
+        val text = "${c.shown} = ${c.value}"
+        messages.add(Msg(id, user = false, text = text, answer = Assistant.Answer(Assistant.Kind.CALC, if (hi) "hi" else "en", text), tutor = tu))
+        openTry = id
+        persist()
     }
 
     /** "हल दिखाओ": shows the hidden sum's answer. */
@@ -687,7 +793,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         }
         // Hint first: a number typed after a sum's hint is the child's try at that sum, not a new question.
         val open = openTry?.let { tid -> messages.firstOrNull { it.id == tid } }?.takeIf { it.hidden }
-        val verdict = open?.let { HintFirst.check(it.tutor!!, q) }
+        if (open?.tutor?.sum != null && (Doubt.read(q) != null || Doubt.remainder(open.tutor.sum, q) != null)) { doubtTry(open, q, byVoice); return }
+        val verdict = open?.takeIf { it.tutor?.sum == null }?.let { HintFirst.check(it.tutor!!, q) }
         if (open != null && verdict != null) { answerTry(open, q, verdict, byVoice); return }
         openTry = null                       // a new question leaves the sum behind
         if (studyMode && PLAN_ASK.containsMatchIn(q)) { startPlanTalk(q); return }
@@ -753,9 +860,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             // the child's learning style (Settings): short or step by step, for written answers
             val styled = if (res.kind == Assistant.Kind.FREE || res.kind == Assistant.Kind.READ) res.copy(text = LearnStyle.apply(res.text, learnStyle)) else res
             // a sum in the kid app: a hint first, the child tries (HintFirst)
-            val tutor = if (studyMode && res.kind == Assistant.Kind.CALC) HintFirst.forCalc(res.text, hi = lang == "hi" || res.lang == "hi") else null
+            // (not in live voice, where there are no buttons to tap: there the hint is spoken and the child says a number)
+            val tutor = if (studyMode && res.kind == Assistant.Kind.CALC) HintFirst.forCalc(res.text, hi = lang == "hi" || res.lang == "hi", doubt = !live) else null
             update(id) { it.copy(text = styled.text, answer = styled, pending = false, streaming = false, ms = ms, anim = anim, tutor = tutor) }
             if (tutor != null) openTry = id
+            if (tutor?.sum != null) whereStuck()
             events.log(EventType.ANSWER_SHOWN, EventKey.SOURCE to res.kind.name, EventKey.DURATION_MS to ms)
             busy = false
             persist()
@@ -2053,7 +2162,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val q = messages.lastOrNull { it.user }?.text.orEmpty()
         android.util.Log.i("AnuLM", "VOICEQ $name heard=\"$q\" total_ms=${System.currentTimeMillis() - t0} $lastLiveTiming")
         // the answer, one JSON line, for tools/e2e/voiceq.py to mark as run.py marks a typed one
-        val a = messages.lastOrNull { !it.user }
+        val a = messages.lastOrNull { !it.user && it.choices.isEmpty() }   // a sum's card, not the doubt flow's "कहाँ अटके?" under it
         android.util.Log.i("AnuLM", "VOICEQ ANSWER " + org.json.JSONObject().put("wav", name).put("heard", q).put("answer", a?.text.orEmpty())
             .put("total_ms", System.currentTimeMillis() - t0).put("voice", if (speaker.anuVoiceOn) "anu" else "phone").toString())
     }

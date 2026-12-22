@@ -548,7 +548,8 @@ object Calc {
             if (!Regex("""\d\s*[+*/^]\s*[\d(]|\d\s+-\s+\d""").containsMatchIn(norm)) continue
             // A lone fraction in a question with other numbers ("2/5 और 1/5 को जोड़ो") is a number, not the sum asked for.
             if (LONE_FRACTION.matches(norm) && Regex("""\d""").containsMatchIn(q.removeRange(m.range))) continue
-            val v = try { Parser(norm).parse() } catch (_: Exception) { continue }
+            // A fraction written tight ("3/4") is one number: "3/4 ÷ 2/5" is (3/4) ÷ (2/5) = 15/8, not ((3/4) ÷ 2) / 5.
+            val v = try { Parser(norm.replace(TIGHT_FRACTION, "($1/$2)")).parse() } catch (_: Exception) { continue }
             if (v.isNaN() || v.isInfinite()) continue
             return show(e, v)
         }
@@ -565,6 +566,7 @@ object Calc {
 
     private val FRACTION = Regex("""\d\s*/\s*\d""")
     private val LONE_FRACTION = Regex("""\d+\s*/\s*\d+""")
+    private val TIGHT_FRACTION = Regex("""(?<![\d.])(\d+)/(\d+)(?![\d.])""")
 
     /** [v] as n/d in lowest terms with d up to 1000, or null. */
     fun fraction(v: Double): String? {

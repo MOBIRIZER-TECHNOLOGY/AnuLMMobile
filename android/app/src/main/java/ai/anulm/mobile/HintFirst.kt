@@ -10,17 +10,27 @@ import kotlin.math.abs
  */
 object HintFirst {
     /** A sum waiting for the child's own answer. [value] is the right result; [tries] wrong answers so far. */
-    data class Tutor(val hint: String, val value: Double, val tries: Int = 0, val revealed: Boolean = false)
+    data class Tutor(val hint: String, val value: Double, val tries: Int = 0, val revealed: Boolean = false,
+                     /** A sum the doubt flow can take (Doubt): asks where the child is stuck, hints by step, then a new sum. */
+                     val sum: Doubt.Sum? = null, val hints: Int = 0,
+                     /** The new sum done without help: only this one right clears the doubt. */
+                     val check: Boolean = false)
 
     enum class Verdict { RIGHT, WRONG, REVEAL }
 
     /** The tutor for a calculator answer "E = R" or "E = a/b (d)" to [q], or null when there is nothing to try. */
-    fun forCalc(answer: String, hi: Boolean): Tutor? {
+    fun forCalc(answer: String, hi: Boolean, doubt: Boolean = false): Tutor? {
         val m = Regex("""^(.*?)\s*=\s*([-\d./]+)(?:\s*\(([-\d.]+)\))?\s*$""").find(answer.trim()) ?: return null
         val expr = m.groupValues[1]
         val value = (m.groupValues[3].ifEmpty { null } ?: m.groupValues[2]).let(::number) ?: return null
-        return Tutor(hintFor(expr, hi), value)
+        val sum = if (doubt) Doubt.parse(expr)?.takeIf { abs(it.value.n.toDouble() / it.value.d - value) < 1e-3 } else null
+        return if (sum != null) Tutor((if (hi) "यही सवाल है? " else "Is this the question? ") + sum.shown, value, sum = sum)
+            else Tutor(hintFor(expr, hi), value)
     }
+
+    /** The new sum like [s], to do without help. */
+    fun checkOf(s: Doubt.Sum, hi: Boolean) = Tutor((if (hi) "अब बिना मदद के: " else "Now without help: ") + s.shown,
+        s.value.n.toDouble() / s.value.d, sum = s, check = true)
 
     /** A number or a fraction the child typed ("3/5", "0.6", "३/५"), or null. */
     fun number(s: String): Double? {

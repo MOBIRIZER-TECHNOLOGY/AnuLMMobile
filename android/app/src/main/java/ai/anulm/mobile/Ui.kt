@@ -1172,14 +1172,18 @@ private fun HintCard(t: HintFirst.Tutor, lang: String, onReveal: () -> Unit) {
             // अनु thinks along at first, and says "again" after a miss
             Anu(if (t.tries > 0) AnuMood.OOPS else AnuMood.THINK, Modifier.size(56.dp), lang)
             Spacer(Modifier.width(8.dp))
-            Text(tr(lang, "Try it yourself first ✍️", "पहले खुद करके देखो ✍️"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(if (t.check) tr(lang, "Now one without help ✍️", "अब एक बिना मदद के ✍️") else tr(lang, "Try it yourself first ✍️", "पहले खुद करके देखो ✍️"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(6.dp))
-        Text(t.hint, style = MaterialTheme.typography.bodyLarge)
+        // a doubt sum: the sum itself, big; the help comes in अनु's messages below
+        if (t.sum != null) Text(t.sum.shown, style = MaterialTheme.typography.headlineMedium.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
+            color = MaterialTheme.colorScheme.primary)
+        else Text(t.hint, style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.height(6.dp))
         Text(tr(lang, "Type your answer below.", "अपना जवाब नीचे लिखो।") + if (t.tries > 0) tr(lang, " (try ${t.tries + 1})", " (कोशिश ${t.tries + 1})") else "",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        androidx.compose.material3.TextButton(onReveal) { Text(tr(lang, "Show the answer", "हल दिखाओ")) }
+        // the doubt flow shows the answer itself (a solved one like it at the third miss, then this one); a check sum never
+        if (t.sum == null) androidx.compose.material3.TextButton(onReveal) { Text(tr(lang, "Show the answer", "हल दिखाओ")) }
     }
 }
 

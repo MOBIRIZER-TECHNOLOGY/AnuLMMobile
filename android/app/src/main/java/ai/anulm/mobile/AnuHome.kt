@@ -118,7 +118,8 @@ fun AnuHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Spacer(Modifier.height(18.dp))
-                AnuWithRing(vm, Modifier.size(190.dp))
+                // smaller beside a question, so its answer buttons fit above the mic on a small phone
+                AnuWithRing(vm, Modifier.size(if (quiz != null && heard == null) 140.dp else 190.dp))
                 Spacer(Modifier.height(18.dp))
                 val h = heard
                 when {
@@ -134,6 +135,8 @@ fun AnuHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
                     misses == 1 -> Line(tr(lang, "I didn't hear that well. Say it once more?", "मैंने ठीक से नहीं सुना। एक बार फिर बोलो?"))
                     quiz != null && last != null -> QuizCard(quiz, chapterTitle, lang, onRight = { kid.talked() },
                         onNext = { turn++ }, onLesson = { act.learn(last.packId, last.chapterNo) }, onElse = { dash = true })
+                    // the packs load a second after the start: wait for them rather than greet a returning child as new
+                    last != null && vm.allPacks.isEmpty() -> Spacer(Modifier.height(1.dp))
                     ownBooks > 0 && !noBook -> {
                         Line(tr(lang, "Read from My books, or show me a new page.", "मेरी किताबें में से पढ़ें, या एक नया पन्ना दिखाओ।"))
                         Choices(listOf(tr(lang, "My books", "मेरी किताबें") to { kid.go(Route.Books) },
@@ -176,8 +179,10 @@ private const val NO_BOOK = "home_no_book"
 /** The one easy question a child coming back gets: an mcq of the learn steps of the last chapter, one a day. */
 object HomeQuiz {
     fun pick(pack: StudyPack?, chapterNo: Int, lang: String, seed: Long): Learn.Step? {
-        val mcq = pack?.learn.orEmpty().filter { it.chapterNo == chapterNo && it.type == "mcq" && it.options.size >= 2 && it.answer in it.options }
-        val mine = mcq.filter { it.lang == lang }.ifEmpty { mcq }
+        if (pack == null) return null
+        fun mcq(steps: List<Learn.Step>) = steps.filter { it.chapterNo == chapterNo && it.type == "mcq" && it.options.size >= 2 && it.answer in it.options }
+        // the pack's own steps, else the ones the chapter screen makes from its text (Learn.steps)
+        val mine = mcq(Learn.steps(pack, chapterNo, lang)).ifEmpty { mcq(pack.learn) }
         return if (mine.isEmpty()) null else mine[Math.floorMod(seed, mine.size.toLong()).toInt()]
     }
 }
@@ -215,12 +220,12 @@ private fun Line(text: String) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Choices(items: List<Pair<String, () -> Unit>>) {
+private fun Choices(items: List<Pair<String, () -> Unit>>, firstStrong: Boolean = true) {
     Spacer(Modifier.height(16.dp))
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         items.forEachIndexed { i, (label, go) ->
-            if (i == 0) androidx.compose.material3.Button(go, Modifier.heightIn(min = 52.dp)) { Text(label, style = MaterialTheme.typography.titleMedium) }
+            if (i == 0 && firstStrong) androidx.compose.material3.Button(go, Modifier.heightIn(min = 52.dp)) { Text(label, style = MaterialTheme.typography.titleMedium) }
             else OutlinedButton(go, Modifier.heightIn(min = 52.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
                 Text(label, style = MaterialTheme.typography.titleMedium)
             }
@@ -270,12 +275,16 @@ private fun QuizCard(step: Learn.Step, chapter: String?, lang: String, onRight: 
         else -> {
             if (wrong == 1) {
                 Spacer(Modifier.height(8.dp))
-                Text(tr(lang, "Not that one. Think once more.", "यह नहीं। एक बार फिर सोचो।"), style = MaterialTheme.typography.bodyLarge, color = c.error)
+                // no red: a miss is a step, not a mark (the design doc); the hint offer sits right here, above the options
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(tr(lang, "Not that one. Think once more.", "यह नहीं। एक बार फिर सोचो।"), style = MaterialTheme.typography.bodyLarge, color = c.tertiary)
+                    if (!hint && step.hint.isNotBlank()) TextButton({ hint = true }) { Text(tr(lang, "Need a hint?", "hint चाहिए?")) }
+                }
                 if (hint && step.hint.isNotBlank()) Text(step.hint, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
             }
-            Choices(step.options.map { o -> o to { if (o == step.answer) { right = true; onRight() } else wrong++ } })
+            // answer options all alike: a filled first one would look like the answer
+            Choices(step.options.map { o -> o to { if (o == step.answer) { right = true; onRight() } else wrong++ } }, firstStrong = false)
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (wrong == 1 && !hint && step.hint.isNotBlank()) TextButton({ hint = true }) { Text(tr(lang, "Need a hint?", "hint चाहिए?")) }
                 TextButton(onElse) { Text(tr(lang, "Something else today", "आज कुछ और पढ़ना है")) }
             }
         }
