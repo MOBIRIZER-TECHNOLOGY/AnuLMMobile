@@ -159,7 +159,15 @@ def check_chapter(phone, pid, no, titles, lang, chat, quiet=False):
     got = part("learn", w["learn"], lambda t: w["step"] in t or w["guess"] in t)
     if got and w["guess"] in phone.text(got) and w["step"] not in phone.text(got):
         r["guess"] = "shown"
-        got = phone.tap(w["skip"], got) and phone.wait(lambda t: w["step"] in t, 8)
+        tapped = phone.tap(w["skip"], got)
+        if not tapped:   # a long question and its four options push the skip below the screen (class 10): scroll as a child would
+            for _ in range(3):
+                phone.adb("shell", "input", "swipe", "360", "1200", "360", "400", "400")
+                time.sleep(1)
+                if phone.tap(w["skip"], phone.nodes()):
+                    tapped = True
+                    break
+        got = tapped and phone.wait(lambda t: w["step"] in t, 8)
         if not got:
             r["learn"] = "the guess did not let the lesson start"
     if got:

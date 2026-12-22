@@ -123,7 +123,8 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
    showed "तुम्हारी किताब तैयार हो रही है…" instead. The script now takes a question card as the set opening (a long first
    question pushes "मेरे उत्तर जाँचो" below the screen). Rerun 22 Dec 18:20: chapter 1 again "the guess did not let the lesson
    start", then the script's back key left the app for a Settings page left open on the phone, and it stopped; then the phone
-   dropped off USB. Next: see the guess screen of class 10 chapter 1 and why "छोड़ो, पाठ शुरू करो" does not start the lesson.
+   dropped off USB. Likely: the long question and its four options push "छोड़ो, पाठ शुरू करो" below the screen, and the script never scrolled;
+   it now scrolls up to three times for it. To run again when the phone is back.
 9a. **All screens, OPPO 22 Dec 11:40**: 29 screens opened straight (`--es kid`): no crash, no endless wait, every one with its
    text. Found and fixed: a chapter of another class became the child's "last" one, so the first screen greeted them as new.
 9. **Done 22 Dec: a chapter of another class no longer waits for ever**: `NeedsPack` reads that one pack (`StudyPack.loadOne`);
