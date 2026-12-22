@@ -2,6 +2,7 @@
 """End-to-end check of the answers on a real phone, with no model as the judge.
 
   python3 android/tools/e2e/run.py [--serial S] [--apk app-debug.apk] [--parts book,held,sum,tool] [--out docs/E2E_AUTO.md]
+                                   [--questions other.jsonl]
 
 Asks every row of questions.jsonl through the app's own path (debug build, `--es script`) and marks each by rule:
   book, held, fresh  every regex of "all" is in the answer and none of "none" ("held" and "fresh" questions are never used to write
@@ -102,6 +103,8 @@ def table(rows, floors, about):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--serial"), ap.add_argument("--apk"), ap.add_argument("--parts"), ap.add_argument("--out"), ap.add_argument("--json")
+    # a set kept outside the repo (the class 6 set of 1,000 is not committed): same row format as questions.jsonl
+    ap.add_argument("--questions", default=str(HERE / "questions.jsonl"))
     a = ap.parse_args()
     if a.parts == "voice":
         import voice
@@ -113,7 +116,7 @@ def main():
         not_run("the phone is locked or shows another app: not touched. Unlock it and open AnuLM")
     if a.apk:
         print(adb(serial, "install", "-r", "-d", a.apk).strip().splitlines()[-1])
-    rows = [json.loads(l) for l in (HERE / "questions.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    rows = [json.loads(l) for l in Path(a.questions).read_text(encoding="utf-8").splitlines() if l.strip()]
     if a.parts:
         rows = [r for r in rows if r["part"] in a.parts.split(",")]
     for r in ask(serial, rows):
