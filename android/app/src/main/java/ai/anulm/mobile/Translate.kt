@@ -60,8 +60,19 @@ object Translate {
         return entries.firstOrNull { e -> if (a.toHindi) norm(e.en) == t else plain(e.hi) == t || norm(e.hi) == t }
     }
 
-    /** Does a book passage have the asked words themselves (then it may answer: "आम के पेड़ (mango tree)")? */
-    fun has(text: String, a: Ask): Boolean = norm(a.term).let { t -> t.isNotEmpty() && " ${norm(text)} ".contains(" $t ") }
+    /** Does a book passage gloss the asked words, the other language beside them in brackets ("आम के पेड़ (mango tree)", "बहादुर
+     *  (brave)")? Only then may it answer: "an apple" in the passage on articles says nothing of what apple is in Hindi (OPPO). */
+    fun has(text: String, a: Ask): Boolean {
+        val t = norm(a.term).takeIf { it.isNotEmpty() } ?: return false
+        return Regex("""\(([^()]{1,60})\)""").findAll(text).any { m ->
+            val inside = norm(m.groupValues[1])
+            val before = norm(text.substring(maxOf(0, m.range.first - 60), m.range.first))
+            fun hindi(x: String) = DEVA.containsMatchIn(x)
+            val lastWord = before.substringAfterLast(' ')
+            (" $inside ".contains(" $t ") && lastWord.isNotEmpty() && hindi(lastWord) != hindi(t)) ||
+                (" $before".endsWith(" $t") && inside.isNotEmpty() && hindi(inside) != hindi(t))
+        }
+    }
 
     fun reply(a: Ask, e: Entry, hi: Boolean): String {
         val (from, to) = if (a.toHindi) e.en to e.hi else e.hi to e.en
@@ -75,8 +86,9 @@ object Translate {
         if (hi) "“${a.term}” मेरी शब्द-सूची में नहीं है, इसलिए अंदाज़ा नहीं लगाऊँगी। English में “शब्द” वाले हिस्से में रोज़ के शब्द सीख सकते हो।"
         else "“${a.term}” is not in my word list, so I won't guess. The Words part of English has everyday words to learn."
 
-    /** The pairs of words_en_v1.json and speak_en_v1.json (each English form of a sentence counts). */
-    fun entries(wordsJson: String?, speakJson: String?): List<Entry> {
+    /** The pairs of words_en_v1.json (with examples), speak_en_v1.json (each English form of a sentence counts) and
+     *  glossary_en_hi_v1.tsv ("colour/color<TAB>रंग": every form counts; the answer shows them all). */
+    fun entries(wordsJson: String?, speakJson: String?, glossaryTsv: String? = null): List<Entry> {
         val out = ArrayList<Entry>()
         wordsJson?.let { j -> Words.parse(j).forEach { u -> u.words.forEach { w -> out += Entry(w.en, w.hi, w.exEn, w.exHi) } } }
         speakJson?.let { j ->
@@ -86,6 +98,11 @@ object Translate {
                 val en = it.getJSONArray("en")
                 for (k in 0 until en.length()) out += Entry(en.getString(k), it.getString("hi"))
             }
+        }
+        glossaryTsv?.lineSequence()?.filter { it.isNotBlank() && !it.startsWith("#") }?.forEach { line ->
+            val (en, hi) = line.split('\t').takeIf { it.size == 2 }?.map { side -> side.split('/').map { it.trim() }.filter { it.isNotEmpty() } } ?: return@forEach
+            en.forEach { e -> out += Entry(e, hi.joinToString(" / ")) }      // asked in English: every Hindi word
+            hi.forEach { h -> out += Entry(en.joinToString(" / "), h) }      // asked in Hindi: every English form
         }
         return out
     }

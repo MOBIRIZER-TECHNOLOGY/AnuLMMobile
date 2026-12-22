@@ -115,6 +115,17 @@ cd .. && zsh android/tools/tester_apk.sh "what is new, in Hindi"                
    the OPPO); "my written answer" checks the photo already taken instead of asking for it again (not yet seen on the phone: no
    debug way to feed the first screen's camera). Open choice: "जवाब मिलाओ" giving the final number only; today it is the full
    copy check (each step, the first mistake, marks). Not done yet: a button read out on touch.
+13. **English ↔ Hindi (Pawan, 22 Dec 2026, on a call: "focus on English to Hindi, Hindi to English")**: before, "apple को हिंदी में
+   क्या कहते हैं?" got the passage on articles ("an apple"), "सेब को अंग्रेज़ी में" one on "goal", "माँ को English में" the one on
+   pronouns. Now `Translate.kt`: a translation ask is answered from our lists (words_en_v1, speak_en_v1 and the new
+   glossary_en_hi_v1.tsv, ~330 everyday words and sentences, UK spelling first, US forms count), or a book passage that glosses the
+   term in brackets; else book only says it is not in the word list (no guess). OPPO, 24 asks, book only: 7 -> 23 right; but the
+   glossary was written after seeing those asks, so this flatters it: a fresh set is needed (the PC's 1,000).
+   - The model's own translations ("book + mine", same 24 asks, before the glossary): 9 right, and those mostly from our lists; on its
+     own it said "tree" is "तेलंगाना", "Hindi … spoken in the Middle East", "thank you in Hindi" -> "You are welcome!". So the model
+     should not translate until it is trained for it (the PC: openly licensed pairs, the next adapter); Samanantar is CC BY-NC.
+   - Open: UK or US English everywhere (the voice reads with the US lexicon, `VoiceText.kt`; the phone voice picks en-IN, en-GB,
+     en-US): waiting for Pawan's word. A bigger word list (class 6 vocabulary of the books) and checking it with a teacher.
 12. **Maths by voice (Pawan, 22 Dec 2026, on a call: "मैथ में लिख के ही दो… या टाइप करो या स्कैन करो"; tables, basic maths and
    "teach me" stay by voice)**: the rule chosen, the simplest: a spoken sum with a number above 20 gets "लिखकर ज़्यादा ठीक होता
    है", with "लिखकर भेजो" (the sum in digits in the box) and "copy की फ़ोटो" (the copy check); tables and sums of numbers up to 20

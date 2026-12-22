@@ -766,7 +766,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             a.offTools = { AgentPrefs.TOOLS.filter { agentPrefs.mode(it) == AgentPrefs.Mode.OFF }.toSet() }
             a.commonWords = runCatching { WordList.fromTokenizer(tokJson) }.getOrDefault(emptySet())
             a.glossary = runCatching { fun asset(n: String) = ctx.assets.open(n).bufferedReader().readText()
-                Translate.entries(asset("words_en_v1.json"), asset("speak_en_v1.json")) }.getOrDefault(emptyList())
+                Translate.entries(asset("words_en_v1.json"), asset("speak_en_v1.json"), asset("glossary_en_hi_v1.tsv")) }.getOrDefault(emptyList())
             if (packsOf == packClass) a.packs = loadedPacks else usePacks(a, packClass)
             a.embedder = if (NativeGuard.translated) null else runCatching { Embedder.open(getApplication()) }.getOrNull()
             a.memory = memory

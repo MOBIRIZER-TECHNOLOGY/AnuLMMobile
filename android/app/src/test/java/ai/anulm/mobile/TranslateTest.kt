@@ -7,7 +7,8 @@ import org.junit.Test
 import java.io.File
 
 class TranslateTest {
-    private val entries = Translate.entries(File("src/main/assets/words_en_v1.json").readText(), File("src/main/assets/speak_en_v1.json").readText())
+    private val entries = Translate.entries(File("src/main/assets/words_en_v1.json").readText(), File("src/main/assets/speak_en_v1.json").readText(),
+        File("src/main/assets/glossary_en_hi_v1.tsv").readText())
 
     @Test fun asksAreRead() {
         assertEquals(Translate.Ask("apple", true), Translate.ask("apple को हिंदी में क्या कहते हैं?"))
@@ -32,8 +33,16 @@ class TranslateTest {
         assertTrue(said("water का हिंदी क्या है")!!.contains("“पानी”"))
         assertTrue(said("कल को English में क्या कहते हैं")!!.let { it.contains("tomorrow") })   // the first कल of the list
         assertTrue(said("नमस्ते, आप कैसे हैं को English में कैसे बोलें")!!.contains("Hello, how are you?"))
-        assertNull(said("apple को हिंदी में क्या कहते हैं?"))   // not in the lists: no guess in book only
+        assertTrue(said("apple को हिंदी में क्या कहते हैं?")!!.contains("“सेब”"))
+        assertTrue(said("सुंदर को English में क्या कहते हैं")!!.contains("“beautiful”"))
+        assertTrue(said("What is the Hindi word for moon?")!!.contains("चाँद / चंद्रमा"))
+        assertTrue(said("क्या मैं पानी पी सकता हूँ को English में कैसे कहें?")!!.contains("Can I drink water? / May I drink water?"))
+        assertTrue(said("what is color in Hindi")!!.contains("रंग"))
+        assertNull(said("photosynthesis को हिंदी में क्या कहते हैं?"))   // not in the lists: no guess in book only
         assertTrue(Translate.has("पुराने आम के पेड़ (mango tree) में", Translate.Ask("mango tree", true)))
         assertTrue(!Translate.has("a, an और the को articles कहते हैं: an apple", Translate.Ask("सेब", false)))
+        assertTrue(!Translate.has("Use 'an' before a vowel sound (an apple, an egg).", Translate.Ask("apple", true)))
+        assertTrue(!Translate.has("girl, city or river.", Translate.Ask("river", true)))
+        assertTrue(Translate.has("पुराने आम के पेड़ (mango tree) में", Translate.Ask("आम के पेड़", false)))
     }
 }

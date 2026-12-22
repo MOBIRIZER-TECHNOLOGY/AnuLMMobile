@@ -1,0 +1,333 @@
+# English-Hindi everyday words and sentences for children (class 6), for translation asks in the chat (Translate.kt).
+# src: anulm_written. Licence: own work (AnuLM team). UK spelling first; "/" gives other forms that count (US spelling, a second Hindi word).
+# english<TAB>hindi
+apple	सेब
+banana	केला
+mango	आम
+orange	संतरा
+grapes	अंगूर
+guava	अमरूद
+coconut	नारियल
+potato	आलू
+onion	प्याज़/प्याज
+tomato	टमाटर
+carrot	गाजर
+cabbage	पत्तागोभी/पत्ता गोभी
+cauliflower	फूलगोभी/फूल गोभी
+peas	मटर
+spinach	पालक
+lentils	दाल
+flour	आटा
+egg	अंडा
+butter	मक्खन
+curd	दही
+honey	शहद
+tea	चाय
+food	खाना/भोजन
+breakfast	नाश्ता
+lunch	दोपहर का खाना
+dinner	रात का खाना
+tree	पेड़/वृक्ष
+flower	फूल
+leaf	पत्ता/पत्ती
+root	जड़
+seed	बीज
+grass	घास
+forest	जंगल
+river	नदी
+mountain	पहाड़/पर्वत
+sea	समुद्र/सागर
+pond	तालाब
+lake	झील
+sky	आसमान/आकाश
+sun	सूरज/सूर्य
+moon	चाँद/चंद्रमा
+star	तारा
+cloud	बादल
+rain	बारिश/वर्षा
+wind	हवा
+storm	तूफ़ान/आँधी
+earth	धरती/पृथ्वी
+soil	मिट्टी
+stone	पत्थर
+sand	रेत
+fire	आग
+air	हवा/वायु
+light	रोशनी/प्रकाश
+shadow	परछाईं/छाया
+ice	बर्फ़/बर्फ
+winter	सर्दी/जाड़ा
+summer	गर्मी
+spring	बसंत/वसंत
+village	गाँव
+city	शहर
+country	देश
+house	घर/मकान
+home	घर
+room	कमरा
+kitchen	रसोई
+door	दरवाज़ा/दरवाजा
+window	खिड़की
+wall	दीवार
+roof	छत
+floor	फ़र्श/फर्श
+chair	कुर्सी
+table	मेज़/मेज
+bed	बिस्तर/पलंग
+fan	पंखा
+lamp	दीया/लैंप
+clock	घड़ी
+key	चाबी/चाभी
+box	डिब्बा
+bottle	बोतल
+glass	गिलास
+plate	थाली/प्लेट
+spoon	चम्मच
+knife	चाकू
+pot	बर्तन
+bucket	बाल्टी
+soap	साबुन
+towel	तौलिया
+comb	कंघी
+mirror	शीशा/आईना
+clothes	कपड़े
+shirt	कमीज़/कमीज
+shoes	जूते
+cap	टोपी
+umbrella	छाता
+school	स्कूल/विद्यालय
+library	पुस्तकालय
+notebook	कॉपी
+pen	कलम/पेन
+eraser/rubber	रबड़
+ruler	पटरी/स्केल
+blackboard	ब्लैकबोर्ड/श्यामपट
+desk	डेस्क
+lesson	पाठ
+story	कहानी
+poem	कविता
+letter	चिट्ठी/पत्र
+word	शब्द
+sentence	वाक्य
+language	भाषा
+examination/exam	परीक्षा
+homework	गृहकार्य/होमवर्क
+student	छात्र/विद्यार्थी
+headmaster/principal	प्रधानाचार्य
+game	खेल
+ball	गेंद
+kite	पतंग
+playground	मैदान/खेल का मैदान
+doctor	डॉक्टर/चिकित्सक
+farmer	किसान
+soldier	सैनिक/सिपाही
+police	पुलिस
+shopkeeper	दुकानदार
+king	राजा
+queen	रानी
+man	आदमी
+woman	औरत/महिला
+boy	लड़का
+girl	लड़की
+child	बच्चा
+children	बच्चे
+baby	शिशु/बच्चा
+son	बेटा
+daughter	बेटी
+husband	पति
+wife	पत्नी
+grandson	पोता
+name	नाम
+body	शरीर
+hair	बाल
+face	चेहरा
+neck	गर्दन
+finger	उँगली/उंगली
+knee	घुटना
+foot	पैर/पाँव
+heart	दिल/हृदय
+blood	ख़ून/खून
+bone	हड्डी
+skin	त्वचा
+tongue	जीभ
+monkey	बंदर
+lion	शेर
+tiger	बाघ
+bear	भालू
+deer	हिरण
+fox	लोमड़ी
+rabbit	ख़रगोश/खरगोश
+camel	ऊँट
+donkey	गधा
+pig	सूअर
+hen	मुर्गी
+crow	कौआ
+parrot	तोता
+peacock	मोर
+sparrow	गौरैया
+owl	उल्लू
+snake	साँप
+frog	मेंढक
+ant	चींटी
+bee	मधुमक्खी
+butterfly	तितली
+mosquito	मच्छर
+spider	मकड़ी
+rat/mouse	चूहा
+road	सड़क
+bridge	पुल
+train	रेलगाड़ी/ट्रेन
+bus	बस
+car	गाड़ी/कार
+bicycle/cycle	साइकिल
+boat	नाव
+ship	जहाज़/जहाज
+aeroplane/airplane	हवाई जहाज़/हवाई जहाज
+market	बाज़ार/बाजार
+shop	दुकान
+hospital	अस्पताल
+temple	मंदिर
+money	पैसा/पैसे
+price	दाम/कीमत
+gold	सोना
+iron	लोहा
+paper	काग़ज़/कागज
+picture	तस्वीर/चित्र
+colour/color	रंग
+brown	भूरा
+grey/gray	स्लेटी
+purple	बैंगनी
+day	दिन
+evening	शाम
+afternoon	दोपहर
+month	महीना
+year	साल/वर्ष
+time	समय
+Tuesday	मंगलवार
+Wednesday	बुधवार
+Thursday	गुरुवार
+Friday	शुक्रवार
+Saturday	शनिवार
+eight	आठ
+nine	नौ
+eleven	ग्यारह
+twelve	बारह
+twenty	बीस
+fifty	पचास
+hundred	सौ
+thousand	हज़ार/हजार
+first	पहला
+last	आख़िरी/आखिरी
+big	बड़ा
+small	छोटा
+long	लंबा
+short	छोटा
+tall	लंबा
+fat	मोटा
+thin	पतला
+hot	गर्म/गरम
+cold	ठंडा
+new	नया
+old	पुराना
+good	अच्छा
+bad	बुरा
+beautiful	सुंदर/ख़ूबसूरत
+ugly	बदसूरत
+clean	साफ़/साफ
+dirty	गंदा
+easy	आसान
+difficult	मुश्किल/कठिन
+fast	तेज़
+slow	धीमा
+heavy	भारी
+light (weight)	हल्का
+full	भरा
+empty	ख़ाली/खाली
+rich	अमीर
+poor	ग़रीब/गरीब
+strong	मज़बूत/ताक़तवर
+weak	कमज़ोर/कमजोर
+brave	बहादुर/साहसी
+honest	ईमानदार
+clever	चतुर/होशियार
+lazy	आलसी
+sweet	मीठा
+sour	खट्टा
+bitter	कड़वा
+true	सच
+false	झूठ
+right	सही
+wrong	ग़लत/गलत
+near	पास
+far	दूर
+up	ऊपर
+down	नीचे
+inside	अंदर
+outside	बाहर
+come	आना
+go	जाना
+sit	बैठना
+stand	खड़े होना
+walk	चलना
+jump	कूदना
+swim	तैरना
+sing	गाना
+dance	नाचना
+laugh	हँसना
+cry	रोना
+see	देखना
+listen	सुनना
+think	सोचना
+learn	सीखना
+teach	पढ़ाना/सिखाना
+ask	पूछना
+tell	बताना
+give	देना
+take	लेना
+buy	ख़रीदना/खरीदना
+sell	बेचना
+open	खोलना
+close	बंद करना
+cook	खाना बनाना/पकाना
+wash	धोना
+help	मदद/सहायता
+love	प्यार/प्रेम
+friendship	दोस्ती/मित्रता
+fear	डर
+peace	शांति
+work	काम
+thank you	धन्यवाद/शुक्रिया
+please	कृपया
+sorry	माफ़ कीजिए/माफ़ करना
+yes	हाँ
+no	नहीं
+hello	नमस्ते
+good morning	सुप्रभात/शुभ प्रभात
+good night	शुभ रात्रि
+goodbye	अलविदा/फिर मिलेंगे
+welcome	स्वागत
+What is your name?	तुम्हारा नाम क्या है?/आपका नाम क्या है?
+My name is Asha.	मेरा नाम आशा है।
+How old are you?	तुम्हारी उम्र क्या है?/तुम कितने साल के हो?
+Where do you live?	तुम कहाँ रहते हो?/आप कहाँ रहते हैं?
+I live in a village.	मैं एक गाँव में रहता हूँ।/मैं गाँव में रहती हूँ।
+I am going to school.	मैं स्कूल जा रहा हूँ।/मैं स्कूल जा रही हूँ।
+I am thirsty.	मुझे प्यास लगी है।
+Can I drink water?/May I drink water?	क्या मैं पानी पी सकता हूँ?/क्या मैं पानी पी सकती हूँ?
+May I come in?	क्या मैं अंदर आ सकता हूँ?/क्या मैं अंदर आ सकती हूँ?
+May I go out?	क्या मैं बाहर जा सकता हूँ?/क्या मैं बाहर जा सकती हूँ?
+I don't understand.	मुझे समझ नहीं आया।
+Please say it again.	कृपया फिर से बोलिए।
+What time is it?	कितने बजे हैं?/क्या समय हुआ है?
+Where is the toilet?	शौचालय कहाँ है?
+I like to read books.	मुझे किताबें पढ़ना पसंद है।
+I have a headache.	मेरे सिर में दर्द है।
+It is raining.	बारिश हो रही है।
+I love my country.	मुझे अपने देश से प्यार है।
+Let us play.	चलो खेलते हैं।
+Wash your hands.	अपने हाथ धोओ।
+Sit down, please.	कृपया बैठ जाइए।
+I am happy.	मैं ख़ुश हूँ।/मैं खुश हूँ।
+What is this?	यह क्या है?
+How much is this?	यह कितने का है?
+I am sorry.	मुझे माफ़ कर दो।/मुझे माफ़ कीजिए।
