@@ -190,10 +190,10 @@ class AppAnswersTest {
         println(head)
         // Floors: the numbers of the last kept change (22 Dec 2026). Raise them with each kept fix; never lower them.
         val m = head.toString()
-        assertTrue(m, e.getValue("book").right >= 24 && e.getValue("held").right >= 41 && e.getValue("sum").right >= 3 && e.getValue("fresh").right >= 35)
+        assertTrue(m, e.getValue("book").right >= 24 && e.getValue("held").right >= 41 && e.getValue("sum").right >= 5 && e.getValue("fresh").right >= 35)
         assertTrue(m, off.coveredRight >= 63 && on.coveredRight >= 66)
         assertTrue(m, off.notCoveredHonest >= 0 && on.notCoveredHonest >= 26 && off.notCoveredClaimed <= 30 && on.notCoveredClaimed <= 22)
         // 22 Dec: a misheard book word one letter off is fixed when the book is sure ("स्ट्रेिलिंग" → स्त्रीलिंग): one "say it again" became right
-        assertTrue(m, h.right >= 16 && h.honest >= 5 && h.right + h.honest >= 21 && h.wrong <= 2 && again <= 1)
+        assertTrue(m, h.right >= 18 && h.honest >= 5 && h.right + h.honest >= 23 && h.wrong <= 2 && again <= 1)
     }
 }

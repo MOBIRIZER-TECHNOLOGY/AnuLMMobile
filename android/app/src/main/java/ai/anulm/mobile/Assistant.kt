@@ -271,6 +271,8 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         ExamWorry.reply(q, lang == "hi")?.let { return Answer(Kind.NOTE, lang, it) }
         // HCF, LCM, a rectangle's perimeter, "is 9 prime?": the model guesses at these, code does not (MathFacts).
         MathFacts.solve(q, lang == "hi")?.let { return Answer(Kind.CALC, lang, it) }
+        // "one W has N; how much do M W have?": N × M in code (Unitary), not the model's guess
+        Unitary.solve(q, lang == "hi")?.let { return Answer(Kind.CALC, lang, it) }
         // A trig ratio, a current from V and R, a quadratic's zeroes: worked out in code (Anim.solved).
         runCatching { Anim.solved(q, lang) }.getOrNull()?.let { return Answer(Kind.CALC, lang, it) }
         if (heard) askAgain(q, lang)?.let { return it }
