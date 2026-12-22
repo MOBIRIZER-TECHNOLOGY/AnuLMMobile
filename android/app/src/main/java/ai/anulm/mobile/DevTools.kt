@@ -290,23 +290,26 @@ object DevTools {
     fun ttsWords(ctx: Context, name: String, speaker: Speaker? = null) {
         val files = ctx.getExternalFilesDir(null)!!; val dir = KokoroFiles.dir(ctx)
         val rows = File(files, name).readLines().filter { it.isNotBlank() }.map { JSONObject(it) }
-        val kokoro = rows.any { it.optString("voice", "anu") != "phone" }
+        // "phone" is the voice the app picks; "phone:<name>" one named voice of the phone's engine (the debug voice check)
+        val kokoro = rows.any { !it.optString("voice", "anu").startsWith("phone") }
         val lex = if (kokoro) KokoroLexicon(File(dir, KokoroFiles.LEXICON)) else null
         val eng = if (kokoro) runCatching { openKokoro(dir, 4) }.getOrNull() else null
         fun sounds(t: String, lang: String) = VoiceText.sentences(t, lang) { lex?.get(it) }
         // the phone's engine answers its first call only after it has started
-        if (speaker != null && rows.any { it.optString("voice") == "phone" }) {
+        if (speaker != null && rows.any { it.optString("voice").startsWith("phone") }) {
             val t0 = System.currentTimeMillis()
             while (speaker.voiceFor("hi") == null && speaker.voiceFor("en") == null && System.currentTimeMillis() - t0 < 10_000) Thread.sleep(200)
+            for (l in listOf("hi", "en")) Log.i(TAG, "TTSVOICES $l " + speaker.offlineVoices(l).joinToString(" ") { "${it.name}:q${it.quality}:l${it.latency}" })
         }
         val out = rows.joinToString("\n") { r ->
             val lang = r.getString("lang"); val say = r.getString("say"); val voice = r.optString("voice", "anu")
             val wavF = File(files, r.getString("id") + ".wav")
             try {
                 val t0 = System.nanoTime()
-                if (voice == "phone") {
-                    val v = speaker?.voiceFor(lang)
-                    val ok = v != null && kotlinx.coroutines.runBlocking { speaker.synthesize(say, lang, wavF) }
+                if (voice.startsWith("phone")) {
+                    val named = voice.substringAfter(':', "").ifEmpty { null }
+                    val v = if (named != null) speaker?.offlineVoices(lang)?.firstOrNull { it.name == named } else speaker?.voiceFor(lang)
+                    val ok = v != null && speaker != null && kotlinx.coroutines.runBlocking { speaker.synthesize(say, lang, wavF, named) }
                     if (!ok) error(if (speaker == null) "no speaker" else if (v == null) "the phone has no offline $lang voice" else "the phone's voice made nothing")
                     r.put("voice_used", "phone: ${v!!.name}")
                     r.put("audio_s", Mel.readWav(wavF).size / 16000.0)

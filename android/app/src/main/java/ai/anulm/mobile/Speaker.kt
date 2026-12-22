@@ -116,11 +116,15 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
         })
     }
 
+    /** Every installed, offline voice of the phone's engine for [lang] ("hi" or "en"), for the debug voice check. */
+    fun offlineVoices(lang: String): List<Voice> = offline().filter { it.locale.language == Locale.forLanguageTag(lang).language }
+    private fun offline(): List<Voice> = (try { tts.voices } catch (e: Throwable) { null }).orEmpty().filter { v ->
+        !v.isNetworkConnectionRequired && TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in v.features
+    }
+
     /** An installed, offline voice for the language, best match first; null if the phone has none. */
     fun voiceFor(lang: String): Voice? {
-        val offline = (try { tts.voices } catch (e: Throwable) { null } ?: return null).filter { v ->
-            !v.isNetworkConnectionRequired && TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in v.features
-        }
+        val offline = offline().ifEmpty { return null }
         val wanted = if (lang == "hi") listOf("hi-IN", "hi") else listOf("en-GB", "en-IN", "en-US", "en")   // UK English first
         for (tag in wanted) {
             val want = Locale.forLanguageTag(tag)
@@ -156,9 +160,9 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
 
     /** Speaks [text] into a WAV [file] instead of the speaker (the demo's "child asking aloud"), with the same
      *  offline voice; false when there is no voice for the language or the engine fails. */
-    suspend fun synthesize(text: String, lang: String, file: java.io.File): Boolean {
+    suspend fun synthesize(text: String, lang: String, file: java.io.File, voiceName: String? = null): Boolean {
         if (!ready) return false
-        val voice = voiceFor(lang) ?: return false
+        val voice = (if (voiceName != null) offline().firstOrNull { it.name == voiceName } else voiceFor(lang)) ?: return false
         val id = "synth.${System.nanoTime()}"
         return kotlinx.coroutines.withTimeoutOrNull(20_000) {
             kotlinx.coroutines.suspendCancellableCoroutine { cont ->

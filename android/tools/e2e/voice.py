@@ -61,7 +61,10 @@ def push_jsonl(serial, rows, name, tmp):
 
 
 def speak_on_phone(serial, sentences, voices, tmp):
-    rows = [{"id": f"{s['id']}.{v}", "say": s["text"], "lang": s["lang"], "voice": v, "options": []} for s in sentences for v in voices]
+    # "phone:<name>": one named voice of the phone's engine, used only for its own language (hi-in-x-… for Hindi); ':' is kept
+    # out of the file names
+    rows = [{"id": f"{s['id']}.{v.replace(':', '_')}", "say": s["text"], "lang": s["lang"], "voice": v, "options": []}
+            for s in sentences for v in voices if not v.startswith("phone:") or v[6:8] == s["lang"]]
     adb(serial, "shell", "rm", "-f", f"{FILES}/vtts.jsonl.out.jsonl")
     push_jsonl(serial, rows, "vtts.jsonl", tmp)
     adb(serial, "shell", "am", "start", "-W", "-S", "-n", f"{PKG}/.MainActivity", "--es", "ttswords", "vtts.jsonl")
