@@ -266,6 +266,8 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         // The date and time come from the phone's clock.
         if (LiveGuard.isClock(q)) return Answer(Kind.NOTE, lang, LiveGuard.clockReply(lang == "hi"))
         if (LiveGuard.isLive(q)) return Answer(Kind.NOTE, lang, LiveGuard.liveReply(lang == "hi"))
+        // "hello how are you", "धन्यवाद": a fixed reply, not "not in the book" (SmallTalk)
+        SmallTalk.reply(q, lang == "hi")?.let { return Answer(Kind.NOTE, lang, it) }
         // "Remember that …", "what did I study yesterday?", "when is my exam?": the phone's own memory (StudyMemory).
         memory?.let { m -> runCatching { m.reply(q, lang == "hi") }.getOrNull()?.let { return Answer(Kind.NOTE, lang, it) } }
         (Calc.solve(q) ?: Calc.solve(Agent.wordsToOps(Spoken.spoken(q))) ?: Calc.solve(Agent.wordsToOps(NumWords.sumCommand(Spoken.spoken(q)))))

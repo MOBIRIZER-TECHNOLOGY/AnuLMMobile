@@ -51,7 +51,8 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
    here, so auto picks the phone voice by design). With अनु's voice picked, Kokoro read both: each first sentence (~2.4 s of
    speech) took 7.5 s (Hindi) and 8.6 s (English) to make, so the first sound comes ~11 s (Hindi) and ~17 s (English) after
    the question; voiceq's "first_sound" counts from when the speaking starts, not the audio: to fix. Also "hello how are
-   you" (English, spoken) got "not in the book": a greeting should be answered.
+   you" (English, spoken) got "not in the book": a greeting should be answered. **Done 23 Dec** (`SmallTalk`: a message that is
+   only a greeting, "how are you", thanks or bye gets a short fixed reply; anything more goes on as a question).
    Voice test, OPPO 22 Dec 22:10-22:50 (voice.py, silent, 14 sentences; the ears write back what each voice said): Kokoro makes
    a second of speech in 2.65-2.9 s, the phone's voice in 0.17 s; words heard wrong: Kokoro Hindi 4%, English 13%; phone voice
    Hindi 6%, English 21%. Played aloud in the app: Kokoro's later sentences came 3-9 s after the one before ended (gaps); the
