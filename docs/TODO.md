@@ -196,7 +196,7 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
 
 7. **Done 22 Dec (64cdb63, Pawan's yes):** "shared equally" is dividing, not the UPI PIN card (in `Knowledge.kt`; `KidSafety.kt`
    and `child_safety.json` unchanged).
-8. **Class 10 chapter screens** (`chapters.py --quiet --class 10`, OPPO, 22 Dec 04:45): open, paper, progress and chat 14 of 14
+8. **Done 24 Dec 02:50 (b6f6b46, class 10 profile, silent): every part 14 of 14, no crash.** **Class 10 chapter screens** (`chapters.py --quiet --class 10`, OPPO, 22 Dec 04:45): open, paper, progress and chat 14 of 14
    (every chat answer from its own chapter), learn 12 of 14 ("the guess did not let the lesson start" in 1 and 14), practice 2 of 14.
    Practice in class 10 shows one question at a time ("एक सही उत्तर चुनो"), which the script does not know yet; in some chapters it
    showed "तुम्हारी किताब तैयार हो रही है…" instead. The script now takes a question card as the set opening (a long first
