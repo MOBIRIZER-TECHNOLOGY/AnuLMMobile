@@ -80,6 +80,9 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
    ear as the best, much clearer than gba). **Hindi: keep hia**; hie was heard best but its pitch could be a woman's or a man's,
    so a person should listen to it first. The sentence sets are small (1-5 words apart is near the noise). The app cannot pick
    a named phone voice yet (Speaker takes the engine's first offline en-GB/hi voice): a setting for it would be new work.
+   **Added 23 Dec (Pawan said yes on the call):** Settings › "अनु की आवाज़ और जवाब", under "किसकी आवाज़", while the phone's voice
+   reads: "हिंदी के लिए फ़ोन की आवाज़" and "English के लिए फ़ोन की आवाज़", each voice with ▶ to hear it; a tap picks it. "ऐप ख़ुद
+   चुने" (as before) stays until he picks (`PhoneVoices.kt`, Profile `phone_voice_hi/en`).
 5. ~190 class 6 words were added to the English-Hindi list by us: who checks them (a teacher)?
 6. "Not in the book: say so, don't guess" (on the call, 22 Dec): checked in the code: typed, spoken and live voice all go through
    `Assistant.answer` with book only on by default, which never lets the model guess. Three places still let the model answer,

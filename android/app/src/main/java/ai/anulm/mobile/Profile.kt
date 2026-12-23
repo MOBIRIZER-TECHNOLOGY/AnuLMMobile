@@ -36,6 +36,10 @@ data class Profile(
     /** Whose voice reads aloud (NeuralSpeech): [VOICE_AUTO] (default: अनु's where the phone makes her voice faster than it
      *  plays, else the phone's; Speaker decides), [VOICE_ANU], [VOICE_ANU2], or [VOICE_PHONE]. */
     val voice: String = VOICE_AUTO,
+    /** The phone's own voice for Hindi and for English, by its engine's name ("hi-in-x-hia-local"), picked in the settings
+     *  (PhoneVoices.kt; Pawan, 23 Dec 2026); "" lets the app pick (Speaker.voiceFor). Used whenever the phone's voice reads. */
+    val phoneVoiceHi: String = "",
+    val phoneVoiceEn: String = "",
     /** C57: [GENDER_M], [GENDER_F] or "" (not told, the default); only for the Hindi words that speak to the child. */
     val gender: String = "",
     /** The subject the child finds hardest (a SubjectStyle key, "" for none), from onboarding: today's first lesson
@@ -134,6 +138,8 @@ class ProfileStore(val kv: KeyValue) {
         sounds = kv.getBool(SOUNDS, true),
         // before 0.6.4 every profile was saved with "anu", the default then: only a voice picked since counts as picked
         voice = kv.getString(VOICE)?.takeIf { it in Profile.VOICES && (it != Profile.VOICE_ANU || kv.getBool(VOICE_PICKED, false)) } ?: Profile.VOICE_AUTO,
+        phoneVoiceHi = PhoneVoices.clean(kv.getString(PHONE_VOICE_HI)),
+        phoneVoiceEn = PhoneVoices.clean(kv.getString(PHONE_VOICE_EN)),
         gender = kv.getString(GENDER)?.takeIf { it in Profile.GENDERS }.orEmpty(),
         hardSubject = kv.getString(HARD).orEmpty(),
     )
@@ -154,6 +160,8 @@ class ProfileStore(val kv: KeyValue) {
         kv.putBool(SOUNDS, p.sounds)
         kv.putString(VOICE, p.voice.takeIf { it in Profile.VOICES } ?: Profile.VOICE_AUTO)
         kv.putBool(VOICE_PICKED, p.voice in Profile.VOICES && p.voice != Profile.VOICE_AUTO)
+        kv.putString(PHONE_VOICE_HI, PhoneVoices.clean(p.phoneVoiceHi))
+        kv.putString(PHONE_VOICE_EN, PhoneVoices.clean(p.phoneVoiceEn))
         kv.putString(GENDER, p.gender.takeIf { it in Profile.GENDERS }.orEmpty())
         kv.putString(HARD, p.hardSubject)
     }
@@ -193,6 +201,7 @@ class ProfileStore(val kv: KeyValue) {
         private const val VOICE_SPEED = "voice_speed"; private const val STUDY_REMINDER = "study_reminder"
         private const val LEARN_STYLE = "learn_style"; private const val REMINDER_HOUR = "reminder_hour"
         private const val EFFECTS = "effects"; private const val SOUNDS = "sounds"; private const val VOICE = "voice"; private const val VOICE_PICKED = "voice_picked"
+        private const val PHONE_VOICE_HI = "phone_voice_hi"; private const val PHONE_VOICE_EN = "phone_voice_en"
         private const val GENDER = "gender"; private const val HARD = "hard_subject"
         const val KEEP_DAYS = 60
     }

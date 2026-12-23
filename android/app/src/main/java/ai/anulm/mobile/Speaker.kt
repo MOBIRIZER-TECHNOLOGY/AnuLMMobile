@@ -116,15 +116,20 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
         })
     }
 
-    /** Every installed, offline voice of the phone's engine for [lang] ("hi" or "en"), for the debug voice check. */
+    /** Every installed, offline voice of the phone's engine for [lang] ("hi" or "en"): the settings' list (PhoneVoices) and the debug voice check. */
     fun offlineVoices(lang: String): List<Voice> = offline().filter { it.locale.language == Locale.forLanguageTag(lang).language }
     private fun offline(): List<Voice> = (try { tts.voices } catch (e: Throwable) { null }).orEmpty().filter { v ->
         !v.isNetworkConnectionRequired && TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in v.features
     }
 
-    /** An installed, offline voice for the language, best match first; null if the phone has none. */
+    /** The phone voice picked for each language in the settings ("hi"/"en" to the engine's voice name; Profile.phoneVoiceHi/En). */
+    @Volatile var picked: Map<String, String> = emptyMap()
+
+    /** An installed, offline voice for the language: the one picked in the settings while it is on the phone, else the best
+     *  match; null if the phone has none. */
     fun voiceFor(lang: String): Voice? {
         val offline = offline().ifEmpty { return null }
+        picked[lang]?.let { n -> offline.firstOrNull { it.name == n }?.let { return it } }
         val wanted = if (lang == "hi") listOf("hi-IN", "hi") else listOf("en-GB", "en-IN", "en-US", "en")   // UK English first
         for (tag in wanted) {
             val want = Locale.forLanguageTag(tag)
@@ -180,8 +185,11 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
     }
 
     /** Reads [text] for message [id]; false when there is no voice for the language. */
-    fun speak(id: Long, text: String, lang: String): Boolean {
-        if (wantsAnu()) {
+    fun speak(id: Long, text: String, lang: String): Boolean = speak(id, text, lang, null)
+
+    /** [voiceName]: this one voice of the phone's engine says it, whoever reads otherwise (the settings' "hear it"). */
+    fun speak(id: Long, text: String, lang: String, voiceName: String?): Boolean {
+        if (voiceName == null && wantsAnu()) {
             if (neural.ready) {
                 if (ready) tts.stop()
                 if (neural.speak(id, clean(text), lang, sid(), rate, more = false)) {
@@ -193,7 +201,7 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
         }
         neural.stop(); neuralId = null
         if (!ready) return false
-        val voice = voiceFor(lang) ?: return false
+        val voice = (if (voiceName != null) offline().firstOrNull { it.name == voiceName } else voiceFor(lang)) ?: return false
         tts.voice = voice
         android.util.Log.i("AnuVoice", "phone voice ${voice.name} for $lang")
         tts.setSpeechRate(rate)

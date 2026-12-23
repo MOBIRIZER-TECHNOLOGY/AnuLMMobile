@@ -80,6 +80,7 @@ fun KidApp(vm: ChatViewModel, kid: KidViewModel) {
     LaunchedEffect(kid.profile.learnStyle, kid.devChat) { vm.learnStyle = if (kid.devChat) LearnStyle.FULL else kid.profile.learnStyle }
     LaunchedEffect(kid.profile.voiceSpeed, kid.profile.classNo) { vm.speaker.rate = kid.profile.speechRate() }
     LaunchedEffect(kid.profile.voice) { vm.speaker.voice = kid.profile.voice }
+    LaunchedEffect(kid.profile.phoneVoiceHi, kid.profile.phoneVoiceEn) { vm.speaker.picked = PhoneVoices.picked(kid.profile) }
 
     val actions = remember(vm, kid) { KidActions(vm, kid) { pending = it } }
     // a screen read aloud by "फिर सुनाओ" stops when the child goes to another screen

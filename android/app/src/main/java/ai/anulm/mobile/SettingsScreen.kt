@@ -153,6 +153,9 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
                              else tr(lang, "Get Anu's voice (148 MB)", "अनु की आवाज़ डाउनलोड करो (148 MB)"))
                     }
                 }
+                // which of the phone's own voices reads, while the phone's voice is the one reading (Pawan, 23 Dec)
+                if (p.voice == Profile.VOICE_PHONE || !anuHere || (p.voice == Profile.VOICE_AUTO && vm.speaker.speed.anuKeepsUp() != true))
+                    PhoneVoicePicker(vm, kid, lang) { save(it.copy(name = name)) }
                 GroupLabel(tr(lang, "Voice speed", "आवाज़ की रफ़्तार"))
                 Choice(listOf(Profile.SPEED_SLOW to tr(lang, "🐢 Slow", "🐢 धीमी"), Profile.SPEED_NORMAL to tr(lang, "🚶 Normal", "🚶 सामान्य"),
                     Profile.SPEED_FAST to tr(lang, "🐇 Fast", "🐇 तेज़")), p.speed()) { sp ->
