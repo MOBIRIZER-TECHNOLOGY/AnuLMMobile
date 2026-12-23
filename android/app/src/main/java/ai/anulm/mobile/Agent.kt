@@ -456,6 +456,8 @@ class Agent(private val intent: (String) -> String,
     }
 
     fun planOne(q: String): Step {
+        // A bare greeting or thanks is never a command ("नमस्ते" opened an email on the OPPO, 24 Dec 2026)
+        if (SmallTalk.reply(q, true) != null) return Step("answer", q, "small talk")
         var tool = ruleTool(q)
         var why = "rule"
         val cmd = fold(commandPart(q, tool))

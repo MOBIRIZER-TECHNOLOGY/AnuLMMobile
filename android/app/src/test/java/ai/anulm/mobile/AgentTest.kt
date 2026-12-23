@@ -159,4 +159,12 @@ class AgentTest {
         assertEquals("अलार्म सुबह 6:30", card("set_alarm", "सुबह 6:30 बजे अलार्म लगाओ", "hi"))
         assertEquals("कॉल माँ (नंबर डालें)", card("call", "माँ को फ़ोन लगाओ", "hi"))
     }
+
+    @Test fun aGreetingIsNeverACommand() {
+        // The model said "send email" for a bare "नमस्ते" on the OPPO (24 Dec 2026)
+        val a = Agent({ "email_sendemail" }, { kb.plan(it).mode }, { Calc.solve(it) })
+        for (q in listOf("नमस्ते", "hello", "धन्यवाद दीदी", "bye", "hi anu, how are you?"))
+            assertEquals(q, "answer", a.planOne(q).kind)
+        assertEquals("tool", a.planOne("send an email to mummy saying hello").kind)
+    }
 }
