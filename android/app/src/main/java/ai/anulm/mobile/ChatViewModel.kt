@@ -121,11 +121,12 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val first = m.groupValues[1]
         if (!first.contains(Regex("""\p{L}{2}"""))) return
         earlySaid[id] = first
-        firstSoundAt = System.currentTimeMillis()
         speaker.speak(id, unsure(lang) + first, lang)
     }
-    /** When the last voice answer started to sound (for the timing log of the hands-free loop). */
+    /** When the last voice answer started to sound (for the timing log of the hands-free loop); 0: not yet. */
     @Volatile var firstSoundAt = 0L
+    /** When the last spoken question of the hands-free loop was done (its timings count from here). */
+    @Volatile private var lastAskAt = 0L
     private val stopFlag = AtomicBoolean(false)
     private val LEARN_SPEECH = -7L
     private var nextId = 0L
@@ -1418,7 +1419,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             // ask() runs on; listen again once the answer is ready (it is being read aloud by then).
             while (busy) kotlinx.coroutines.delay(50)
             val doneMs = System.currentTimeMillis() - t0
-            if (firstSoundAt == 0L && speaker.speaking != null) firstSoundAt = System.currentTimeMillis()
+            // the first sound is when audio comes out, not when the speaking was asked for (अनु's own voice takes seconds to
+            // make a sentence; 22 Dec, voiceq counted from the ask). Not waited for here: the microphone opens again below,
+            // so the child can cut in; runVoiceQuestion waits for it ([lastAskAt])
+            lastAskAt = t0
+            firstSoundAt = speaker.soundAt.takeIf { it >= t0 } ?: 0L
             lastAnswerMs = if (firstSoundAt > 0) firstSoundAt - t0 else doneMs
             lastLiveTiming = "ear=$lastEar heard=\"$text\" audio=${audio.size * 1000L / Mel.RATE}ms hear=${heardMs}ms answer_done=${doneMs}ms " +
                 "first_sound=${if (firstSoundAt > 0) (firstSoundAt - t0).toString() + "ms" else "none"}"
@@ -2335,6 +2340,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         // a heard sum waits for "यही सवाल है?" (live voice): note what was shown, then say yes as the child would
         val shown = liveSum?.let { HomeVoice.shown(it) }
         liveSum?.let { live = true; liveSumSend(HomeVoice.shown(it)); idleWait(); live = false }
+        // the answer's first sound, when it comes later than the answer (अनु's own voice making its first sentence)
+        val asked = lastAskAt
+        while (asked > 0 && speaker.soundAt < asked && speaker.speaking != null && System.currentTimeMillis() - asked < 60_000) kotlinx.coroutines.delay(50)
+        if (asked > 0 && speaker.soundAt >= asked) lastAnswerMs = speaker.soundAt - asked
         val q = messages.lastOrNull { it.user }?.text.orEmpty()
         android.util.Log.i("AnuLM", "VOICEQ $name heard=\"$q\" total_ms=${System.currentTimeMillis() - t0} $lastLiveTiming")
         // the answer, one JSON line, for tools/e2e/voiceq.py to mark as run.py marks a typed one

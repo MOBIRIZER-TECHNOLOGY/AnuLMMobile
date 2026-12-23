@@ -26,7 +26,7 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
     /** अनु's own voice; [voice] picks it ([Profile.VOICE_ANU], [Profile.VOICE_ANU2]), the phone's, or by the phone's speed. */
     private val neural = NeuralSpeech(ctx.applicationContext, main,
         onWord = { id, w -> if (speaking == id) word = Spoken(id, w, ++wordN) },
-        onSound = { id, on -> if (speaking == id && neuralId == id) sounding = on },
+        onSound = { id, on -> if (speaking == id && neuralId == id) sound(on) },
         onDone = { id -> if (speaking == id && neuralId == id) { speaking = null; word = null; neuralId = null; sounding = false } },
         onMade = { r -> speed.made(r) })
     /** The message अनु's own voice is reading now, if it is that voice. */
@@ -69,6 +69,9 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
     var speaking by mutableStateOf<Long?>(null); private set
     /** Sound is really coming out. अनु's own voice takes some seconds to make a new sentence: [speaking] is set, this is not yet. */
     var sounding by mutableStateOf(false); private set
+    /** When sound last started to come out (ms since 1970; 0 before any), for the spoken-answer timing (ChatViewModel). */
+    @Volatile var soundAt = 0L; private set
+    private fun sound(on: Boolean) { if (on && !sounding) soundAt = System.currentTimeMillis(); sounding = on }
     /** How loud अनु's own voice is now (0..1), read every frame; null with the phone's voice, which gives words instead. */
     fun loudness(): Float? = neural.loudness()
     var available by mutableStateOf(true); private set
@@ -88,7 +91,7 @@ class Speaker(ctx: Context, private val onFail: (lang: String) -> Unit = {}) {
         main.post { available = ready }
     }.also { t ->
         t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(id: String) { val base = id.substringBefore('.').toLongOrNull() ?: return; main.post { if (speaking == base) sounding = true } }
+            override fun onStart(id: String) { val base = id.substringBefore('.').toLongOrNull() ?: return; main.post { if (speaking == base) sound(true) } }
             override fun onRangeStart(id: String, start: Int, end: Int, frame: Int) {
                 val t = said[id] ?: return
                 val base = id.substringBefore('.').toLongOrNull() ?: return
