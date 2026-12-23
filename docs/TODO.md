@@ -100,6 +100,11 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
   median 1.1 s, slowest 3.3 s. Misses: sci7 (tea; the book lacks it), out1 (Bihar; fair "not in the book"), h04 (water
   freezing got the salt-and-sand passage), h05, h11 ("not in the book"), h39 (eat → ate: the verb lesson, no "ate"), f40
   (लड़का → लड़के: the gender lesson), f41 (letters' kinds: a वर्ण passage), st7 (the kite story without "bamboo/stick").
+  Why (AppAnswersTest path, 23 Dec): h39 the Hindi question takes the English verb passage (c6eng_en_04_01); "eat से ate" is
+  only in the Hindi lesson's step. h04 takes the salt-and-sand passage; "पानी जमकर बर्फ़ बन जाएगा" is in a bank row on
+  temperature. f40: the वचन passage (कपड़ा → कपड़े), no line with लड़के: a Hindi plural rule in code would answer it. f41: the
+  formal/informal letter line is only in a lesson step's explanation. Tried: adding a passage's lesson-step lines to the
+  sentences picked: book 24 → 23, held 41 → 39, h39 still wrong; not kept.
 - Chapter screens, all 61 chapters twice (class 10 set, then class 6 set): open, learn, paper and progress 61/61 both times.
   Found and fixed (23 Dec):
   - **Class 10 chapter 14 (प्रायिकता) practice closed the app (ANR)**: the practice set is made on the screen's thread and
