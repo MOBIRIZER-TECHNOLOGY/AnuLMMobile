@@ -249,7 +249,10 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
    like the doubt on the first screen, three answers (the right one, two common mistakes), next day and 3 days after a right one;
    seen on the OPPO. "3 मिनट और खेलें?" (22 Dec, `DoubtPlay`): after a cleared doubt, yes → a guess (one number changed: bigger
    or smaller? fractions: the roti in twice the pieces), then two questions with three answers, one like the doubt and one like an
-   older doubt; no → "कल फिर मिलेंगे". In the chat only; not yet seen on the phone. The doc's moving picture that stops for the
+   older doubt; no → "कल फिर मिलेंगे". In the chat only. Seen on the OPPO 24 Dec 00:40 (silent, the child's data put back): 1/2 + 1/3,
+   "2/5" named, 5/6, the new 1/3 + 5/6 = 7/6 without help, "3 मिनट और खेलें?", the guess (1/3 + 5/12: smaller, right), 1/4 + 1/2 right,
+   2/3 + 8/9 wrong → "सही जवाब 14/9 है। 3 मिनट पूरे: 2 में से 1 सही।" Also 24 Dec: a bare "नमस्ते" was taken as an email command
+   ("ईमेल नमस्ते"); `Agent.planOne` now checks SmallTalk first (69eca22); the phone's voice lists in Settings seen (4 Hindi, 6 UK). The doc's moving picture that stops for the
    guess is not built (text and buttons only). Not doing: live voice (Pawan, 22 Dec: maths doubts are written or shown on the copy,
    item 12); word problems (the model picks the numbers; no steps to check).
    - Book only is now the default (the model does not guess; the chat's "किताब + मेरी जानकारी" stays a choice). Measured: of the
