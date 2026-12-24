@@ -15,12 +15,18 @@ import ai.anulm.sdk.AdapterGate
  * plan: card (checked text), read (the model reads the passages; its short answer is kept only
  * if two readings agree and it is grounded), or free (the model's own answer, flagged).
  */
-class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val templates: Map<String, String>,
-                val toolCalls: Boolean = false, val multiStep: Boolean = false) {
+class Assistant(val engine: AnuLMEngine?, val kb: Knowledge, private val templates: Map<String, String>,
+                val toolCalls: Boolean = false, val multiStep: Boolean = false, model: TextModel? = null) {
     enum class Kind { CARD, READ, FREE, CALC, NOTE, LOOK, ACT }
 
     /** The model's own answers and tool calls go through [TextModel], so another model (Gemma, the test app) can stand in. */
-    @Volatile var text: TextModel = AnuLMText(engine, templates)
+    @Volatile var text: TextModel = model ?: AnuLMText(requireNotNull(engine) { "no model" }, templates)
+
+    /** The AnuLM model, for what only it does: its ear, its eyes, intent labels and calculator steps. Null in the test app's Gemma
+     *  chat (typed questions only, answered from the books by Gemma: [TextModel.fromBook]). */
+    private fun needEngine() = engine ?: error("this needs the AnuLM model")
+
+    fun close() = text.close()
 
     data class Answer(
         val kind: Kind,
@@ -40,11 +46,13 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     fun langOf(q: String) = kb.langOf(q)
 
     // ---------------------------------------------------------------- the agent (Agent.kt)
-    private val labelSeqs by lazy { Agent.LABELS.map { engine.tok.encode(" $it") + engine.tok.eosId } }
+    private val labelSeqs by lazy { val engine = needEngine(); Agent.LABELS.map { engine.tok.encode(" $it") + engine.tok.eosId } }
 
     /** The model's intent label for a command: its trained MASSIVE prompt, decoding held to label names. */
-    fun intent(q: String): String =
-        Agent.LABELS[engine.chooseSequence(engine.tok.encode(Agent.INTENT_PROMPT.replace("{m}", q.trim())), labelSeqs)]
+    fun intent(q: String): String {
+        val engine = needEngine()
+        return Agent.LABELS[engine.chooseSequence(engine.tok.encode(Agent.INTENT_PROMPT.replace("{m}", q.trim())), labelSeqs)]
+    }
 
     /** The model's own tool call (ToolCall.kt), decoded inside the tool grammar; null if it is not one.
      *  A one-file model writes it with its adapter on (AdapterGate); everything else runs with it off. */
@@ -59,6 +67,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
      *  and its "नतीजा i: …" lines), wrapped as in training (make_qa.PROMPTS: Hindi for Hindi and Hinglish);
      *  values may be copied from the message or from [results]; `done` ends the trace. */
     fun stepCall(question: String, msg: String, results: List<String>): String {
+        val engine = needEngine()
         val hi = ToolCall.prompt(msg).startsWith("प्रश्न")
         val p = if (hi) "प्रश्न: $question\nउत्तर:" else "Question: $question\nAnswer:"
         return engine.withAdapter(true) { ToolCall.decode(engine, p, msg, results, off = offTools()).text }
@@ -72,6 +81,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     /** An image -> a caption, or with [question] a short answer, as vision_encoder.caption does it:
      *  <|image|> patches <|/image|> [" Question: ... Answer:"], greedy, repetition penalty 1.2. */
     fun look(image: android.graphics.Bitmap, question: String = ""): Seen {
+        val engine = needEngine()
         val t0 = System.nanoTime()
         val px = Vision.pixels(image)
         val t1 = System.nanoTime()
@@ -147,6 +157,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         if (!SpeechGate.hasSpeech(audio)) return null
         val words = Pron.wordsOf(target)
         if (words.isEmpty()) return null
+        val engine = needEngine()
         val per = words.map { engine.tok.encode(" $it") }
         val gold = IntArray(per.sumOf { it.size } + 1)
         var k = 0
@@ -168,6 +179,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     /** 16 kHz speech -> transcript, through the model's own ear (Whisper-small encoder + projector)
      *  and the same decoder that answers. At most 30 s is heard. */
     fun hear(audio: FloatArray): Heard {
+        val engine = needEngine()
         val seconds = audio.size / 16000f
         // No speech (silence, hiss, a pocket tap): say nothing rather than let the model invent a sentence.
         if (!SpeechGate.hasSpeech(audio)) return Heard("", seconds, 0, 0, 0, 0)
@@ -292,13 +304,16 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         if (toolCalls && CalcSteps.isWordProblem(sum)) {
             packQuestion(q)?.let { return it }
             reason(sum, lang)?.let { return it }
+            wordSum(sum, lang)?.let { return it }
         }
         // English ↔ Hindi (Translate): our own word and sentence lists, a book passage only with the asked words in it; with
         // neither, book only says so, and "book + mine" lets the model translate (no passage that merely shares a word)
         val translation = Translate.ask(q)
         if (translation != null) {
             Translate.lookUp(translation, glossary)?.let { return Answer(Kind.NOTE, lang, Translate.reply(translation, it, lang == "hi")) }
-            fromPack(q)?.takeIf { Translate.has(it.text, translation) }?.let { return it }
+            // the asked words in the passage itself: a reading model's answer (Gemma) may say it in other words ("BCE" -> ईसा पूर्व)
+            fromPack(q)?.takeIf { Translate.has(it.text, translation) || it.source?.let { p -> Translate.has(p.text, translation) } == true }
+                ?.let { return it }
             if (!own) return Answer(Kind.NOTE, lang, Translate.notInList(translation, lang == "hi"))
         } else {
             fromPage(q)?.let { return it }
@@ -330,6 +345,8 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     }
 
     private fun readOnce(question: String, passages: List<Knowledge.Passage>): Pair<String, AnuLMEngine.Stats> {
+        val engine = engine ?: return (text.fromBook(question, kb.langOf(question), passages.map { it.text })
+            ?.let { r -> BookRead.check(r.text, passages.map { it.text }, question).orEmpty() to stats(r) } ?: ("" to AnuLMEngine.Stats(0, 0, 0, 0)))
         val ids = engine.tok.encode(kb.readPrompt(question, passages))
         // Greedy, no repetition penalty: the answer is copied out of the prompt.
         val (out, st) = engine.generate(ids, maxNew = 48, temperature = 0f, repPenalty = 1f) { gen ->
@@ -442,6 +459,15 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         val bookOnly = Knowledge.Passage(best.chunk.id, lang, false, title, best.chunk.text, emptySet(), emptySet(), emptySet())
         // The book's own sentences that fit the question. The model's reader is not asked here: with the two passages it said "not found" for 79 of
         // 80 questions these books answer (edtech/packs/rag_eval, 20 Dec 2026), so it only cost time. Bring it back when a version reads better.
+        // A model that reads (Gemma, the test app) answers from the passages found, in its own words, kept only when they are the book's
+        // (BookRead.check); "not in these passages", or words from elsewhere, leave the book's sentences below.
+        // the passages in the question's language (the books give each in Hindi and English: both doubled the prompt for nothing)
+        val read = (hits.filter { it.second.chunk.lang == lang }.ifEmpty { hits }).map { it.second.chunk.text }
+        // Its source card is the passage in the question's language when one was found ("BCE का मतलब": the Hindi one, "ईसा पूर्व (BCE)").
+        text.fromBook(q, lang, read)?.let { r -> BookRead.check(r.text, read, q)?.let { a ->
+            val (p, h) = hits.firstOrNull { it.second.chunk.lang == lang } ?: hits[0]
+            val card = Knowledge.Passage(h.chunk.id, lang, false, "${p.titleIn(lang)} · ${h.chunk.chapter}", h.chunk.text, emptySet(), emptySet(), emptySet())
+            return Answer(Kind.READ, lang, a, source = card, grounded = true, modelText = r.text, stats = stats(r)) } }
         val said = AnswerBank.sentences(q, best.chunk.text, 3)
         val text = if (byChapter != null || BookSearch.sure(best, q)) said else (if (lang == "hi") NEAR_HI else NEAR_EN) + "\n" + said
         return Answer(Kind.READ, lang, text, source = bookOnly, grounded = true)
@@ -538,13 +564,22 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         // OPPO on 17 Dec) is no answer to a question: say so plainly instead.
         val said = if (bareLabel(raw)) null else unstuck(raw)
         val txt = said ?: (if (lang == "hi") "यह मुझे नहीं पता।" else "I don't know that one.")
-        return Answer(Kind.FREE, lang, txt, modelText = raw, stats = AnuLMEngine.Stats(r.promptTokens, r.prefillMs, r.tokens, r.decodeMs),
-            stopped = r.stopped)
+        return Answer(Kind.FREE, lang, txt, modelText = raw, stats = stats(r), stopped = r.stopped)
     }
+
+    /** A word problem through a chat model (Gemma): its expression, numbers all the question's, worked out by [Calc]. */
+    private fun wordSum(q: String, lang: String): Answer? {
+        val r = text.sumText(q) ?: return null
+        val txt = WordSum.expression(r.text, q)?.let { Calc.solve(it) } ?: return null
+        return Answer(Kind.FREE, lang, txt, modelText = r.text, stats = stats(r))
+    }
+
+    private fun stats(r: TextModel.Reply) = AnuLMEngine.Stats(r.promptTokens, r.prefillMs, r.tokens, r.decodeMs)
 
     /** A word problem with calculator steps, the adapter on: "<<710 - 40 - 80=" -> 590 -> the answer.
      *  Null when the model writes no step and no number (the normal answer then runs). */
     private fun reason(q: String, lang: String): Answer? {
+        val engine = engine ?: return null
         val prompt = templates[lang]!!.replace("{q}", q)
         var stats: AnuLMEngine.Stats? = null
         val raw = engine.withAdapter(true) {

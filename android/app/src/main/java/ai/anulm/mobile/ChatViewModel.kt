@@ -697,7 +697,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 // the new model takes the old one's place between answers
                 while (busy) kotlinx.coroutines.delay(500)
                 set { upgrade = null; load = Load.Loading }
-                withContext(worker) { assistant?.engine?.close(); assistant = null }
+                withContext(worker) { assistant?.close(); assistant = null }
                 if (!ModelUpdate.swap(next, ModelStore.downloadDir(ctx))) android.util.Log.w("AnuLM", "model upgrade: could not swap folders")
                 loadModel()
             } catch (e: DownloadException) {
@@ -760,9 +760,21 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             if (err != null) load = Load.Failed(err)
             else {
                 load = Load.Loading
-                withContext(worker) { assistant?.engine?.close() }
+                withContext(worker) { assistant?.close() }
                 assistant = null; loadModel()
             }
+        }
+    }
+
+    /** The test app's Models screen changed the chat's model ([TextModels.setChat]): the one in use is closed after the
+     *  answer in progress and the other loaded. */
+    fun reloadModel() {
+        viewModelScope.launch {
+            while (busy) kotlinx.coroutines.delay(300)
+            load = Load.Loading
+            withContext(worker) { assistant?.close() }
+            assistant = null
+            loadModel()
         }
     }
 
@@ -779,7 +791,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun loadModel() = withContext(worker) {
         val ctx = getApplication<Application>()
         try {
-            var found = if (debugNoModel) null else ModelStore.find(ctx)
+            // the test app's chat on Gemma (the Models screen): typed questions, answered from the books by Gemma, no AnuLM loaded
+            val gemma = !debugNoModel && TextModels.chat(ctx) == TextModels.GEMMA
+            var found = if (debugNoModel) null else if (gemma) TextModels.gemmaFile(ctx) else ModelStore.find(ctx)
             if (found == null && !debugNoModel && ModelStore.packed(ctx)) {
                 var shown = -1L
                 found = ModelStore.unpack(ctx) { done, total ->
@@ -802,7 +816,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             var toolCalls = false               // a model trained to write tool calls (anulm.json "toolcall": true)
             var multiStep = false               // and multi-step traces (anulm.json "multistep": true; MultiStep.kt)
             var adapter = false                 // one file, switchable adapter (anulm.json "adapter": true; AdapterGate.kt)
-            File(f.parentFile, "anulm.json").takeIf { it.exists() }?.let {
+            File(f.parentFile, "anulm.json").takeIf { !gemma && it.exists() }?.let {
                 val meta = JSONObject(it.readText())
                 val t = meta.getJSONObject("templates")
                 templates = mapOf("en" to t.getString("en"), "hi" to t.getString("hi"))
@@ -816,7 +830,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 return@withContext
             }
             val t0 = System.currentTimeMillis()
-            val a = try { Assistant(AnuLMEngine(f.absolutePath, tok, adapter = adapter), kb, templates, toolCalls, multiStep) }
+            val a = try {
+                if (gemma) Assistant(null, kb, templates, toolCalls = true, model = TextModels.open(ctx, TextModels.GEMMA))
+                else Assistant(AnuLMEngine(f.absolutePath, tok, adapter = adapter), kb, templates, toolCalls, multiStep)
+            }
                 finally { ModelGuard.end(ctx) }
             // tools switched off in the agent settings are left out of the tool-call grammar (Assistant.offTools)
             a.offTools = { AgentPrefs.TOOLS.filter { agentPrefs.mode(it) == AgentPrefs.Mode.OFF }.toSet() }
@@ -846,7 +863,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 load = Load.Ready(ms, f.length() / 1_000_000, kb.passages.size)
                 waitingPhoto?.let { (u, q, d) -> waitingPhoto = null; lookUri(u, q, d) }
             }
-            if (!debugNoModel) lookForUpgrade()
+            if (!debugNoModel && !gemma) lookForUpgrade()
         } catch (e: Throwable) {
             events.error("model", e)
             // the error text can carry file paths: shown in full only in debug builds
@@ -1557,7 +1574,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             voiceNote = if (lang == "hi") "फ़ोटो मिल गई: मॉडल तैयार होते ही देखी जाएगी" else "Got the photo: it will be read once the model is ready"
             return
         }
-        if (!a.engine.multimodal) return
+        if (a.engine?.multimodal != true) return
         busy = true
         viewModelScope.launch {
             val cr = getApplication<Application>().contentResolver
@@ -2039,7 +2056,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     /** A photo, with an optional question from the input box: caption or short answer. */
     fun look(bitmap: android.graphics.Bitmap, question: String) {
         val a = assistant ?: return
-        if (busy || !a.engine.multimodal) return
+        if (busy || a.engine?.multimodal != true) return
         val q = question.trim()
         // the photo's question is checked like a typed one (hand-over 2); KidSafety covers the phone numbers and the rest
         if (safetyCard(q, false, bitmap)) return
@@ -3192,8 +3209,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         // The model may be in the middle of an answer on the worker, and closing it there and then throws. So the
         // answer is told to stop, and the model is closed on the worker, after it.
         stopFlag.set(true)
-        val engine = assistant?.engine
-        worker.executor.execute { runCatching { engine?.close() } }
+        val model = assistant
+        worker.executor.execute { runCatching { model?.close() } }
         worker.close()
     }
 }

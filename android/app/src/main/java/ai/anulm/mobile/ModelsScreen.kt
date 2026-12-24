@@ -81,6 +81,9 @@ object ModelPlayground {
         done(line)
     }
 
+    /** Closes the model tried here (the chat's model is about to load: one at a time on a 4 GB phone). */
+    fun free() = worker.execute { loaded?.close(); loaded = null; loadedId = null }
+
     /** A question ([tool] false) or a tool call through the loaded model; [done] gets the reply and its times. */
     fun ask(q: String, lang: String, tool: Boolean, done: (String) -> Unit) = worker.execute {
         val m = loaded ?: return@execute done("No model loaded.")
@@ -123,6 +126,7 @@ fun ModelsScreen(vm: ChatViewModel, kid: KidViewModel) {
     var reply by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var tick by remember { mutableStateOf(0) }
+    var chat by remember { mutableStateOf(TextModels.chat(ctx)) }
     val main = android.os.Handler(android.os.Looper.getMainLooper())
     fun onMain(f: () -> Unit) { main.post(f) }
 
@@ -167,6 +171,22 @@ fun ModelsScreen(vm: ChatViewModel, kid: KidViewModel) {
                     }, enabled = !busy && ModelPlayground.loadedId != s.id) { Text(tr(lang, "Use ${s.title}", "${s.title} चलाओ")) }
                 }
                 note[s.id]?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            }
+            if (TextModels.gemmaBuilt) {
+                Spacer(Modifier.height(20.dp))
+                Text(tr(lang, "The chat answers with", "चैट किससे जवाब दे"), style = MaterialTheme.typography.titleMedium)
+                listOf(TextModels.ANULM to "AnuLM", TextModels.GEMMA to "Gemma").forEach { (id, title) ->
+                    val there = TextModels.file(ctx, id) != null
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(chat == id, enabled = there && !busy, onClick = {
+                            TextModels.setChat(ctx, id); chat = TextModels.chat(ctx)
+                            ModelPlayground.free(); status = ""; vm.reloadModel()
+                        })
+                        Text(title + if (there) "" else tr(lang, " (not on the phone)", " (फ़ोन पर नहीं)"))
+                    }
+                }
+                Text(tr(lang, "Gemma's chat: typed questions only, answered from the books (no listening or photos yet).",
+                    "Gemma वाली चैट: सिर्फ़ लिखे सवाल, जवाब किताब से (सुनना और फ़ोटो अभी नहीं)।"), style = MaterialTheme.typography.bodySmall)
             }
             Spacer(Modifier.height(16.dp))
             if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodyMedium)

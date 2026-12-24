@@ -265,8 +265,16 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
    switch, try. Measured on the OPPO (`tools/e2e/models.py`, `docs/MODELS_AUTO.md`, Google's unmodified Gemma 4 E2B, CPU): Gemma loads
    in 3.6 s, peak 1.35 GB, first word 2.7 s (12 s cold), 5 tok/s; AnuLM v24 0.5 GB, 0.2 s, 14 tok/s. Model alone (no books): Gemma book
    20/29, held 30/48, fresh 37/43, sums 12/14, tools 19/21; AnuLM 3, 4, 4, 0, 17. Next: the fine-tuned Gemma from the PC (cable, then
-   `ModelPlayground.GEMMA_URL` once it is on Hugging Face); the app's chat on Gemma (Assistant without the AnuLM engine: the ear and
-   the camera then need their own models); the OPPO has 3.6 GB RAM, so one model at a time.
+   `ModelPlayground.GEMMA_URL` once it is on Hugging Face); the OPPO has 3.6 GB RAM, so one model at a time.
+   **Typed chat on Gemma (plan approved 24 Dec 2026: 24 to 26 Dec; Hinglish search Sun 27, listening Mon 28; 1 Jan stays; v24 stays in
+   the installed app):** done in the test app. Models screen → "The chat answers with: Gemma"; no AnuLM is loaded (`Assistant(engine =
+   null)`). The books' search finds the passages, Gemma answers from them (`TextModel.fromBook`, `BookRead`: kept only when its words
+   and numbers are the book's and it speaks of what was asked; else the book's own sentences, as before); word problems: Gemma writes
+   the expression, the calculator works it out (`WordSum`, numbers only the question's); tool calls through Gemma. OPPO, every part
+   (`run.py --model gemma`, `docs/GEMMA_CHAT_AUTO.md`): book 27/29, held 44/48, sums 14/14, tools 21/21, fresh 41/43, story 10/10 (the
+   installed app: 27, 44, 14, 21, 41, 9); median 3.7 s, slowest 27 s (installed 1.3 s). The test app needs the embeddinggemma folder
+   copied beside its model (keyword search alone: held 41, fresh 37). Next: the fine-tuned Gemma by cable when the PC has it; a faster
+   first word (GPU backend, or the answer shown as it comes, which shows unchecked text: Pawan's choice); listening (Mon 28).
 
 ## Needs a person
 

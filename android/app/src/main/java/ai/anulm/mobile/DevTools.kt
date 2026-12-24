@@ -89,17 +89,18 @@ object DevTools {
      *  match knowledge.py. Returns (all passed, report). */
     private const val NEAR_TIE = 0.5
     fun selfTest(ctx: Context, a: Assistant): Pair<Boolean, String> {
+        val engine = a.engine ?: return false to "self test: AnuLM is not loaded"
         val sb = StringBuilder()
         var pass = 0
         val cases = JSONArray(ctx.assets.open("golden.json").bufferedReader().readText())
         for (i in 0 until cases.length()) {
             val c = cases.getJSONObject(i)
             val want = c.getJSONArray("prompt_ids").let { x -> IntArray(x.length()) { x.getInt(it) } }
-            val got = a.engine.tok.encode(c.getString("prompt"))
+            val got = engine.tok.encode(c.getString("prompt"))
             val tokOk = want.contentEquals(got)
             val gold = c.getJSONArray("greedy_ids").let { x -> List(x.length()) { x.getInt(it) } }
             val margins = c.optJSONArray("margins")
-            val (picks, tps) = a.engine.argmaxUnderTeacher(got, gold)
+            val (picks, tps) = engine.argmaxUnderTeacher(got, gold)
             var same = 0; var bad = 0
             for (j in gold.indices) {
                 if (picks[j] == gold[j]) same++

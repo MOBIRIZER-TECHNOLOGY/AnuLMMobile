@@ -19,6 +19,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PKG = "ai.anulm.mobile"
 FILES = f"/sdcard/Android/data/{PKG}/files"
+MODEL = []   # --model: the Gemma test app's chat model (["--es", "chatmodel", "gemma"])
 
 
 def not_run(why):
@@ -31,12 +32,12 @@ def adb(serial, *args, check=False):
 
 
 def free_to_use(serial):
-    """The screen is unlocked and our app or the home screen is in front (an install closes the app)."""
+    """The screen is unlocked and our app (or the Gemma test app) or the home screen is in front (an install closes the app)."""
     window = adb(serial, "shell", "dumpsys", "window")
     if re.search(r"(mDreamingLockscreen|mShowingLockscreen|isKeyguardShowing)=true", window):
         return False
     top = [l for l in adb(serial, "shell", "dumpsys", "activity", "activities").splitlines() if "topResumedActivity" in l]
-    return any(f"{PKG}/" in l or "launcher" in l.lower() for l in top)
+    return any("ai.anulm.mobile" in l or "launcher" in l.lower() for l in top)   # either of our apps, or home
 
 
 def mark(row):
@@ -63,7 +64,7 @@ def ask(serial, rows):
     result = f"{FILES}/e2e.jsonl.out.jsonl"
     adb(serial, "shell", "rm", "-f", result)
     adb(serial, "push", str(local), f"{FILES}/e2e.jsonl", check=True)
-    adb(serial, "shell", "am", "start", "-W", "-S", "-n", f"{PKG}/.MainActivity", "--es", "script", "e2e.jsonl")
+    adb(serial, "shell", "am", "start", "-W", "-S", "-n", f"{PKG}/ai.anulm.mobile.MainActivity", *MODEL, "--es", "script", "e2e.jsonl")
     count, last = 0, time.time()
     while count < len(rows):
         time.sleep(2)
@@ -105,7 +106,14 @@ def main():
     ap.add_argument("--serial"), ap.add_argument("--apk"), ap.add_argument("--parts"), ap.add_argument("--out"), ap.add_argument("--json")
     # a set kept outside the repo (the class 6 set of 1,000 is not committed): same row format as questions.jsonl
     ap.add_argument("--questions", default=str(HERE / "questions.jsonl"))
+    # the Gemma test app (ai.anulm.mobile.gemma) with its chat on this model; the installed app is not touched
+    ap.add_argument("--model", choices=["gemma", "anulm"])
     a = ap.parse_args()
+    if a.model:
+        global PKG, FILES
+        PKG = "ai.anulm.mobile.gemma"
+        FILES = f"/sdcard/Android/data/{PKG}/files"
+        MODEL[:] = ["--es", "chatmodel", a.model]
     if a.parts == "voice":
         import voice
         sys.exit(voice.main(a.serial, a.out, a.apk, argv=[]))
@@ -123,7 +131,7 @@ def main():
         r["pass"], r["why"] = mark(r)
     model = adb(serial, "shell", "getprop", "ro.product.model").strip()
     commit = subprocess.run(["git", "-C", str(HERE), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
-    text, ok = table(rows, json.loads((HERE / "floors.json").read_text()), f"{time.strftime('%d %b %Y %H:%M')}, {model}, commit {commit}.")
+    text, ok = table(rows, json.loads((HERE / "floors.json").read_text()), f"{time.strftime('%d %b %Y %H:%M')}, {model}, commit {commit}" + (f", the test app's chat on {a.model}." if a.model else "."))
     if a.json:
         Path(a.json).write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows), encoding="utf-8")
     if a.out:

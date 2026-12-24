@@ -21,6 +21,15 @@ interface TextModel : AutoCloseable {
     /** A phone tool call for [q] as ToolCall text; tools in [off] are never named. */
     fun toolText(q: String, off: Set<String> = emptySet()): Reply
 
+    /** An answer to [q] from the book's [passages] alone ([BookRead]'s prompt), [BookRead.NONE] when they do not answer it; null for a
+     *  model that is not asked to read. AnuLM is not: its reader said "not found" for 79 of 80 questions the books answer
+     *  (edtech/packs/rag_eval, 20 Dec 2026), so the app shows the book's own sentences instead. */
+    fun fromBook(q: String, lang: String, passages: List<String>): Reply? = null
+
+    /** A word problem's arithmetic as one expression ([WordSum]), for the calculator to work out; null for a model that is not
+     *  asked (AnuLM writes calculator steps with its adapter: Assistant.reason). */
+    fun sumText(q: String): Reply? = null
+
     /** [toolText] read as a call; null when it is not a complete one. */
     fun toolCall(q: String, off: Set<String> = emptySet()): Pair<String, Map<String, String>>? = ToolCall.call(toolText(q, off).text, q)
 
@@ -99,6 +108,15 @@ object TextModels {
     /** This build can run Gemma (the test app). */
     val gemmaBuilt: Boolean by lazy { runCatching { Class.forName(GEMMA_CLASS) }.isSuccess }
 
+    /** The model the chat answers with: [GEMMA] when the test app's Models screen chose it and its file is here, else [ANULM]. */
+    fun chat(ctx: Context): String =
+        if (gemmaBuilt && prefs(ctx).getString(CHAT, ANULM) == GEMMA && file(ctx, GEMMA) != null) GEMMA else ANULM
+
+    fun setChat(ctx: Context, id: String) { prefs(ctx).edit().putString(CHAT, if (id == GEMMA) GEMMA else ANULM).apply() }
+
+    private const val CHAT = "chat_model"
+    private fun prefs(ctx: Context) = ctx.getSharedPreferences("models", Context.MODE_PRIVATE)
+
     fun gemmaFile(ctx: Context) = File(ctx.getExternalFilesDir(null), GEMMA_FILE)
 
     fun file(ctx: Context, id: String): File? = when (id) {
@@ -116,6 +134,23 @@ object TextModels {
                 .newInstance(f.absolutePath, ctx.cacheDir.absolutePath) as TextModel
             else -> error("unknown model $id")
         }
+    }
+}
+
+/** A word problem's arithmetic asked of a chat model (Gemma): the model picks the numbers and the operations, the calculator
+ *  does the sum, as with AnuLM's calculator steps (Gemma's own sums were 12 of 14 on the OPPO, 24 Dec 2026). */
+object WordSum {
+    const val SYSTEM = "You turn a school word problem (Hindi, English or Hinglish) into arithmetic. Reply with one line: only the " +
+        "arithmetic expression that answers it, using the numbers in the problem and + - * / ( ). No words, no equals sign, no answer."
+    private val EXPR = Regex("""[\d(][\d\s.+\-*/()]*[\d)]""")
+    private val NUM = Regex("""\d+(?:\.\d+)?""")
+
+    /** The longest expression in [reply] with an operation in it, when every number in it is one of [q]'s; null otherwise. */
+    fun expression(reply: String, q: String): String? {
+        val e = EXPR.findAll(reply.replace('×', '*').replace('÷', '/').replace(",", "")).map { it.value.trim() }
+            .filter { x -> x.any { it in "+-*/" } }.maxByOrNull { it.length } ?: return null
+        val asked = NUM.findAll(q.replace(",", "")).map { it.value }.toSet()
+        return e.takeIf { NUM.findAll(it).all { n -> n.value in asked } }
     }
 }
 

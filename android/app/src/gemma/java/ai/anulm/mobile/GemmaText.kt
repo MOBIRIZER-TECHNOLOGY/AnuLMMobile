@@ -29,6 +29,11 @@ class GemmaText(path: String, cacheDir: String) : TextModel {
         return r.copy(text = ChatToolPrompt.line(r.text, q))
     }
 
+    override fun fromBook(q: String, lang: String, passages: List<String>): TextModel.Reply =
+        ask(BookRead.system(lang), BookRead.user(q, passages)) { false }
+
+    override fun sumText(q: String): TextModel.Reply = ask(WordSum.SYSTEM, q) { false }
+
     /** One question in a fresh conversation, streamed: the text so far goes to [onText], which may stop it. */
     private fun ask(system: String, q: String, onText: (String) -> Boolean): TextModel.Reply {
         val conv = engine.createConversation(ConversationConfig(systemInstruction = Contents.of(system),

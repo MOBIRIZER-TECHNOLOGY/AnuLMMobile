@@ -32,6 +32,7 @@ class MainActivity : ComponentActivity() {
             if (resources.configuration.locales[0].language == "hi") "पिछली बार ऐप अचानक बंद हो गया था। माफ़ करना!"
             else "AnuLM closed unexpectedly last time. Sorry!", android.widget.Toast.LENGTH_LONG).show()
         if (BuildConfig.DEBUG) ChatViewModel.debugNoModel = intent.getBooleanExtra("nomodel", false)
+        if (BuildConfig.DEBUG) intent.getStringExtra("chatmodel")?.let { TextModels.setChat(this, it) }   // the test app's chat: gemma or anulm
         // debug: "--ez mute true" opens the animations with their narration off (screenshots at night, a quiet room)
         if (BuildConfig.DEBUG) SceneSound.debugMute = intent.getBooleanExtra("mute", false)
         enableEdgeToEdge()
