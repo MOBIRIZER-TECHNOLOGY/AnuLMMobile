@@ -88,6 +88,9 @@ class MainActivity : ComponentActivity() {
             intent.hasExtra("memcheck") && savedInstanceState == null -> vm.runMemCheck { kid.debugOpen(it) }
             intent.hasExtra("agent") && savedInstanceState == null -> vm.runAgent()
             intent.hasExtra("study") && savedInstanceState == null -> vm.runStudy(intent.getStringExtra("study") ?: "all")
+            // AnuLM or Gemma through TextModel (tools/e2e/models.py); with --ez nomodel true
+            intent.hasExtra("modelbench") && savedInstanceState == null -> Executors.newSingleThreadExecutor().execute {
+                ModelBench.run(this, intent.getStringExtra("modelbench")!!, intent.getStringExtra("model") ?: TextModels.ANULM) }
             intent.hasExtra("ragbench") && savedInstanceState == null -> Executors.newSingleThreadExecutor().execute { DevRagBench.run(this, intent.getStringExtra("ragbench")!!) }
         }
         // The Quick Settings tile and the launcher shortcut open the app listening.

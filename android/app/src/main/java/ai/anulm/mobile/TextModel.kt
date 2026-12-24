@@ -1,0 +1,145 @@
+package ai.anulm.mobile
+
+import ai.anulm.sdk.AnuLMEngine
+import ai.anulm.sdk.BpeTokenizer
+import android.content.Context
+import org.json.JSONObject
+import java.io.File
+
+/**
+ * What the app asks of a language model, whichever it is (Pawan, 24 Dec 2026: "दोनों का ऐसा सिग्नेचर रखो जो दोनों मॉडल
+ * चेंज करें तो भी काम अपना हो जाए"). AnuLM (ExecuTorch, [AnuLMText]) and Gemma (LiteRT-LM, the test app's GemmaText) both
+ * sit behind it: the same question in, the same tool-call text out (ToolCall's `tool {"slot": "span"}`, `answer` or
+ * `unsupported`, read and checked against the message by ToolCall.call, so neither model can invent a value), the same reply.
+ */
+interface TextModel : AutoCloseable {
+    val name: String
+
+    /** The model's own short answer to [q] in [lang] ("hi" or "en"). [onText] sees the text so far; true stops it. */
+    fun answer(q: String, lang: String, maxNew: Int = 200, onText: (String) -> Boolean = { false }): Reply
+
+    /** A phone tool call for [q] as ToolCall text; tools in [off] are never named. */
+    fun toolText(q: String, off: Set<String> = emptySet()): Reply
+
+    /** [toolText] read as a call; null when it is not a complete one. */
+    fun toolCall(q: String, off: Set<String> = emptySet()): Pair<String, Map<String, String>>? = ToolCall.call(toolText(q, off).text, q)
+
+    /** One reply and its times: [firstMs] from the call to the first new token, [decodeMs] for the tokens after the prompt. */
+    data class Reply(val text: String, val promptTokens: Int = 0, val prefillMs: Long = 0, val firstMs: Long = 0,
+                     val tokens: Int = 0, val decodeMs: Long = 0, val totalMs: Long = 0, val stopped: Boolean = false) {
+        val tokPerSec get() = if (decodeMs > 0) tokens * 1000.0 / decodeMs else 0.0
+    }
+}
+
+/** AnuLM behind [TextModel]: the prompts it was trained on (anulm.json "templates"), its tool grammar and adapter. */
+class AnuLMText(val engine: AnuLMEngine, private val templates: Map<String, String>) : TextModel {
+    override val name = "AnuLM"
+
+    override fun answer(q: String, lang: String, maxNew: Int, onText: (String) -> Boolean): TextModel.Reply {
+        val t0 = System.nanoTime()
+        var first = 0L
+        var stopped = false
+        val (out, st) = engine.generate(engine.tok.encode(templates.getValue(lang).replace("{q}", q)), maxNew = maxNew) { gen ->
+            if (first == 0L) first = (System.nanoTime() - t0) / 1_000_000
+            val txt = engine.tok.bytesToText(engine.tok.bytes(gen))
+            if (onText(clean(txt))) { stopped = true; true }
+            else looping(gen) || txt.endsWith("Question:") || txt.endsWith("प्रश्न:")
+        }
+        return TextModel.Reply(clean(engine.tok.bytesToText(engine.tok.bytes(out))), st.promptTokens, st.prefillMs, first,
+            st.genTokens, st.decodeMs, (System.nanoTime() - t0) / 1_000_000, stopped)
+    }
+
+    override fun toolText(q: String, off: Set<String>): TextModel.Reply {
+        val t0 = System.nanoTime()
+        val text = engine.withAdapter(true) { ToolCall.decode(engine, ToolCall.prompt(q), q, off = off).text }
+        val ms = (System.nanoTime() - t0) / 1_000_000
+        return TextModel.Reply(text, totalMs = ms, firstMs = ms)
+    }
+
+    override fun close() = engine.close()
+
+    companion object {
+        val DEFAULT_TEMPLATES = mapOf("en" to "Question: {q}\nAnswer:", "hi" to "प्रश्न: {q}\nउत्तर:")
+
+        /** The model's text without the next "Question:" it began. */
+        fun clean(t: String) = t.substringBefore("\nQuestion:").substringBefore("\nप्रश्न:")
+            .removeSuffix("Question:").removeSuffix("प्रश्न:").trim()
+
+        /** The last 12 tokens are one short pattern (period 1-4) repeated: the model is stuck. */
+        fun looping(gen: List<Int>): Boolean {
+            val n = 12
+            if (gen.size < n) return false
+            val tail = gen.subList(gen.size - n, gen.size)
+            return (1..4).any { p -> (p until n).all { tail[it] == tail[it - p] } }
+        }
+
+        /** AnuLM from its file and the anulm.json beside it, as the app loads it. */
+        fun open(ctx: Context, f: File): AnuLMText {
+            val tok = BpeTokenizer(ctx.assets.open("tokenizer.json").bufferedReader().readText())
+            var templates = DEFAULT_TEMPLATES
+            var adapter = false
+            File(f.parentFile, "anulm.json").takeIf { it.exists() }?.let {
+                val meta = JSONObject(it.readText())
+                val t = meta.getJSONObject("templates")
+                templates = mapOf("en" to t.getString("en"), "hi" to t.getString("hi"))
+                adapter = meta.optBoolean("adapter", false)
+            }
+            return AnuLMText(AnuLMEngine(f.absolutePath, tok, adapter = adapter), templates)
+        }
+    }
+}
+
+/** The models the phone may run, and where each one's file is. Gemma's code is only in the test app (`assembleGemma`). */
+object TextModels {
+    const val ANULM = "anulm"
+    const val GEMMA = "gemma"
+    const val GEMMA_FILE = "gemma.litertlm"
+    private const val GEMMA_CLASS = "ai.anulm.mobile.GemmaText"
+
+    /** This build can run Gemma (the test app). */
+    val gemmaBuilt: Boolean by lazy { runCatching { Class.forName(GEMMA_CLASS) }.isSuccess }
+
+    fun gemmaFile(ctx: Context) = File(ctx.getExternalFilesDir(null), GEMMA_FILE)
+
+    fun file(ctx: Context, id: String): File? = when (id) {
+        ANULM -> ModelStore.find(ctx)
+        GEMMA -> gemmaFile(ctx).takeIf { it.isFile && it.length() > 0 }
+        else -> null
+    }
+
+    /** Loads [id]; throws when its file is missing or this build has no such model. */
+    fun open(ctx: Context, id: String): TextModel {
+        val f = file(ctx, id) ?: error("no $id file on this phone")
+        return when (id) {
+            ANULM -> AnuLMText.open(ctx, f)
+            GEMMA -> Class.forName(GEMMA_CLASS).getConstructor(String::class.java, String::class.java)
+                .newInstance(f.absolutePath, ctx.cacheDir.absolutePath) as TextModel
+            else -> error("unknown model $id")
+        }
+    }
+}
+
+/** A tool call asked of a chat model (Gemma) in words, answered in ToolCall's own text so ToolCall.call checks it as it
+ *  checks AnuLM's (every value copied from the message). */
+object ChatToolPrompt {
+    /** The tools and their slots, as ToolCall.KEYS has them, less the ones switched off. */
+    fun system(off: Set<String>): String {
+        val tools = ToolCall.KEYS.filter { (k, _) -> k != "answer" && k != "unsupported" && k !in off }
+            .entries.joinToString("\n") { (k, v) -> "- $k" + if (v.isEmpty()) "" else " (" + v.joinToString(", ") + ")" }
+        return "You turn a phone user's message (Hindi, English or Hinglish) into one phone action. Reply with exactly one line: " +
+            "the tool's name, a space, then a JSON object of its slots, each value copied word for word from the message. Tools and their slots:\n" +
+            "$tools\nExamples:\n" +
+            "सुबह 6 बजे का अलार्म लगाओ -> set_alarm {\"time\": \"सुबह 6 बजे\"}\n" +
+            "call mummy -> call {\"contact\": \"mummy\"}\n" +
+            "torch on karo -> flashlight {\"state\": \"on\"}\n" +
+            "Leave out a slot the message does not give. Reply answer if the message is a question to answer and not a phone " +
+            "action, and unsupported if it needs the internet or another app. No other words."
+    }
+
+    /** The model's reply cut to its call line: code fences and words around it dropped. */
+    fun line(raw: String): String {
+        val lines = raw.replace("```json", "").replace("```", "").lines().map { it.trim().trim('`') }.filter { it.isNotEmpty() }
+        return lines.firstOrNull { l -> ToolCall.KEYS.keys.any { l == it || l.startsWith("$it {") || l.startsWith("$it{") } }
+            ?.replaceFirst(Regex("""^(\w+)\{"""), "$1 {") ?: lines.firstOrNull().orEmpty()
+    }
+}

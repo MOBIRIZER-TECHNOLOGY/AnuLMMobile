@@ -19,6 +19,9 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
                 val toolCalls: Boolean = false, val multiStep: Boolean = false) {
     enum class Kind { CARD, READ, FREE, CALC, NOTE, LOOK, ACT }
 
+    /** The model's own answers and tool calls go through [TextModel], so another model (Gemma, the test app) can stand in. */
+    @Volatile var text: TextModel = AnuLMText(engine, templates)
+
     data class Answer(
         val kind: Kind,
         val lang: String,
@@ -46,7 +49,7 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     /** The model's own tool call (ToolCall.kt), decoded inside the tool grammar; null if it is not one.
      *  A one-file model writes it with its adapter on (AdapterGate); everything else runs with it off. */
     fun toolCall(q: String): Pair<String, Map<String, String>>? {
-        return ToolCall.call(engine.withAdapter(true) { ToolCall.decode(engine, ToolCall.prompt(q), q, off = offTools()).text }, q)
+        return text.toolCall(q, offTools())
     }
 
     /** Tools the person switched off (Settings); the token grammar never lets the model name them. */
@@ -524,22 +527,19 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
     }
 
     private fun free(q: String, lang: String, onPartial: (String) -> Unit, stop: () -> Boolean): Answer {
-        val prompt = templates[lang]!!.replace("{q}", q)
         var lastUi = 0L
-        var stopped = false
-        val (out, st) = engine.generate(engine.tok.encode(prompt), maxNew = 200) { gen ->
-            val txt = engine.tok.bytesToText(engine.tok.bytes(gen))
+        val r = text.answer(q, lang, 200) { txt ->
             val now = System.currentTimeMillis()
-            if (now - lastUi > 60) { lastUi = now; onPartial(clean(txt)) }
-            if (stop()) { stopped = true; true }
-            else looping(gen) || txt.endsWith("Question:") || txt.endsWith("प्रश्न:")
+            if (now - lastUi > 60) { lastUi = now; onPartial(txt) }
+            stop()
         }
-        val raw = clean(engine.tok.bytesToText(engine.tok.bytes(out)))
+        val raw = r.text
         // A bare command label ("unsupported", "answer", or an intent such as "cooking_recipe", seen on the
         // OPPO on 17 Dec) is no answer to a question: say so plainly instead.
         val said = if (bareLabel(raw)) null else unstuck(raw)
         val txt = said ?: (if (lang == "hi") "यह मुझे नहीं पता।" else "I don't know that one.")
-        return Answer(Kind.FREE, lang, txt, modelText = raw, stats = st, stopped = stopped)
+        return Answer(Kind.FREE, lang, txt, modelText = raw, stats = AnuLMEngine.Stats(r.promptTokens, r.prefillMs, r.tokens, r.decodeMs),
+            stopped = r.stopped)
     }
 
     /** A word problem with calculator steps, the adapter on: "<<710 - 40 - 80=" -> 590 -> the answer.
@@ -562,18 +562,6 @@ class Assistant(val engine: AnuLMEngine, val kb: Knowledge, private val template
         return Answer(Kind.FREE, lang, txt, modelText = raw, stats = stats)
     }
 
-    /** The last 12 tokens are one short pattern (period 1-4) repeated: the model is stuck. */
-    private fun looping(gen: List<Int>): Boolean {
-        val n = 12
-        if (gen.size < n) return false
-        val tail = gen.subList(gen.size - n, gen.size)
-        return (1..4).any { p -> (p until n).all { tail[it] == tail[it - p] } }
-    }
-
-
-    private fun clean(t: String) =
-        t.substringBefore("\nQuestion:").substringBefore("\nप्रश्न:")
-            .removeSuffix("Question:").removeSuffix("प्रश्न:").trim()
 }
 
 /** Exact arithmetic, because a 400M model cannot add: "What is 2+2?", "15% of 200", "200 का 15%". */

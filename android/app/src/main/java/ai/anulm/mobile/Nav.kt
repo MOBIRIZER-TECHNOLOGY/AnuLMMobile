@@ -28,6 +28,8 @@ sealed interface Route {
     /** Progress of one subject, or of every subject of the class when [packId] is null. */
     data class Progress(val packId: String? = null) : Route
     data object Settings : Route
+    /** AnuLM or Gemma: download, check space and memory, switch, try (ModelsScreen.kt; the Gemma test app). */
+    data object Models : Route
     /** "What Anu remembers": the facts the child told and the study diary, to see and delete (MemoryScreen.kt). */
     data object Memory : Route
     /** "बड़ों के लिए": behind a grown-up check, what the app knows about the child, to change (ParentsScreen.kt). */
@@ -123,6 +125,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
                 "me" -> Route.Me
                 "onboarding" -> Route.Onboarding
                 "settings" -> Route.Settings
+                "models" -> Route.Models
                 "memory" -> Route.Memory
                 "parents" -> Route.Parents
                 "english" -> Route.English
@@ -161,6 +164,7 @@ data class NavState(val stack: List<Route>, val forward: Boolean = true) {
             Route.Me -> "me"
             Route.Onboarding -> "onboarding"
             Route.Settings -> "settings"
+            Route.Models -> "models"
             Route.Memory -> "memory"
             Route.Parents -> "parents"
             Route.English -> "english"

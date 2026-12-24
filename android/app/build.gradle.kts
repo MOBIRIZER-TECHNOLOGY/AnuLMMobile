@@ -45,6 +45,14 @@ android {
         }
     }
     buildTypes {
+        // The Gemma test app (Pawan, 24 Dec 2026): the debug app plus Gemma (LiteRT-LM) behind the same TextModel as AnuLM,
+        // with its own id so it installs beside the app. `assembleGemma`; the debug and release builds do not change.
+        create("gemma") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".gemma"
+            versionNameSuffix = "-gemma"
+            matchingFallbacks += "debug"
+        }
         release {
             // R8 shrinks the code and unused resources. ExecuTorch, fbjni, ONNX Runtime, sherpa-onnx and the
             // SDK's SQLite find Java classes from native code by name: proguard-rules.pro keeps them, and
@@ -68,6 +76,7 @@ android {
 dependencies {
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")  // meaning search (EmbeddingGemma)
     if (sherpaAar.exists()) implementation(files(sherpaAar))  // Hindi speech: ONNX Runtime linked inside
+    "gemmaImplementation"("com.google.ai.edge.litertlm:litertlm-android:0.19.1")   // Gemma, the test app only (0.20+ is Java 25 bytecode, past this AGP's D8)
     implementation(project(":anulm-sdk"))       // runtime, gated tools, model downloader
     implementation(project(":anulm-study"))     // on-device event log
     // Page scan and copy check: printed and handwritten text in a photo, on the phone (ML Kit, bundled model, offline).
@@ -93,3 +102,8 @@ dependencies {
 
 // AgentTest reads the golden plans straight from src/main/assets: rerun it when they change.
 tasks.withType<Test>().configureEach { inputs.dir("src/main/assets") }
+
+// LiteRT-LM 0.21 is built with Kotlin 2.4; this build's compiler is 2.2. Only the Gemma test app reads it.
+tasks.matching { it.name == "compileGemmaKotlin" }.configureEach {
+    (this as org.jetbrains.kotlin.gradle.tasks.KotlinCompile).compilerOptions.freeCompilerArgs.add("-Xskip-metadata-version-check")
+}

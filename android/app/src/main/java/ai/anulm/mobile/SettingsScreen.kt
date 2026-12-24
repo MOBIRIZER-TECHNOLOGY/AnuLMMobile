@@ -190,6 +190,12 @@ fun SettingsScreen(vm: ChatViewModel, kid: KidViewModel) {
             }
 
             SectionTitle(tr(lang, "More", "और"))
+            if (TextModels.gemmaBuilt) {
+                BigButton("🧪", tr(lang, "Models: AnuLM or Gemma", "मॉडल: AnuLM या Gemma"), { save(kid.profile.copy(name = name)); kid.go(Route.Models) },
+                    bg = soft(0xFF5C6BC0), fg = onSoft(0xFF5C6BC0),
+                    sub = tr(lang, "Download, check space and memory, switch and try (test app).", "डाउनलोड, जगह और मेमोरी की जाँच, बदलो और आज़माओ (टेस्ट ऐप)।"))
+                Spacer(Modifier.height(10.dp))
+            }
             BigButton("👪", tr(lang, "For grown-ups", "बड़ों के लिए"), { save(kid.profile.copy(name = name)); kid.go(Route.Parents) },
                 bg = soft(0xFF00897B), fg = onSoft(0xFF00897B),
                 sub = tr(lang, "What the app knows about your child: see, add, change, remove.", "ऐप बच्चे के बारे में क्या जानता है: देखें, जोड़ें, बदलें, हटाएँ।"))
