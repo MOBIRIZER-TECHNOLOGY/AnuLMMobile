@@ -26,7 +26,7 @@ class GemmaText(path: String, cacheDir: String) : TextModel {
 
     override fun toolText(q: String, off: Set<String>): TextModel.Reply {
         val r = ask(ChatToolPrompt.system(off), q) { false }
-        return r.copy(text = ChatToolPrompt.line(r.text))
+        return r.copy(text = ChatToolPrompt.line(r.text, q))
     }
 
     /** One question in a fresh conversation, streamed: the text so far goes to [onText], which may stop it. */

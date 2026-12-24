@@ -132,14 +132,24 @@ object ChatToolPrompt {
             "सुबह 6 बजे का अलार्म लगाओ -> set_alarm {\"time\": \"सुबह 6 बजे\"}\n" +
             "call mummy -> call {\"contact\": \"mummy\"}\n" +
             "torch on karo -> flashlight {\"state\": \"on\"}\n" +
-            "Leave out a slot the message does not give. Reply answer if the message is a question to answer and not a phone " +
-            "action, and unsupported if it needs the internet or another app. No other words."
+            "Leave out a slot the message does not give. Reply answer if the message is a question (about a subject, a fact or a " +
+            "word) and not a phone action, and unsupported if it needs the internet or another app. No other words."
     }
 
-    /** The model's reply cut to its call line: code fences and words around it dropped. */
-    fun line(raw: String): String {
+    private val NAME = Regex("""^(\w+)""")
+    private val PAIR = Regex(""""(\w+)"\s*:\s*"([^"\\]*)"""")
+
+    /** The model's reply cut to its first call line ("volume, {…}" and code fences mended). With [msg], a slot whose value is
+     *  not the message's own words ("date": "today" for "remind me at 4 pm") or is empty is dropped, not the whole call:
+     *  each kept slot passes ToolCall.call on its own. */
+    fun line(raw: String, msg: String? = null): String {
         val lines = raw.replace("```json", "").replace("```", "").lines().map { it.trim().trim('`') }.filter { it.isNotEmpty() }
-        return lines.firstOrNull { l -> ToolCall.KEYS.keys.any { l == it || l.startsWith("$it {") || l.startsWith("$it{") } }
-            ?.replaceFirst(Regex("""^(\w+)\{"""), "$1 {") ?: lines.firstOrNull().orEmpty()
+        val l = lines.firstOrNull { l -> ToolCall.KEYS.keys.any { l == it || Regex("""^${it}\s*[,:]?\s*\{""").containsMatchIn(l) } }
+            ?: return lines.firstOrNull().orEmpty()
+        val name = NAME.find(l)!!.value
+        val pairs = PAIR.findAll(l.substringBefore("}")).map { it.groupValues[1] to it.groupValues[2].trim() }.filter { it.second.isNotEmpty() }.toList()
+        fun text(ps: List<Pair<String, String>>) = if (ps.isEmpty()) name else name + " " + ps.joinToString(", ", "{", "}") { "\"${it.first}\": \"${it.second}\"" }
+        if (msg == null) return text(pairs)
+        return text(pairs.filter { ToolCall.call(text(listOf(it)), msg) != null })
     }
 }

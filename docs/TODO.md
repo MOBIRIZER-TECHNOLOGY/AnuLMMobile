@@ -259,6 +259,15 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
      typed questions the model answered on the OPPO with meaning search (0.6.3), 1 right answer is lost ("बिहार की राजधानी"),
      6 wrong guesses become "which chapter?"; sums are not touched (`AppAnswersTest.bookOnlyNeverGuesses`, `build/book_only.md`).
 
+14. **AnuLM and Gemma behind one interface (Pawan, 24 Dec 2026, on a call)**: `TextModel` (answer, tool call); the app's own
+   answers and tool calls go through it (`AnuLMText`). The Gemma test app (`assembleGemma`, ai.anulm.mobile.gemma, LiteRT-LM 0.19.1;
+   0.20+ is Java 25 bytecode this AGP cannot dex) installs beside the app; Settings → Models: download after a space and memory check,
+   switch, try. Measured on the OPPO (`tools/e2e/models.py`, `docs/MODELS_AUTO.md`, Google's unmodified Gemma 4 E2B, CPU): Gemma loads
+   in 3.6 s, peak 1.35 GB, first word 2.7 s (12 s cold), 5 tok/s; AnuLM v24 0.5 GB, 0.2 s, 14 tok/s. Model alone (no books): Gemma book
+   20/29, held 30/48, fresh 37/43, sums 12/14, tools 19/21; AnuLM 3, 4, 4, 0, 17. Next: the fine-tuned Gemma from the PC (cable, then
+   `ModelPlayground.GEMMA_URL` once it is on Hugging Face); the app's chat on Gemma (Assistant without the AnuLM engine: the ear and
+   the camera then need their own models); the OPPO has 3.6 GB RAM, so one model at a time.
+
 ## Needs a person
 
 - A child using it with a grown-up beside them; a child's own voice and handwriting.

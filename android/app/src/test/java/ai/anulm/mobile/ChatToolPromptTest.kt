@@ -22,3 +22,14 @@ class ChatToolPromptTest {
         assertTrue(p.contains("- set_alarm (time, date)"))
     }
 }
+
+class ChatToolPromptMendTest {
+    @Test fun slotsNotFromTheMessageAreDroppedNotTheCall() {
+        val q = "Remind me to drink water at 4 pm"
+        val l = ChatToolPrompt.line("set_reminder {\"text\": \"drink water\", \"time\": \"4 pm\", \"date\": \"today\"}", q)
+        assertEquals("set_reminder", ToolCall.call(l, q)?.first)
+        assertFalse(l.contains("today"))
+        assertEquals("volume", ToolCall.call(ChatToolPrompt.line("volume, {\"direction\": \"up\"}", "Turn the volume up"), "Turn the volume up")?.first)
+        assertEquals("show_notes", ToolCall.call(ChatToolPrompt.line("show_notes {\"list\": []}", "mere notes dikhao"), "mere notes dikhao")?.first)
+    }
+}
