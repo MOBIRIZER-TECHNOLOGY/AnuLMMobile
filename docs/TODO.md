@@ -144,7 +144,12 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
    - The plan's Sunday 27 Dec goals, measured 24 Dec (`HinglishSearchTest`, the PC's 160): the right passage in the top three for
      the 24 covered Hinglish questions: 19 by words alone, 23 with meaning search (goal 19: met; "petrol banne mein kitna samay" is the
      one left). A passage shown as the answer for the 80 uncovered: 27 by words, 19 with meaning search (goal at most 15, no right answer
-     lost): still open, Sunday's work.
+     lost): started 25 Dec on Pawan's yes. `BookSearch.answering` looks a second time (a sure passage among the rest goes first) and the
+     meaning search's cosine alone needs 0.55 (the PC's 0.50): with meaning search 19 -> 16 shown, right passages 69 -> 70; in the app's
+     own path (`AppAnswersTest`) 22 -> 19 shown, covered right 66 -> 67, the e2e sets unchanged. Words alone stay at 27 (app path 30):
+     every rule tried there hides right answers too (one sentence holding the question's words; a book word of the question the passage
+     lacks; content words only: 27 -> 18 costs 4 of 63). Left for the goal: these are on-topic passages without the asked fact
+     ("how deep is the Pacific Ocean" -> oceans), which only a reader can tell: Gemma's NOT_IN_BOOK does, in its chat.
    - **Needs Pawan's choice**: without meaning search, a passage is shown as the book's answer though the question is not in the
      book (PC: 30 of 80 not-covered questions). Asking for every word of the question cuts that to 9 but loses 19 right answers.
      With meaning search ("किताब में बेहतर खोज", 197 MB) it is 22 of 80, with no loss. Maybe: offer the download more strongly.
