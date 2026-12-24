@@ -274,7 +274,9 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
    (`run.py --model gemma`, `docs/GEMMA_CHAT_AUTO.md`): book 27/29, held 44/48, sums 14/14, tools 21/21, fresh 41/43, story 10/10 (the
    installed app: 27, 44, 14, 21, 41, 9); median 3.7 s, slowest 27 s (installed 1.3 s). The test app needs the embeddinggemma folder
    copied beside its model (keyword search alone: held 41, fresh 37). Next: the fine-tuned Gemma by cable when the PC has it; a faster
-   first word (GPU backend, or the answer shown as it comes, which shows unchecked text: Pawan's choice); listening (Mon 28).
+   first word (the answer shown as it comes, which shows unchecked text: Pawan's choice); listening (Mon 28). Gemma on the GPU
+   (LiteRT-LM GPU backend, `run.py --gpu` only) hung the OPPO, which restarted itself ("hang_detect", 24 Dec 2026, 21:51): not to be
+   tried on the OPPO again; a tablet with another GPU may differ.
 
 ## Needs a person
 

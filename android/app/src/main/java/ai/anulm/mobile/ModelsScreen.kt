@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -128,7 +127,6 @@ fun ModelsScreen(vm: ChatViewModel, kid: KidViewModel) {
     var busy by remember { mutableStateOf(false) }
     var tick by remember { mutableStateOf(0) }
     var chat by remember { mutableStateOf(TextModels.chat(ctx)) }
-    var gpu by remember { mutableStateOf(TextModels.gemmaGpu(ctx)) }
     val main = android.os.Handler(android.os.Looper.getMainLooper())
     fun onMain(f: () -> Unit) { main.post(f) }
 
@@ -186,14 +184,6 @@ fun ModelsScreen(vm: ChatViewModel, kid: KidViewModel) {
                         })
                         Text(title + if (there) "" else tr(lang, " (not on the phone)", " (फ़ोन पर नहीं)"))
                     }
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(gpu, enabled = !busy, onCheckedChange = {
-                        TextModels.setGemmaGpu(ctx, it); gpu = it
-                        ModelPlayground.free(); status = ""
-                        if (chat == TextModels.GEMMA) vm.reloadModel()
-                    })
-                    Text(tr(lang, "Gemma on the GPU (the CPU if it does not start)", "Gemma GPU पर (न चले तो CPU पर)"))
                 }
                 Text(tr(lang, "Gemma's chat: typed questions only, answered from the books (no listening or photos yet).",
                     "Gemma वाली चैट: सिर्फ़ लिखे सवाल, जवाब किताब से (सुनना और फ़ोटो अभी नहीं)।"), style = MaterialTheme.typography.bodySmall)

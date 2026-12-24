@@ -114,7 +114,9 @@ object TextModels {
 
     fun setChat(ctx: Context, id: String) { prefs(ctx).edit().putString(CHAT, if (id == GEMMA) GEMMA else ANULM).apply() }
 
-    /** Gemma on the phone's GPU (the Models screen; it falls back to the CPU when the GPU does not start). */
+    /** Gemma on the phone's GPU (it falls back to the CPU when the GPU does not start). Only by the debug extra `gemmagpu`
+     *  (run.py --gpu), not on the Models screen: on the OPPO (MT6835) it hung the phone, which restarted itself ("hang_detect",
+     *  24 Dec 2026), so it is for trying other phones and tablets on purpose. */
     fun gemmaGpu(ctx: Context) = prefs(ctx).getBoolean(GPU, false)
     fun setGemmaGpu(ctx: Context, on: Boolean) { prefs(ctx).edit().putBoolean(GPU, on).apply() }
 
