@@ -68,7 +68,10 @@ def ask(serial, rows):
     count, last = 0, time.time()
     while count < len(rows):
         time.sleep(2)
-        now = int(adb(serial, "shell", f"wc -l < {result} 2>/dev/null || echo 0").split()[0] or 0)
+        seen = adb(serial, "shell", f"wc -l < {result} 2>/dev/null || echo 0").split()
+        if not seen:
+            sys.exit(f"the phone dropped off after {count} of {len(rows)} questions")
+        now = int(seen[0])
         if now > count:
             count, last = now, time.time()
         if time.time() - last > 120:
