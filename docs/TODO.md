@@ -141,6 +141,10 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
      the search takes salt and sand on पानी + बनता), f40 (बहुवचन is only in the English pack's grammar rows; the लिंग passage is
      taken), h39. Tried and dropped: "sure" only with the question's rarest book word in the passage (h04 honest, but book 24 -> 22,
      heard right 18 -> 16).
+   - The plan's Sunday 27 Dec goals, measured 24 Dec (`HinglishSearchTest`, the PC's 160): the right passage in the top three for
+     the 24 covered Hinglish questions: 19 by words alone, 23 with meaning search (goal 19: met; "petrol banne mein kitna samay" is the
+     one left). A passage shown as the answer for the 80 uncovered: 27 by words, 19 with meaning search (goal at most 15, no right answer
+     lost): still open, Sunday's work.
    - **Needs Pawan's choice**: without meaning search, a passage is shown as the book's answer though the question is not in the
      book (PC: 30 of 80 not-covered questions). Asking for every word of the question cuts that to 9 but loses 19 right answers.
      With meaning search ("किताब में बेहतर खोज", 197 MB) it is 22 of 80, with no loss. Maybe: offer the download more strongly.
