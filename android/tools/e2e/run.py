@@ -108,12 +108,13 @@ def main():
     ap.add_argument("--questions", default=str(HERE / "questions.jsonl"))
     # the Gemma test app (ai.anulm.mobile.gemma) with its chat on this model; the installed app is not touched
     ap.add_argument("--model", choices=["gemma", "anulm"])
+    ap.add_argument("--gpu", action="store_true", help="with --model gemma: Gemma on the phone's GPU (else the CPU)")
     a = ap.parse_args()
     if a.model:
         global PKG, FILES
         PKG = "ai.anulm.mobile.gemma"
         FILES = f"/sdcard/Android/data/{PKG}/files"
-        MODEL[:] = ["--es", "chatmodel", a.model]
+        MODEL[:] = ["--es", "chatmodel", a.model, "--ez", "gemmagpu", "true" if a.gpu else "false"]
     if a.parts == "voice":
         import voice
         sys.exit(voice.main(a.serial, a.out, a.apk, argv=[]))
@@ -131,7 +132,7 @@ def main():
         r["pass"], r["why"] = mark(r)
     model = adb(serial, "shell", "getprop", "ro.product.model").strip()
     commit = subprocess.run(["git", "-C", str(HERE), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
-    text, ok = table(rows, json.loads((HERE / "floors.json").read_text()), f"{time.strftime('%d %b %Y %H:%M')}, {model}, commit {commit}" + (f", the test app's chat on {a.model}." if a.model else "."))
+    text, ok = table(rows, json.loads((HERE / "floors.json").read_text()), f"{time.strftime('%d %b %Y %H:%M')}, {model}, commit {commit}" + (f", the test app's chat on {a.model}{' (GPU)' if a.gpu else ''}." if a.model else "."))
     if a.json:
         Path(a.json).write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows), encoding="utf-8")
     if a.out:

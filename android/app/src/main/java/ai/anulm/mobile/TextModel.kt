@@ -114,7 +114,12 @@ object TextModels {
 
     fun setChat(ctx: Context, id: String) { prefs(ctx).edit().putString(CHAT, if (id == GEMMA) GEMMA else ANULM).apply() }
 
+    /** Gemma on the phone's GPU (the Models screen; it falls back to the CPU when the GPU does not start). */
+    fun gemmaGpu(ctx: Context) = prefs(ctx).getBoolean(GPU, false)
+    fun setGemmaGpu(ctx: Context, on: Boolean) { prefs(ctx).edit().putBoolean(GPU, on).apply() }
+
     private const val CHAT = "chat_model"
+    private const val GPU = "gemma_gpu"
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("models", Context.MODE_PRIVATE)
 
     fun gemmaFile(ctx: Context) = File(ctx.getExternalFilesDir(null), GEMMA_FILE)
@@ -130,8 +135,8 @@ object TextModels {
         val f = file(ctx, id) ?: error("no $id file on this phone")
         return when (id) {
             ANULM -> AnuLMText.open(ctx, f)
-            GEMMA -> Class.forName(GEMMA_CLASS).getConstructor(String::class.java, String::class.java)
-                .newInstance(f.absolutePath, ctx.cacheDir.absolutePath) as TextModel
+            GEMMA -> Class.forName(GEMMA_CLASS).getConstructor(String::class.java, String::class.java, Boolean::class.javaPrimitiveType)
+                .newInstance(f.absolutePath, ctx.cacheDir.absolutePath, gemmaGpu(ctx)) as TextModel
             else -> error("unknown model $id")
         }
     }

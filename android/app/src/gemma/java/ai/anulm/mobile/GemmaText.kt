@@ -17,9 +17,17 @@ import java.util.concurrent.atomic.AtomicBoolean
  * format, which ToolCall.call then checks against the message exactly as it does AnuLM's.
  */
 @OptIn(com.google.ai.edge.litertlm.ExperimentalApi::class)
-class GemmaText(path: String, cacheDir: String) : TextModel {
-    override val name = "Gemma"
-    private val engine = Engine(EngineConfig(path, Backend.CPU(), cacheDir = cacheDir)).also { it.initialize() }
+class GemmaText(path: String, cacheDir: String, gpu: Boolean) : TextModel {
+    /** [gpu]: on the phone's GPU when it starts there, else on the CPU; [name] says which. */
+    private val engine: Engine
+    override val name: String
+    init {
+        fun start(b: Backend) = Engine(EngineConfig(path, b, cacheDir = cacheDir)).also { it.initialize() }
+        val onGpu = if (gpu) runCatching { start(Backend.GPU()) }
+            .onFailure { android.util.Log.w("AnuLM", "Gemma did not start on the GPU, so the CPU: $it") }.getOrNull() else null
+        engine = onGpu ?: start(Backend.CPU())
+        name = if (onGpu != null) "Gemma (GPU)" else "Gemma"
+    }
 
     override fun answer(q: String, lang: String, maxNew: Int, onText: (String) -> Boolean): TextModel.Reply =
         ask(if (lang == "hi") ANSWER_HI else ANSWER_EN, q, onText)
