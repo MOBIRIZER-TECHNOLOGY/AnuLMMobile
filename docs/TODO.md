@@ -166,6 +166,9 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
      Gemma test app, the PC's 160: covered right 68 -> 69 (right passage used 61 -> 66; Hinglish 17 -> 18), uncovered shown 11 -> 11,
      median 8.3 s -> 8.0 s. Dev 24 -> 26; test and final 44 -> 43: "sarpanch kitne saal…" lost (साल put as वर्ष, but the passage says
      "पाँच साल": the books write both), one lost and one gained with no word changed (Gemma's run-to-run).
+     Tried and dropped (OPPO, same 160): a word the books write too searched with theirs beside it ("साल वर्ष"), not put in its place:
+     no right answer gained or lost, shown the same (sarpanch found the passage on towns); on the Mac without meaning search one more
+     uncovered shown ("suraj kitna purana hai").
    - **Needs Pawan's choice**: without meaning search, a passage is shown as the book's answer though the question is not in the
      book (PC: 30 of 80 not-covered questions). Asking for every word of the question cuts that to 9 but loses 19 right answers.
      With meaning search ("किताब में बेहतर खोज", 197 MB) it is 22 of 80, with no loss. Maybe: offer the download more strongly.
