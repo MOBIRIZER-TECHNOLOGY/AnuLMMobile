@@ -23,11 +23,20 @@ object BookRead {
     private val DIGITS = Regex("""\d+(?:[.,]\d+)*""")
     private val WORD = Regex("""[\p{L}\p{M}]+""")
 
+    /** The model read the passages and said they do not answer the question. */
+    fun none(reply: String) = reply.contains(NONE, ignoreCase = true) || reply.replace(' ', '_').contains(NONE, ignoreCase = true) ||
+        SAYS_NOT.containsMatchIn(reply)
+
+    /** The same said in words: "The passages do not say why plants need sunlight." (OPPO, 25 Dec 2026: shown as the answer twice in 160). */
+    private val SAYS_NOT = Regex("(?i)\\b(passages?|text|book)\\s+(do|does)\\s*(n't|not)\\s+(say|mention|tell|explain|give|answer|state)|" +
+        "\\bnot\\s+(mentioned|given|stated|explained)\\s+in\\s+the\\s+(passages?|text|book)|" +
+        "(अनुच्छेद|गद्यांश|पाठ|किताब|पैसेज)\\S*\\s+(में\\s+)?(यह\\s+|इसके\\s+बारे\\s+में\\s+)?(नहीं\\s+(बताया|दिया|लिखा)|कुछ\\s+नहीं)")
+
     /** The reply as one paragraph, or null: the model said the passages do not answer, or words or numbers of its own. */
     fun check(reply: String, passages: List<String>, q: String): String? {
         val a = reply.replace("**", "").lines().map { it.trim().removePrefix("- ").removePrefix("* ") }.filter { it.isNotEmpty() }
             .joinToString(" ").trim()
-        if (a.isEmpty() || a.contains(NONE, ignoreCase = true) || a.replace(' ', '_').contains(NONE, ignoreCase = true)) return null
+        if (a.isEmpty() || none(a)) return null
         val src = (passages + q).joinToString("\n")
         val bookNums = DIGITS.findAll(src).map { it.value.replace(",", "") }.toSet()
         if (DIGITS.findAll(a).any { it.value.replace(",", "") !in bookNums }) return null

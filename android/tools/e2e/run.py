@@ -81,7 +81,7 @@ def ask(serial, rows):
     for r in rows:
         a = answers[r["id"]]
         r.update(answer=a.get("answer", ""), error=a.get("error"), ms=a.get("ms", 0), mode=a.get("mode", ""), tools_fired=a.get("tools", []),
-                 source=(a.get("passages") or [""])[0])
+                 source=(a.get("passages") or [""])[0], model_answer=a.get("model_answer", ""))
     return rows
 
 

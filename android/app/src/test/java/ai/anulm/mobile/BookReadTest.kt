@@ -24,6 +24,8 @@ class BookReadTest {
 
     @Test fun notInTheBookAndWordsFromElsewhereAreRefused() {
         assertNull(BookRead.check(BookRead.NONE, listOf(passage), "चुंबक क्या है?"))
+        assertNull(BookRead.check("The passages do not say why plants need sunlight.", listOf("Plants need sunlight to make food."), "why do plants need sunlight"))
+        assertTrue(BookRead.none("अनुच्छेद में यह नहीं बताया गया है।") && !BookRead.none("पौधे सूर्य के प्रकाश में भोजन बनाते हैं।"))
         assertNull(BookRead.check("NOT IN BOOK", listOf(passage), "चुंबक क्या है?"))
         assertNull(BookRead.check("चुंबक लोहे को अपनी ओर खींचता है और उसके दो ध्रुव होते हैं।", listOf(passage), "चुंबक क्या है?"))
     }
@@ -83,8 +85,11 @@ class BookReadTest {
         // the passages do not answer: the book's own sentences, as the app shows them with AnuLM
         val quoted = assistant(Reader(true)).answer(q)
         assertTrue(quoted.text, Regex("झकड़ा").containsMatchIn(quoted.text))
+        // and as the nearest thing in the book, not as the answer: the model read it and said so
+        assertTrue(quoted.text, quoted.text.startsWith(Assistant.NEAR_HI))
+        assertTrue(a.text, !a.text.startsWith(Assistant.NEAR_HI))
         // "BCE का मतलब": the asked word is in the passage, though not in the model's words (OPPO, 24 Dec 2026: it was refused)
-        val bce = assistant(Reader(false) { ps -> ps.flatMap { it.split("।") }.first { "BCE" in it && "ईसा" in it }.trim() + "।" })
+        val bce = assistant(Reader(false, say = { ps -> ps.flatMap { it.split("।") }.first { "BCE" in it && "ईसा" in it }.trim() + "।" }))
             .answer("BCE का मतलब क्या होता है?")
         assertEquals(bce.text, Assistant.Kind.READ, bce.kind)
         assertTrue(bce.source!!.text, bce.source!!.text.contains("ईसा पूर्व"))

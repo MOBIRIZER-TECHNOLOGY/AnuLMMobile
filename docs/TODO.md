@@ -150,6 +150,16 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
      every rule tried there hides right answers too (one sentence holding the question's words; a book word of the question the passage
      lacks; content words only: 27 -> 18 costs 4 of 63). Left for the goal: these are on-topic passages without the asked fact
      ("how deep is the Pacific Ocean" -> oceans), which only a reader can tell: Gemma's NOT_IN_BOOK does, in its chat.
+   - 25 Dec, Gemma believed (Pawan's yes): when Gemma reads the passages and says they do not answer, in NOT_IN_BOOK or in words ("The
+     passages do not say…"), the passage is shown as the nearest thing, not as the answer. Gemma test app on the OPPO, the PC's 160:
+     shown as the answer for 22 -> 11 of 80 uncovered (dev 8 -> 4 of 30; test and final, not tuned on, 14 -> 7 of 50); covered right
+     69 -> 68 of 80 (dev 25 -> 24, test and final 44 -> 44; lost "what is the second largest continent", Gemma said not in the book);
+     median 7.6 s -> 8.3 s (no extra model call; the runs between were slowed by the phone). By language, right 30/22/17 of 32/24/24
+     (en/hi/Hinglish) -> 29/22/17; shown 12/6/4 -> 4/4/3. Class 6 by subject: science 27/33, social 28/33, maths 6/6, Hindi 5/5,
+     English 2/3. Misses: search 7 (5 Hinglish: synonyms, चाँद where the book says चंद्रमा, तरफ for दिशा), Gemma from the right passage 5.
+     Tried and dropped, each measured on the OPPO: Gemma writing a Hinglish question in Hindi before the search (its Hindi is good,
+     "लोहे की कमी से…", but keeps the synonyms: Hinglish 17 -> 17, +2.4 s); Gemma reading the two nearest passages when the search
+     takes none (no gain, +4 s). The PC's private Class 6 test (1,481) is on the Mac outside the repo, for scoring only.
    - **Needs Pawan's choice**: without meaning search, a passage is shown as the book's answer though the question is not in the
      book (PC: 30 of 80 not-covered questions). Asking for every word of the question cuts that to 9 but loses 19 right answers.
      With meaning search ("किताब में बेहतर खोज", 197 MB) it is 22 of 80, with no loss. Maybe: offer the download more strongly.

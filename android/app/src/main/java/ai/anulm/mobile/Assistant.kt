@@ -463,12 +463,17 @@ class Assistant(val engine: AnuLMEngine?, val kb: Knowledge, private val templat
         // the passages in the question's language (the books give each in Hindi and English: both doubled the prompt for nothing)
         val read = (hits.filter { it.second.chunk.lang == lang }.ifEmpty { hits }).map { it.second.chunk.text }
         // Its source card is the passage in the question's language when one was found ("BCE का मतलब": the Hindi one, "ईसा पूर्व (BCE)").
-        text.fromBook(q, lang, read)?.let { r -> BookRead.check(r.text, read, q)?.let { a ->
+        val reply = text.fromBook(q, lang, read)
+        reply?.let { r -> BookRead.check(r.text, read, q)?.let { a ->
             val (p, h) = hits.firstOrNull { it.second.chunk.lang == lang } ?: hits[0]
             val card = Knowledge.Passage(h.chunk.id, lang, false, "${p.titleIn(lang)} · ${h.chunk.chapter}", h.chunk.text, emptySet(), emptySet(), emptySet())
             return Answer(Kind.READ, lang, a, source = card, grounded = true, modelText = r.text, stats = stats(r)) } }
         val said = AnswerBank.sentences(q, best.chunk.text, 3)
-        val text = if (byChapter != null || BookSearch.sure(best, q)) said else (if (lang == "hi") NEAR_HI else NEAR_EN) + "\n" + said
+        // A model that read the passages and said they do not answer it is believed: the passage is shown as the nearest thing, not as the
+        // answer ("how deep is the Pacific Ocean" -> the passage on oceans). Pawan's choice, 25 Dec 2026; the Gemma test app on the OPPO, the
+        // PC's 160: a passage shown as the answer for 11 of the 80 the books do not cover (22 before), 68 of 80 covered right (69).
+        val sure = byChapter != null || (BookSearch.sure(best, q) && reply?.let { BookRead.none(it.text) } != true)
+        val text = if (sure) said else (if (lang == "hi") NEAR_HI else NEAR_EN) + "\n" + said
         return Answer(Kind.READ, lang, text, source = bookOnly, grounded = true)
     }
 
