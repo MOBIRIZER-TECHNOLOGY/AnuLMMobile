@@ -169,6 +169,14 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
      Tried and dropped (OPPO, same 160): a word the books write too searched with theirs beside it ("साल वर्ष"), not put in its place:
      no right answer gained or lost, shown the same (sarpanch found the passage on towns); on the Mac without meaning search one more
      uncovered shown ("suraj kitna purana hai").
+   - 25 Dec, the PC's private Class 6 test scored (aggregates only; the file stays outside the repo, scoring only). 690 of its 1,481
+     rows go through the app's own path (430 topic questions in the child's words, 180 maths, 80 tutor); the other 791 put the passages
+     in the question and test reading, not the app. OPPO, Gemma test app, 03bf802: topic answerable 12 of 330 right by its exact "must"
+     phrase, but only 73 of the 330 phrases are anywhere in our class 6 packs (pack lacks it 257, search 54, Gemma from the right
+     passage 7); not answerable 88 of 100 honest; maths 67 of 180, tutor 29 of 80; median 5.3 s. Most maths misses were "not in the
+     book" (110 of 164): a sum Gemma wrote with a unit fact was refused. Fixed on our own 24 maths questions (e2e part maths6, 12 ->
+     16), then on the test's gate part (not tuned on): maths 37 -> 44 of 90, none lost; tutor 18 -> 18, topic 6 -> 6, honest 46 -> 46
+     of 52; median 5.0 s -> 6.0 s.
    - **Needs Pawan's choice**: without meaning search, a passage is shown as the book's answer though the question is not in the
      book (PC: 30 of 80 not-covered questions). Asking for every word of the question cuts that to 9 but loses 19 right answers.
      With meaning search ("किताब में बेहतर खोज", 197 MB) it is 22 of 80, with no loss. Maybe: offer the download more strongly.
