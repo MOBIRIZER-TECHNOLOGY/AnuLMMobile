@@ -67,7 +67,10 @@ class AppAnswersTest {
         val rows = File("src/test/resources/rag_eval.jsonl").readLines().filter { it.isNotBlank() }.map { JSONObject(it) }
         val vecs = VecMath.readF16(File("src/test/resources/rag_eval_vecs.f16").readBytes(), rows.size, 256)
         val byText = HashMap<String, FloatArray>()
-        rows.forEachIndexed { i, r -> vecs.copyOfRange(i * 256, (i + 1) * 256).let { v -> byText[r.getString("q")] = v; byText[r.getString("asked")] = v } }
+        // the vector of the child's words stands for that of the same question in the books' words (BookSearch.bookWay); the phone makes its own
+        val bs = BookSearch(packs.filter { it.id.startsWith("class6_") })
+        rows.forEachIndexed { i, r -> vecs.copyOfRange(i * 256, (i + 1) * 256).let { v ->
+            for (t in listOf(r.getString("q"), r.getString("asked"))) { byText[t] = v; byText[bs.bookWay(t)] = v; byText[bs.bookWay(bs.asked(t))] = v } } }
         a.vecFor = if (vectors) { q -> byText[q] } else null
         var cr = 0; var cm = 0; var nc = 0; var nm = 0; var nh = 0
         out.append("\n## PC 160, vectors ${if (vectors) "on" else "off"}: not right\n\n| q | route | |\n|---|---|---|\n")
@@ -190,8 +193,8 @@ class AppAnswersTest {
         println(head)
         // Floors: the numbers of the last kept change (22 Dec 2026). Raise them with each kept fix; never lower them.
         val m = head.toString()
-        assertTrue(m, e.getValue("book").right >= 24 && e.getValue("held").right >= 41 && e.getValue("sum").right >= 5 && e.getValue("fresh").right >= 35)
-        assertTrue(m, off.coveredRight >= 63 && on.coveredRight >= 67)
+        assertTrue(m, e.getValue("book").right >= 24 && e.getValue("held").right >= 41 && e.getValue("sum").right >= 5 && e.getValue("fresh").right >= 36)
+        assertTrue(m, off.coveredRight >= 66 && on.coveredRight >= 69)
         assertTrue(m, off.notCoveredHonest >= 0 && on.notCoveredHonest >= 29 && off.notCoveredClaimed <= 30 && on.notCoveredClaimed <= 19)
         // 22 Dec: a misheard book word one letter off is fixed when the book is sure ("स्ट्रेिलिंग" → स्त्रीलिंग): one "say it again" became right
         assertTrue(m, h.right >= 18 && h.honest >= 5 && h.right + h.honest >= 23 && h.wrong <= 2 && again <= 1)

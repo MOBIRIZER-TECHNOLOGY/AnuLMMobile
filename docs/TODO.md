@@ -160,6 +160,12 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
      Tried and dropped, each measured on the OPPO: Gemma writing a Hinglish question in Hindi before the search (its Hindi is good,
      "लोहे की कमी से…", but keeps the synonyms: Hinglish 17 -> 17, +2.4 s); Gemma reading the two nearest passages when the search
      takes none (no gain, +4 s). The PC's private Class 6 test (1,481) is on the Mac outside the repo, for scoring only.
+   - 25 Dec, everyday words (Pawan's yes): `BookSearch.bookWay` searches an everyday word as the word the books use for it (चाँद ->
+     चंद्रमा, तरफ़ -> दिशा, बीमारी -> रोग; a list made from the books' words, used when the books write theirs more often). Mac, app path:
+     covered right 67 -> 69 with meaning search, 63 -> 66 words only, uncovered shown the same; Hinglish top three 23 -> 24 of 24. OPPO,
+     Gemma test app, the PC's 160: covered right 68 -> 69 (right passage used 61 -> 66; Hinglish 17 -> 18), uncovered shown 11 -> 11,
+     median 8.3 s -> 8.0 s. Dev 24 -> 26; test and final 44 -> 43: "sarpanch kitne saal…" lost (साल put as वर्ष, but the passage says
+     "पाँच साल": the books write both), one lost and one gained with no word changed (Gemma's run-to-run).
    - **Needs Pawan's choice**: without meaning search, a passage is shown as the book's answer though the question is not in the
      book (PC: 30 of 80 not-covered questions). Asking for every word of the question cuts that to 9 but loses 19 right answers.
      With meaning search ("किताब में बेहतर खोज", 197 MB) it is 22 of 80, with no loss. Maybe: offer the download more strongly.

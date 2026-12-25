@@ -118,6 +118,21 @@ class BookSearch(val packs: List<StudyPack>) {
     /** The question as it is searched: a Hinglish one in Devanagari, any other as it is. */
     fun asked(q: String): String = if (packs.isNotEmpty() && Hinglish.isHinglish(q)) hinglish.convert(q) else q
 
+    /** [q] (already [asked]) in the books' own words, for the search only: an everyday word put as the word the books use for it
+     *  ("चाँद की अपनी रोशनी" → "चंद्रमा की अपनी प्रकाश"), only when the books use theirs more often, so a word they use themselves stays.
+     *  The child's own words still go to the model and on the screen. Pawan's choice, 25 Dec 2026. */
+    fun bookWay(q: String): String = DEVA_WORD.replace(q) { m ->
+        val key = plain(m.value)
+        val base = (listOf(key) + ENDS.mapNotNull { (end, put) -> if (key.endsWith(end)) key.dropLast(end.length) + put else null })
+            .firstOrNull { it in EVERYDAY }
+        val book = base?.let { EVERYDAY[it] }
+        if (book != null && (written[book] ?: 0) > (written[base] ?: 0)) book else m.value
+    }
+    /** How often the books write each Hindi word, as [plain] gives it. */
+    private val written: Map<String, Int> by lazy {
+        HashMap<String, Int>().also { n -> packs.forEach { p -> p.chunks.forEach { c -> DEVA_WORD.findAll(c.text).forEach { m -> plain(m.value).let { n[it] = (n[it] ?: 0) + 1 } } } } }
+    }
+
     private val all = packs.flatMap { p -> p.chunks.indices.map { p to it } }
     private val docs: List<Map<String, Int>> = all.map { (p, i) ->
         val c = p.chunks[i]
@@ -240,6 +255,20 @@ class BookSearch(val packs: List<StudyPack>) {
 
     companion object {
         private const val DEPTH = 20
+        private val DEVA_WORD = Regex("[\\u0900-\\u097F]+")
+        /** Plural and oblique endings, and what the word ends in without them: जानवरों → जानवर, बीमारियाँ → बीमारी, पुराने → पुराना. */
+        private val ENDS = listOf("ियों" to "ी", "ियां" to "ी", "ों" to "", "ें" to "", "े" to "ा")
+        private fun plain(w: String) = Normalizer.normalize(w, Normalizer.Form.NFC).replace("\u093C", "").replace('ँ', 'ं')
+        /** [bookWay]: everyday Hindi (nukta dropped, ँ as ं) and the word the school books use for it. Made from the books' words, not from
+         *  questions; a word with two meanings in the books (उत्तर: answer and north) is left out. */
+        private val EVERYDAY = ("चांद:चंद्रमा चंदा:चंद्रमा सूरज:सूर्य धरती:पृथ्वी रोशनी:प्रकाश उजाला:प्रकाश तरफ:दिशा बीमारी:रोग साल:वर्ष बरस:वर्ष " +
+            "खून:रक्त गरमी:ऊष्मा गर्मी:ऊष्मा ताकत:बल चीज:वस्तु जानवर:जंतु इंसान:मनुष्य आदमी:मनुष्य दिमाग:मस्तिष्क खाना:भोजन पहाड:पर्वत " +
+            "जंगल:वन बारिश:वर्षा आसमान:आकाश जमीन:भूमि हवा:वायु पानी:जल दवा:औषधि दवाई:औषधि इलाज:उपचार पेड:वृक्ष फायदा:लाभ नुकसान:हानि " +
+            "वजह:कारण सवाल:प्रश्न जरूरी:आवश्यक हिस्सा:भाग तरीका:विधि किस्म:प्रकार इस्तेमाल:उपयोग शुरुआत:आरंभ दुनिया:विश्व बादशाह:सम्राट " +
+            "लडाई:युद्ध जंग:युद्ध पुराना:प्राचीन खेती:कृषि शहर:नगर साफ:स्वच्छ सेहत:स्वास्थ्य खुराक:आहार तेजाब:अम्ल पेट्रोल:पेट्रोलियम " +
+            "बिजली:विद्युत समुंदर:समुद्र आंख:नेत्र दिल:हृदय बच्चा:शिशु औरत:महिला मर्द:पुरुष जिंदा:जीवित बेजान:निर्जीव कीडा:कीट चिडिया:पक्षी " +
+            "परिंदा:पक्षी आवाज:ध्वनि रफ्तार:गति वजन:भार नाप:माप भाप:वाष्प बुखार:ज्वर मुल्क:देश कानून:नियम हक:अधिकार चुनाव:निर्वाचन")
+            .split(' ').associate { it.substringBefore(':') to it.substringAfter(':') }
         /** [accept]: the share of the question's word weight the passage must hold, and how few passages make a word rare. */
         internal var WEIGHT = 0.6
         internal var RARE = 3

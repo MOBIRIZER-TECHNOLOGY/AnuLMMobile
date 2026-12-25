@@ -445,9 +445,11 @@ class Assistant(val engine: AnuLMEngine?, val kb: Knowledge, private val templat
         val hits = byChapter?.let { (p, cs) -> cs.take(2).map { p to StudyPack.Hit(it, 1.0, qn) } }
             ?: run {
                 // Meaning search when the embedder and the pack's vectors are there; the keyword rule otherwise.
-                val qv = queryVec(q)
+                val bs = bookSearch(packs)
+                val bq = bs.bookWay(q)
+                val qv = queryVec(bq)
                 // passages the pack's own rule takes come first, then those only BookSearch.accept's weighted rule takes; a sure one first
-                bookSearch(packs).answering(q, qv).take(2).map { it.pack to it.hit }
+                bs.answering(bq, qv).take(2).map { it.pack to it.hit }
             }
         if (bank != null && (hits.isEmpty() || (byChapter == null && !BookSearch.sure(hits[0].second, q)) ||
                 !AnswerBank.coversAll(q, hits[0].second.chunk.text))) return bank
