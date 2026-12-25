@@ -9,6 +9,8 @@ class DemoAnswersTest {
         assertEquals("1/2 + 1/8 = 5/8 (0.625)", Calc.solve("1/2 + 1/8"))
         assertEquals("2/5 + 1/10 = 1/2 (0.5)", Calc.solve("2/5 + 1/10"))
         assertEquals("7 + 8 = 15", Calc.solve("7 + 8"))
+        assertEquals("-5 + 8 = 3", Calc.solve("-5 + 8 कितना है?"))   // the sign kept: it was 5 + 8 = 13 (maths6, 25 Dec 2026)
+        assertEquals("12 - 5 = 7", Calc.solve("class-12 - 5"))      // a minus after a word is no sign
     }
 
     /** A low-confidence wrong line that the next "= …" line builds on is the student's mistake, not a misread. */

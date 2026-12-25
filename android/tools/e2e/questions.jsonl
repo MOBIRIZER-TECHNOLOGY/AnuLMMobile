@@ -163,3 +163,27 @@
 {"id": "st8", "part": "story", "q": "How did Asha mend the kite's tail?", "study": true, "all": ["ribbon"], "none": []}
 {"id": "st9", "part": "story", "q": "Who did Rani go to the pond with?", "study": true, "all": ["(grandfather|दादाजी)"], "none": []}
 {"id": "st10", "part": "story", "q": "When do the children clean the pond now?", "study": true, "all": ["(first Sunday|पहले रविवार)"], "none": []}
+{"id": "m01", "part": "maths6", "q": "What is the next number in 2, 4, 8, 16?", "study": true, "all": ["(?<![\\d.])(32)(?![\\d])"], "none": []}
+{"id": "m02", "part": "maths6", "q": "What is the sum of the first 5 odd numbers?", "study": true, "all": ["(?<![\\d.])(25)(?![\\d])"], "none": []}
+{"id": "m03", "part": "maths6", "q": "A rectangle is 9 cm long and 4 cm wide. What is its area?", "study": true, "all": ["(?<![\\d.])(36)(?![\\d])"], "none": []}
+{"id": "m04", "part": "maths6", "q": "A square park has a side of 25 m. How long is the fence around it?", "study": true, "all": ["(?<![\\d.])(100)(?![\\d])"], "none": []}
+{"id": "m05", "part": "maths6", "q": "Write the number 4 lakh 5 thousand 30 in digits.", "study": true, "all": ["(?<![\\d.])(405030|4,05,030)(?![\\d])"], "none": []}
+{"id": "m06", "part": "maths6", "q": "What is 3/4 of 20?", "study": true, "all": ["(?<![\\d.])(15)(?![\\d])"], "none": []}
+{"id": "m07", "part": "maths6", "q": "Arrange from smallest: -3, 2, -7, 0. Which is the smallest?", "study": true, "all": ["(?<![\\d.])(-7|−7)(?![\\d])"], "none": []}
+{"id": "m08", "part": "maths6", "q": "Ravi has 2.5 kg of rice and buys 1.75 kg more. How much rice does he have now?", "study": true, "all": ["(?<![\\d.])(4.25)(?![\\d])"], "none": []}
+{"id": "m09", "part": "maths6", "q": "How many degrees are there in a right angle?", "study": true, "all": ["(?<![\\d.])(90)(?![\\d])"], "none": []}
+{"id": "m10", "part": "maths6", "q": "The marks of 5 students are 6, 8, 7, 9 and 10. What is the total?", "study": true, "all": ["(?<![\\d.])(40)(?![\\d])"], "none": []}
+{"id": "m11", "part": "maths6", "q": "A train leaves at 9:30 am and reaches at 1:15 pm. How long is the journey?", "study": true, "all": ["(?<![\\d.])(3 h(ours?)? 45|3:45|225)(?![\\d])"], "none": []}
+{"id": "m12", "part": "maths6", "q": "What is the smallest number divisible by both 6 and 8?", "study": true, "all": ["(?<![\\d.])(24)(?![\\d])"], "none": []}
+{"id": "m13", "part": "maths6", "q": "एक आयत की लंबाई 12 सेमी और चौड़ाई 5 सेमी है। उसका परिमाप कितना है?", "study": true, "all": ["(?<![\\d.])(34)(?![\\d])"], "none": []}
+{"id": "m14", "part": "maths6", "q": "1, 3, 6, 10 के बाद अगली संख्या क्या होगी?", "study": true, "all": ["(?<![\\d.])(15)(?![\\d])"], "none": []}
+{"id": "m15", "part": "maths6", "q": "एक कक्षा में 40 बच्चे हैं, उनमें से 3/5 लड़कियाँ हैं। कितनी लड़कियाँ हैं?", "study": true, "all": ["(?<![\\d.])(24)(?![\\d])"], "none": []}
+{"id": "m16", "part": "maths6", "q": "सबसे बड़ी तीन अंकों की संख्या और सबसे छोटी चार अंकों की संख्या का अंतर कितना है?", "study": true, "all": ["(?<![\\d.])(1)(?![\\d])"], "none": []}
+{"id": "m17", "part": "maths6", "q": "एक पेंसिल 4 रुपये 50 पैसे की है। 6 पेंसिल कितने की आएँगी?", "study": true, "all": ["(?<![\\d.])(27)(?![\\d])"], "none": []}
+{"id": "m18", "part": "maths6", "q": "-5 और 8 का योग कितना है?", "study": true, "all": ["(?<![\\d.])(3)(?![\\d])"], "none": []}
+{"id": "m19", "part": "maths6", "q": "एक त्रिभुज के दो कोण 50° और 60° हैं। तीसरा कोण कितना है?", "study": true, "all": ["(?<![\\d.])(70)(?![\\d])"], "none": []}
+{"id": "m20", "part": "maths6", "q": "एक वर्ग की भुजा 7 मीटर है। उसका क्षेत्रफल कितना है?", "study": true, "all": ["(?<![\\d.])(49)(?![\\d])"], "none": []}
+{"id": "m21", "part": "maths6", "q": "ek rassi 3 meter lambi hai, usme kitne centimetre hain?", "study": true, "all": ["(?<![\\d.])(300)(?![\\d])"], "none": []}
+{"id": "m22", "part": "maths6", "q": "36 aur 48 ka HCF kya hai?", "study": true, "all": ["(?<![\\d.])(12)(?![\\d])"], "none": []}
+{"id": "m23", "part": "maths6", "q": "2 ghante 20 minute mein kitne minute hote hain?", "study": true, "all": ["(?<![\\d.])(140)(?![\\d])"], "none": []}
+{"id": "m24", "part": "maths6", "q": "ek dukaan wala 15 kele 3 rupaye ke hisaab se bechta hai, use kitne rupaye milenge?", "study": true, "all": ["(?<![\\d.])(45)(?![\\d])"], "none": []}

@@ -43,6 +43,7 @@ class BookReadTest {
         assertEquals("96 / 8", WordSum.expression("96 ÷ 8", "96 toffees, 8 children"))
         assertNull(WordSum.expression("45 - 17", q))   // a number of its own
         assertNull(WordSum.expression("27", q))        // the answer, not the sum
+        assertEquals("2*60+20", WordSum.expression("2*60+20", "2 ghante 20 minute mein kitne minute hote hain?"))   // 60 minutes in an hour
     }
 
     @Test fun thePromptCarriesThePassagesAndTheQuestion() {

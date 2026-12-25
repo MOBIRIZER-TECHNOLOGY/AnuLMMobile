@@ -609,7 +609,8 @@ class Assistant(val engine: AnuLMEngine?, val kb: Knowledge, private val templat
 object Calc {
     private val pctOf = Regex("""(\d+(?:\.\d+)?)\s*%\s*(?:of|का|की|के|ka|ki)\s*(\d+(?:\.\d+)?)""", RegexOption.IGNORE_CASE)
     private val ofPct = Regex("""(\d+(?:\.\d+)?)\s*(?:का|की|के|ka|ki)\s*(\d+(?:\.\d+)?)\s*%""", RegexOption.IGNORE_CASE)
-    private val expr = Regex("""[\d(][\d\s.+\-*/x×÷^()]*[\d)]""")
+    // a minus before the first number is its sign ("-5 और 8 का योग" was 5 + 8 = 13), not when it follows a word or a number
+    private val expr = Regex("""(?:(?<![\p{L}\p{N})])-\s?)?[\d(][\d\s.+\-*/x×÷^()]*[\d)]""")
 
     fun solve(q: String): String? {
         pctOf.find(q)?.let { m -> return show("${m.groupValues[1]}% × ${m.groupValues[2]}",

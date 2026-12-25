@@ -148,17 +148,24 @@ object TextModels {
  *  does the sum, as with AnuLM's calculator steps (Gemma's own sums were 12 of 14 on the OPPO, 24 Dec 2026). */
 object WordSum {
     const val SYSTEM = "You turn a school word problem (Hindi, English or Hinglish) into arithmetic. Reply with one line: only the " +
-        "arithmetic expression that answers it, using the numbers in the problem and + - * / ( ). No words, no equals sign, no answer."
+        "arithmetic expression that answers it, using the numbers in the problem and + - * / ( ), and a unit fact when the problem needs one " +
+        "(60 minutes in an hour, 100 cm in a metre, 100 paise in a rupee, 1000 g in a kg). No words, no equals sign, no answer."
     private val EXPR = Regex("""[\d(][\d\s.+\-*/()]*[\d)]""")
     private val NUM = Regex("""\d+(?:\.\d+)?""")
 
-    /** The longest expression in [reply] with an operation in it, when every number in it is one of [q]'s; null otherwise. */
+    /** The longest expression in [reply] with an operation in it, when every number in it is one of [q]'s or a fact every child
+     *  knows ([KNOWN]); null otherwise. */
     fun expression(reply: String, q: String): String? {
         val e = EXPR.findAll(reply.replace('×', '*').replace('÷', '/').replace(",", "")).map { it.value.trim() }
             .filter { x -> x.any { it in "+-*/" } }.maxByOrNull { it.length } ?: return null
-        val asked = NUM.findAll(q.replace(",", "")).map { it.value }.toSet()
+        val asked = NUM.findAll(q.replace(",", "")).map { it.value }.toSet() + KNOWN
         return e.takeIf { NUM.findAll(it).all { n -> n.value in asked } }
     }
+
+    /** Numbers a sum may use that the problem does not say: 60 minutes in an hour, 100 cm in a metre or paise in a rupee, 1000 g in
+     *  a kg, 24 hours, 7 days, 12 months, 180° in a triangle, 360° around a point (not 2 or 4: "10 + 2" for "1, 3, 6, 10, next?"). On our own 24 class 6
+     *  maths questions (e2e part maths6, 25 Dec 2026) Gemma's "180 - 50 - 60" for a triangle's third angle was refused for its 180. */
+    private val KNOWN = setOf("7", "12", "24", "60", "100", "180", "360", "1000")
 }
 
 /** A tool call asked of a chat model (Gemma) in words, answered in ToolCall's own text so ToolCall.call checks it as it
