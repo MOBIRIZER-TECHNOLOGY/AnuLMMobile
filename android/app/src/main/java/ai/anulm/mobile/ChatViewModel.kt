@@ -848,7 +848,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             a.embedder = if (NativeGuard.translated) null else runCatching { Embedder.open(getApplication()) }.getOrNull()
             a.memory = memory
             memory.store.embedder = a.embedder?.let { GemmaQueryEmbedder(it) }
-            set { betterSearch = if (a.embedder != null) "on" else "off" }
+            set { betterSearch = if (a.embedder != null) "on" else "off"; searchOffer = a.embedder == null && a.packs.isNotEmpty() && offerSearchNow() }
             android.util.Log.i("AnuLM", "meaning search: " + (if (a.embedder != null) "on" else "off (keyword search)"))
             val ms = System.currentTimeMillis() - t0
             assistant = a
@@ -1334,6 +1334,32 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** The English ear (MoonshineFiles), only when its files are on the phone: a trial, not downloaded (26 Dec 2026). */
+    @Volatile private var englishEar: MoonshineEngine? = null
+    @Volatile private var englishEarTried = false
+    private fun englishDir(): java.io.File? {
+        val ctx = getApplication<android.app.Application>()
+        return listOfNotNull(java.io.File(ctx.filesDir, MoonshineFiles.DIR), ctx.getExternalFilesDir(null)?.let { java.io.File(it, MoonshineFiles.DIR) })
+            .firstOrNull { MoonshineFiles.missing(it).isEmpty() }
+    }
+
+    /** The English ear, loaded on first use (about a second); null when its files are not here or it will not load. */
+    private fun englishEar(): MoonshineEngine? {
+        if (englishEar != null || englishEarTried || NativeGuard.translated) return englishEar
+        synchronized(this) {
+            if (englishEar != null || englishEarTried) return englishEar
+            englishEarTried = true
+            val d = englishDir() ?: return null
+            val t0 = System.currentTimeMillis()
+            englishEar = runCatching { MoonshineEngine(d) }.onFailure { android.util.Log.w("AnuLM", "english ear not ready: ${it.message}") }.getOrNull()
+            android.util.Log.i("AnuLM", "english ear ${if (englishEar != null) "moonshine-tiny ready" else "off"} in ${System.currentTimeMillis() - t0} ms")
+        }
+        return englishEar
+    }
+
+    /** The whole utterance through the English ear (null: no English ear, or it heard nothing). */
+    private fun hearEnglish(audio: FloatArray): String? = englishEar()?.hear(audio)?.takeIf { it.isNotBlank() }
+
     /** The whole utterance through the Hindi ear (null: not ready or it heard nothing). The live-mode cap of 20 s
      *  is lifted to the recording's length: with it, a minute of reading (or a long spoken question) ended inside
      *  feed() and came back empty (OPPO, 19 Dec). */
@@ -1401,12 +1427,13 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         busy = true; liveState = "hearing"
         viewModelScope.launch {
             val t0 = System.currentTimeMillis()
-            val hi = if (lang == "hi") try { withContext(Dispatchers.Default) { hearHindi(audio) } } catch (e: Throwable) { null } else null
+            val hi = if (lang == "hi") try { withContext(Dispatchers.Default) { hearHindi(audio) } } catch (e: Throwable) { null }
+                else try { withContext(Dispatchers.Default) { hearEnglish(audio) } } catch (e: Throwable) { null }
             val h = if (hi != null) null else try { withContext(worker) { a.hear(audio) } } catch (e: Throwable) { null }
             val heardMs = System.currentTimeMillis() - t0
             busy = false
             val text = (hi ?: h?.text)?.trim().orEmpty()
-            lastEar = if (hi != null) hindiEarName else "model"
+            lastEar = if (hi == null) "model" else if (lang == "hi") hindiEarName else "moonshine-tiny"
             if (text.isEmpty() || !live) { liveVoice?.paused = false; liveState = "listening"; return@launch }
             // A lone "यह" or a stray "*" (room noise): ask again, in the app's language, instead of answering it.
             if (HeardCheck.tooLittle(text) && (liveSum == null || HomeVoice.confirms(text) == null)) {   // a lone "हाँ" answers "यही सवाल है?"
@@ -1541,7 +1568,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val toCaller = voiceTo; voiceTo = null
             val onMiss = voiceMiss; voiceMiss = null
             val hindiTurn = if (toCaller != null) voiceToLang == "hi" else if (forLearn) learnLang == "hi" else readTarget == null && speakTarget == null && talk == null && lang == "hi"
-            val hiText = if (hindiTurn) try { withContext(Dispatchers.Default) { hearHindi(audio) } } catch (e: Throwable) { null } else null
+            // English, likewise, goes to the English ear when it is on the phone (a question or a Learn answer; reading and speaking practice keep the model's ear)
+            val englishTurn = !hindiTurn && (if (toCaller != null) voiceToLang != "hi" else if (forLearn) learnLang != "hi" else readTarget == null && speakTarget == null && talk == null)
+            val hiText = if (hindiTurn) try { withContext(Dispatchers.Default) { hearHindi(audio) } } catch (e: Throwable) { null }
+                else if (englishTurn) try { withContext(Dispatchers.Default) { hearEnglish(audio) } } catch (e: Throwable) { null } else null
             val h = if (hiText != null) Assistant.Heard(hiText, audio.size / 16000f, 0, 0, 0, 0) else try { withContext(worker) { a.hear(audio) } } catch (e: Throwable) { null }
             hearing = false; busy = false
             val target = readTarget
@@ -1902,6 +1932,22 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     /** Meaning search (EmbeddingGemma, 193 MB, optional): "off", "downloading 40%", "on", or an error line. */
     var betterSearch by mutableStateOf("off"); private set
 
+    /** The better-search offer on the chat screen, once अनु is ready (so right after the model download) and the books are in but
+     *  the 193 MB meaning search is not: on the PC's 160 questions it found the right page for more questions and showed a wrong
+     *  one for fewer (docs/TODO.md). "बाद में" asks again after [UPGRADE_LATER_DAYS] days. Pawan's choice, 26 Dec 2026. */
+    var searchOffer by mutableStateOf(false); private set
+    private val searchPrefs by lazy { getApplication<Application>().getSharedPreferences("search_offer", android.content.Context.MODE_PRIVATE) }
+    private fun offerSearchNow() = !NativeGuard.translated && Embedder.runtimeAvailable() &&
+        System.currentTimeMillis() >= searchPrefs.getLong("later_until", 0)
+
+    fun searchLater() {
+        searchPrefs.edit().putLong("later_until", System.currentTimeMillis() + UPGRADE_LATER_DAYS * 24 * 3600_000L).apply()
+        searchOffer = false
+    }
+
+    /** The offer's "ठीक है" once the better search is on. */
+    fun searchDone() { searchOffer = false }
+
     /** अनु's own voice (Kokoro, 148 MB): "" not asked for, "40%" coming in, "on", or "error: ..." in plain words. */
     var voiceDownload by mutableStateOf(""); private set
 
@@ -2121,7 +2167,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         var waited = 0
         while (hindiEar == null && hindiEarLoading && waited < 120_000) { kotlinx.coroutines.delay(200); waited += 200 }
         val ear: ((FloatArray) -> String?)? = if (hindiEar != null) { audio -> hearHindi(audio) } else null
-        withContext(worker) { DevTools.runAsr(getApplication(), a, name, ear) }
+        val en = withContext(Dispatchers.IO) { englishEar() }
+        withContext(worker) { DevTools.runAsr(getApplication(), a, name, ear, en?.let { e -> { audio: FloatArray -> e.hear(audio) } }) }
         busy = false
     }
 

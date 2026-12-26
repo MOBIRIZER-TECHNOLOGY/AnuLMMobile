@@ -182,6 +182,12 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
      gate (untuned): maths 44 -> 39 of 90, topic 6 -> 3, honest 46 -> 45 of 52, tutor 18 -> 18; our maths6 17 -> 13 of 24, sums 14 -> 13.
      Peak memory (PSS) 1,472 -> 1,927 MB; median answer 6.0 -> 23.5 s on the gate, 12.5 -> 45.2 s on the 160, Gemma maths 5.6 -> 74.8 s:
      the OPPO (3.7 GB RAM) swaps it. Not kept: the test app runs Google's again; round three stays beside it on the phone and the Mac.
+   - 26 Dec, the better book search offered after the model (a card on the home screen and in the chat: Download / Later, 3 days; on once
+     downloaded) and an English ear (Moonshine tiny, sherpa-onnx, 44 MB, MIT; used only when its files are on the phone, not downloaded yet).
+     OPPO, test app, Google's Gemma 4 E2B, PC's 160: words only -> after the card's download (193 MB in 13 s, checksums ok): covered right
+     63 -> 69 of 80, uncovered shown 13 -> 11, median 9.7 -> 11.8 s. English ear, 84 clips (42 questions, two Indian English Mac voices):
+     the model's ear 19.7% words wrong (13.4% letters), 2.0 s a clip -> Moonshine 9.6% (4.7% letters), 0.12 s, loads in 1.5 s. Kept in the
+     test build. Open: a pinned download for it; it hears English only, so Hinglish said in English mode would be misheard; real children.
    - **Needs Pawan's choice**: without meaning search, a passage is shown as the book's answer though the question is not in the
      book (PC: 30 of 80 not-covered questions). Asking for every word of the question cuts that to 9 but loses 19 right answers.
      With meaning search ("किताब में बेहतर खोज", 197 MB) it is 22 of 80, with no loss. Maybe: offer the download more strongly.

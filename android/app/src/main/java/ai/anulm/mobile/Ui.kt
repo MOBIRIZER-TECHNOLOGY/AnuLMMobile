@@ -323,6 +323,8 @@ fun AnuApp(vm: ChatViewModel, kidBar: (@Composable (@Composable RowScope.() -> U
                 is ChatViewModel.Load.Ready -> Column {
                     // a newer model while this one keeps working (ModelUpdate)
                     vm.upgrade?.let { if (!vm.live) UpgradeCard(it, lang, vm) }
+                    // then the better book search, once the model is in (one card at a time)
+                    if (vm.searchOffer && vm.upgrade == null && !vm.live) SearchOfferCard(lang, vm)
                     Box(Modifier.weight(1f)) {
                         // Hands-free voice: one big, calm screen (a thin bar at the bottom was easy to miss).
                         if (vm.live) LivePanel(vm, lang)
@@ -590,6 +592,41 @@ private fun UpgradeCard(u: ChatViewModel.Upgrade, lang: String, vm: ChatViewMode
                     Spacer(Modifier.width(8.dp))
                     Button(onClick = { vm.startUpgrade() }, Modifier.heightIn(min = 48.dp)) {
                         Text(if (u.doneMb > 0) (if (hi) "आगे लाओ" else "Resume") else (if (hi) "अपग्रेड करो" else "Upgrade"))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The better book search (meaning search, 193 MB) offered once अनु is ready: download it here, or later. */
+@Composable
+internal fun SearchOfferCard(lang: String, vm: ChatViewModel) {
+    val c = MaterialTheme.colorScheme
+    val hi = lang == "hi"
+    val st = vm.betterSearch
+    Surface(shape = Corner.L, color = c.primaryContainer, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+        Column(Modifier.padding(14.dp)) {
+            Text("🔎 " + S.betterSearch.of(lang), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = c.onPrimaryContainer)
+            val body = when {
+                st == "on" -> if (hi) "बेहतर खोज चालू है। अब अनु किताब में सही हिस्सा और अच्छे से ढूँढेगी।" else "Better search is on. Anu now finds the right part of the book more often."
+                st.startsWith("downloading") -> st.replace("downloading", S.downloading.of(lang))
+                st.startsWith("error") -> st.removePrefix("error: ")
+                else -> S.betterSearchHint.of(lang)
+            }
+            Text(body, style = MaterialTheme.typography.bodyMedium.fit(body), color = c.onPrimaryContainer, modifier = Modifier.padding(top = 4.dp))
+            if (st.startsWith("downloading")) LinearProgressIndicator(progress = { (st.filter { it.isDigit() }.toIntOrNull() ?: 0) / 100f },
+                Modifier.fillMaxWidth().padding(top = 10.dp))
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
+                when {
+                    st == "on" -> Button(onClick = { vm.searchDone() }, Modifier.heightIn(min = 48.dp)) { Text(if (hi) "ठीक है" else "OK") }
+                    st.startsWith("downloading") -> {}
+                    else -> {
+                        TextButton(onClick = { vm.searchLater() }, Modifier.heightIn(min = 48.dp)) { Text(if (hi) "बाद में" else "Later") }
+                        Spacer(Modifier.width(8.dp))
+                        Button(onClick = { vm.getBetterSearch() }, Modifier.heightIn(min = 48.dp)) {
+                            Text(if (st.startsWith("error")) (if (hi) "फिर से" else "Try again") else (if (hi) "डाउनलोड करो" else "Download"))
+                        }
                     }
                 }
             }

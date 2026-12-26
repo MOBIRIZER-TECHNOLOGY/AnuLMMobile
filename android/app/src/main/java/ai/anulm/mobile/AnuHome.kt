@@ -132,6 +132,8 @@ fun AnuHome(vm: ChatViewModel, kid: KidViewModel, act: KidActions) {
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             TodayStrip(kid, vm, lang, chapterTitle) { dash = true }
+            // the better book search, offered here too: a child starts on this screen, not in the chat
+            if (vm.searchOffer && vm.upgrade == null && !vm.live) SearchOfferCard(lang, vm)
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Spacer(Modifier.height(18.dp))
