@@ -188,6 +188,10 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
      63 -> 69 of 80, uncovered shown 13 -> 11, median 9.7 -> 11.8 s. English ear, 84 clips (42 questions, two Indian English Mac voices):
      the model's ear 19.7% words wrong (13.4% letters), 2.0 s a clip -> Moonshine 9.6% (4.7% letters), 0.12 s, loads in 1.5 s. Kept in the
      test build. Open: a pinned download for it; it hears English only, so Hinglish said in English mode would be misheard; real children.
+   - 26 Dec, Google's Gemma 4 E2B against AnuLM v24's model, the PC's private Class 6 test (1,037, scoring only, aggregates), test app,
+     OPPO CPU, better search on, same app (968c391). Right: maths 124 vs 85 of 270, tutor 47 vs 41 of 126, topic 18 vs 13 of 489 (374 not
+     in our packs); honest on unanswerable 134 vs 116 of 152 (wrong passage shown 18 vs 36). Hindi-asked maths 60 vs 36 of 135, English
+     64 vs 49. Median answer 11.0 vs 1.2 s (slowest 46 vs 6.8 s); peak PSS 1,488 vs 1,334 MB. Other classes: no test set on the Mac yet.
    - **Needs Pawan's choice**: without meaning search, a passage is shown as the book's answer though the question is not in the
      book (PC: 30 of 80 not-covered questions). Asking for every word of the question cuts that to 9 but loses 19 right answers.
      With meaning search ("किताब में बेहतर खोज", 197 MB) it is 22 of 80, with no loss. Maybe: offer the download more strongly.
