@@ -202,6 +202,14 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
         "last" for v24, "sandwich" for v31), tool, intent; PromptsTest renders the PC's 12 golden cases. v24's prompts are unchanged.
      Private Class 6 test (1,037), AnuLM v24, before -> after: the same on every count (maths 85, tutor 41, topic 13, honest 116 of 152,
      wrong shown 36, Hindi-asked maths 36 of 135): its Hindi sums are written in digits (1 of 130 has a half word or a Devanagari digit).
+   - 27 Dec, the PC's v31r phone file (Pawan's yes; .pte 514,917,760 bytes sha 34afe8d3…1d98, anulm.json 1,564 bytes sha 3454e7f6…4c4d,
+     received over the home network, both match) in the test app on the OPPO, private Class 6 test (1,037, aggregates), same build, CPU.
+     The pointer reader (text_reader, AnuLMText.fromBook, PointerReader: the PC's best_span and snap, its token ids in PointerReaderTest)
+     runs only when the file has that method, so v24 is unchanged. Gemma / v24 / v31r chat only / v31r with the reader:
+     maths right 124 / 85 / 87 / 81 of 270, tutor 47 / 41 / 38 / 20 of 126, topic 18 / 13 / 13 / 12 of 489, honest 134 / 116 / 116 / 145
+     of 152 (wrong passage shown 18 / 36 / 36 / 7); median 11.0 / 1.1 / 1.1 / 1.7 s; peak PSS 1,488 / 795 / 831 / 851 MB. Every answer the
+     reader lost (25: tutor 18, maths 6, topic 1) was its "not found" on a passage that had it; it gained none. Not kept as the default:
+     the open choice is the reader as the "not in the book" judge only, with the book's sentences shown when it finds a span.
    - **Needs Pawan's choice**: without meaning search, a passage is shown as the book's answer though the question is not in the
      book (PC: 30 of 80 not-covered questions). Asking for every word of the question cuts that to 9 but loses 19 right answers.
      With meaning search ("किताब में बेहतर खोज", 197 MB) it is 22 of 80, with no loss. Maybe: offer the download more strongly.

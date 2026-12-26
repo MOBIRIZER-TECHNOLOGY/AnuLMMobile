@@ -31,6 +31,10 @@ class AnuLMEngine(ptePath: String, val tok: BpeTokenizer,
      *  0 unless a call is wrapped in [withAdapter]. Without it nothing extra is passed. */
     val gate = AdapterGate(adapter && multimodal)
     private var audioLoaded = false
+    /** The pointer reader (v31r, anulm.json "reader"): text_reader(embeddings (1,S,1024), input_pos (1,)) -> (1,S,2) start and
+     *  end scores for every position; its chat and reader adapters are fixed on inside, so no gate input. */
+    val hasReader: Boolean = module.getMethods().contains("text_reader")
+    private var readerLoaded = false
 
     /** Runs [block] (one or more engine calls) with the adapter on or off; off is the default. */
     fun <T> withAdapter(on: Boolean, block: () -> T): T = gate.with(on, block)
@@ -72,6 +76,24 @@ class AnuLMEngine(ptePath: String, val tok: BpeTokenizer,
             // (1, 80, frames/8, 8): the same memory as (1, 80, frames); see export_omni.AudioFront.
             EValue.from(Tensor.fromBlob(mel, longArrayOf(1, Mel.N_MELS.toLong(), frames / 8L, 8L))))[0].toTensor()
         return t.dataAsFloatArray to t.shape()[1].toInt()
+    }
+
+    /** Start and end scores of [ids] (at most maxLen, cut at the end) from text_reader, fed in chunks of [maxChunk] from
+     *  position 0 with the cache carried over (the PC's reader eval). Every call starts again at 0. */
+    fun readerScores(ids: IntArray): Pair<FloatArray, FloatArray> {
+        check(hasReader) { "this model file has no reader" }
+        if (!readerLoaded) { module.loadMethod("text_reader"); readerLoaded = true }
+        val n = minOf(ids.size, maxLen)
+        val s = FloatArray(n); val e = FloatArray(n)
+        var p = 0
+        while (p < n) {
+            val k = minOf(p + maxChunk, n)
+            val x = EValue.from(Tensor.fromBlob(embed(ids.copyOfRange(p, k)), longArrayOf(1, (k - p).toLong(), HIDDEN.toLong())))
+            val out = module.execute("text_reader", x, posT(p))[0].toTensor().dataAsFloatArray
+            for (i in 0 until k - p) { s[p + i] = out[2 * i]; e[p + i] = out[2 * i + 1] }
+            p = k
+        }
+        return s to e
     }
 
     private var imageLoaded = false

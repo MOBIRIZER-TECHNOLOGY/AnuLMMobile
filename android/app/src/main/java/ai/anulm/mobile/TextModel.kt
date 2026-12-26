@@ -65,6 +65,21 @@ class AnuLMText(val engine: AnuLMEngine, private val templates: Map<String, Stri
         return TextModel.Reply(text, totalMs = ms, firstMs = ms)
     }
 
+    /** With the pointer reader (v31r): its span out of [passages], widened to whole words, or [BookRead.NONE] when "not found"
+     *  scores higher; null without it (v24), and the app shows the book's sentences. The PC's reader eval, step for step. */
+    override fun fromBook(q: String, lang: String, passages: List<String>): TextModel.Reply? {
+        if (!engine.hasReader) return null
+        val t0 = System.nanoTime()
+        val (ask, body) = Prompts.readerParts(q, lang, passages)
+        val ids = intArrayOf(engine.tok.eosId) + engine.tok.encode(ask) + engine.tok.encode(body)
+        val (s, e) = engine.readerScores(ids)
+        s[0] += PointerReader.NF_BIAS
+        val span = PointerReader.bestSpan(s, e)
+        val text = span?.let { (i, j) -> PointerReader.snap(engine.tok.bytesToText(engine.tok.bytes(ids.slice(i..j))).trim(), body) }
+        val ms = (System.nanoTime() - t0) / 1_000_000
+        return TextModel.Reply(text?.takeIf { it.isNotBlank() } ?: BookRead.NONE, promptTokens = s.size, prefillMs = ms, totalMs = ms, firstMs = ms)
+    }
+
     override fun close() = engine.close()
 
     companion object {

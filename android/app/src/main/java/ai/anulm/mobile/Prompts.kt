@@ -36,6 +36,14 @@ object Prompts {
     fun reader(q: String, lang: String, ps: List<String>): String =
         json.getJSONObject("reader").getString("layout").replace("{passages}", "\u0000P").replace("{ask}", ask(q, lang)).replace("\u0000P", passages(ps))
 
+    /** [reader] in its two parts, the question part with the "\n\n" after it and the passages, as the PC encodes them (each on its own). */
+    fun readerParts(q: String, lang: String, ps: List<String>): Pair<String, String> {
+        val l = json.getJSONObject("reader").getString("layout")
+        return l.substringBefore("{passages}").replace("{ask}", ask(q, lang)) to passages(ps)
+    }
+    /** The pointer reader's own "not in the passages". */
+    fun notFound(lang: String): String = json.getJSONObject("not_found").getString(of(lang))
+
     /** "(Chapter · Topic) " before a book passage the child sees; kept out of the model's prompt while in_model_prompt is false. */
     fun passageHeader(chapter: String, topic: String): String =
         json.getJSONObject("passage_header").getString("format").replace("{chapter}", chapter).replace("{topic}", topic)
