@@ -177,6 +177,11 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
      book" (110 of 164): a sum Gemma wrote with a unit fact was refused. Fixed on our own 24 maths questions (e2e part maths6, 12 ->
      16), then on the test's gate part (not tuned on): maths 37 -> 44 of 90, none lost; tutor 18 -> 18, topic 6 -> 6, honest 46 -> 46
      of 52; median 5.0 s -> 6.0 s.
+   - 26 Dec, Gemma round three's phone file (gemma-4-E2B-school-r3.litertlm, 3.1 GB, sha256 30c16372…) against Google's Gemma 4 E2B
+     (2.5 GB) in the test app, CPU, same app (8a85748), same questions. PC's 160: covered right 69 -> 68, uncovered shown 11 -> 8; class 6
+     gate (untuned): maths 44 -> 39 of 90, topic 6 -> 3, honest 46 -> 45 of 52, tutor 18 -> 18; our maths6 17 -> 13 of 24, sums 14 -> 13.
+     Peak memory (PSS) 1,472 -> 1,927 MB; median answer 6.0 -> 23.5 s on the gate, 12.5 -> 45.2 s on the 160, Gemma maths 5.6 -> 74.8 s:
+     the OPPO (3.7 GB RAM) swaps it. Not kept: the test app runs Google's again; round three stays beside it on the phone and the Mac.
    - **Needs Pawan's choice**: without meaning search, a passage is shown as the book's answer though the question is not in the
      book (PC: 30 of 80 not-covered questions). Asking for every word of the question cuts that to 9 but loses 19 right answers.
      With meaning search ("किताब में बेहतर खोज", 197 MB) it is 22 of 80, with no loss. Maybe: offer the download more strongly.
