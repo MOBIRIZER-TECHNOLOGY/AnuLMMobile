@@ -24,8 +24,8 @@ package ai.anulm.mobile
  * (JSON would read either differently). As toolcall_decode.py.
  */
 object ToolCall {
-    const val PROMPT_EN = "Question: फ़ोन टूल कॉल: {m}\nAnswer:"
-    const val PROMPT_HI = "प्रश्न: फ़ोन टूल कॉल: {m}\nउत्तर:"
+    val PROMPT_EN get() = Prompts.toolCall("en")   // prompts.json, shared with the PC
+    val PROMPT_HI get() = Prompts.toolCall("hi")
 
     val KEYS: Map<String, List<String>> = linkedMapOf(
         "set_alarm" to listOf("time", "date"), "set_reminder" to listOf("text", "time", "date"),

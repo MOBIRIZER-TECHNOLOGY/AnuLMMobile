@@ -812,7 +812,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val tokJson = ctx.assets.open("tokenizer.json").bufferedReader().readText()
             val tok = BpeTokenizer(tokJson)
             val kb = Knowledge(ctx.assets.open("knowledge.json").bufferedReader().readText())
-            var templates = mapOf("en" to "Question: {q}\nAnswer:", "hi" to "प्रश्न: {q}\nउत्तर:")
+            var templates = Prompts.chatTemplates
             var toolCalls = false               // a model trained to write tool calls (anulm.json "toolcall": true)
             var multiStep = false               // and multi-step traces (anulm.json "multistep": true; MultiStep.kt)
             var adapter = false                 // one file, switchable adapter (anulm.json "adapter": true; AdapterGate.kt)
@@ -820,6 +820,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 val meta = JSONObject(it.readText())
                 val t = meta.getJSONObject("templates")
                 templates = mapOf("en" to t.getString("en"), "hi" to t.getString("hi"))
+                // the model's own templates are used; one that differs from prompts.json is said in the log (the PC trains from that file)
+                if (templates != Prompts.chatTemplates) android.util.Log.w("AnuLM", "anulm.json templates differ from prompts.json: $templates")
+                kb.readingLayout = meta.optString("reading_layout", "last").ifEmpty { "last" }
                 toolCalls = meta.optBoolean("toolcall", false)
                 multiStep = meta.optBoolean("multistep", false)
                 adapter = meta.optBoolean("adapter", false)

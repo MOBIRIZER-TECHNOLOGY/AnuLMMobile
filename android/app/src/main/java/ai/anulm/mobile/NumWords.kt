@@ -31,15 +31,15 @@ object NumWords {
 
     /** [w] is a number word ("चौरासी", "forty"), in any of the spellings [soft] folds. */
     fun isWord(w: String): Boolean = soft(w).let { it in VAL || it in SC || it in TENS }
-    private val ASK = Regex("""कितन|\bkitn|\bhow (?:many|much)\b""", RegexOption.IGNORE_CASE)
+    private val ASK = Regex("""कितन|ज्ञात|निकाल|\bkitn|\bhow (?:many|much)\b""", RegexOption.IGNORE_CASE)
     private val ROMAN = Regex("""\bkitn""", RegexOption.IGNORE_CASE)
     private val TOK = Regex("""[A-Za-z]+|[\u0900-\u0963\u0970-\u097f]+|[0-9०-९]+""")
-    private val NUM = Regex("""[0-9०-९]+""")
+    private val NUM = Regex("""[0-9०-९]+(?:\.[0-9]+)?""")
     private val GAP = Regex("""\s+|-""")
     private val NEXT_WORD = Regex("""^\s+[\w\u0900-\u0963]""")
     private val ONE = setOf("one", "एक", "ek")
     /** A unit right after a number: "एक घंटे में", "one kilo", "ek litre". */
-    private val UNIT = Regex("""^\s+(?:घंट|किलो|ग्राम|लीटर|मीटर|सेंटीमीटर|दिन|हफ़्त|हफ्त|सप्ताह|महीन|साल|वर्ष|रुपय|रुपए|रुपये|दर्जन|मिनट|सेकंड|hours?\b|kilos?\b|kg\b|kilograms?\b|grams?\b|lit(?:re|er)s?\b|met(?:re|er)s?\b|km\b|kilomet(?:re|er)s?\b|days?\b|weeks?\b|months?\b|years?\b|rupees?\b|dozens?\b|minutes?\b|ghant|kilo\b|litre\b|din\b|rupay)""", RegexOption.IGNORE_CASE)
+    private val UNIT = Regex("""^\s+(?:घंट|किलो|ग्राम|लीटर|मीटर|सेंटीमीटर|दिन|हफ़्त|हफ्त|सप्ताह|महीन|साल|वर्ष|रुपय|रुपए|रुपये|रु\.|पैस|किमी|सेमी|दर्जन|मिनट|सेकंड|hours?\b|kilos?\b|kg\b|kilograms?\b|grams?\b|lit(?:re|er)s?\b|met(?:re|er)s?\b|km\b|kilomet(?:re|er)s?\b|days?\b|weeks?\b|months?\b|years?\b|rupees?\b|dozens?\b|minutes?\b|ghant|kilo\b|litre\b|din\b|rupay)""", RegexOption.IGNORE_CASE)
     private val GIVE = setOf("कर", "बता", "दे", "लिख", "लगा", "करा", "kar", "bata", "de", "likh", "laga")
 
     /** "दो सौ पचास" -> 250, "twenty five" -> 25; null when the words are not one number. */
@@ -57,7 +57,7 @@ object NumWords {
                 if (last == 'u' || last == 't') return null
                 cur += t; last = 't'
             } else {
-                val n = v.getValue(w)
+                val n = v[w] ?: return null   // a digit among the words ("साढ़े 3 4 किलो"): no one number
                 if (last == 'u' || (last == 't' && n !in 1..9)) return null
                 cur += n; last = 'u'
             }
@@ -66,7 +66,52 @@ object NumWords {
     }
 
     /** q with its number words as digits, if it asks for a number and then holds at least two; else q unchanged. */
-    fun toDigits(q: String): String = if (!ASK.containsMatchIn(q)) q else convert(q)
+    fun toDigits(q: String): String = if (!ASK.containsMatchIn(q)) q else convert(fractions(deva(q)))
+
+    /** Devanagari digits as 0-9 ("१२ टॉफ़ियाँ" -> "12 टॉफ़ियाँ"): the model learnt sums with these digits only. */
+    fun deva(q: String): String = if (q.none { it in '०'..'९' }) q else q.map { if (it in '०'..'९') '0' + (it - '०') else it }.joinToString("")
+
+    /** The words for a half and quarters (common Hindi, 26 Dec 2026): डेढ़ 1.5 and ढाई 2.5, times a following सौ/हज़ार (ढाई सौ 250);
+     *  साढ़े N = N + ½, सवा N = N + ¼, पौने N = N − ¼, of a following number in words or digits (साढ़े तीन सौ 350, सवा सौ 125, पौने 2 = 1.75);
+     *  आधा ½, पाव ¼, पौन ¾ only right before a unit ("आधा लीटर"; "आधा भाग" stays). Romanised too: dedh, dhai, sadhe, sava, paune. */
+    fun fractions(q: String): String {
+        val toks = TOK.findAll(q).toList()
+        if (toks.none { soft(it.value) in FRAC_ALL }) return q
+        val v = VAL + RO
+        val out = StringBuilder(); var at = 0; var i = 0
+        while (i < toks.size) {
+            val w = soft(toks[i].value)
+            val start = toks[i].range.first
+            var n: Double? = null; var end = i
+            fun gapOk(k: Int) = k < toks.size && GAP.matches(q.substring(toks[k - 1].range.last + 1, toks[k].range.first))
+            when {
+                w in WHOLE -> {
+                    n = WHOLE.getValue(w)
+                    if (gapOk(i + 1)) SC[soft(toks[i + 1].value)]?.let { k -> n = n!! * k; end = i + 1 }
+                }
+                w in PLUS -> {
+                    var j = i + 1; val ws = ArrayList<String>()
+                    while (gapOk(j)) { val x = soft(toks[j].value); if (x in v || x in SC || x in TENS || NUM.matches(x)) { ws += x; j++ } else break }
+                    if (ws.isNotEmpty()) {
+                        val f = PLUS.getValue(w)
+                        val k = SC[ws.last()]
+                        val head = if (k != null) ws.dropLast(1) else ws
+                        val base = if (head.isEmpty()) 1.0 else if (head.size == 1 && NUM.matches(head[0])) head[0].toDouble() else value(head, v)?.toDouble()
+                        if (base != null && base >= 1) { n = (base + f) * (k ?: 1); end = j - 1 }
+                    }
+                }
+                w in PART -> if (UNIT.containsMatchIn(q.substring(toks[i].range.last + 1))) n = PART.getValue(w)
+            }
+            val x = n
+            if (x != null) { out.append(q, at, start).append(if (x % 1.0 == 0.0) x.toLong().toString() else x.toString()); at = toks[end].range.last + 1; i = end + 1 }
+            else i++
+        }
+        return out.append(q.substring(at)).toString()
+    }
+    private val WHOLE = mapOf("डेढ" to 1.5, "ढाई" to 2.5, "ढ़ाई" to 2.5, "dedh" to 1.5, "dhai" to 2.5, "dhaai" to 2.5).mapKeys { soft(it.key) }
+    private val PLUS = mapOf("साढे" to 0.5, "सवा" to 0.25, "पौने" to -0.25, "sadhe" to 0.5, "saadhe" to 0.5, "sava" to 0.25, "sawa" to 0.25, "paune" to -0.25).mapKeys { soft(it.key) }
+    private val PART = mapOf("आधा" to 0.5, "आधी" to 0.5, "आधे" to 0.5, "पाव" to 0.25, "पौन" to 0.75, "aadha" to 0.5, "aadhi" to 0.5, "adha" to 0.5, "paav" to 0.25, "paun" to 0.75).mapKeys { soft(it.key) }
+    private val FRAC_ALL = WHOLE.keys + PLUS.keys + PART.keys
 
     private val COMMAND = Regex("""घटा|जोड़|जोड़|गुणा|भाग|\b(?:ghata|jod|guna|bhag|add|subtract|multiply|divide)""", RegexOption.IGNORE_CASE)
 

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "chat": {"en": "Question: {q}\nAnswer:", "hi": "प्रश्न: {q}\nउत्तर:"},
+  "reading": {"en": "Answer from the passages.\n\n{q}\nAnswer:", "hi": "अनुच्छेदों से उत्तर दीजिए।\n\n{q}\nउत्तर:"},
+  "ask_word": {"en": "Question", "hi": "प्रश्न"},
+  "ask_line": "{ask_word}: {question}",
+  "passage": "[{n}] {text}",
+  "passage_sep": "\n\n",
+  "reading_layouts": {"last": "{passages}\n\n{ask}", "sandwich": "{ask}\n\n{passages}\n\n{ask}"},
+  "reader": {"layout": "{ask}\n\n{passages}", "bos_is_eos": true},
+  "not_found": {"en": "not found in the passages", "hi": "अनुच्छेदों में उत्तर नहीं मिला"},
+  "tool_call": {"en": "Question: फ़ोन टूल कॉल: {m}\nAnswer:", "hi": "प्रश्न: फ़ोन टूल कॉल: {m}\nउत्तर:"},
+  "intent": "प्रश्न: यह किस काम का आदेश है? {m}\nउत्तर:",
+  "models": {"v24": "last", "v29": "last", "v31": "sandwich", "v32": "sandwich", "pointer_v31": "reader"},
+  "passage_header": {"format": "({chapter} · {topic}) ", "in_model_prompt": false}
+}

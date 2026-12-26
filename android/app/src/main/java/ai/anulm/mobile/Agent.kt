@@ -59,7 +59,7 @@ class Agent(private val intent: (String) -> String,
             "recommendation_events", "recommendation_locations", "recommendation_movies", "social_post",
             "social_query", "takeaway_order", "takeaway_query", "transport_query", "transport_taxi",
             "transport_ticket", "transport_traffic", "weather_query")
-        const val INTENT_PROMPT = "प्रश्न: यह किस काम का आदेश है? {m}\nउत्तर:"
+        val INTENT_PROMPT get() = Prompts.intent   // prompts.json, shared with the PC
 
         private val LABEL_TOOL = mapOf(
             "alarm_set" to "set_alarm", "alarm_query" to "set_alarm", "calendar_set" to "set_reminder",

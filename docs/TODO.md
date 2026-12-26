@@ -192,6 +192,16 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
      OPPO CPU, better search on, same app (968c391). Right: maths 124 vs 85 of 270, tutor 47 vs 41 of 126, topic 18 vs 13 of 489 (374 not
      in our packs); honest on unanswerable 134 vs 116 of 152 (wrong passage shown 18 vs 36). Hindi-asked maths 60 vs 36 of 135, English
      64 vs 49. Median answer 11.0 vs 1.2 s (slowest 46 vs 6.8 s); peak PSS 1,488 vs 1,334 MB. Other classes: no test set on the Mac yet.
+   - 26 Dec, three changes without training (Pawan's yes; rules from our own questions and common Hindi, the private test scored at the end):
+     1. Hindi number words: डेढ़ ढाई साढ़े सवा पौने, आधा/पाव/पौन before a unit, Devanagari digits, ज्ञात/निकाल as a sum (NumWords; the PC's
+        num_words.py is a full port, 36 shared cases). OPPO, AnuLM v24: our new 16 Hindi sums (e2e hinum) 1 -> 6, sum 14, maths6 8, book 27,
+        held 45 of 48 kept. The rest: v24 misreads decimals (4.5 -> 45.0).
+     2. Chapter · topic line: search had it already (keywords count it double; the vectors were made with "title: chapter: topic"), and
+        v24 reads no passage, so it is on the passage card only, kept out of every prompt (prompts.json in_model_prompt false).
+     3. One prompt file, resources/prompts.json, the PC's anulm/prompts.json: chat, reading (layout from anulm.json reading_layout,
+        "last" for v24, "sandwich" for v31), tool, intent; PromptsTest renders the PC's 12 golden cases. v24's prompts are unchanged.
+     Private Class 6 test (1,037), AnuLM v24, before -> after: the same on every count (maths 85, tutor 41, topic 13, honest 116 of 152,
+     wrong shown 36, Hindi-asked maths 36 of 135): its Hindi sums are written in digits (1 of 130 has a half word or a Devanagari digit).
    - **Needs Pawan's choice**: without meaning search, a passage is shown as the book's answer though the question is not in the
      book (PC: 30 of 80 not-covered questions). Asking for every word of the question cuts that to 9 but loses 19 right answers.
      With meaning search ("किताब में बेहतर खोज", 197 MB) it is 22 of 80, with no loss. Maybe: offer the download more strongly.

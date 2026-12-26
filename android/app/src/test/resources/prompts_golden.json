@@ -1,0 +1,95 @@
+{
+ "version": 1,
+ "cases": [
+  {
+   "kind": "chat",
+   "q": "What is 12 times 3?",
+   "expect": "Question: What is 12 times 3?\nAnswer:"
+  },
+  {
+   "kind": "chat",
+   "q": "प्रकाश संश्लेषण क्या है?",
+   "expect": "प्रश्न: प्रकाश संश्लेषण क्या है?\nउत्तर:"
+  },
+  {
+   "kind": "chat",
+   "q": "photosynthesis kya hai?",
+   "expect": "Question: photosynthesis kya hai?\nAnswer:"
+  },
+  {
+   "kind": "reading",
+   "layout": "last",
+   "q": "Who found the goat?",
+   "passages": [
+    "Ravi lost his goat.",
+    "Sita found it near the well."
+   ],
+   "expect": "Answer from the passages.\n\n[1] Ravi lost his goat.\n\n[2] Sita found it near the well.\n\nQuestion: Who found the goat?\nAnswer:"
+  },
+  {
+   "kind": "reading",
+   "layout": "sandwich",
+   "q": "Who found the goat?",
+   "passages": [
+    "Ravi lost his goat.",
+    "Sita found it near the well."
+   ],
+   "expect": "Answer from the passages.\n\nQuestion: Who found the goat?\n\n[1] Ravi lost his goat.\n\n[2] Sita found it near the well.\n\nQuestion: Who found the goat?\nAnswer:"
+  },
+  {
+   "kind": "reading",
+   "layout": "last",
+   "q": "बकरी किसने ढूँढी?",
+   "passages": [
+    "रवि की बकरी खो गई।",
+    "सीता ने उसे कुएँ के पास पाया।"
+   ],
+   "expect": "अनुच्छेदों से उत्तर दीजिए।\n\n[1] रवि की बकरी खो गई।\n\n[2] सीता ने उसे कुएँ के पास पाया।\n\nप्रश्न: बकरी किसने ढूँढी?\nउत्तर:"
+  },
+  {
+   "kind": "reading",
+   "layout": "sandwich",
+   "q": "बकरी किसने ढूँढी?",
+   "passages": [
+    "रवि की बकरी खो गई।",
+    "सीता ने उसे कुएँ के पास पाया।"
+   ],
+   "expect": "अनुच्छेदों से उत्तर दीजिए।\n\nप्रश्न: बकरी किसने ढूँढी?\n\n[1] रवि की बकरी खो गई।\n\n[2] सीता ने उसे कुएँ के पास पाया।\n\nप्रश्न: बकरी किसने ढूँढी?\nउत्तर:"
+  },
+  {
+   "kind": "reader",
+   "q": "बकरी किसने ढूँढी?",
+   "passages": [
+    "रवि की बकरी खो गई।",
+    "सीता ने उसे कुएँ के पास पाया।"
+   ],
+   "expect": "प्रश्न: बकरी किसने ढूँढी?\n\n[1] रवि की बकरी खो गई।\n\n[2] सीता ने उसे कुएँ के पास पाया।"
+  },
+  {
+   "kind": "reader",
+   "q": "Who found the goat?",
+   "passages": [
+    "Ravi lost his goat.",
+    "Sita found it near the well."
+   ],
+   "expect": "Question: Who found the goat?\n\n[1] Ravi lost his goat.\n\n[2] Sita found it near the well."
+  },
+  {
+   "kind": "tool_call",
+   "m": "set a timer for 5 minutes",
+   "lang": "en",
+   "expect": "Question: फ़ोन टूल कॉल: set a timer for 5 minutes\nAnswer:"
+  },
+  {
+   "kind": "tool_call",
+   "m": "5 मिनट का टाइमर लगाओ",
+   "lang": "hi",
+   "expect": "प्रश्न: फ़ोन टूल कॉल: 5 मिनट का टाइमर लगाओ\nउत्तर:"
+  },
+  {
+   "kind": "intent",
+   "m": "कल सुबह 6 बजे जगाना",
+   "expect": "प्रश्न: यह किस काम का आदेश है? कल सुबह 6 बजे जगाना\nउत्तर:"
+  }
+ ]
+}

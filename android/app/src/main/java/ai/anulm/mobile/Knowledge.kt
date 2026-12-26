@@ -165,10 +165,11 @@ class Knowledge(json: String) {
 
     fun readPrompt(question: String, ps: List<Passage>): String {
         val lang = langOf(question)
-        val qword = if (lang == "en") "Question" else "प्रश्न"
-        val body = ps.mapIndexed { i, p -> "[${i + 1}] ${p.text}" }.joinToString("\n\n")
-        return templates.getString("rc-$lang").replace("{q}", "$body\n\n$qword: $question")
+        return Prompts.reading(question, lang, ps.map { it.text }, readingLayout)
     }
+
+    /** The model's reading layout, from its anulm.json "reading_layout" ("last" when absent: v24; "sandwich": v31). */
+    @Volatile var readingLayout = "last"
 
     /** The reader is extractive: keep its answer only if every one of its words is in the passage. With 80% it changed one word and
      *  passed: "गंगा भारत की सबसे छोटी नदी है" from a card that says "सबसे लंबी" (OPPO, 21 Dec). A span that fails shows the passage itself. */

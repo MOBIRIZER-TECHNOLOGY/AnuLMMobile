@@ -68,7 +68,7 @@ class AnuLMText(val engine: AnuLMEngine, private val templates: Map<String, Stri
     override fun close() = engine.close()
 
     companion object {
-        val DEFAULT_TEMPLATES = mapOf("en" to "Question: {q}\nAnswer:", "hi" to "प्रश्न: {q}\nउत्तर:")
+        val DEFAULT_TEMPLATES get() = Prompts.chatTemplates   // prompts.json, shared with the PC
 
         /** The model's text without the next "Question:" it began. */
         fun clean(t: String) = t.substringBefore("\nQuestion:").substringBefore("\nप्रश्न:")

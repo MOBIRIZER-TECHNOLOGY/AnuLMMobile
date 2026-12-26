@@ -187,3 +187,19 @@
 {"id": "m22", "part": "maths6", "q": "36 aur 48 ka HCF kya hai?", "study": true, "all": ["(?<![\\d.])(12)(?![\\d])"], "none": []}
 {"id": "m23", "part": "maths6", "q": "2 ghante 20 minute mein kitne minute hote hain?", "study": true, "all": ["(?<![\\d.])(140)(?![\\d])"], "none": []}
 {"id": "m24", "part": "maths6", "q": "ek dukaan wala 15 kele 3 rupaye ke hisaab se bechta hai, use kitne rupaye milenge?", "study": true, "all": ["(?<![\\d.])(45)(?![\\d])"], "none": []}
+{"id": "n01", "part": "hinum", "q": "डेढ़ किलो चीनी 40 रुपये किलो के भाव से कितने की आएगी?", "study": true, "number": "60"}
+{"id": "n02", "part": "hinum", "q": "ढाई सौ ग्राम मक्खन और साढ़े तीन सौ ग्राम पनीर मिलकर कितने ग्राम हुए?", "study": true, "number": "600"}
+{"id": "n03", "part": "hinum", "q": "एक बोतल में आधा लीटर पानी आता है। आठ बोतलों में कितने लीटर पानी आएगा?", "study": true, "number": "4"}
+{"id": "n04", "part": "hinum", "q": "सवा दो किलो आम में से पौन किलो खा लिए। कितने किलो आम बचे?", "study": true, "number": "1.5"}
+{"id": "n05", "part": "hinum", "q": "मेरे पास ढाई हज़ार रुपये थे। मैंने बारह सौ रुपये खर्च किए। कितने रुपये बचे?", "study": true, "number": "1300"}
+{"id": "n06", "part": "hinum", "q": "एक दर्जन केलों का दाम साठ रुपये है। एक केले का दाम कितना है?", "study": true, "number": "5"}
+{"id": "n07", "part": "hinum", "q": "राम ने साढ़े चार किलोमीटर और श्याम ने डेढ़ किलोमीटर दौड़ लगाई। दोनों ने कुल कितने किलोमीटर दौड़ लगाई?", "study": true, "number": "6"}
+{"id": "n08", "part": "hinum", "q": "एक कक्षा में पैंतीस बच्चे हैं और हर बच्चे को चार कॉपियाँ चाहिए। कुल कितनी कॉपियाँ चाहिए?", "study": true, "number": "140"}
+{"id": "n09", "part": "hinum", "q": "सत्तर में से अड़तीस घटाने पर कितना बचेगा?", "study": true, "number": "32"}
+{"id": "n10", "part": "hinum", "q": "एक रस्सी डेढ़ मीटर लंबी है। ऐसी छह रस्सियों की कुल लंबाई ज्ञात कीजिए।", "study": true, "number": "9"}
+{"id": "n11", "part": "hinum", "q": "एक पेन पंद्रह रुपये का है। ढाई सौ रुपये में कितने पेन आएँगे?", "study": true, "number": "16"}
+{"id": "n12", "part": "hinum", "q": "१२ केले ४ बच्चों में बराबर बाँटे। हर बच्चे को कितने केले मिले?", "study": true, "number": "3"}
+{"id": "n13", "part": "hinum", "q": "एक घंटे में सवा सौ पन्ने छपते हैं। चार घंटे में कितने पन्ने छपेंगे?", "study": true, "number": "500"}
+{"id": "n14", "part": "hinum", "q": "पिताजी ने साढ़े पाँच सौ रुपये की सब्ज़ी और डेढ़ सौ रुपये के फल ख़रीदे। कुल कितने रुपये खर्च हुए?", "study": true, "number": "700"}
+{"id": "n15", "part": "hinum", "q": "ek kilo sev sau rupaye ka hai. dhai kilo kitne ka aayega?", "study": true, "number": "250"}
+{"id": "n16", "part": "hinum", "q": "नब्बे मिनट में कितने घंटे होते हैं?", "study": true, "number": "1.5"}

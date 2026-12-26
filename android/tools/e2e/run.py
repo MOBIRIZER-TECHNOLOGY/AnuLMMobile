@@ -7,7 +7,7 @@
 Asks every row of questions.jsonl through the app's own path (debug build, `--es script`) and marks each by rule:
   book, held, fresh  every regex of "all" is in the answer and none of "none" ("held" and "fresh" questions are never used to write
               rules; "fresh": 43 written on 22 Dec 2026 after the fixes of that night, to see whether they hold on questions nobody looked at)
-  sum         the last number of the answer is "number"
+  sum, hinum  the last number of the answer is "number" (hinum: our own Hindi sums in number words, आधा डेढ़ ढाई सवा साढ़े, 26 Dec 2026)
   tool        the tools fired are exactly "tools", in order, and the values are in what the app shows
 `--parts voice` runs voice.py instead (the voices and the ears; its own table, no floor).
 Writes a pass/fail table. Exit 0: passed, 1: a part is below its floor (floors.json), 2: not run (no free phone). It does not touch a phone that is
@@ -45,7 +45,7 @@ def mark(row):
     if row.get("error"):
         return False, row["error"][:80]
     answer = str(row.get("answer", ""))
-    if row["part"] == "sum":
+    if "number" in row:   # sum, hinum
         numbers = re.findall(r"\d+(?:\.\d+)?", answer.replace(",", ""))
         return bool(numbers) and float(numbers[-1]) == float(row["number"]), f"wants {row['number']}"
     if row["part"] == "tool" and row.get("tools_fired", []) != row["tools"]:

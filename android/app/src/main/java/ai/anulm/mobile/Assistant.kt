@@ -69,7 +69,7 @@ class Assistant(val engine: AnuLMEngine?, val kb: Knowledge, private val templat
     fun stepCall(question: String, msg: String, results: List<String>): String {
         val engine = needEngine()
         val hi = ToolCall.prompt(msg).startsWith("प्रश्न")
-        val p = if (hi) "प्रश्न: $question\nउत्तर:" else "Question: $question\nAnswer:"
+        val p = Prompts.chat(if (hi) "hi" else "en").replace("{q}", question)
         return engine.withAdapter(true) { ToolCall.decode(engine, p, msg, results, off = offTools()).text }
     }
 
@@ -243,7 +243,7 @@ class Assistant(val engine: AnuLMEngine?, val kb: Knowledge, private val templat
         val words = Regex("""[\p{L}\p{M}\p{N}]+""").findAll(q).map { it.value }.toList()
         val about = StudyPack.query(bs.asked(q)).filter { it.length > 1 && !AnswerBank.light(it) }
         // a Hindi word in neither the books nor everyday Hindi (commonWords), and not a number, but one letter from a book word
-        val odd = words.filter { w -> w.all { it in 'ऀ'..'ॿ' } && !NumWords.isWord(w) }.flatMap { StudyPack.tokens(it) }
+        val odd = words.filter { w -> w.all { it in 'ऀ'..'ॿ' } && w.none { it in '०'..'९' } && !NumWords.isWord(w) }.flatMap { StudyPack.tokens(it) }
             .filter { it !in commonWords && bs.misheard(it) }
         if (!(about.isEmpty() && words.size >= 2) && odd.isEmpty()) { askedAgain = null; return null }
         // each odd word one letter from a single book word ("चुमबक" → चुंबक): answered as fixed when the book is sure of it, with the
@@ -257,7 +257,7 @@ class Assistant(val engine: AnuLMEngine?, val kb: Knowledge, private val templat
     }
 
     private fun fixHeard(q: String, words: List<String>, bs: BookSearch, lang: String): Answer? {
-        val fix = words.filter { w -> w.all { it in 'ऀ'..'ॿ' } && !NumWords.isWord(w) &&
+        val fix = words.filter { w -> w.all { it in 'ऀ'..'ॿ' } && w.none { it in '०'..'९' } && !NumWords.isWord(w) &&
             StudyPack.tokens(w).any { it !in commonWords && bs.misheard(it) } }.associateWith { bs.bookWord(it) }
         if (fix.isEmpty() || fix.values.any { it == null }) return null
         var fixed = q
@@ -291,7 +291,7 @@ class Assistant(val engine: AnuLMEngine?, val kb: Knowledge, private val templat
         // HCF, LCM, a rectangle's perimeter, "is 9 prime?": the model guesses at these, code does not (MathFacts).
         MathFacts.solve(q, lang == "hi")?.let { return Answer(Kind.CALC, lang, it) }
         // "one W has N; how much do M W have?": N × M in code (Unitary), not the model's guess
-        Unitary.solve(q, lang == "hi")?.let { return Answer(Kind.CALC, lang, it) }
+        (Unitary.solve(q, lang == "hi") ?: Unitary.solve(HeardSum.digits(q), lang == "hi"))?.let { return Answer(Kind.CALC, lang, it) }
         // A trig ratio, a current from V and R, a quadratic's zeroes: worked out in code (Anim.solved).
         runCatching { Anim.solved(q, lang) }.getOrNull()?.let { return Answer(Kind.CALC, lang, it) }
         if (heard) askAgain(q, lang)?.let { return it }
@@ -456,7 +456,8 @@ class Assistant(val engine: AnuLMEngine?, val kb: Knowledge, private val templat
         if (hits.isEmpty()) return null
         val lang = kb.langOf(q)
         val (pack, best) = hits[0]
-        val title = "${pack.titleIn(lang)} · ${best.chunk.chapter}"
+        // the passage's chapter and topic above it, for the child (prompts.json passage_header; kept out of the model's prompt)
+        val title = "${pack.titleIn(lang)} · ${best.chunk.chapter}" + best.chunk.topic.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
         val bookOnly = Knowledge.Passage(best.chunk.id, lang, false, title, best.chunk.text, emptySet(), emptySet(), emptySet())
         // The book's own sentences that fit the question. The model's reader is not asked here: with the two passages it said "not found" for 79 of
         // 80 questions these books answer (edtech/packs/rag_eval, 20 Dec 2026), so it only cost time. Bring it back when a version reads better.
@@ -468,7 +469,7 @@ class Assistant(val engine: AnuLMEngine?, val kb: Knowledge, private val templat
         val reply = text.fromBook(q, lang, read)
         reply?.let { r -> BookRead.check(r.text, read, q)?.let { a ->
             val (p, h) = hits.firstOrNull { it.second.chunk.lang == lang } ?: hits[0]
-            val card = Knowledge.Passage(h.chunk.id, lang, false, "${p.titleIn(lang)} · ${h.chunk.chapter}", h.chunk.text, emptySet(), emptySet(), emptySet())
+            val card = Knowledge.Passage(h.chunk.id, lang, false, "${p.titleIn(lang)} · ${h.chunk.chapter}" + h.chunk.topic.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(), h.chunk.text, emptySet(), emptySet(), emptySet())
             return Answer(Kind.READ, lang, a, source = card, grounded = true, modelText = r.text, stats = stats(r)) } }
         val said = AnswerBank.sentences(q, best.chunk.text, 3)
         // A model that read the passages and said they do not answer it is believed: the passage is shown as the nearest thing, not as the
