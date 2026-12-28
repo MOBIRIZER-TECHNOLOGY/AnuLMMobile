@@ -26,6 +26,10 @@ interface TextModel : AutoCloseable {
      *  (edtech/packs/rag_eval, 20 Dec 2026), so the app shows the book's own sentences instead. */
     fun fromBook(q: String, lang: String, passages: List<String>): Reply? = null
 
+    /** [fromBook] only says whether the passages answer [q]: the child sees the book's own sentences either way (AnuLM's pointer
+     *  reader, v31r: its short span lost 25 right answers of the private Class 6 test and gained none, OPPO, 27 Dec 2026). */
+    val judgesOnly: Boolean get() = false
+
     /** A word problem's arithmetic as one expression ([WordSum]), for the calculator to work out; null for a model that is not
      *  asked (AnuLM writes calculator steps with its adapter: Assistant.reason). */
     fun sumText(q: String): Reply? = null
@@ -67,6 +71,8 @@ class AnuLMText(val engine: AnuLMEngine, private val templates: Map<String, Stri
 
     /** With the pointer reader (v31r): its span out of [passages], widened to whole words, or [BookRead.NONE] when "not found"
      *  scores higher; null without it (v24), and the app shows the book's sentences. The PC's reader eval, step for step. */
+    override val judgesOnly get() = engine.hasReader
+
     override fun fromBook(q: String, lang: String, passages: List<String>): TextModel.Reply? {
         if (!engine.hasReader) return null
         val t0 = System.nanoTime()

@@ -208,8 +208,10 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
      runs only when the file has that method, so v24 is unchanged. Gemma / v24 / v31r chat only / v31r with the reader:
      maths right 124 / 85 / 87 / 81 of 270, tutor 47 / 41 / 38 / 20 of 126, topic 18 / 13 / 13 / 12 of 489, honest 134 / 116 / 116 / 145
      of 152 (wrong passage shown 18 / 36 / 36 / 7); median 11.0 / 1.1 / 1.1 / 1.7 s; peak PSS 1,488 / 795 / 831 / 851 MB. Every answer the
-     reader lost (25: tutor 18, maths 6, topic 1) was its "not found" on a passage that had it; it gained none. Not kept as the default:
-     the open choice is the reader as the "not in the book" judge only, with the book's sentences shown when it finds a span.
+     reader lost (25: tutor 18, maths 6, topic 1) was its "not found" on a passage that had it; it gained none.
+     28 Dec, the reader as the judge only (Pawan's yes: the book's sentences shown when it finds a span, TextModel.judgesOnly): maths 83,
+     tutor 22, topic 19 (Gemma 18), honest 140 of 152 (wrong shown 12); median 1.7 s, peak PSS 853 MB. Against v31r chat only: 11 gained
+     (topic 7), the same 25 lost to its "not found". Next for the PC: the reader's false "not found" on tutor questions.
    - **Needs Pawan's choice**: without meaning search, a passage is shown as the book's answer though the question is not in the
      book (PC: 30 of 80 not-covered questions). Asking for every word of the question cuts that to 9 but loses 19 right answers.
      With meaning search ("किताब में बेहतर खोज", 197 MB) it is 22 of 80, with no loss. Maybe: offer the download more strongly.
