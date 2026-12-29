@@ -212,6 +212,7 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
      28 Dec, the reader as the judge only (Pawan's yes: the book's sentences shown when it finds a span, TextModel.judgesOnly): maths 83,
      tutor 22, topic 19 (Gemma 18), honest 140 of 152 (wrong shown 12); median 1.7 s, peak PSS 853 MB. Against v31r chat only: 11 gained
      (topic 7), the same 25 lost to its "not found". Next for the PC: the reader's false "not found" on tutor questions.
+     30 Dec, run again on the same build (Pawan's yes): all 1,037 answers word for word the same; median 1.6 s, peak PSS 859 MB.
    - **Needs Pawan's choice**: without meaning search, a passage is shown as the book's answer though the question is not in the
      book (PC: 30 of 80 not-covered questions). Asking for every word of the question cuts that to 9 but loses 19 right answers.
      With meaning search ("किताब में बेहतर खोज", 197 MB) it is 22 of 80, with no loss. Maybe: offer the download more strongly.
