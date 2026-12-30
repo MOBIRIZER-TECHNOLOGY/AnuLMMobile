@@ -3,6 +3,29 @@
 Pawan, 20 Dec 2026: "फीचर को फ्रीज कर लो" and "अब डेमो रेडी करो। हमें ना बेसिक डेमो अब दिखाना है।"
 No new features from here on; only bugs, speed, stability and this demo. Kept up to date as fixes land.
 
+## Thursday 31 Dec 2026, evening: the list (Pawan, 30 Dec: "31 December शाम के demo की list, एक run airplane mode में")
+
+Phone: the OPPO, AnuLM app 0.6.4 debug of `mac/full-app-study` (installed 30 Dec, the child's data kept), model **v24**
+(sha256 `9689eaa7…`), the phone's own voice, Hindi ear IndicConformer. Charged, sound on, unlocked by Pawan.
+
+| # | show | say or tap | last checked |
+|---|---|---|---|
+| 1 | Home: अनु, today's card | open the app | 30 Dec, emulator phone and 10" tablet, fresh install |
+| 2 | A greeting by voice | "नमस्ते अनु" (Hindi; English greetings are often misheard) | 30 Dec, OPPO, Mac voices: 9 of 12 spoken greetings (Hindi 6 of 7, English 3 of 5) |
+| 3 | A book question, typed | "पौधे अपना भोजन कैसे बनाते हैं?": the book's answer, its chapter and topic, then a small quiz question | 30 Dec typed test: book 27 of 29 |
+| 4 | The same by voice | Speak, ask in Hindi | 30 Dec, 21 spoken book questions on 24 Dec: 12 right |
+| 5 | A small sum by voice | "बारह में से पाँच घटाओ", "आठ का पहाड़ा" | 30 Dec, OPPO: spoken sums Hindi 7 of 10, our Hindi number-word sums 12 of 15 |
+| 6 | A big sum by voice | "ढाई सौ रुपये में कितने पेन": अनु asks to type it or show the copy (Pawan's rule, 22 Dec) | 30 Dec |
+| 7 | The same typed | type it: worked in steps | 30 Dec typed test: sum 14 of 14 |
+| 8 | Not in the book | "Why do cats purr?" with "Book only": "not in the book" | 30 Dec typed test: held 45 of 48 |
+| 9 | Phone actions | "set an alarm for 6 am" | 30 Dec typed test: tool 21 of 21 |
+| 10 | A short story | "Tell me a story about a kite" | 30 Dec typed test: story 9 of 10 |
+| 11 | Better book search card | the card after the model; Download / Later | 30 Dec, emulator: 193 MB, then "Better search is on" |
+| 12 | **Airplane mode** | 2, 3, 5, 7, 9 again with no network | 30 Dec 23:48, OPPO in airplane mode: typed 12 of 12 (book 4, sum 3, alarms 3, story 2), median 1.5 s; spoken Hindi greeting and 2 sums right, the English greeting misheard |
+
+Steer around: big spoken sums (asked in writing by design), English by voice (the model's own ear: 1 of 3 spoken English sums
+right), half-units by voice ("साढ़े चार": v24 reads 4.5 as 45), a long multi-step word problem.
+
 ## Before the demo (on the phone)
 
 | what | state |

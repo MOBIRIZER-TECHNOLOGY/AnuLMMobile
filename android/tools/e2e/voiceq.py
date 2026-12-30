@@ -22,7 +22,8 @@ LATIN = re.compile(r"[A-Za-z]")
 # a big spoken sum is asked for in writing or as a photo of the copy (HomeVoice.writeIt, Pawan 22 Dec 2026): that reply is right
 WRITE_IT = re.compile(r"लिखकर ज़्यादा ठीक|easier to get right in writing")
 SUBJECTS = [("sci", "science"), ("soc", "social science"), ("mat", "maths"), ("eng", "English"), ("hin", "Hindi"), ("out", "outside the books"),
-            ("st", "stories"), ("s", "sums"), ("h", "held"), ("f", "fresh")]
+            ("st", "stories"), ("s", "sums"), ("h", "held"), ("f", "fresh"),
+            ("n", "Hindi number words"), ("g", "greetings")]
 
 
 def subject(rid):
@@ -46,6 +47,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--serial"), ap.add_argument("--apk"), ap.add_argument("--out"), ap.add_argument("--json"), ap.add_argument("--rec")
     ap.add_argument("--parts", default="book,story,sum")
+    ap.add_argument("--questions", default=str(HERE / "questions.jsonl"), help="greet.jsonl: spoken greetings, part greet")
     a = ap.parse_args()
     phones = [l.split()[0] for l in subprocess.run(["adb", "devices"], capture_output=True, text=True).stdout.splitlines()[1:]
               if l.strip().endswith("device") and not l.startswith("emulator")]
@@ -55,7 +57,7 @@ def main():
     phone = Phone(serial)
     if a.apk:
         print(phone.adb("install", "-r", "-d", a.apk).strip().splitlines()[-1])
-    rows = [json.loads(l) for l in (HERE / "questions.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    rows = [json.loads(l) for l in Path(a.questions).read_text(encoding="utf-8").splitlines() if l.strip()]
     rows = [r for r in rows if r["part"] in a.parts.split(",") and not (DEVA.search(r["q"]) and LATIN.search(r["q"]))
             and not (not DEVA.search(r["q"]) and re.search(r"\b(kya|hai|ka|ki|ke|kaise|kitna|kitne)\b", r["q"]))]
     if not a.rec and not (shutil.which("say") and shutil.which("afconvert")):
@@ -75,7 +77,14 @@ def main():
             else:
                 aiff, txt = tmp / "q.aiff", tmp / "q.txt"
                 txt.write_text(r["q"], encoding="utf-8")   # from a file: "-3 और 2 …" as an argument is read as an option
-                subprocess.run(["say", "-v", "Lekha" if lang == "hi" else "Rishi", "-o", str(aiff), "-f", str(txt)], check=True)
+                # the Mac's say once wrote the file and never exited (30 Dec 2026, 80 minutes): a time limit, then one more try
+                for left in (1, 0):
+                    try:
+                        subprocess.run(["say", "-v", "Lekha" if lang == "hi" else "Rishi", "-o", str(aiff), "-f", str(txt)], check=True, timeout=60)
+                        break
+                    except subprocess.TimeoutExpired:
+                        if not left:
+                            raise
                 subprocess.run(["afconvert", "-f", "WAVE", "-d", "LEI16@16000", "-c", "1", str(aiff), str(wav)], check=True)
                 r["speaker"] = "Mac"
             phone.adb("push", str(wav), f"{FILES}/{wav.name}")
@@ -84,7 +93,7 @@ def main():
             r.update(heard=got.get("heard", ""), confirm=got.get("confirm", ""), answer=got.get("answer", ""), error=got.get("error"), ms=got.get("total_ms", 0), answer_ms=got.get("answer_ms", 0), voice=got.get("voice", ""))
             ref = words(r["q"])
             r["heard_err"] = errors(ref, words(r["heard"])); r["heard_n"] = len(ref)
-            r["pass"], r["why"] = (True, "asked in writing") if r["part"] == "sum" and WRITE_IT.search(r["answer"]) else mark(r)
+            r["pass"], r["why"] = (True, "asked in writing") if "number" in r and WRITE_IT.search(r["answer"]) else mark(r)
             print(f"{i}/{len(rows)} {r['id']} heard={r['heard']!r}{' (shown: ' + repr(r['confirm']) + ', yes)' if r['confirm'] else ''} pass={r['pass']} {r['why']} {r.get('answer_ms', 0)} ms to the answer, {r['ms']} ms with it read", flush=True)
     finally:
         if restore_child(phone, saved):

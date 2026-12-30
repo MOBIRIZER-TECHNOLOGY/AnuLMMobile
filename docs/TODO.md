@@ -213,6 +213,15 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
      tutor 22, topic 19 (Gemma 18), honest 140 of 152 (wrong shown 12); median 1.7 s, peak PSS 853 MB. Against v31r chat only: 11 gained
      (topic 7), the same 25 lost to its "not found". Next for the PC: the reader's false "not found" on tutor questions.
      30 Dec, run again on the same build (Pawan's yes): all 1,037 answers word for word the same; median 1.6 s, peak PSS 859 MB.
+   - 30 Dec, the app for 1 January with v24 (Pawan's yes, six jobs): v24 back in the test app (v31r kept beside it as anulm_v31r.*);
+     the newest debug build in the installed AnuLM app, the child's data the same before and after (backup in ~/anulm-private/backup).
+     Fresh install on the emulator in a new user (nothing removed): phone and 10" tablet, model 3 min, voice, Hindi ear and better
+     search downloaded with checksums, answers from the book. The Mac emulator without arm64.nosme crashes as the model loads (SME,
+     known; the app opened on the third start); AnuLM_Tab10 now has kernel.parameters = arm64.nosme. Typed test, silent: 157 of 165
+     (book 27, held 45, sum 14, tool 21, fresh 41, story 9). Spoken on the OPPO (Mac voices): greetings 9 of 12 after "अनुक" for अनु
+     (SmallTalk), our Hindi number-word sums 2 -> 12 of 15 after साथ रुपए -> साठ, सतर, अतीस, न्बे (HeardSum) and voiceq counting
+     "write it down" right for every sum (Pawan's rule); spoken sums 8 of 13 as on 24 Dec. Left: the English ear (greetings, sums),
+     "बीस" heard "बस" answered 1 × 3, v24 reads 4.5 as 45, a lone "नब्बे मिनट" stays a word. Airplane mode: demo list 12 of 12 typed.
    - **Needs Pawan's choice**: without meaning search, a passage is shown as the book's answer though the question is not in the
      book (PC: 30 of 80 not-covered questions). Asking for every word of the question cuts that to 9 but loses 19 right answers.
      With meaning search ("किताब में बेहतर खोज", 197 MB) it is 22 of 80, with no loss. Maybe: offer the download more strongly.

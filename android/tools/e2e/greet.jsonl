@@ -1,0 +1,12 @@
+{"id": "g01", "part": "greet", "q": "नमस्ते अनु", "all": ["नमस्ते! मैं अनु"], "none": ["किताब में नहीं"]}
+{"id": "g02", "part": "greet", "q": "आप कैसी हो?", "all": ["बढ़िया"], "none": ["किताब में नहीं"]}
+{"id": "g03", "part": "greet", "q": "धन्यवाद", "all": ["कोई बात नहीं"], "none": ["किताब में नहीं"]}
+{"id": "g04", "part": "greet", "q": "फिर मिलेंगे", "all": ["मन लगाकर पढ़ना"], "none": ["किताब में नहीं"]}
+{"id": "g05", "part": "greet", "q": "हेलो दीदी", "all": ["नमस्ते! मैं अनु"], "none": ["किताब में नहीं"]}
+{"id": "g06", "part": "greet", "q": "नमस्ते, आप कैसे हैं?", "all": ["बढ़िया"], "none": ["किताब में नहीं"]}
+{"id": "g07", "part": "greet", "q": "शुभ रात्रि", "all": ["फिर मिलेंगे"], "none": ["किताब में नहीं"]}
+{"id": "g08", "part": "greet", "q": "Hello Anu", "all": ["Hello! I am Anu"], "none": ["not in the book", "could not find"]}
+{"id": "g09", "part": "greet", "q": "How are you?", "all": ["very well"], "none": ["not in the book", "could not find"]}
+{"id": "g10", "part": "greet", "q": "Thank you", "all": ["welcome"], "none": ["not in the book", "could not find"]}
+{"id": "g11", "part": "greet", "q": "Good night", "all": ["Bye for now"], "none": ["not in the book", "could not find"]}
+{"id": "g12", "part": "greet", "q": "Good morning Anu, how are you?", "all": ["very well"], "none": ["not in the book", "could not find"]}

@@ -10,6 +10,8 @@ class SmallTalkTest {
         assertEquals(SmallTalk.Kind.HOW, SmallTalk.kind("hello how are you"))
         assertEquals(SmallTalk.Kind.HOW, SmallTalk.kind("Hi Anu, how are you?"))
         assertEquals(SmallTalk.Kind.HOW, SmallTalk.kind("नमस्ते अनु दीदी, आप कैसी हो?"))
+        assertEquals(SmallTalk.Kind.HELLO, SmallTalk.kind("नमस्ते अनुक"))   // as the ear heard "नमस्ते अनु"
+        assertEquals(null, SmallTalk.kind("नमस्ते अनुक्रम क्या है"))
         assertEquals(SmallTalk.Kind.HELLO, SmallTalk.kind("नमस्ते"))
         assertEquals(SmallTalk.Kind.HELLO, SmallTalk.kind("Good morning!"))
         assertEquals(SmallTalk.Kind.THANKS, SmallTalk.kind("thank you so much anu"))

@@ -19,9 +19,19 @@ object HeardSum {
     private val RO_END = Regex("""\b(?:the|thi|tha|hain|hai|(?<!ke )liye|liya|li|diye|diya|di|gaye|gaya|gayi)(?=\s+\w)""", RegexOption.IGNORE_CASE)
     private val EN_START = Regex("""(?<=\w)\s+(?=how (?:many|much)\b|(?:i|he|she|we|they)\s+(?:ate|gave|lost|sold|spent|bought|got|took|used|found|broke)\b)""", RegexOption.IGNORE_CASE)
 
+    /** Number words the Hindi ear writes wrong in a sum, from our own spoken sums on the OPPO (30 Dec 2026): "साठ रुपए" heard
+     *  "साथ रुपए", सत्तर "सतर", अड़तीस "अतीस", नब्बे "न्बे". Only "साथ" is a word, so it is changed only before a unit. */
+    private val EAR = listOf(
+        Regex("""(?<![\p{L}\p{M}])साथ(?=\s+(?:रुपये|रुपए|रुपया|रूपये|रूपए|रु|रू|पैसे|किलो|ग्राम|मीटर|लीटर|मिनट|घंटे)(?![\p{L}\p{M}]))""") to "साठ",
+        Regex("""(?<![\p{L}\p{M}])सतर(?![\p{L}\p{M}])""") to "सत्तर",
+        Regex("""(?<![\p{L}\p{M}])अतीस(?![\p{L}\p{M}])""") to "अड़तीस",
+        Regex("""(?<![\p{L}\p{M}])न्बे(?![\p{L}\p{M}])""") to "नब्बे",
+    )
+    private fun ear(q: String) = EAR.fold(q) { t, (re, w) -> re.replace(t, w) }
+
     fun digits(q: String): String {
         if (!COUNT.containsMatchIn(q)) return NumWords.toDigits(q)
-        val sum = HUM.replace(NumWords.toDigits(EIGHT.replace(q, "$1 ate")), "$1 आम")
+        val sum = HUM.replace(NumWords.toDigits(EIGHT.replace(ear(q), "$1 ate")), "$1 आम")
         return if (STOPS.containsMatchIn(sum.trim())) sum else punctuate(sum.trim().trimEnd('?', '.', '।'))
     }
 

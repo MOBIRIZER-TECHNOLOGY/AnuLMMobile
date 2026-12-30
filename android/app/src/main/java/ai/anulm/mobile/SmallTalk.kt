@@ -13,7 +13,8 @@ object SmallTalk {
         Kind.HELLO to """hello|hii*|hey|namaste|namaskar|नमस्ते|नमस्कार|प्रणाम|राम राम|हेलो|हैलो|हाय|good (morning|afternoon|evening)|सुप्रभात|शुभ (प्रभात|संध्या)""",
     ).map { (k, p) -> k to Regex("^(?:$p)(?:\\s+|$)") }   // not \b: Java's \b stops at a Hindi vowel sign (े)
     // who is spoken to, and polite words: not a question
-    private val FILLER = Regex("""^(?:anu|अनु|didi|दीदी|ji|जी|there|dear|friend|dost|दोस्त|and|और|aur)(?:\s+|$)""")
+    // "अनुक", "अनू", "अन्नू": अनु as the Hindi ear wrote it ("नमस्ते अनु" heard "नमस्ते अनुक", OPPO, 30 Dec 2026)
+    private val FILLER = Regex("""^(?:anu|annu|अनु|अनुक|अनू|अन्नू|didi|दीदी|ji|जी|there|dear|friend|dost|दोस्त|and|और|aur)(?:\s+|$)""")
 
     /** What the message is, when it is nothing but small talk; null for anything else. */
     fun kind(q: String): Kind? {
