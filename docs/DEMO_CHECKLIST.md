@@ -74,6 +74,16 @@ Each step: what to tap, what should happen, and where it was last checked.
   book" to "क्या सूर्य एक तारा है?" and to the pond story's hours. Not clearly better: **off in the demo**, v24 stays.
 - Airplane mode and the voice: only on the OPPO (the chain starts by itself when the phone is unlocked).
 
+### 31 Dec, 22:06–23:17: the OPPO (installed app on d901118, child's data the same)
+
+- Typed test 157 of 165 (book 27, held 45, sum 14, tool 21, fresh 41, story 9), median 1.3 s.
+- Airplane mode: typed demo 12 of 12 (median 1.5 s); by voice the Hindi greeting and both sums right, "Thank you" heard as Hindi
+  (the English ear, as on 30 Dec). Airplane mode off again; Wi-Fi was off before and after.
+- The PC's reader file in the test app, private Class 6 test (1,037, aggregates), v24 / reader judge / reader span: honest on
+  unanswerable 116 / 138 / 145 of 152, tutor right 41 / 24 / 24, topic 13 / 19 / 12, maths 85 / 79 / 77, median 1.1 / 1.7 / 1.7 s,
+  peak PSS 795 / 885 / 860 MB. The typed test with it: 155 of 165 (book 26). Like v31r's own reader: more honest, fewer right
+  answers. **Off in the demo; v24 stays.** Switch set back to off.
+
 ## Known weak spots (say them, or steer around them)
 
 - **Voice reply speed:** अनु's own voice (Kokoro) takes 2–3× the length of the speech to make it on this phone. The
