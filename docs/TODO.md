@@ -116,6 +116,14 @@ Runs with no one awake. Gives no new approvals: what needed a yes still does. St
     first); the script now waits 25 s.
   - Rechecked 23 Dec ~02:20, class 10 on the class 6 phone with the fixes: all 14 chapters 14/14 in every part, no crash.
 
+- **31 Dec 2026, two switches, both off by default (d901118):** `calc_steps` in anulm.json (unset: as `toolcall`) and the debug
+  extra `calcsteps` (run.py --calcsteps on|off|file) for the PC's calculator model; the PC's reader file `anulm_reader.pte` beside the
+  model, ReaderFile in the SDK (its kit's PointerReader.kt, renamed), by the debug extra `reader` (run.py --reader off|judge|span).
+  App side for a calc model: none beyond the file and `"calc_steps": true`, if it writes "<<expr=" as calc_steps.py; another format
+  is about half a day (CalcSteps.kt and its tests). Reader file: emulator results in DEMO_CHECKLIST (refuses too often, like v31r's
+  own reader); the OPPO run (speed, memory) waits for the phone. golden.json and phone_check.json are not on the Mac: the PC's
+  golden test is skipped until they come by hand.
+
 ## Open, in this order
 
 1. **Right answers from the books**

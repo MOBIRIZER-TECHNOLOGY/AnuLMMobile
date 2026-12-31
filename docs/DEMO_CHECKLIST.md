@@ -60,6 +60,20 @@ Each step: what to tap, what should happen, and where it was last checked.
 | 14 | Settings › किसकी आवाज़ | अनु / अनु 2 / फ़ोन की, each says "नमस्ते!" |  ✓ 21 Dec: अनु 2 and फ़ोन की chosen, each spoke (seen in the log, not heard); set back to अनु |
 | 15 | Airplane mode (Pawan) | everything above still works: the model, ear and voice are on the phone |  Pawan |
 
+### 31 Dec, 21:00–21:40: on the emulators while the OPPO was locked (build d901118, v24)
+
+- Phone (AnuLM_2GB, 4 GB): typed test 157 of 165 with the meaning search on (book 27, held 45, sum 14, tool 21, fresh 41, story 9),
+  same as the OPPO on 30 Dec. Without the meaning search's files it is 147: that is the keyword search, not a fault.
+- Calculator steps (run.py --calcsteps): off, sums 5 of 14 and Hindi number words 2 of 16; as anulm.json says (on for v24), 14 of 14
+  and 6 of 16. Class 6 maths questions 11 → 7 of 24 with it on: left as it is (v24 unchanged), for the PC's calc model to beat.
+- Tablet (AnuLM_Tab10, new user): onboarding all the way (language, microphone, name, class 6, CBSE, subject, buddy) to the home
+  screen; layout fine. The microphone question comes before the language is picked, so it is in English.
+- The PC's reader file (anulm_reader.pte, 255 MB, run.py --reader): loads and answers on the emulator. Private Class 6 test (1,037,
+  aggregates) against v24 on the same emulator: honest on unanswerable 101 → 146 of 152, tutor right 38 → 16, maths 76 → 72, topic
+  11 → 11, median 0.34 → 0.38 s. The app's own passage questions (book, held, fresh, story): 112 → 111 of 130; it said "not in the
+  book" to "क्या सूर्य एक तारा है?" and to the pond story's hours. Not clearly better: **off in the demo**, v24 stays.
+- Airplane mode and the voice: only on the OPPO (the chain starts by itself when the phone is unlocked).
+
 ## Known weak spots (say them, or steer around them)
 
 - **Voice reply speed:** अनु's own voice (Kokoro) takes 2–3× the length of the speech to make it on this phone. The
