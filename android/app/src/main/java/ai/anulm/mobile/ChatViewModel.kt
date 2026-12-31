@@ -816,6 +816,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             var toolCalls = false               // a model trained to write tool calls (anulm.json "toolcall": true)
             var multiStep = false               // and multi-step traces (anulm.json "multistep": true; MultiStep.kt)
             var adapter = false                 // one file, switchable adapter (anulm.json "adapter": true; AdapterGate.kt)
+            var calcSteps: Boolean? = null       // word problems by calculator steps (anulm.json "calc_steps"; unset: as "toolcall")
             File(f.parentFile, "anulm.json").takeIf { !gemma && it.exists() }?.let {
                 val meta = JSONObject(it.readText())
                 val t = meta.getJSONObject("templates")
@@ -826,7 +827,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 toolCalls = meta.optBoolean("toolcall", false)
                 multiStep = meta.optBoolean("multistep", false)
                 adapter = meta.optBoolean("adapter", false)
+                if (meta.has("calc_steps")) calcSteps = meta.optBoolean("calc_steps")
             }
+            TextModels.calcSteps(ctx)?.let { calcSteps = it }   // the debug extra "calcsteps" (run.py --calcsteps on|off)
             // a load that crashed the app twice is not tried again by itself (ModelGuard): the rest of the app works
             if (!ModelGuard.begin(ctx, retry = retryModel.also { retryModel = false })) {
                 set { load = Load.Failed(if (lang == "hi") "पिछली दो बार अनु के जागते समय ऐप बंद हो गया।" else "The app closed twice while Anu was waking up.", stopped = true) }
@@ -835,12 +838,24 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val t0 = System.currentTimeMillis()
             val a = try {
                 if (gemma) Assistant(null, kb, templates, toolCalls = true, model = TextModels.open(ctx, TextModels.GEMMA))
-                else Assistant(AnuLMEngine(f.absolutePath, tok, adapter = adapter), kb, templates, toolCalls, multiStep)
+                else Assistant(AnuLMEngine(f.absolutePath, tok, adapter = adapter), kb, templates, toolCalls, multiStep,
+                    calcSteps = calcSteps ?: toolCalls)
             }
                 finally { ModelGuard.end(ctx) }
             // tools switched off in the agent settings are left out of the tool-call grammar (Assistant.offTools)
             a.offTools = { AgentPrefs.TOOLS.filter { agentPrefs.mode(it) == AgentPrefs.Mode.OFF }.toSet() }
             a.commonWords = runCatching { WordList.fromTokenizer(tokJson) }.getOrDefault(emptySet())
+            // the PC's reader file beside the model, only by the developer switch (TextModels.readerMode, off by default)
+            (a.text as? AnuLMText)?.let { t -> TextModels.readerMode(ctx).takeIf { it != "off" }?.let { mode ->
+                File(f.parentFile, TextModels.READER_FILE).takeIf { it.exists() }?.let { rf -> runCatching {
+                    val cut = File(f.parentFile, "anulm_reader.json").takeIf { it.exists() }
+                        ?.let { JSONObject(it.readText()).optJSONObject("reader")?.optJSONObject("cut") }
+                    val r = ai.anulm.sdk.ReaderFile(rf.absolutePath, tok, cut?.optDouble("hi", -0.25)?.toFloat() ?: -0.25f,
+                        cut?.optDouble("en", 0.0)?.toFloat() ?: 0f)
+                    t.fileReaderJudges = mode == "judge"
+                    t.fileReader = { q, ps, hi -> synchronized(r) { r.read(q, ps, hi) } }
+                    android.util.Log.i("AnuLM", "reader file on ($mode): ${rf.length() shr 20} MB")
+                }.onFailure { android.util.Log.w("AnuLM", "reader file not loaded", it) } } } }
             a.glossary = runCatching { fun asset(n: String) = ctx.assets.open(n).bufferedReader().readText()
                 Translate.entries(asset("words_en_v1.json"), asset("speak_en_v1.json"), asset("glossary_en_hi_v1.tsv")) }.getOrDefault(emptyList())
             // the class's books before the books: the search made in the background is then the one asked (Assistant.warmSearch);

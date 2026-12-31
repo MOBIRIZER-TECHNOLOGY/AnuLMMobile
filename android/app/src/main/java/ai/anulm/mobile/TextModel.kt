@@ -71,9 +71,21 @@ class AnuLMText(val engine: AnuLMEngine, private val templates: Map<String, Stri
 
     /** With the pointer reader (v31r): its span out of [passages], widened to whole words, or [BookRead.NONE] when "not found"
      *  scores higher; null without it (v24), and the app shows the book's sentences. The PC's reader eval, step for step. */
-    override val judgesOnly get() = engine.hasReader
+    /** The reader as a second file (the PC's reader kit: anulm_reader.pte, [ai.anulm.sdk.ReaderFile]), set by the developer switch
+     *  "reader" (TextModels.readerMode): its words from the passages, null for "not in the passages". Off by default. */
+    @Volatile var fileReader: ((String, List<String>, Boolean) -> String?)? = null
+    /** With [fileReader]: true, it only says whether the passages answer (the book's sentences shown); false, its words are the answer. */
+    @Volatile var fileReaderJudges = true
+
+    override val judgesOnly get() = engine.hasReader || (fileReader != null && fileReaderJudges)
 
     override fun fromBook(q: String, lang: String, passages: List<String>): TextModel.Reply? {
+        fileReader?.let { r ->
+            val t0 = System.nanoTime()
+            val a = runCatching { r(q, passages, lang == "hi") }.onFailure { android.util.Log.w("AnuLM", "reader file failed", it) }.getOrNull()
+            val ms = (System.nanoTime() - t0) / 1_000_000
+            return TextModel.Reply(a?.takeIf { it.isNotBlank() } ?: BookRead.NONE, prefillMs = ms, totalMs = ms, firstMs = ms)
+        }
         if (!engine.hasReader) return null
         val t0 = System.nanoTime()
         val (ask, body) = Prompts.readerParts(q, lang, passages)
@@ -135,6 +147,17 @@ object TextModels {
 
     fun setChat(ctx: Context, id: String) { prefs(ctx).edit().putString(CHAT, if (id == GEMMA) GEMMA else ANULM).apply() }
 
+    /** Word problems by the model's calculator steps, as the debug extra "calcsteps" set it ("on", "off"; "file": as anulm.json says);
+     *  null: as anulm.json says. Debug builds only (MainActivity). */
+    fun calcSteps(ctx: Context): Boolean? = when (prefs(ctx).getString(CALC, null)) { "on" -> true; "off" -> false; else -> null }
+    fun setCalcSteps(ctx: Context, v: String) { prefs(ctx).edit().putString(CALC, v).apply() }
+
+    /** The reader file (anulm_reader.pte beside the model) as the debug extra "reader" set it: "off" (the default), "judge" (it only says
+     *  whether the book answers; the book's sentences are shown) or "span" (its words are the answer). Debug builds only. */
+    fun readerMode(ctx: Context): String = prefs(ctx).getString(READER, "off")!!.takeIf { it in setOf("judge", "span") } ?: "off"
+    fun setReaderMode(ctx: Context, v: String) { prefs(ctx).edit().putString(READER, v).apply() }
+    const val READER_FILE = "anulm_reader.pte"
+
     /** Gemma on the phone's GPU (it falls back to the CPU when the GPU does not start). Only by the debug extra `gemmagpu`
      *  (run.py --gpu), not on the Models screen: on the OPPO (MT6835) it hung the phone, which restarted itself ("hang_detect",
      *  24 Dec 2026), so it is for trying other phones and tablets on purpose. */
@@ -142,6 +165,8 @@ object TextModels {
     fun setGemmaGpu(ctx: Context, on: Boolean) { prefs(ctx).edit().putBoolean(GPU, on).apply() }
 
     private const val CHAT = "chat_model"
+    private const val CALC = "calc_steps"
+    private const val READER = "reader_file"
     private const val GPU = "gemma_gpu"
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("models", Context.MODE_PRIVATE)
 

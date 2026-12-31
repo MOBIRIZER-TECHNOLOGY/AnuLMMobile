@@ -16,7 +16,11 @@ import ai.anulm.sdk.AdapterGate
  * if two readings agree and it is grounded), or free (the model's own answer, flagged).
  */
 class Assistant(val engine: AnuLMEngine?, val kb: Knowledge, private val templates: Map<String, String>,
-                val toolCalls: Boolean = false, val multiStep: Boolean = false, model: TextModel? = null) {
+                val toolCalls: Boolean = false, val multiStep: Boolean = false, model: TextModel? = null,
+                /** Word problems through the model's calculator steps ([reason]; anulm.json "calc_steps", on with "toolcall" when
+                 *  unset, so v24 is unchanged). Off: the same questions go on to the other sum paths, to compare a model with and
+                 *  without them on the phone (the GPU PC's v24 / v31 comparison, 31 Dec 2026). */
+                val calcSteps: Boolean = toolCalls) {
     enum class Kind { CARD, READ, FREE, CALC, NOTE, LOOK, ACT }
 
     /** The model's own answers and tool calls go through [TextModel], so another model (Gemma, the test app) can stand in. */
@@ -303,7 +307,7 @@ class Assistant(val engine: AnuLMEngine?, val kb: Knowledge, private val templat
         val sum = HeardSum.digits(q)
         if (toolCalls && CalcSteps.isWordProblem(sum)) {
             packQuestion(q)?.let { return it }
-            reason(sum, lang)?.let { return it }
+            if (calcSteps) reason(sum, lang)?.let { return it }
             wordSum(sum, lang)?.let { return it }
         }
         // English ↔ Hindi (Translate): our own word and sentence lists, a book passage only with the asked words in it; with

@@ -112,12 +112,20 @@ def main():
     # the Gemma test app (ai.anulm.mobile.gemma) with its chat on this model; the installed app is not touched
     ap.add_argument("--model", choices=["gemma", "anulm"])
     ap.add_argument("--gpu", action="store_true", help="with --model gemma: Gemma on the phone's GPU (else the CPU)")
+    ap.add_argument("--calcsteps", choices=["on", "off", "file"],
+                    help="word problems by the model's calculator steps, or not; kept by the app until 'file' (as anulm.json says)")
+    ap.add_argument("--reader", choices=["off", "judge", "span"],
+                    help="the reader file anulm_reader.pte beside the model: off, judge (book sentences shown) or span; kept by the app")
     a = ap.parse_args()
     if a.model:
         global PKG, FILES
         PKG = "ai.anulm.mobile.gemma"
         FILES = f"/sdcard/Android/data/{PKG}/files"
         MODEL[:] = ["--es", "chatmodel", a.model, "--ez", "gemmagpu", "true" if a.gpu else "false"]
+    if a.reader:
+        MODEL.extend(["--es", "reader", a.reader])
+    if a.calcsteps:
+        MODEL.extend(["--es", "calcsteps", a.calcsteps])
     if a.parts == "voice":
         import voice
         sys.exit(voice.main(a.serial, a.out, a.apk, argv=[]))
